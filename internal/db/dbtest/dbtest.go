@@ -145,7 +145,7 @@ func NewPools(t *testing.T) (app, owner *pgxpool.Pool) {
 		t.Fatalf("membuat database %s: %v", name, err)
 	}
 
-	app, err = db.Connect(ctx, appURL(name))
+	app, err = db.ConnectWithTracer(ctx, appURL(name), queryCounter{})
 	if err != nil {
 		t.Fatalf("Connect ke database %s sebagai %s: %v", name, db.AppRole, err)
 	}

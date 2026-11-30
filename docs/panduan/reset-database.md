@@ -2,7 +2,7 @@
 
 Panduan ini mengosongkan database pengembangan `revioten`. Hasilnya database baru yang bersih: tabel dibuat ulang oleh migrasi, tanpa akun, customer, nomor, atau dokumen. Pakai panduan ini bila data uji coba lama mengganggu, misalnya bentrok dengan alur baru.
 
-- Ditulis 22 November 2026.
+- Ditulis 22 November 2026. Diperbarui 30 November 2026: urutan file import dan form v2 (D-228).
 - Semua perintah dijalankan di **PowerShell**, dari folder proyek `C:\E_Project\revioten-main`.
 - Docker Desktop harus menyala.
 
@@ -105,6 +105,18 @@ Urutan yang disarankan:
 3. **Master data:** Customers dan Project Group, lalu Models.
 4. **Template library:** Processes, lalu Process templates, lalu terbitkan form set.
 5. **Documents:** Numbers, lalu Documents.
+
+**Lebih cepat dengan file import.** Bila berkas Excel sudah disiapkan (misalnya di folder `data/import`, yang tidak di-commit), unggah dengan urutan ini. Setiap layar punya **Preview** sebelum **Import**, dan data yang sudah ada dilewati, jadi berkas yang sama aman diunggah lagi.
+
+| Urutan | Berkas | Login | Menu |
+|---|---|---|---|
+| 1 | Akun | Admin, dengan **Migration mode** menyala (Admin → Settings) | Admin → **Import accounts** |
+| 2 | Customer dan model | PPAP Engineer | Master data → **Import customers and models** |
+| 3 | Proses | PPAP Engineer | Template library → **Import processes** |
+| 4 | Isi process template | PPAP Engineer | Template library → **Import process template content** |
+| 5 | Nomor lama | PPAP Engineer | Documents → Numbers → **Import legacy numbers**, bagian **From an Excel file** |
+
+Akun hasil import memakai password sementara `password123` dan wajib diganti saat login pertama. Sesudah import isi process template, terbitkan versinya di Process templates. Form set tetap diterbitkan lewat layar (Format templates oleh PPAP Engineer, Form sets oleh PPAP Engineer Supervisor). Sejak D-228, PFMEA v2, Control Plan v2, dan set AIAG-VDA langsung tampil sesudah reset.
 
 ## Memeriksa hasilnya
 

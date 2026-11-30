@@ -2544,6 +2544,24 @@ Salin blok ini untuk setiap temuan baru.
 - **Status:** Diputuskan (D-227)
 - **Keputusan pemilik:** 25 November 2026: "Lebarkan ke bobot 2,1", "Setuju, mulai A dan B". Sebelumnya: NG lurus ke samping OK; AOI NG ke VMI, OK langsung ke ICT / Router / Finish 2nd side OK; konektor hanya huruf, "karna angka sudah digunakan untuk nomor process".
 
+### E-148 · Target performa belum ada, dan tempel banyak baris lambat
+
+- **Tanggal dan milestone:** 30 November 2026, D-228 (uji performa).
+- **Jenis:** Celah
+- **Rujukan:** U14 (kebutuhan mutu: 10 sampai 50 pengguna), D-201 (laporan kinerja tanpa target; bukan performa web), `internal/server/perf_test.go`, `AddRows` di `internal/document/document.go`.
+- **Temuan:**
+  - Brief dan milestone belum punya target waktu respons atau batas query per request.
+  - Uji performa memakai satu set besar (PFD 40 langkah, PFMEA 300 baris, CP 220 baris) dan 51 dokumen. Hasilnya, 22 endpoint baca tidak punya N+1 (jumlah query sama untuk data kecil dan besar) dan semuanya di bawah 60 ms.
+  - Jalur tulis **AddRows** (tempel dari Excel, import) memeriksa proses dan menulis INSERT satu per baris: 300 baris butuh 636 query dan sekitar 2,1 detik.
+  - Sisa yang tidak diubah: (1) satu pemeriksaan per proses berbeda; (2) di setiap edit, dokumen dimuat 3 sampai 5 kali (sekitar 8 query sekali muat), jumlahnya tetap berapa pun barisnya; (3) rakit dari PFD menulis 2 query per langkah (sekitar 150 ms untuk 40 langkah).
+- **Opsi:**
+  - **(a)** Batas usulan sebagai test otomatis: baca di bawah 500 ms dan jumlah query tidak naik mengikuti data (paling banyak 2); tulis di bawah 2 detik. AddRows diubah menjadi satu INSERT untuk semua baris, dan pemeriksaan proses diingat per proses.
+  - **(b)** Hanya diukur dan dicatat, tanpa batas di test.
+- **Rekomendasi Claude Code (usulan):** (a). Sisa (1) sampai (3) dibiarkan sampai ada keluhan nyata.
+- **Menghambat milestone?** Tidak
+- **Status:** Diputuskan sebagian. Pemilik memilih data uji dan batas usulan ("Usulan saya", 30 November 2026). Angka batasnya tetap usulan sampai ada target dari pengguna nyata.
+- **Keputusan pemilik:** 30 November 2026: "lakukan testing, termasuk uji peforma nya, (termasuk cek N+1 problem)"; data uji dan batas mengikuti usulan Claude Code.
+
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
 - **Sumber:** `docs/uml/usulan-desain-ui.md` (UML draft 0.12, 3 November 2026) dan kanvas desain UI "Desain UI Sistem PFD PFMEA CP" (18 artboard, baris v2 disarankan).

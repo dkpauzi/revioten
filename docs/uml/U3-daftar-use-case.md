@@ -59,7 +59,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | UC-11 | Daftarkan nomor sebagai set | Penyusun | | PFD, PFMEA, dan CP mendapat nomor urut yang sama. | R-NUM-05 | M2.4 | Usulan |
 | UC-12 | Cari dan ekspor register nomor | Pengguna internal | | Master document list dengan filter status. | R-NUM-04 | M2.3 | Usulan |
 | UC-13 | Ubah status nomor | Dokumen kontrol | | Void atau Obsolete. Nomor tidak pernah dihapus atau dipakai ulang. | R-NUM-04 | M2.3 | Usulan |
-| UC-14 | Impor nomor lama | Dokumen kontrol | Admin | Nomor lama masuk apa adanya, beserta laporan lubang, ganda, dan set tidak sejajar. Usulan UX-06: kolom "No. (Before)" di register ikut tersimpan sebagai nomor lama yang bisa dicari, dan laporan juga menandai kode customer ganda serta satu nomor yang dipakai beberapa part. | R-NUM-06, UX-06 | M2.5 | Usulan |
+| UC-14 | Impor nomor lama | Dokumen kontrol | Admin | Nomor lama masuk apa adanya, beserta laporan lubang, ganda, dan set tidak sejajar. Usulan UX-06: kolom "No. (Before)" di register ikut tersimpan sebagai nomor lama yang bisa dicari, dan laporan juga menandai kode customer ganda serta satu nomor yang dipakai beberapa part. Sejak I4 juga dari berkas Excel (satu set per baris; revisi di akhir nomor menjadi revisi awal, D-225). | R-NUM-06, UX-06 | M2.5 | Usulan |
 | UC-15 | Ingatkan nomor Reserved yang terlalu lama | Penjadwal | Penyusun | Pengingat untuk nomor yang dipesan tetapi tidak dipakai. | R-NUM-04 | M2.3 | Usulan |
 | UC-20 | Kelola format template | PPAP Engineer (D-209) |  | Kolom ber-ID tetap, metode risiko, tabel skala, simbol, dan layout ekspor. | R-TPL-01, R-TPL-02, R-TPL-11 | M3.1 | MVP |
 | UC-21 | Kelola process template | PPAP Engineer | | Proses, sub-proses, dan poin di empat tingkat: umum, customer, group model, model. | R-TPL-03, D-39 | M3.2, M3.3, D-64 | MVP |
@@ -120,6 +120,10 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | UC-63 | Verifikasi terhadap hardcopy bertanda tangan | Petugas migrasi | | Status Released (migrated). | R-MIG-06 | M7.5 | Usulan |
 | UC-65 | Lihat laporan kinerja PPAP Engineer | Penyusun | Penyetuju form (supervisor) | Per minggu (Jumat sampai Kamis), bulan, dan tahun: permintaan perubahan per pemicu, yokoten, dan waktu per tahap, total dan per orang. | D-197, E-130 | Sesudah Tahap 7 | MVP |
 | UC-64 | Lihat dasbor ukuran | Pengguna internal | | Persentase baris yang mengikuti template, status dokumen dan yokoten, dan waktu revisi. Usulan UX-07: cakupan yokoten, yaitu persentase dokumen target yang sudah rilis per yokoten, sebagai ukuran utama QCC. | Brief bagian 2, UX-07 | M7.7 | MVP |
+| UC-66 | Import akun dari Excel | Admin | Microsoft Excel | Template diunduh, diisi (nama, nomor karyawan, login, email, peran, cakupan), Preview lalu Import. Login yang sudah ada dilewati. Akun baru memakai password sementara yang wajib diganti dan kedaluwarsa 7 hari. Import hanya saat Migration mode menyala. | D-224 | I1 | MVP |
+| UC-67 | Import customer dan model dari Excel | PPAP Engineer (D-209) | Microsoft Excel | Sheet Customers (Project Group, customer) dan Models (group model, model, part number). Data yang sudah ada dilewati, jadi berkas yang sama aman diunggah lagi. | R-DOC-08 | I5 | MVP |
+| UC-68 | Import nama proses dan alias dari Excel | PPAP Engineer | Microsoft Excel | Satu proses per baris dengan alias dipisah titik koma. Nama yang sudah ada dilewati; nama atau alias milik proses lain ditolak per baris. | R-DOC-04, D-06 | I2 | MVP |
+| UC-69 | Import isi process template dari Excel | PPAP Engineer | Microsoft Excel | Sheet PFMEA dan Control Plan: proses, sub-proses, teks poin, cakupan, lalu kolom isi mengikuti format yang berlaku. Poin masuk ke versi draft; poin yang sudah ada dilewati. | D-129, D-146 | I3 | MVP |
 
 ## G. API integrasi dan web ECR (Tahap 9, latihan)
 
@@ -144,7 +148,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | UC-85 | Beri izin tampil | Penyusun | Pengecek | Konfirmasi per peran, terikat content hash. | R-PUB-03 | M10.4 | Masa depan |
 | UC-86 | Kelola kebijakan publikasi customer | Admin | Dokumen kontrol | Sumber file dan tahap paling awal. | R-PUB-02 | M10.3 | Masa depan |
 
-## Status pembangunan (15 November 2026)
+## Status pembangunan (30 November 2026)
 
 | Kelompok | Sudah dibangun | Belum |
 |---|---|---|
@@ -153,7 +157,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | C. Dokumen dan perakitan | UC-30 sampai UC-38 | UC-39 (gambar di sel, usulan UX) |
 | D. Perubahan dan revisi | UC-40 sampai UC-47 | |
 | E. Cetak dan rilis | UC-50, UC-52 sampai UC-54, UC-56, UC-57 (D-195), UC-58 (D-196) | UC-51 (dokumen dikembalikan, M5.5a usulan), UC-55 (salinan yang ditarik, usulan), konfirmasi slot di UC-52 (R-APR-10, usulan) |
-| F. Migrasi dan ukuran | UC-60 sampai UC-65 (UC-65 sejak D-197) | |
+| F. Migrasi dan ukuran | UC-60 sampai UC-69 (UC-65 sejak D-197; UC-66 sampai UC-69 import dari Excel, I1 sampai I5) | |
 | G. API integrasi | UC-80 sampai UC-83, UC-87 (latihan) | Webhook (M9.6, opsional) |
 | H. Email notifikasi | UC-70 sampai UC-72 | Uji dengan tenant Microsoft 365 perusahaan |
 | I. Portal customer | | UC-84 sampai UC-86 (masa depan, D-192) |

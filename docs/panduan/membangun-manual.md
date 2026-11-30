@@ -1171,6 +1171,22 @@ Sebelum `git add -A`, lihat dulu `git status` dan pastikan `.env` tidak ikut.
 - Di bawah 1024px menu dilipat ke tombol Menu. `web/e2e/responsive.test.ts` memeriksa halaman tidak bergeser ke samping di lebar HP.
 - Fungsi `t('kunci')` mengambil teks dari katalog bahasa yang dipilih pengguna.
 
+### 8.11 Uji performa dan masalah N+1 (D-228, E-148)
+
+**Masalah N+1** terjadi bila kode membaca satu daftar dengan satu query, lalu menjalankan satu query lagi untuk setiap isinya. Contohnya membaca 300 baris, lalu mencari nama proses setiap baris satu per satu: 1 + 300 query. Dengan sedikit data tidak terasa; dengan data asli request menjadi lambat. Obatnya: ambil semua yang dibutuhkan dengan satu query (JOIN atau `WHERE id = ANY($1)`), atau ingat hasil yang sudah dibaca di sebuah map.
+
+Cara proyek ini memeriksanya:
+
+- **Penghitung query.** Pool database di test memasang tracer pgx (`internal/db/dbtest/count.go`). `dbtest.CountQueries(ctx)` memberi ctx baru beserta penghitungnya; setiap query, juga batch, yang memakai ctx itu dihitung satu.
+- **Test performa** (`internal/server/perf_test.go`). Setiap endpoint baca dipanggil dua kali, dengan data kecil (PFMEA 30 baris) dan data besar (PFMEA 300 baris, 51 dokumen). Bila jumlah query naik lebih dari 2, test gagal (dugaan N+1). Waktu data besar harus di bawah 500 ms; jalur tulis di bawah 2 detik. Angka batas ini usulan (E-148).
+- **Melihat query-nya.** `REVIOTEN_TRACE_SQL=1 go test -count=1 ./internal/server/ -run TestPerformance -v` mencetak baris pertama setiap query yang dihitung. Query sqlc diawali `-- name: NamaQuery`, jadi mudah dikenali.
+
+Contoh perbaikan dari uji ini (`AddRows` di `internal/document/document.go`): tempel 300 baris dulu butuh 636 query (pemeriksaan proses dan INSERT per baris) dan 2,1 detik. Sekarang semua baris diperiksa dulu, proses yang sama hanya dicek sekali (map `known`), lalu semua baris masuk lewat satu query `AddDocumentRows` yang membuka array JSON dengan `jsonb_array_elements`. Hasilnya 77 query dan sekitar 80 ms.
+
+```powershell
+go test -count=1 ./internal/server/ -run TestPerformance -v
+```
+
 
 ---
 
@@ -1194,6 +1210,7 @@ Salin daftar ini ke catatan milestone dan centang satu per satu.
 - [ ] Test E2E
 - [ ] Bab Help dua bahasa, gambar Help, langkah tur dan skenario
 - [ ] Catatan milestone, temuan desain, UML U5 dan U8, baris perintah di `CLAUDE.md`
+- [ ] Daftar atau isi dokumen baru: tambahkan endpoint-nya ke `internal/server/perf_test.go` (tanpa N+1)
 - [ ] `gofmt`, `go vet`, semua test, lalu commit dengan ID dan push ke `main`
 
 
@@ -1212,6 +1229,7 @@ Salin daftar ini ke catatan milestone dan centang satu per satu.
 | Test E2E: "strict mode violation, resolved to 2 elements" | Locator cocok dengan dua elemen | `{ exact: true }`, atau batasi ke `section` tertentu |
 | Test Help gagal sesudah mengubah teks Help | Tampilan belum di-build ulang | `npm --prefix web run build`, lalu ulangi |
 | Test database gagal semua | Docker tidak menyala | Nyalakan Docker Desktop, lalu `docker compose up -d` |
+| `TestPerformance` gagal: "query naik dari 13 ke 300 (dugaan N+1)" | Query dijalankan di dalam loop per baris atau per dokumen | Ambil sekaligus dengan JOIN atau `ANY($1)`, atau ingat hasilnya di map. Lihat query-nya dengan `REVIOTEN_TRACE_SQL=1` (bagian 8.11) |
 | Teks layar masih bahasa Inggris di mode Indonesia | Teks ditulis langsung di komponen, atau nilai dari server tidak diterjemahkan | Pindahkan ke katalog; terjemahkan nilai server di layar |
 
 Jangan pernah menjalankan `docker compose down -v` kecuali memang ingin menghapus seluruh isi database.

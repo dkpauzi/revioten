@@ -146,7 +146,7 @@ export const helpEn: HelpContent = {
 			image: 'format-templates',
 			imageAlt: 'The Format templates page with the columns of the PFMEA form.',
 			tips: [
-				'The system starts with five forms: PFD v1, PFMEA v1 (AIAG 4th, RPN), and Control Plan v1 (the form in use today), plus PFMEA v2 (AIAG-VDA, Action Priority) and Control Plan v2 (AIAG 2024). PFMEA v2 and Control Plan v2 are hidden for now; tick {showHidden} to see them.',
+				'The system starts with five forms: PFD v1, PFMEA v1 (AIAG 4th, RPN), and Control Plan v1 (the form in use today), plus PFMEA v2 (AIAG-VDA, Action Priority) and Control Plan v2 (AIAG 2024). All five can be chosen. A form that is not used can be hidden with {formatHide}; tick {showHidden} to see hidden forms again.',
 				'{formatHide} takes a template out of new choices (sheets of a form set, copy sources). Documents that already use it do not change. {formatShow} brings it back.',
 				'The operation number, the process name, the process flow, the document number, RPN, and Action Priority are filled in by the system and are never typed.',
 				'Changing a label never changes the data of documents, because documents refer to the fixed ID of a field.'
@@ -218,7 +218,7 @@ export const helpEn: HelpContent = {
 			id: 'form-sets',
 			title: 'Form sets',
 			who: 'PPAP Engineer, and the PPAP Engineer Supervisor to publish',
-			intro: 'A form set is one package of forms for PFD, PFMEA, and Control Plan. The system has two: the AIAG 4th set (PFD v1, PFMEA v1, Control Plan v1) and the AIAG-VDA set (PFD v1, PFMEA v2, Control Plan v2). The AIAG-VDA set is hidden for now. Each customer uses one form set for its new documents.',
+			intro: 'A form set is one package of forms for PFD, PFMEA, and Control Plan. The system has two: the AIAG 4th set (PFD v1, PFMEA v1, Control Plan v1) and the AIAG-VDA set (PFD v1, PFMEA v2, Control Plan v2). Both can be chosen for a customer. Each customer uses one form set for its new documents.',
 			steps: [
 				'Open {navGroupTemplates}, then {navFormSets}.',
 				'Each form set shows its three sheets: {formSetSheetPfd}, {formSetSheetPfmea}, and {formSetSheetCp}. The PPAP Engineer changes the sheets of a draft version and presses {formSetSaveSheets}.',

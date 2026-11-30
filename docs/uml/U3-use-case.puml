@@ -292,7 +292,15 @@ mig --> UC61
 mig --> UC62
 mig --> UC63
 user --> UC64
+admin --> UC66
+ppap --> UC67
+ppap --> UC68
+ppap --> UC69
 UC61 --> excel
+UC66 --> excel
+UC67 --> excel
+UC68 --> excel
+UC69 --> excel
 @enduml
 
 @startuml U3-G-integrasi

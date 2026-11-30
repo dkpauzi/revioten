@@ -19,21 +19,10 @@ import (
 	"github.com/dkpauzi/revioten/internal/customer"
 	"github.com/dkpauzi/revioten/internal/db/dbtest"
 	"github.com/dkpauzi/revioten/internal/document"
-	"github.com/dkpauzi/revioten/internal/health"
-	"github.com/dkpauzi/revioten/internal/inbox"
-	"github.com/dkpauzi/revioten/internal/integration"
-	"github.com/dkpauzi/revioten/internal/masterimport"
-	"github.com/dkpauzi/revioten/internal/metrics"
 	"github.com/dkpauzi/revioten/internal/notify"
 	"github.com/dkpauzi/revioten/internal/numbering"
-	"github.com/dkpauzi/revioten/internal/printout"
 	"github.com/dkpauzi/revioten/internal/process"
 	"github.com/dkpauzi/revioten/internal/product"
-	"github.com/dkpauzi/revioten/internal/review"
-	"github.com/dkpauzi/revioten/internal/settings"
-	"github.com/dkpauzi/revioten/internal/signature"
-	"github.com/dkpauzi/revioten/internal/storage"
-	"github.com/dkpauzi/revioten/internal/submission"
 	"github.com/dkpauzi/revioten/internal/template"
 )
 
@@ -67,36 +56,15 @@ type operationCase struct {
 func TestPermissionsPerOperation(t *testing.T) {
 	pool := dbtest.NewPool(t)
 	ctx := t.Context()
-	checker := access.NewChecker(pool)
-	attachmentStore, err := storage.New(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	authSvc := auth.NewService(pool, checker)
-	customers := customer.NewService(pool, checker)
-	products := product.NewService(pool, checker)
-	processes := process.NewService(pool, checker)
-	numbers := numbering.NewService(pool, checker)
-	changes := change.NewService(pool, checker)
-	approvals := approval.NewService(pool, checker)
-	handler := NewHandler(fstest.MapFS{}, Deps{
-		DB: pool, Customers: customers, Auth: authSvc, Access: checker,
-		Audit: audit.NewService(pool, checker), Products: products, Processes: processes,
-		Numbering: numbers, Changes: changes, Approval: approvals, Settings: settings.NewService(pool, checker),
-		Templates: template.NewService(pool, checker), ProcessTemplates: template.NewProcessService(pool, checker),
-		Documents: document.NewService(pool, checker), RefDocs: template.NewRefDocService(pool, checker),
-		ChangeRequests: change.NewRequestService(pool, checker).WithStorage(attachmentStore),
-		Printing:       printout.NewService(pool, checker, document.NewService(pool, checker), attachmentStore, "missing-browser"),
-		Migration:      document.NewService(pool, checker), Metrics: metrics.NewService(pool, checker), Roles: authSvc,
-		ServiceAccounts: integration.NewService(pool, checker, nil, nil),
-		Notifications:   notify.NewService(pool, checker, nil, notify.Config{}, nil),
-		Reviews:         review.NewService(pool, checker),
-		Inbox:           inbox.NewService(pool, checker),
-		Signatures:      signature.NewService(pool, checker, authSvc),
-		Health:          health.NewService(pool, checker, ""),
-		Submissions:     submission.NewService(pool, checker, attachmentStore, "missing-browser"),
-		MasterImport:    masterimport.NewService(checker, customers, products),
-	})
+	deps, checker := realDeps(t, pool)
+	authSvc := deps.Auth.(*auth.Service)
+	customers := deps.Customers.(*customer.Service)
+	products := deps.Products.(*product.Service)
+	processes := deps.Processes.(*process.Service)
+	numbers := deps.Numbering.(*numbering.Service)
+	changes := deps.Changes.(*change.Service)
+	approvals := deps.Approval.(*approval.Service)
+	handler := NewHandler(fstest.MapFS{}, deps)
 
 	// Admin pertama, satu akun kerja tanpa peran (hanya hak dasar Viewer), dan
 	// satu akun kerja PPAP Engineer Supervisor, yang juga mengurus master data

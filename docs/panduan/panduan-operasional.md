@@ -79,6 +79,7 @@ Perintah backup sekarang memakai database pengembangan (`compose.yaml`). Backup 
 | Bulanan | Pemulihan masih bisa | Bagian 5, di komputer yang sama cukup |
 | Setiap ganti orang | Peran dan pemegang jabatan | Admin → Accounts, Admin → Roles, Master data → Positions |
 | Sesudah migrasi selesai | Mode migrasi mati | Admin → Settings |
+| Sesudah kode diperbarui | Performa: tanpa N+1, baca di bawah 500 ms, tulis di bawah 2 detik (batas usulan, E-148) | `go test -count=1 ./internal/server/ -run TestPerformance -v` (Docker menyala). Tabel hasilnya tampil di akhir |
 
 ## 7. Bila ada masalah
 
@@ -90,3 +91,4 @@ Perintah backup sekarang memakai database pengembangan (`compose.yaml`). Backup 
 | Dokumen "tidak ada" padahal ada | Akun tidak punya hak untuk customer itu (row-level security) | Periksa peran dan jabatan orangnya |
 | Unggahan selalu ditolak | Pemindai antivirus mati | Nyalakan lagi, atau kosongkan `CLAMAV_ADDR` dengan sadar |
 | PDF gagal dibuat | Chrome atau Edge tidak ditemukan | Isi `PDF_BROWSER`, atau cetak Excel |
+| Halaman terasa lambat | Data jauh lebih besar dari data uji, atau ada query per baris (N+1) | Jalankan uji performa (bagian 6), lalu `REVIOTEN_TRACE_SQL=1` untuk melihat query-nya (`docs/panduan/membangun-manual.md` bagian 8.11) |

@@ -127,6 +127,20 @@ VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE docu
 RETURNING id, position;
 
 
+-- name: AddDocumentRows :many
+-- AddDocumentRows menambah banyak baris sekaligus di akhir dokumen dalam satu
+-- query (tempel dari Excel, import; D-228, E-148). rows adalah array JSON,
+-- satu objek per baris: process_id, operation_number, content (objek), dan
+-- section_id. Teks kosong berarti NULL. Urutannya mengikuti urutan array.
+INSERT INTO document_rows (document_id, position, process_id, operation_number, content, operation_manual, section_id)
+SELECT @document_id::uuid, last.position + r.ord, NULLIF(r.item->>'process_id', '')::uuid,
+       NULLIF(r.item->>'operation_number', ''), r.item->'content',
+       NULLIF(r.item->>'operation_number', '') IS NOT NULL, NULLIF(r.item->>'section_id', '')::uuid
+FROM (SELECT coalesce(max(position), 0) AS position FROM document_rows WHERE document_id = @document_id::uuid) AS last,
+     jsonb_array_elements(@rows::jsonb) WITH ORDINALITY AS r(item, ord)
+RETURNING id, position;
+
+
 -- name: UpdateDocumentRow :execrows
 -- UpdateDocumentRow hanya berhasil bila versi baris masih sama dengan yang
 -- dibaca penyusun (M4.3); versinya lalu naik satu.

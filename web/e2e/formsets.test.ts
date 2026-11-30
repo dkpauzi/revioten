@@ -57,11 +57,16 @@ test('PPAP Engineer menyusun, penyetuju form menerbitkan, lalu form set dipilih 
 	await expect(oldSet.getByRole('button', { name: en.versionPublish.replace('{version}', '1') })).toHaveCount(0);
 	await expect(oldSet.getByRole('button', { name: en.formSetSaveSheets })).toBeVisible();
 
-	// D-218: set AIAG-VDA tersembunyi, jadi tidak bisa dipilih customer. Set
-	// bawaan tidak punya tombol sembunyikan.
+	// D-228: set AIAG-VDA tampil sejak awal (dulu tersembunyi, D-218). Set
+	// bawaan tidak punya tombol sembunyikan. Set tersembunyi tidak bisa dipilih
+	// customer, jadi set AIAG-VDA disembunyikan lalu ditampilkan lagi.
 	const customerChoice = page.getByLabel(en.formSetCustomerChoose.replace('{code}', 'FS'));
-	await expect(customerChoice.locator('option', { hasText: 'AIAG-VDA set' })).toHaveCount(0);
+	await expect(customerChoice.locator('option', { hasText: 'AIAG-VDA set' })).toHaveCount(1);
 	await expect(oldSet.getByRole('button', { name: en.formSetHideFor.replace('{name}', 'AIAG 4th set') })).toHaveCount(0);
+	const vdaSection = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG-VDA set/ }) });
+	await vdaSection.getByRole('button', { name: en.formSetHideFor.replace('{name}', 'AIAG-VDA set') }).click();
+	await expect(page.getByRole('status')).toHaveText(en.formSetHidden.replace('{name}', 'AIAG-VDA set'));
+	await expect(customerChoice.locator('option', { hasText: 'AIAG-VDA set' })).toHaveCount(0);
 	await page.getByRole('checkbox', { name: en.showHidden }).check();
 	const hiddenSet = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG-VDA set/ }) });
 	await expect(hiddenSet.getByRole('heading')).toContainText(en.hiddenMark);

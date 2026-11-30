@@ -112,6 +112,50 @@ func (q *Queries) AddDocumentRow(ctx context.Context, arg AddDocumentRowParams) 
 	return i, err
 }
 
+const addDocumentRows = `-- name: AddDocumentRows :many
+INSERT INTO document_rows (document_id, position, process_id, operation_number, content, operation_manual, section_id)
+SELECT $1::uuid, last.position + r.ord, NULLIF(r.item->>'process_id', '')::uuid,
+       NULLIF(r.item->>'operation_number', ''), r.item->'content',
+       NULLIF(r.item->>'operation_number', '') IS NOT NULL, NULLIF(r.item->>'section_id', '')::uuid
+FROM (SELECT coalesce(max(position), 0) AS position FROM document_rows WHERE document_id = $1::uuid) AS last,
+     jsonb_array_elements($2::jsonb) WITH ORDINALITY AS r(item, ord)
+RETURNING id, position
+`
+
+type AddDocumentRowsParams struct {
+	DocumentID string
+	Rows       []byte
+}
+
+type AddDocumentRowsRow struct {
+	ID       string
+	Position int32
+}
+
+// AddDocumentRows menambah banyak baris sekaligus di akhir dokumen dalam satu
+// query (tempel dari Excel, import; D-228, E-148). rows adalah array JSON,
+// satu objek per baris: process_id, operation_number, content (objek), dan
+// section_id. Teks kosong berarti NULL. Urutannya mengikuti urutan array.
+func (q *Queries) AddDocumentRows(ctx context.Context, arg AddDocumentRowsParams) ([]AddDocumentRowsRow, error) {
+	rows, err := q.db.Query(ctx, addDocumentRows, arg.DocumentID, arg.Rows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []AddDocumentRowsRow{}
+	for rows.Next() {
+		var i AddDocumentRowsRow
+		if err := rows.Scan(&i.ID, &i.Position); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const addDocumentSection = `-- name: AddDocumentSection :one
 INSERT INTO document_sections (document_id, section_key, position, name)
 VALUES ($1, $2, (SELECT coalesce(max(position), 0) + 1 FROM document_sections WHERE document_id = $1), $3)

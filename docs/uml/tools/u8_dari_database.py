@@ -50,8 +50,9 @@ GROUPS = [
         "changes", "change_documents", "change_attachments", "change_impacts", "document_revisions",
         "yokotens", "yokoten_targets", "yokoten_target_documents",
         "signature_requests", "signature_slots", "signatures", "document_submissions"]),
-    ("U8-I-cetak-dan-migrasi", "Cetak, layout, dan migrasi dokumen lama", [
-        "print_layouts", "customer_print_layouts", "print_logs", "document_baselines", "document_history_entries"]),
+    ("U8-I-cetak-dan-migrasi", "Cetak, layout, logo perusahaan, dan migrasi dokumen lama", [
+        "print_layouts", "customer_print_layouts", "print_logs", "document_baselines", "document_history_entries",
+        "company_logos", "logo_changes"]),
     ("U8-J-integrasi-dan-notifikasi", "API integrasi, email notifikasi, dan dasbor admin", [
         "service_accounts", "service_account_customers", "service_tokens", "integration_requests",
         "change_proposals", "export_jobs", "notification_events", "notification_outbox",

@@ -51,18 +51,18 @@ Semua akun kerja otomatis memegang hak peran Viewer (L-1 sampai L-3 dan G-1). Ak
 | **E-3** | Ajukan perubahan dan isi daftar periksa dampak | UC-40, UC-42 | ✓ | ✓ | ✓ (PG) | — | — | — |
 | **E-4** | Kerjakan draft revisi, yokoten, dan perubahan surut SQAM | UC-43 sampai UC-46 | ✓ | ✓ | ✓ (PG) | — | — | — |
 | **E-5** | Cetak untuk tanda tangan, catat dokumen dikembalikan, kirim ke tanda tangan digital (fase 3) | UC-50, UC-51 | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **E-6** | Kelola master proses dan process template | UC-04, UC-21 sampai UC-23, UC-25 | ✓ | ✓ | — | — | — | — |
+| **E-6** | Kelola master proses dan process template | UC-04, UC-21 sampai UC-23, UC-25, UC-68, UC-69 | ✓ | ✓ | — | — | — | — |
 | **E-7** | Catat rilis | UC-52 | ✓ | ✓ | — | — | — | — |
 | **E-8** | Ubah status nomor dan impor nomor lama | UC-13, UC-14 | ✓ | ✓ | — | — | — | — |
 | **E-9** | Cetak salinan terkendali | UC-53, UC-55 | ✓ | ✓ | — | — | — | — |
 | **E-10** | Migrasikan dokumen lama | UC-60 sampai UC-63 | ✓ | ✓ | — | — | — | — |
-| **E-11** | Kelola master data (customer, Project Group, model, jenis dokumen dan perubahan, jabatan dan pemegangnya, rute approval), format template, form set, layout cetak, dan pengaturan dokumen (D-209, menggantikan A-2) | UC-03, UC-05, UC-06, UC-09, UC-20, UC-24 | ✓ | ✓ | — | — | — | — |
+| **E-11** | Kelola master data (customer, Project Group, model, jenis dokumen dan perubahan, jabatan dan pemegangnya, rute approval), format template, form set, layout cetak, dan pengaturan dokumen (D-209, menggantikan A-2) | UC-03, UC-05, UC-06, UC-09, UC-20, UC-24, UC-67 | ✓ | ✓ | — | — | — | — |
 | **V-1** | Verifikasi permintaan perubahan | UC-41 | — | ✓ | ✓ (PG) | — | — | — |
 | **V-2** | Beri tanda dicek di perbandingan PFMEA dan CP | UC-36 | ✓ | ✓ | — | — | — | — |
 | **V-3** | Setujui (terbitkan) form set dan versi format bermetode AP | Form set (D-139) | — | ✓ | — | — | — | — |
 | **S-1** | Tanda tangan digital pada slot rute approval (D-198, dipakai fase 3) | — | ✓ | ✓ | ✓ (PG) | ✓ | — | — |
 | **G-1** | Beri catatan di tampilan genba (D-137, dipakai saat tampilan genba dibangun) | — | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| **A-1** | Kelola pengguna, peran dan isinya, service account, dan alamat email orang lain | UC-02, UC-70, UC-80 | — | — | — | — | — | ✓ |
+| **A-1** | Kelola pengguna, peran dan isinya, service account, dan alamat email orang lain | UC-02, UC-70, UC-80, UC-66 | — | — | — | — | — | ✓ |
 | **A-2** | Kelola master data, jenis dokumen dan perubahan, rute approval, dokumen terkait, dan format template | UC-03, UC-05, UC-06, UC-09, UC-20, UC-24 | — | — | — | — | — | ✓ |
 | **A-3** | Kelola pengaturan sistem: pengaman (mode migrasi, aturan penyetujuan form), email notifikasi, dan kesehatan web | UC-07, UC-71 | — | — | — | — | — | ✓ |
 | **A-4** | Lihat audit log | UC-08 | — | — | — | — | — | ✓ |

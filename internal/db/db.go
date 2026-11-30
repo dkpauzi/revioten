@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -15,6 +16,13 @@ import (
 //
 // Contoh databaseURL: postgres://user:password@127.0.0.1:5432/revioten?sslmode=disable
 func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
+	return ConnectWithTracer(ctx, databaseURL, nil)
+}
+
+// ConnectWithTracer seperti Connect, tetapi memasang tracer pgx di setiap
+// koneksi. Dipakai test performa untuk menghitung query per request (cek
+// N+1, D-228). tracer nil berarti tanpa tracer.
+func ConnectWithTracer(ctx context.Context, databaseURL string, tracer pgx.QueryTracer) (*pgxpool.Pool, error) {
 	config, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {
 		// E-18 (diputuskan): rahasia tidak boleh muncul di log atau pesan error.
@@ -25,6 +33,9 @@ func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 
 	// Subjek row-level security ditulis ke koneksi setiap kali dipinjam (M8.1, subject.go).
 	config.PrepareConn = prepareConn
+	if tracer != nil {
+		config.ConnConfig.Tracer = tracer
+	}
 
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {

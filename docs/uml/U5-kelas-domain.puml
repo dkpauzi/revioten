@@ -5,6 +5,7 @@
 ' Diagram konseptual: entitas, atribut penting, dan hubungannya, tanpa tipe database (R-UML-02).
 ' Menurut D-80, UML diperbarui mengikuti kode: draft ini memuat entitas yang sudah dibangun sampai
 ' Tahap 9. Portal customer (Tahap 10) tidak digambar, karena ditunda ke masa depan (D-192).
+' Draft 0.26 (30 November 2026, brief v1.57): catatan langkah PFD dan lompatan di snapshot revisi (D-212, D-227).
 ' Tabel fisiknya ada di U8-erd.puml.
 '
 ' Render dari folder docs/uml (sintaks dicek dengan PlantUML 1.2022.12 pada 3 November 2026, lihat README):
@@ -912,7 +913,11 @@ note right of Revision
   SHA-256 dijaga trigger database (R-REV-02). Rilis
   biasa butuh scan bertanda tangan (D-173); baseline
   migrasi tidak (D-186). Paling banyak satu draft
-  terbuka per dokumen.
+  terbuka per dokumen. Snapshot CP juga membekukan
+  langkah PFD set-nya (D-212): nomor langkah, proses,
+  simbol, NG Disposition, dan lompatan (Jump to,
+  Jump label, D-227), jadi cetakan revisi terbit
+  tidak berubah saat PFD diubah.
 end note
 
 @enduml

@@ -1,4 +1,4 @@
-' U8 · ERD fisik (draft 0.16, 2026-11-21), dibangkitkan dari skema database sampai migrasi 00052
+' U8 · ERD fisik (draft 0.16, 2026-11-30), dibangkitkan dari skema database sampai migrasi 00060
 ' oleh docs/uml/tools/u8_dari_database.py. Jangan diedit tangan: ubah migrasinya, lalu jalankan skrip itu lagi.
 ' Menggambarkan tabel PostgreSQL 18 yang sudah dibangun (R-UML-03: diagram fisik mengikuti kode).
 ' Tim IT boleh memakai stack lain (R-UML-02); aturan yang wajib dipertahankan ada di brief dan U5.
@@ -156,6 +156,7 @@ entity "accounts" as accounts {
   disabled_at : timestamptz
   external_id : text <<UK>>
   * created_at : timestamptz
+  temporary_password_expires_at : timestamptz
 }
 
 entity "sessions" as sessions {
@@ -226,6 +227,11 @@ entity "system_settings" as system_settings {
   * review_period_months : smallint
   * review_warning_days : smallint
   * submission_form_number : text
+  * company_name : text
+  company_logo : bytea
+  company_logo_sha256 : text
+  company_logo_updated_at : timestamptz
+  company_logo_updated_by_person_id : uuid <<FK>>
 }
 
 accounts ||--o{ account_roles
@@ -236,6 +242,7 @@ people ||--o{ audit_log
 permissions ||--o{ role_permissions
 roles ||--o{ role_permissions
 accounts ||--o{ sessions
+people ||--o{ system_settings
 
 @enduml
 
@@ -443,6 +450,7 @@ entity "format_templates" as format_templates {
   methodology : text
   customer_id : uuid <<FK>>
   * created_at : timestamptz
+  * hidden : boolean
 }
 
 entity "format_template_versions" as format_template_versions {
@@ -510,6 +518,7 @@ entity "form_sets" as form_sets {
   * name : text
   * is_default : boolean
   * created_at : timestamptz
+  * hidden : boolean
 }
 
 entity "form_set_versions" as form_set_versions {
@@ -882,6 +891,7 @@ entity "changes" as changes {
   effective_date : date
   source_change_id : uuid <<FK>>
   requested_by_service_account_id : uuid <<FK>>
+  logo_change_id : uuid <<FK>>
 }
 
 entity "change_documents" as change_documents {
@@ -1057,6 +1067,7 @@ entity "change_types" as change_types #EEEEEE
 entity "customers" as customers #EEEEEE
 entity "documents" as documents #EEEEEE
 entity "four_m_categories" as four_m_categories #EEEEEE
+entity "logo_changes" as logo_changes #EEEEEE
 entity "models" as models #EEEEEE
 entity "people" as people #EEEEEE
 entity "process_template_versions" as process_template_versions #EEEEEE
@@ -1077,6 +1088,7 @@ change_sources ||--o{ changes
 change_types ||--o{ changes
 customers ||--o{ changes
 four_m_categories ||--o{ changes
+logo_changes ||--o{ changes
 people ||--o{ changes
 process_template_versions ||--o{ changes
 service_accounts ||--o{ changes
@@ -1122,7 +1134,7 @@ skinparam ArrowColor #444444
 skinparam ClassBorderColor #1F4E79
 skinparam ClassBackgroundColor #FFFFFF
 
-title U8-I · Cetak, layout, dan migrasi dokumen lama
+title U8-I · Cetak, layout, logo perusahaan, dan migrasi dokumen lama
 
 entity "print_layouts" as print_layouts {
   * id : uuid <<PK>>
@@ -1184,6 +1196,23 @@ entity "document_history_entries" as document_history_entries {
   * created_at : timestamptz
 }
 
+entity "company_logos" as company_logos {
+  * sha256 : text <<PK>>
+  --
+  * png : bytea
+  * created_at : timestamptz
+  created_by_person_id : uuid <<FK>>
+}
+
+entity "logo_changes" as logo_changes {
+  * id : uuid <<PK>>
+  --
+  logo_sha256 : text <<FK>>
+  * revise : boolean
+  * created_at : timestamptz
+  created_by_person_id : uuid <<FK>>
+}
+
 entity "accounts" as accounts #EEEEEE
 entity "customers" as customers #EEEEEE
 entity "document_revisions" as document_revisions #EEEEEE
@@ -1191,6 +1220,7 @@ entity "document_types" as document_types #EEEEEE
 entity "documents" as documents #EEEEEE
 entity "people" as people #EEEEEE
 
+people ||--o{ company_logos
 customers ||--o{ customer_print_layouts
 document_types ||--o{ customer_print_layouts
 print_layouts ||--o{ customer_print_layouts
@@ -1198,6 +1228,8 @@ documents ||--o{ document_baselines
 people ||--o{ document_baselines
 document_baselines ||--o{ document_history_entries
 people ||--o{ document_history_entries
+company_logos ||--o{ logo_changes
+people ||--o{ logo_changes
 document_types ||--o{ print_layouts
 people ||--o{ print_layouts
 accounts ||--o{ print_logs

@@ -508,24 +508,38 @@ func (s *Service) AddRows(ctx context.Context, actor access.Actor, id string, ro
 		if len(d.Rows)+len(rows) > maxRows {
 			return "", nil, problems(invalid("rows", problem.NotAllowed, "A document has at most 1000 rows."))
 		}
-		var first, last int32
+		// Semua baris diperiksa dulu, lalu masuk lewat satu query (D-228,
+		// E-148). Proses yang sama hanya diperiksa sekali.
+		type newRow struct {
+			ProcessID       string          `json:"process_id"`
+			OperationNumber string          `json:"operation_number"`
+			Content         json.RawMessage `json:"content"`
+			SectionID       string          `json:"section_id"`
+		}
+		known := map[string]bool{}
+		batch := make([]newRow, 0, len(rows))
 		for i, in := range rows {
 			section, p := rowSection(d, in.SectionID)
 			if err := problems(p); err != nil {
 				return "", nil, atRow(i, err)
 			}
-			operation, content, err := checkRow(ctx, q, format, in.ProcessID, in.OperationNumber, in.Content)
+			operation, content, err := checkRowKnown(ctx, q, known, format, in.ProcessID, in.OperationNumber, in.Content)
 			if err != nil {
 				return "", nil, atRow(i, err)
 			}
-			row, err := q.AddDocumentRow(ctx, db.AddDocumentRowParams{DocumentID: d.ID, ProcessID: optional(in.ProcessID), OperationNumber: optional(operation), Content: content, SectionID: section})
-			if err != nil {
-				return "", nil, err
-			}
-			if i == 0 {
-				first = row.Position
-			}
-			last = row.Position
+			batch = append(batch, newRow{ProcessID: in.ProcessID, OperationNumber: operation, Content: content, SectionID: deref(section)})
+		}
+		data, err := json.Marshal(batch)
+		if err != nil {
+			return "", nil, err
+		}
+		added, err := q.AddDocumentRows(ctx, db.AddDocumentRowsParams{DocumentID: d.ID, Rows: data})
+		if err != nil {
+			return "", nil, err
+		}
+		first, last := added[0].Position, added[0].Position
+		for _, r := range added {
+			first, last = min(first, r.Position), max(last, r.Position)
 		}
 		return audit.ActionDocumentRowsPasted, map[string]string{
 			"count": strconv.Itoa(len(rows)), "from_position": strconv.Itoa(int(first)), "to_position": strconv.Itoa(int(last)),
@@ -653,10 +667,25 @@ func (s *Service) edit(ctx context.Context, actor access.Actor, id string,
 // checkRow memeriksa proses, nomor operasi, dan isi satu baris, lalu
 // mengembalikan isi dalam bentuk JSON.
 func checkRow(ctx context.Context, q *db.Queries, format template.FormatVersion, processID, operation string, content map[string]any) (string, []byte, error) {
+	return checkRowKnown(ctx, q, nil, format, processID, operation, content)
+}
+
+// checkRowKnown seperti checkRow, tetapi mengingat hasil pemeriksaan proses
+// di known, supaya banyak baris dengan proses yang sama hanya butuh satu query
+// per proses (D-228, E-148). known nil berarti tanpa ingatan.
+func checkRowKnown(ctx context.Context, q *db.Queries, known map[string]bool, format template.FormatVersion, processID, operation string, content map[string]any) (string, []byte, error) {
 	var list []*problem.Problem
 	if processID != "" {
-		exists, err := q.ProcessExists(ctx, processID)
-		if !db.IsUUID(processID) || err != nil || !exists {
+		exists, seen := known[processID]
+		if !seen {
+			var err error
+			exists, err = q.ProcessExists(ctx, processID)
+			exists = db.IsUUID(processID) && err == nil && exists
+			if known != nil {
+				known[processID] = exists
+			}
+		}
+		if !exists {
 			list = append(list, invalid("process_id", problem.InvalidFormat, "Choose an existing process."))
 		}
 	}

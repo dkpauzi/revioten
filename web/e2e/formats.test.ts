@@ -127,11 +127,10 @@ test('form PFMEA v2 dan Control Plan v2 tersedia sejak awal', async ({ page }) =
 		await choose.selectOption(value ?? '');
 	};
 
-	// D-218: kedua form ini tersembunyi; ditampilkan lewat Show hidden.
-	await expect(choose.locator('option', { hasText: 'PFMEA v2' })).toHaveCount(0);
-	await page.getByRole('checkbox', { name: en.showHidden }).check();
+	// D-228: kedua form ini tampil lagi sejak awal (dulu tersembunyi, D-218),
+	// dan masih bisa disembunyikan.
 	await pick('PFMEA v2');
-	await expect(page.getByRole('button', { name: en.formatShow })).toBeVisible();
+	await expect(page.getByRole('button', { name: en.formatHide })).toBeVisible();
 	// Kolom dengan judul grupnya, dan dua kolom AP yang dihitung.
 	const failureMode = page.getByRole('row', { name: /^10 2\. Failure Mode \(FM\) FAILURE ANALYSIS \(STEP 4\) / });
 	await expect(failureMode).toContainText(en.formatKindText);
