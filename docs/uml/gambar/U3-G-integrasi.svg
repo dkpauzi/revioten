@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1002" height="885" viewBox="0 0 1002 885">
+<title>U3-G · API integrasi untuk aplikasi lain (Tahap 9) dan web ECR (D-193)</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U3-G · API integrasi untuk aplikasi lain (Tahap 9) dan web ECR (D-193)</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Diagram use case (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · Aktor di kiri adalah aktor utama; aktor di kanan adalah aktor pendukung.</text>
+<rect x="241" y="98" width="602.1" height="608.3" rx="2" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.6"/>
+<text x="255" y="120" font-size="13.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">Sistem PFD, PFMEA, dan CP</text>
+<line x1="117.5" y1="181.2" x2="267" y2="181.9" stroke="#444444" stroke-width="1.2"/>
+<line x1="158.3" y1="340.2" x2="273.5" y2="286.1" stroke="#444444" stroke-width="1.2"/>
+<line x1="177" y1="366.5" x2="267" y2="366.5" stroke="#444444" stroke-width="1.2"/>
+<line x1="158.3" y1="392.8" x2="273.5" y2="446.9" stroke="#444444" stroke-width="1.2"/>
+<line x1="157.5" y1="550.9" x2="267" y2="550.9" stroke="#444444" stroke-width="1.2"/>
+<line x1="925.1" y1="502.4" x2="492.2" y2="461.6" stroke="#444444" stroke-width="1.2"/>
+<line x1="925.1" y1="505.3" x2="492.2" y2="547.8" stroke="#444444" stroke-width="1.2"/>
+<line x1="379.8" y1="515.8" x2="379.8" y2="493.8" stroke="#444444" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M384.8,503.8 L379.8,493.8 L374.8,503.8" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="555" y1="182.1" x2="492.6" y2="182.1" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="591.6" y1="370.2" x2="447.2" y2="430.6" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="600.4" y1="632.8" x2="452.3" y2="577.8" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<ellipse cx="379.8" cy="182.1" rx="112.8" ry="35.1" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="379.8" y="169.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-80</text>
+<text x="379.8" y="185.2" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Kelola service account</text>
+<text x="379.8" y="201.7" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">dan token</text>
+<ellipse cx="379.8" cy="274.3" rx="112.8" ry="35.1" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="379.8" y="269.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-81</text>
+<text x="379.8" y="285.7" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Baca data rilis lewat API</text>
+<ellipse cx="379.8" cy="366.5" rx="112.8" ry="35.1" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="379.8" y="361.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-83</text>
+<text x="379.8" y="377.9" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Ekspor data secara asinkron</text>
+<ellipse cx="379.8" cy="458.7" rx="112.8" ry="35.1" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="379.8" y="445.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-82</text>
+<text x="379.8" y="461.8" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Kirim usulan perubahan</text>
+<text x="379.8" y="478.3" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">lewat API</text>
+<ellipse cx="379.8" cy="550.9" rx="112.8" ry="35.1" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="379.8" y="537.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-87</text>
+<text x="379.8" y="554" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Kirim permintaan ECR</text>
+<text x="379.8" y="570.5" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">untuk satu set dokumen</text>
+<circle cx="102.5" cy="165.1" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="102.5" y1="172.6" x2="102.5" y2="190.1" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="89.5" y1="179.1" x2="115.5" y2="179.1" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="102.5" y1="190.1" x2="92.5" y2="205.1" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="102.5" y1="190.1" x2="112.5" y2="205.1" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="79.4" y="209.1" width="46.2" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="102.5" y="221.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Admin</text>
+<rect x="28" y="340.2" width="149" height="52.5" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="102.5" y="361.4" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="102.5" y="377.2" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Aplikasi internal lain</text>
+<rect x="47.5" y="524.6" width="110" height="52.5" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="102.5" y="545.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="102.5" y="561.6" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Web ECR</text>
+<circle cx="940.1" cy="487.8" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="940.1" y1="495.3" x2="940.1" y2="512.8" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="927.1" y1="501.8" x2="953.1" y2="501.8" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="940.1" y1="512.8" x2="930.1" y2="527.8" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="940.1" y1="512.8" x2="950.1" y2="527.8" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="904.1" y="531.8" width="72.1" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="940.1" y="543.8" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Verifikator</text>
+<path d="M555.0,153.3 H790.7 L800.7,163.3 V210.8 H555.0 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M790.7,153.3 V163.3 H800.7" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="566" y="170.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Scope, customer yang diizinkan, jaringan,</text>
+<text x="566" y="185.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dan masa berlaku; token tampil sekali</text>
+<text x="566" y="199.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(R-API-04).</text>
+<path d="M538.6,298.2 H807.1 L817.1,308.2 V370.2 H538.6 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M807.1,298.2 V308.2 H817.1" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="549.6" y="315.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Menjadi permintaan perubahan yang menunggu</text>
+<text x="549.6" y="330.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">verifikasi manusia. Tidak ada verifikasi,</text>
+<text x="549.6" y="344.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">approval, atau rilis lewat API ini (R-API-07).</text>
+<text x="549.6" y="359.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Alurnya: U7-5.</text>
+<path d="M549.4,632.8 H796.3 L806.3,642.8 V690.3 H549.4 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M796.3,632.8 V642.8 H806.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="560.4" y="650.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Web ECR adalah aplikasi internal lain</text>
+<text x="560.4" y="664.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(generalisasi di U3-0), jadi juga boleh</text>
+<text x="560.4" y="679.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">memakai UC-81 bila scope tokennya cukup.</text>
+<rect x="385.8" y="495.8" width="60.1" height="17" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="389.8" y="508.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">«include»</text>
+<rect x="28" y="728.3" width="944.5" height="120" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="746.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<ellipse cx="58" cy="766.3" rx="17" ry="9" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.3"/>
+<text x="86" y="770.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">MVP</text>
+<ellipse cx="153.3" cy="766.3" rx="17" ry="9" fill="#FFF6BF" stroke="#B08900" stroke-width="1.3"/>
+<text x="181.3" y="770.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«usulan»: dari aturan yang masih [PROPOSED]</text>
+<ellipse cx="473" cy="766.3" rx="17" ry="9" fill="#E8F4E8" stroke="#3C763D" stroke-width="1.3"/>
+<text x="501" y="770.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«opsional»: milestone opsional</text>
+<ellipse cx="707.8" cy="766.3" rx="17" ry="9" fill="#F2E6F7" stroke="#6F42C1" stroke-width="1.3"/>
+<text x="735.8" y="770.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«saklar»: dibangun, saat ini dimatikan</text>
+<ellipse cx="58" cy="796.3" rx="17" ry="9" fill="#EEEEEE" stroke="#8C8C8C" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="86" y="800.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«masa depan»: ditunda (R-UML-06)</text>
+<line x1="303.5" y1="796.3" x2="339.5" y2="796.3" stroke="#444444" stroke-width="1.2"/>
+<text x="349.5" y="800.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">asosiasi aktor dengan use case</text>
+<line x1="541.5" y1="796.3" x2="577.5" y2="796.3" stroke="#444444" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M567.5,801.3 L577.5,796.3 L567.5,791.3" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="587.5" y="800.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«include» / «extend»</text>
+<rect x="730" y="788.3" width="24" height="16" rx="0" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1"/>
+<text x="770" y="800.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">catatan</text>
+<text x="40" y="830.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#9A3412" text-anchor="start">(belum dibangun)</text>
+<text x="144.6" y="830.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">status pembangunan 30 November 2026</text>
+<text x="28" y="870.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber: docs/uml/U3-daftar-use-case.md dan U3-peta-pengguna.md · digambar oleh docs/uml/tools/gambar_u3.py, tanpa PlantUML</text>
+</svg>

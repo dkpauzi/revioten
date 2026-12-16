@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1095" height="1760" viewBox="0 0 1095 1760">
+<title>U3-B · Penomoran dan template</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U3-B · Penomoran dan template</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Diagram use case (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · Aktor di kiri adalah aktor utama; aktor di kanan adalah aktor pendukung.</text>
+<rect x="205.4" y="98" width="704.3" height="1484" rx="2" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.6"/>
+<text x="219.4" y="120" font-size="13.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">Sistem PFD, PFMEA, dan CP</text>
+<line x1="99.7" y1="305.9" x2="246.6" y2="216.1" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="315.1" x2="231.4" y2="315.8" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="324.3" x2="246.9" y2="415.7" stroke="#444444" stroke-width="1.2"/>
+<line x1="1005.2" y1="435" x2="575" y2="435.9" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="555.1" x2="231.4" y2="555.8" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="730.5" x2="237.4" y2="688.8" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="739.7" x2="237.7" y2="782.9" stroke="#444444" stroke-width="1.2"/>
+<line x1="1005.2" y1="795" x2="575" y2="795.9" stroke="#444444" stroke-width="1.2"/>
+<line x1="139.7" y1="916" x2="231.4" y2="916" stroke="#444444" stroke-width="1.2"/>
+<line x1="1005.2" y1="932.5" x2="574.9" y2="917.7" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="1256.6" x2="258.1" y2="1062.2" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="1265.9" x2="246.6" y2="1176.1" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="1275.1" x2="231.4" y2="1275.8" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="1284.3" x2="246.9" y2="1375.7" stroke="#444444" stroke-width="1.2"/>
+<line x1="99.7" y1="1293.6" x2="258.3" y2="1489.7" stroke="#444444" stroke-width="1.2"/>
+<line x1="621" y1="229.7" x2="554.2" y2="219.4" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="624.8" y1="1237.9" x2="550.4" y2="1250.7" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="629.7" y1="1434.9" x2="550.4" y2="1421.3" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<ellipse cx="403.2" cy="196" rx="171.8" ry="49" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="403.2" y="191.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-10</text>
+<text x="403.2" y="207.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Daftarkan nomor dokumen</text>
+<ellipse cx="403.2" cy="316" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="303.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="318.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-11</text>
+<text x="403.2" y="334.3" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Daftarkan nomor sebagai set</text>
+<ellipse cx="403.2" cy="436" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="408.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="423" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-25</text>
+<text x="403.2" y="439.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Usulkan poin ke</text>
+<text x="403.2" y="455.6" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">cakupan lebih luas</text>
+<text x="403.2" y="470.2" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#9A3412" text-anchor="middle">(belum dibangun)</text>
+<ellipse cx="403.2" cy="556" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="543.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="558.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-12</text>
+<text x="403.2" y="574.3" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Cari dan ekspor register nomor</text>
+<ellipse cx="403.2" cy="676" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="655.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="669.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-13</text>
+<text x="403.2" y="686.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Ubah status nomor</text>
+<text x="403.2" y="702.6" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">(Void, Obsolete)</text>
+<ellipse cx="403.2" cy="796" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="783.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="798.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-14</text>
+<text x="403.2" y="814.3" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Impor nomor lama</text>
+<ellipse cx="403.2" cy="916" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="888.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="903" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-15</text>
+<text x="403.2" y="919.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Ingatkan nomor Reserved</text>
+<text x="403.2" y="935.6" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">yang terlalu lama</text>
+<text x="403.2" y="950.2" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#9A3412" text-anchor="middle">(belum dibangun)</text>
+<ellipse cx="403.2" cy="1036" rx="171.8" ry="49" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="403.2" y="1031.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-20</text>
+<text x="403.2" y="1047.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Kelola format template</text>
+<ellipse cx="403.2" cy="1156" rx="171.8" ry="49" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="403.2" y="1143" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-21</text>
+<text x="403.2" y="1159.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Kelola process template</text>
+<text x="403.2" y="1175.6" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">(umum, customer, group model, model)</text>
+<ellipse cx="403.2" cy="1276" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="1263.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="1278.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-22</text>
+<text x="403.2" y="1294.3" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Terbitkan versi template</text>
+<ellipse cx="403.2" cy="1396" rx="171.8" ry="49" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="403.2" y="1391.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="middle">UC-23</text>
+<text x="403.2" y="1407.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Propagasikan versi template</text>
+<ellipse cx="403.2" cy="1516" rx="171.8" ry="49" fill="#FFF6BF" stroke="#B08900" stroke-width="1.5"/>
+<text x="403.2" y="1488.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="middle">«usulan»</text>
+<text x="403.2" y="1503" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#B08900" text-anchor="middle">UC-24</text>
+<text x="403.2" y="1519.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">Kelola master simbol</text>
+<text x="403.2" y="1535.6" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="middle">karakteristik khusus</text>
+<text x="403.2" y="1550.2" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#9A3412" text-anchor="middle">(belum dibangun)</text>
+<circle cx="84.7" cy="299" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="306.5" x2="84.7" y2="324" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="71.7" y1="313" x2="97.7" y2="313" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="324" x2="74.7" y2="339" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="324" x2="94.7" y2="339" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="50.7" y="343" width="68.1" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="84.7" y="355" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Penyusun</text>
+<circle cx="84.7" cy="539" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="546.5" x2="84.7" y2="564" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="71.7" y1="553" x2="97.7" y2="553" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="564" x2="74.7" y2="579" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="564" x2="94.7" y2="579" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="25" y="583" width="119.4" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="84.7" y="595" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Pengguna internal</text>
+<circle cx="84.7" cy="719" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="726.5" x2="84.7" y2="744" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="71.7" y1="733" x2="97.7" y2="733" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="744" x2="74.7" y2="759" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="744" x2="94.7" y2="759" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="28.4" y="763" width="112.6" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="84.7" y="775" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Dokumen kontrol</text>
+<rect x="29.7" y="889.8" width="110" height="52.5" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="84.7" y="910.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="84.7" y="926.7" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Penjadwal</text>
+<circle cx="84.7" cy="1259" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="1266.5" x2="84.7" y2="1284" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="71.7" y1="1273" x2="97.7" y2="1273" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="1284" x2="74.7" y2="1299" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="84.7" y1="1284" x2="94.7" y2="1299" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="35.3" y="1303" width="98.8" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="84.7" y="1315" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<circle cx="1020.2" cy="419" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="426.5" x2="1020.2" y2="444" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1007.2" y1="433" x2="1033.2" y2="433" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="444" x2="1010.2" y2="459" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="444" x2="1030.2" y2="459" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="970.8" y="463" width="98.8" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="1020.2" y="475" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<circle cx="1020.2" cy="779" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="786.5" x2="1020.2" y2="804" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1007.2" y1="793" x2="1033.2" y2="793" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="804" x2="1010.2" y2="819" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="804" x2="1030.2" y2="819" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="997" y="823" width="46.2" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="1020.2" y="835" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Admin</text>
+<circle cx="1020.2" cy="917" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="924.5" x2="1020.2" y2="942" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1007.2" y1="931" x2="1033.2" y2="931" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="942" x2="1010.2" y2="957" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1020.2" y1="942" x2="1030.2" y2="957" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="986.1" y="961" width="68.1" height="18.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="1020.2" y="973" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Penyusun</text>
+<path d="M621.0,214.0 H873.8 L883.8,224.0 V286.0 H621.0 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M873.8,214.0 V224.0 H883.8" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="632" y="231.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Nomor dialokasikan server dengan baris</text>
+<text x="632" y="246.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">penghitung dalam transaksi; 50 pendaftaran</text>
+<text x="632" y="260.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">paralel, 50 nomor tanpa lubang (R-NUM-03).</text>
+<text x="632" y="275.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Alurnya: U7-1.</text>
+<path d="M624.8,1180.0 H869.9 L879.9,1190.0 V1252.0 H624.8 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M869.9,1180.0 V1190.0 H879.9" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="635.8" y="1197.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Versi terbit tidak bisa diubah, dijaga</text>
+<text x="635.8" y="1212.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">trigger database (M3.4). Form set dan versi</text>
+<text x="635.8" y="1226.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">format bermetode AP diterbitkan PPAP</text>
+<text x="635.8" y="1241.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Engineer Supervisor (V-3, D-139).</text>
+<path d="M629.7,1427.2 H865.0 L875.0,1437.2 V1484.8 H629.7 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M865.0,1427.2 V1437.2 H875.0" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="640.7" y="1444.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Hasilnya perubahan berisi draft revisi,</text>
+<text x="640.7" y="1459.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">bukan edit langsung (R-TPL-06). Alurnya:</text>
+<text x="640.7" y="1473.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">U7-2; dilanjutkan di U3-D.</text>
+<rect x="28" y="1604" width="944.5" height="120" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="1622" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<ellipse cx="58" cy="1642" rx="17" ry="9" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.3"/>
+<text x="86" y="1646" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">MVP</text>
+<ellipse cx="153.3" cy="1642" rx="17" ry="9" fill="#FFF6BF" stroke="#B08900" stroke-width="1.3"/>
+<text x="181.3" y="1646" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«usulan»: dari aturan yang masih [PROPOSED]</text>
+<ellipse cx="473" cy="1642" rx="17" ry="9" fill="#E8F4E8" stroke="#3C763D" stroke-width="1.3"/>
+<text x="501" y="1646" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«opsional»: milestone opsional</text>
+<ellipse cx="707.8" cy="1642" rx="17" ry="9" fill="#F2E6F7" stroke="#6F42C1" stroke-width="1.3"/>
+<text x="735.8" y="1646" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«saklar»: dibangun, saat ini dimatikan</text>
+<ellipse cx="58" cy="1672" rx="17" ry="9" fill="#EEEEEE" stroke="#8C8C8C" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="86" y="1676" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«masa depan»: ditunda (R-UML-06)</text>
+<line x1="303.5" y1="1672" x2="339.5" y2="1672" stroke="#444444" stroke-width="1.2"/>
+<text x="349.5" y="1676" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">asosiasi aktor dengan use case</text>
+<line x1="541.5" y1="1672" x2="577.5" y2="1672" stroke="#444444" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M567.5,1677 L577.5,1672 L567.5,1667" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="587.5" y="1676" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«include» / «extend»</text>
+<rect x="730" y="1664" width="24" height="16" rx="0" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1"/>
+<text x="770" y="1676" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">catatan</text>
+<text x="40" y="1706" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#9A3412" text-anchor="start">(belum dibangun)</text>
+<text x="144.6" y="1706" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">status pembangunan 30 November 2026</text>
+<text x="28" y="1746" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber: docs/uml/U3-daftar-use-case.md dan U3-peta-pengguna.md · digambar oleh docs/uml/tools/gambar_u3.py, tanpa PlantUML</text>
+</svg>

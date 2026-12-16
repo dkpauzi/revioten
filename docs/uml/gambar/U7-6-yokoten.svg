@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1446" height="1348" viewBox="0 0 1446 1348">
+<title>U7-6 · Yokoten ke model lain</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="948.1" y="550.6" width="416.3" height="80.4" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="936.1" y="868.5" width="440.3" height="240.4" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="948.1" y="950.9" width="416.3" height="95.6" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="132.8" y1="184.4" x2="132.8" y2="1219.1" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="315.4" y1="184.4" x2="315.4" y2="1219.1" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="563.3" y1="184.4" x2="563.3" y2="1219.1" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="972.1" y1="184.4" x2="972.1" y2="1219.1" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1340.4" y1="184.4" x2="1340.4" y2="1219.1" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="967.1" y="286.5" width="10" height="180.4" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="967.1" y="530.6" width="10" height="131.6" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="967.1" y="800.1" width="10" height="340" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="132.8" y1="256" x2="563.3" y2="256" stroke="#444444" stroke-width="1.2"/>
+<polygon points="563.3,256 553.3,260.5 553.3,251.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="563.3" y1="288.5" x2="967.1" y2="288.5" stroke="#444444" stroke-width="1.2"/>
+<polygon points="967.1,288.5 957.1,293 957.1,284" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M977.1,308.5 H1003.1 V336.9 H978.1" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="978.1,336.9 988.1,332.4 988.1,341.4" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="977.1" y1="400.5" x2="1340.4" y2="400.5" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1340.4,400.5 1330.4,405 1330.4,396" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="1340.4" y1="433.7" x2="977.1" y2="433.7" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M987.1,428.7 L977.1,433.7 L987.1,438.7" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="967.1" y1="466.9" x2="563.3" y2="466.9" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M573.3,461.9 L563.3,466.9 L573.3,471.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="132.8" y1="500.1" x2="563.3" y2="500.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="563.3,500.1 553.3,504.6 553.3,495.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="563.3" y1="532.6" x2="967.1" y2="532.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="967.1,532.6 957.1,537.1 957.1,528.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="977.1" y1="615" x2="1340.4" y2="615" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1340.4,615 1330.4,619.5 1330.4,610.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="967.1" y1="662.2" x2="563.3" y2="662.2" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M573.3,657.2 L563.3,662.2 L573.3,667.2" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="315.4" y1="769.6" x2="563.3" y2="769.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="563.3,769.6 553.3,774.1 553.3,765.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="563.3" y1="802.1" x2="967.1" y2="802.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="967.1,802.1 957.1,806.6 957.1,797.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M977.1,822.1 H1003.1 V850.5 H978.1" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="978.1,850.5 988.1,846 988.1,855" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="977.1" y1="932.9" x2="1340.4" y2="932.9" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1340.4,932.9 1330.4,937.4 1330.4,928.4" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="977.1" y1="1030.5" x2="1340.4" y2="1030.5" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1340.4,1030.5 1330.4,1035 1330.4,1026" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="977.1" y1="1092.9" x2="1340.4" y2="1092.9" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1340.4,1092.9 1330.4,1097.4 1330.4,1088.4" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="967.1" y1="1140.1" x2="563.3" y2="1140.1" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M573.3,1135.1 L563.3,1140.1 L573.3,1145.1" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7-6 · Yokoten ke model lain</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · UC-44, UC-45 · R-CHG-04, D-40, D-118</text>
+<circle cx="132.8" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="132.8" y1="115.5" x2="132.8" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="119.8" y1="122" x2="145.8" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="132.8" y1="133" x2="122.8" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="132.8" y1="133" x2="142.8" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="132.8" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">pembuat : Penyusun</text>
+<text x="132.8" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-3, customer sumber</text>
+<circle cx="315.4" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="315.4" y1="115.5" x2="315.4" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="302.4" y1="122" x2="328.4" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="315.4" y1="133" x2="305.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="315.4" y1="133" x2="325.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="315.4" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">pemilik target : Penyusun</text>
+<text x="315.4" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-3, customer target</text>
+<rect x="511.3" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="563.3" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="563.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="888.9" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="972.1" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="972.1" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="1263.4" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1340.4" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1340.4" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1340.4" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="144.8" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="155.8" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">perubahan Accepted: Spread to other models;</text>
+<text x="155.8" y="232.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pilih customer, group model, atau model;</text>
+<text x="155.8" y="247.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">saring proses atau teks; Find targets</text>
+<text x="575.3" y="280.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="588.7" y="280.6" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/yokoten-targets/search</text>
+<text x="1011.1" y="313.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="1024.6" y="313.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin E-3 untuk customer sumber; perubahan</text>
+<text x="1024.6" y="328.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sumber harus Accepted; teks maks 200</text>
+<text x="989.1" y="362" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="1003" y="362" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">cari model target dan dokumennya: hanya customer</text>
+<text x="1003" y="377.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">yang boleh diajukan akun ini (D-118), tanpa model</text>
+<text x="1003" y="392.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">yang sudah ada di perubahan sumber</text>
+<text x="989.1" y="425.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="1002.5" y="425.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">model dan dokumen target</text>
+<text x="575.3" y="458.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="588.9" y="458.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: daftar target (tidak disimpan)</text>
+<text x="144.8" y="492" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="157.6" y="492" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">tulis alasan; buat yokoten</text>
+<text x="575.3" y="524.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="588.9" y="524.7" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/yokotens</text>
+<text x="989.1" y="591.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="1002.7" y="591.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT yokoten (YKT-nnnn), target per model,</text>
+<text x="1002.7" y="606.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dan dokumen per target; audit yokoten.created; COMMIT</text>
+<text x="575.3" y="654.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">10</text>
+<text x="594.1" y="654.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">201: papan status yokoten</text>
+<path d="M543.3,678.2 H1351.4 L1360.4,687.2 V721.2 H543.3 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1351.4,678.2 V687.2 H1360.4" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="554.3" y="695.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Yokoten memang lintas customer: row-level security dilepas untuk bacaan</text>
+<text x="554.3" y="710.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">ini, dan izin tetap diperiksa di setiap langkah (ASUMSI E-118).</text>
+<text x="327.4" y="746.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">11</text>
+<text x="343.5" y="746.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Documents → Yokoten: pilih target;</text>
+<text x="343.5" y="761.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Apply, Adapt, atau Not applicable</text>
+<text x="575.3" y="794.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">12</text>
+<text x="593.7" y="794.2" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/yokotens/{id}/targets/{targetId}/decision</text>
+<text x="1011.1" y="827.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">13</text>
+<text x="1029.6" y="827.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin E-3 untuk customer target; Not applicable</text>
+<text x="1029.6" y="842.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">wajib alasan (maks 500)</text>
+<text x="989.1" y="909.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">14</text>
+<text x="1008" y="909.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">baca target; keputusan harus masih kosong</text>
+<text x="1008" y="924.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(keputusan tidak bisa diubah, ASUMSI E-106)</text>
+<text x="989.1" y="992" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">15</text>
+<text x="1007.5" y="992" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT changes (mekanisme yokoten, rujukan</text>
+<text x="1007.5" y="1007.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">&quot;YKT-nnnn · CHG-nnnn&quot;) dan change_documents;</text>
+<text x="1007.5" y="1022.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">audit change.created</text>
+<text x="989.1" y="1069.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">16</text>
+<text x="1007.7" y="1069.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">simpan keputusan, orang, dan perubahannya;</text>
+<text x="1007.7" y="1084.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">audit yokoten.decided; COMMIT</text>
+<text x="575.3" y="1132" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">17</text>
+<text x="593.1" y="1132" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: papan status terbaru</text>
+<path d="M112.8,1156.1 H1351.4 L1360.4,1165.1 V1199.1 H112.8 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1351.4,1156.1 V1165.1 H1360.4" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="123.8" y="1173.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Perubahan baru menunggu verifikasi (U7-2, bagian verifikasi), lalu draft dikerjakan dan dirilis (U7-3).</text>
+<text x="123.8" y="1188.2" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Papan status per model: belum diputuskan, tidak berlaku, menunggu verifikasi, ditolak, di draft, terbit.</text>
+<path d="M948.1,550.6 H1005.2 V562.6 L999.2,568.6 H948.1 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="954.1" y="563.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="1010.2" y="552.6" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="1013.2" y="563.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+<path d="M948.1,950.9 H986.1 V962.9 L980.1,968.9 H948.1 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="954.1" y="963.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">opt</text>
+<rect x="991.1" y="952.9" width="108.2" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="994.1" y="963.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[Apply atau Adapt]</text>
+<path d="M936.1,868.5 H993.2 V880.5 L987.2,886.5 H936.1 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="942.1" y="881.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="998.2" y="870.5" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="1001.2" y="881.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+</g>
+<rect x="28" y="1237.1" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="1255.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="1277.1" x2="80" y2="1277.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,1277.1 70,1281.6 70,1272.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="1281.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="1277.1" x2="233.2" y2="1277.1" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,1282.1 L233.2,1277.1 L223.2,1272.1" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="1281.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="1268.1" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="1281.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="1281.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="1281.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="1317.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/change/yokoten.go (CreateYokoten, Decide), web/src/lib/api/client.ts (searchYokotenTargets, createYokoten, decideYokotenTarget)</text>
+<text x="28" y="1333.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

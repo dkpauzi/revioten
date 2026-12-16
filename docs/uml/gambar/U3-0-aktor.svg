@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1395" height="1017" viewBox="0 0 1395 1017">
+<title>U3-0 · Aktor dan generalisasi</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U3-0 · Aktor dan generalisasi</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Diagram use case (UML 2.5.1), bagian aktor · paket UML draft 0.27, 16 Desember 2026 · aktor mengikuti hak di matriks peran D-199</text>
+<polygon points="697.1,191.4 705.1,205.4 689.1,205.4" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<line x1="697.1" y1="205.4" x2="697.1" y2="223.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="142.6" y1="223.4" x2="1267.8" y2="223.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="142.6" y1="223.4" x2="142.6" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="366.1" y1="223.4" x2="366.1" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="564.3" y1="223.4" x2="564.3" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="739.7" y1="223.4" x2="739.7" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="910" y1="223.4" x2="910" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="1081.9" y1="223.4" x2="1081.9" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<line x1="1267.8" y1="223.4" x2="1267.8" y2="249.4" stroke="#444444" stroke-width="1.2"/>
+<polygon points="142.6,382.5 150.6,396.5 134.6,396.5" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<line x1="142.6" y1="396.5" x2="142.6" y2="444.5" stroke="#444444" stroke-width="1.2"/>
+<circle cx="697.1" cy="109" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="697.1" y1="116.5" x2="697.1" y2="134" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="684.1" y1="123" x2="710.1" y2="123" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="697.1" y1="134" x2="687.1" y2="149" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="697.1" y1="134" x2="707.1" y2="149" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="605" y="153" width="184.2" height="32.4" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="697.1" y="165" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Pengguna internal</text>
+<text x="697.1" y="179.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">semua akun yang login (R-SEC-01)</text>
+<circle cx="142.6" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="142.6" y1="265.9" x2="142.6" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="129.6" y1="272.4" x2="155.6" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="142.6" y1="283.4" x2="132.6" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="142.6" y1="283.4" x2="152.6" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="45" y="302.4" width="195.2" height="74.1" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="142.6" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Penyusun</text>
+<text x="142.6" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-1 sampai E-5 · peran PPAP</text>
+<text x="142.6" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Engineer, PPAP Engineer Supervisor,</text>
+<text x="142.6" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">atau Project Leader (hanya Project</text>
+<text x="142.6" y="370.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Group sendiri, D-71)</text>
+<circle cx="366.1" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="366.1" y1="265.9" x2="366.1" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="353.1" y1="272.4" x2="379.1" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="366.1" y1="283.4" x2="356.1" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="366.1" y1="283.4" x2="376.1" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="260.2" y="302.4" width="211.6" height="74.1" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="366.1" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Verifikator</text>
+<text x="366.1" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak V-1 · PPAP Engineer Supervisor</text>
+<text x="366.1" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">(APQP/PPAP Controller), atau Project</text>
+<text x="366.1" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Leader yang memegang jabatan PL atau</text>
+<text x="366.1" y="370.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">PE di Project Group customer (D-51)</text>
+<circle cx="564.3" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="564.3" y1="265.9" x2="564.3" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="551.3" y1="272.4" x2="577.3" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="564.3" y1="283.4" x2="554.3" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="564.3" y1="283.4" x2="574.3" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="491.9" y="302.4" width="144.9" height="60.2" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="564.3" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Pengecek</text>
+<text x="564.3" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Project Leader atau Project</text>
+<text x="564.3" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Engineer; menandatangani</text>
+<text x="564.3" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">cetakan di kertas (D-48)</text>
+<circle cx="739.7" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="739.7" y1="265.9" x2="739.7" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="726.7" y1="272.4" x2="752.7" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="739.7" y1="283.4" x2="729.7" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="739.7" y1="283.4" x2="749.7" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="656.8" y="302.4" width="165.9" height="60.2" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="739.7" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Dokumen kontrol</text>
+<text x="739.7" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-7 sampai E-9 · peran</text>
+<text x="739.7" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">PPAP Engineer atau Supervisor</text>
+<text x="739.7" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">(D-68, D-199)</text>
+<circle cx="910" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="910" y1="265.9" x2="910" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="897" y1="272.4" x2="923" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="910" y1="283.4" x2="900" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="910" y1="283.4" x2="920" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="842.7" y="302.4" width="134.7" height="60.2" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="910" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Petugas migrasi</text>
+<text x="910" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-10 · peran PPAP</text>
+<text x="910" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Engineer atau Supervisor</text>
+<text x="910" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">(R-MIG-06, D-69)</text>
+<circle cx="1081.9" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1081.9" y1="265.9" x2="1081.9" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1068.9" y1="272.4" x2="1094.9" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1081.9" y1="283.4" x2="1071.9" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1081.9" y1="283.4" x2="1091.9" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="997.3" y="302.4" width="169.1" height="60.2" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="1081.9" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Viewer</text>
+<text x="1081.9" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak L-1 sampai L-3 · akun tanpa</text>
+<text x="1081.9" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">peran kerja: QA, QC, internal</text>
+<text x="1081.9" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit, DCC, tim WI (D-70)</text>
+<circle cx="1267.8" cy="258.4" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1267.8" y1="265.9" x2="1267.8" y2="283.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1254.8" y1="272.4" x2="1280.8" y2="272.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1267.8" y1="283.4" x2="1257.8" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="1267.8" y1="283.4" x2="1277.8" y2="298.4" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="1186.4" y="302.4" width="162.7" height="60.2" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="1267.8" y="314.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Admin</text>
+<text x="1267.8" y="329" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak A- · akun admin terpisah</text>
+<text x="1267.8" y="342.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">tanpa peran kerja, ditautkan</text>
+<text x="1267.8" y="356.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">ke pemegangnya (D-72, D-74)</text>
+<circle cx="142.6" cy="453.5" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="142.6" y1="461" x2="142.6" y2="478.5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="129.6" y1="467.5" x2="155.6" y2="467.5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="142.6" y1="478.5" x2="132.6" y2="493.5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="142.6" y1="478.5" x2="152.6" y2="493.5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="47.1" y="497.5" width="191.1" height="88" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="142.6" y="509.5" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="142.6" y="524.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Penyusun yang juga memegang E-6</text>
+<text x="142.6" y="538" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">(master proses, process template),</text>
+<text x="142.6" y="551.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">E-11 (master data, format template),</text>
+<text x="142.6" y="565.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">dan V-2 (tanda dicek) · peran PPAP</text>
+<text x="142.6" y="579.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Engineer atau Supervisor (D-209)</text>
+<path d="M276.1,408.5 H705.1 L715.1,418.5 V480.5 H276.1 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M705.1,408.5 V418.5 H715.1" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="287.1" y="426.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Satu orang bisa memegang beberapa jabatan (D-58), misalnya Project Leader</text>
+<text x="287.1" y="440.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">yang juga APQP/PPAP Controller. Aturan yang tidak bisa dimatikan tetap</text>
+<text x="287.1" y="455.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">berlaku (R-SEC-11): pemohon tidak memverifikasi permintaannya sendiri, dan</text>
+<text x="287.1" y="469.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pencatat rilis berbeda dari penyusun.</text>
+<path d="M276.1,494.5 H719.3 L729.3,504.5 V581.0 H276.1 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M719.3,494.5 V504.5 H729.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="287.1" y="512.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Aktor di sini adalah kumpulan hak (U3-peta-pengguna.md), bukan nama peran.</text>
+<text x="287.1" y="526.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Peran kerja bawaan sejak D-199: PPAP Engineer, PPAP Engineer Supervisor,</text>
+<text x="287.1" y="541.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Project Leader, dan Manager. Satu peran memerankan beberapa aktor; misalnya</text>
+<text x="287.1" y="555.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">peran PPAP Engineer adalah Penyusun, PPAP Engineer, Dokumen kontrol, dan</text>
+<text x="287.1" y="570.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Petugas migrasi sekaligus.</text>
+<path d="M276.1,595.0 H747.6 L757.6,605.0 V652.5 H276.1 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M747.6,595.0 V605.0 H757.6" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="287.1" y="612.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Manager (NPI Manager, QA QC Manager, Advisor, Factory Manager) menandatangani</text>
+<text x="287.1" y="627.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">cetakan di kertas, atau di web bila customer mengizinkan (D-198). Tanda tangan</text>
+<text x="287.1" y="641.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">digital belum punya use case sendiri di U3 (temuan E-149).</text>
+<line x1="366.1" y1="408.5" x2="366.1" y2="378.5" stroke="#8A8A80" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="28" y="704.5" font-size="13" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">Aktor bukan manusia dan aktor masa depan</text>
+<path d="M716.8,822.7 V856.7 H498.6 V836.7" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="498.6,822.7 506.6,836.7 490.6,836.7" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<rect x="48" y="735.5" width="138.9" height="80.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="117.5" y="756.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="117.5" y="772.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Penjadwal</text>
+<text x="117.5" y="787" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">proses waktu di dalam</text>
+<text x="117.5" y="800.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">sistem (R-NUM-04)</text>
+<rect x="226.9" y="735.5" width="139.6" height="80.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="296.7" y="756.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="296.7" y="772.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Microsoft Excel</text>
+<text x="296.7" y="787" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">di komputer pengguna</text>
+<text x="296.7" y="800.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">(R-MIG-02, R-PRT-01)</text>
+<rect x="406.5" y="728.5" width="184.3" height="94.2" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="498.6" y="749.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="498.6" y="765.5" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Aplikasi internal lain</text>
+<text x="498.6" y="780.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">memakai API integrasi dengan</text>
+<text x="498.6" y="794" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">token service account,</text>
+<text x="498.6" y="807.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">misalnya MES (D-61, R-API-04)</text>
+<rect x="630.8" y="728.5" width="172.1" height="94.2" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="716.8" y="749.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="716.8" y="765.5" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Web ECR</text>
+<text x="716.8" y="780.1" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">mengirim usulan lewat API</text>
+<text x="716.8" y="794" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">integrasi; penggunanya tidak</text>
+<text x="716.8" y="807.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">butuh akun (D-193)</text>
+<rect x="842.8" y="735.5" width="152.9" height="80.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="919.3" y="756.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#57606A" text-anchor="middle">«actor»</text>
+<text x="919.3" y="772.4" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Microsoft 365</text>
+<text x="919.3" y="787" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">server email perusahaan,</text>
+<text x="919.3" y="800.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">diatur IT (D-194)</text>
+<circle cx="1095.9" cy="737.5" r="7.5" fill="#EEEEEE" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="5 3"/>
+<line x1="1095.9" y1="745" x2="1095.9" y2="762.5" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="5 3"/>
+<line x1="1082.9" y1="751.5" x2="1108.9" y2="751.5" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="5 3"/>
+<line x1="1095.9" y1="762.5" x2="1085.9" y2="777.5" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="5 3"/>
+<line x1="1095.9" y1="762.5" x2="1105.9" y2="777.5" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect x="1032.8" y="781.5" width="126.4" height="60.8" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="1095.9" y="793.5" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#555555" text-anchor="middle">Customer user</text>
+<text x="1095.9" y="808.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#555555" text-anchor="middle">«masa depan»</text>
+<text x="1095.9" y="822.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">akun customer, ditunda</text>
+<text x="1095.9" y="836.5" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">(R-POR-04, D-192)</text>
+<rect x="28" y="890.7" width="1208" height="90" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="908.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<ellipse cx="58" cy="928.7" rx="17" ry="9" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.3"/>
+<text x="86" y="932.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">MVP</text>
+<ellipse cx="153.3" cy="928.7" rx="17" ry="9" fill="#FFF6BF" stroke="#B08900" stroke-width="1.3"/>
+<text x="181.3" y="932.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«usulan»: dari aturan yang masih [PROPOSED]</text>
+<ellipse cx="473" cy="928.7" rx="17" ry="9" fill="#E8F4E8" stroke="#3C763D" stroke-width="1.3"/>
+<text x="501" y="932.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«opsional»: milestone opsional</text>
+<ellipse cx="707.8" cy="928.7" rx="17" ry="9" fill="#F2E6F7" stroke="#6F42C1" stroke-width="1.3"/>
+<text x="735.8" y="932.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«saklar»: dibangun, saat ini dimatikan</text>
+<ellipse cx="978.5" cy="928.7" rx="17" ry="9" fill="#EEEEEE" stroke="#8C8C8C" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="1006.5" y="932.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«masa depan»: ditunda (R-UML-06)</text>
+<line x1="40" y1="958.7" x2="76" y2="958.7" stroke="#444444" stroke-width="1.2"/>
+<text x="86" y="962.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">asosiasi aktor dengan use case</text>
+<line x1="278" y1="958.7" x2="314" y2="958.7" stroke="#444444" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M304,963.7 L314,958.7 L304,953.7" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="324" y="962.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">«include» / «extend»</text>
+<rect x="466.5" y="950.7" width="24" height="16" rx="0" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1"/>
+<text x="506.5" y="962.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">catatan</text>
+<text x="570.2" y="962.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#9A3412" text-anchor="start">(belum dibangun)</text>
+<text x="674.8" y="962.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">status pembangunan 30 November 2026</text>
+<text x="28" y="1002.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber: docs/uml/U3-daftar-use-case.md (Aktor) dan U3-peta-pengguna.md (D-199) · digambar oleh docs/uml/tools/gambar_u3.py, tanpa PlantUML</text>
+</svg>

@@ -162,6 +162,9 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-144 | Cetakan dan simbol alur belum sama dengan dokumen Tokairika | Celah | R-PRT-07, D-122, D-161 | Tidak | Diputuskan (D-219 bagian B, D-220 bagian C) |
 | E-145 | Ganti logo sebagai revisi dokumen | Kontradiksi | D-221, D-220, R-SEC-11, M5.10 | Tidak | Diputuskan (D-223) |
 | E-146 | Revisi nomor lama disimpan sebagai revisi awal | Ambigu | I4, M2.4, D-217 | Tidak | Diputuskan (D-225) |
+| E-147 | Kolom Process Flow CP terlalu sempit untuk cabang dan lompatan | Celah | D-227 | Ya, untuk lompatan | Diputuskan (D-227) |
+| E-148 | Target performa belum ada, dan tempel banyak baris lambat | Celah | D-228, U14 | Tidak | Diputuskan sebagian |
+| E-149 | Fitur yang sudah dibangun belum punya use case di U3 | Celah | UML draft 0.27, D-139, D-198, D-205, D-207, D-209 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2561,6 +2564,23 @@ Salin blok ini untuk setiap temuan baru.
 - **Menghambat milestone?** Tidak
 - **Status:** Diputuskan sebagian. Pemilik memilih data uji dan batas usulan ("Usulan saya", 30 November 2026). Angka batasnya tetap usulan sampai ada target dari pengguna nyata.
 - **Keputusan pemilik:** 30 November 2026: "lakukan testing, termasuk uji peforma nya, (termasuk cek N+1 problem)"; data uji dan batas mengikuti usulan Claude Code.
+
+### E-149 · Fitur yang sudah dibangun belum punya use case di U3
+
+- **Tanggal dan milestone:** 16 Desember 2026, UML draft 0.27 (gambar U3 dan U7 tanpa PlantUML).
+- **Jenis:** Celah
+- **Rujukan:** U3-daftar-use-case.md, U3-peta-pengguna.md, D-139 (penyetujuan form set, V-3), D-198, D-203, D-204 (tanda tangan digital, S-1), D-205 (dasbor admin dan laporan masalah), D-207 (Form Control Submission), D-209 (E-11 menggantikan A-2).
+- **Temuan:**
+  - Empat kelompok fitur sudah dibangun dan dipakai, tetapi tidak muncul sebagai use case: tanda tangan digital (kirim ke tanda tangan, tanda tangani, hak S-1), menerbitkan form set dan versi format bermetode AP (V-3), Form Control Submission per dokumen, dan dasbor kesehatan web beserta tombol Report a problem.
+  - Karena itu peran Manager (penanda tangan) tidak punya aktor di U3. Di gambar U3-0 dan U3-E, tanda tangan digital hanya ditulis sebagai catatan.
+  - Matriks hak di U3-peta-pengguna.md masih memuat baris A-2 untuk admin, padahal A-2 sudah diganti E-11 (D-209, migrasi 00053). Baris E-11 di matriks yang sama sudah benar.
+- **Opsi:**
+  - **(a)** Tambah use case baru di U3, misalnya UC-59 "Tanda tangani revisi secara digital" (aktor baru Penanda tangan: peran dengan S-1), UC-26 "Setujui form set dan versi format AP" (PPAP Engineer Supervisor), UC-48 "Isi Form Control Submission", dan UC-73 "Pantau kesehatan web dan laporan masalah" (Admin). Baris A-2 di matriks dihapus atau ditandai diganti.
+  - **(b)** Masukkan ke use case yang ada sebagai catatan: tanda tangan digital di UC-50 dan UC-52, form set di UC-22, submission di UC-54, kesehatan web di UC-07.
+- **Rekomendasi Claude Code (usulan):** (a) untuk tanda tangan digital dan form set, karena keduanya punya aktor dan aturan sendiri (S-1, V-3, R-SEC-11); (b) untuk submission dan kesehatan web. Nomor UC di atas hanya contoh.
+- **Menghambat milestone?** Tidak. Gambar U3 draft 0.27 memakai catatan sampai diputuskan.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

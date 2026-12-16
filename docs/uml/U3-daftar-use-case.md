@@ -1,11 +1,11 @@
 # U3 · Daftar use case
 
-- Paket UML: draft 0.16, 15 November 2026 (draft 0.9: 3 November 2026). Sumber: brief desain v1.34 dan kode sampai Tahap 9, ditambah usulan dari desain UI 2 November 2026 (`usulan-desain-ui.md`, UX-01 sampai UX-07).
+- Paket UML: draft 0.27, 16 Desember 2026 (draft 0.16: 15 November 2026; draft 0.9: 3 November 2026). Draft 0.27 menggambar ulang semua diagram tanpa PlantUML (`gambar/U3-*.svg` dan `.png`), menyesuaikan aktor dengan matriks peran D-199, mengganti aktor UC-09 menjadi PPAP Engineer (D-209), menjadikan UC-63 MVP (R-MIG-06 sudah [DECIDED], D-177), dan menyesuaikan ringkasan UC-30 dengan D-214. Sumber: brief desain v1.34 dan kode sampai Tahap 9, ditambah usulan dari desain UI 2 November 2026 (`usulan-desain-ui.md`, UX-01 sampai UX-07).
 - Draft 0.16 menambah bagian **Status pembangunan**, use case notifikasi (UC-70 sampai UC-72) dan ECR (UC-87), memindahkan UC-80 sampai UC-83 dari masa depan ke dibangun (Tahap 9, latihan), dan menandai portal customer sebagai masa depan (D-192).
 - Draft 0.9 menambah UC-24, UC-25, dan UC-39, memperluas UC-36 ke PFD, dan menambah rincian UC-14 serta UC-64. Semua tambahan berstatus Usulan sampai diputuskan pemilik.
 - Peta jabatan ke peran dan matriks hak akses ada di `U3-peta-pengguna.md`.
 - Isi: daftar use case tanpa detail (S2 langkah 2). Spesifikasi lengkap (prasyarat, alur utama, alur alternatif, hasil) dibuat di langkah 5.
-- Diagram: `U3-use-case.puml`, terdiri dari satu diagram ringkasan dan tujuh diagram per kelompok, diekspor ke `export/`.
+- Diagram: `gambar/U3-0-aktor` sampai `gambar/U3-I-masa-depan` (SVG dan PNG, satu diagram aktor dan sembilan diagram per kelompok), digambar oleh `tools/gambar_u3.py` dari tabel di file ini. `U3-use-case.puml` dan gambar `export/U3-*` adalah versi lama (draft 0.9 sampai 0.26) dan tidak dipakai lagi untuk gambar U3.
 - Setiap use case merujuk ke ID brief dan milestone, supaya bisa ditelusuri (R-UML-01). Matriks keterlacakan lengkap (U13) dibuat dari tabel ini.
 
 **Status**
@@ -20,14 +20,14 @@
 | Aktor | Jabatan saat ini | Rujukan |
 |---|---|---|
 | Pengguna internal | Semua pengguna yang login. Aktor induk dari aktor internal lain. | R-SEC-01 |
-| Penyusun | PPAP Engineer, PPAP Staff, Project Leader, atau Project Engineer (peran author). Project Leader dan Project Engineer hanya untuk customer di Project Group-nya. | D-63, D-67, D-71 |
-| PPAP Engineer | Penyusun yang juga mengelola master proses dan process template, serta memberi tanda dicek PFMEA–CP | D-64, D-65 |
-| Verifikator | Project Engineer atau Project Leader dari Project Group customer itu, atau APQP/PPAP Controller | D-51, D-54 |
+| Penyusun | Pemegang hak E-1 sampai E-5: peran PPAP Engineer (PPAP Engineer dan PPAP Staff), PPAP Engineer Supervisor, atau Project Leader (Project Leader dan Project Engineer, hanya untuk customer di Project Group-nya). | D-63, D-67, D-71, D-199 |
+| PPAP Engineer | Penyusun yang juga memegang E-6 (master proses dan process template), E-11 (master data, format template, form set, pengaturan dokumen), dan V-2 (tanda dicek PFMEA–CP): peran PPAP Engineer atau PPAP Engineer Supervisor | D-64, D-65, D-199, D-209 |
+| Verifikator | Pemegang hak V-1 yang memegang jabatan Project Engineer atau Project Leader dari Project Group customer itu, atau APQP/PPAP Controller (peran PPAP Engineer Supervisor atau Project Leader) | D-51, D-54, D-199 |
 | Pengecek | Project Engineer atau Project Leader dari Project Group customer itu | D-48, D-54 |
-| Dokumen kontrol | PPAP Staff dan PPAP Engineer, nanti bisa ditambah DCC | D-60, D-68 |
+| Dokumen kontrol | Pemegang hak E-7 sampai E-9: peran PPAP Engineer atau PPAP Engineer Supervisor, nanti bisa ditambah DCC | D-60, D-68, D-199 |
 | Admin | Akun admin terpisah yang hanya memegang hak admin, saat ini dipegang PPAP Staff dan ditautkan ke pemegangnya | R-SEC-10, R-SEC-13, D-72, D-74 |
-| Viewer | QA, QC, internal audit, approver (NPI Manager, QA QC Manager, Advisor, Factory Manager), DCC, tim WI, dan ECN & SAP Coordinator | D-41, D-70 |
-| Petugas migrasi | PPAP Staff dan PPAP Engineer, untuk saat ini | R-MIG-06, D-69 |
+| Viewer | QA, QC, internal audit, DCC, tim WI, dan ECN & SAP Coordinator: akun tanpa peran kerja (hak L-1 sampai L-3). Approver (NPI Manager, QA QC Manager, Advisor, Factory Manager) memegang peran Manager sejak D-199 | D-41, D-70, D-199 |
+| Petugas migrasi | Pemegang hak E-10: peran PPAP Engineer atau PPAP Engineer Supervisor, untuk saat ini | R-MIG-06, D-69, D-199 |
 | Penjadwal | Proses waktu di dalam sistem, untuk pengingat | R-NUM-04 |
 | Microsoft Excel | Sistem lain di komputer pengguna | R-MIG-02, R-PRT-01 |
 | Aplikasi internal lain | Aplikasi yang memakai API integrasi dengan token service account, misalnya MES (Tahap 9) | D-61, R-API-04 |
@@ -49,7 +49,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | UC-06 | Kelola rute approval | PPAP Engineer (D-209) | | Slot berurutan, jabatan per slot, judul cetak, dan rute default per customer. | R-APR-08, R-APR-09, R-APR-17 | M1.8 | MVP |
 | UC-07 | Kelola pengaturan sistem | Admin | | Saklar QR, tanggal tanda tangan per slot, aturan tanggal berlaku, dan mode migrasi. | R-APR-14, R-APR-16, R-REV-08, R-MIG-06 | M1.8, M6.5, M7.5 | MVP |
 | UC-08 | Lihat audit log | Admin | | Menelusuri siapa melakukan apa dan kapan. Hanya lewat akun admin. Setiap entri tindakan admin menampilkan akun dan pemegangnya. | R-SEC-03, D-72, D-74, D-75 | M1.3 | MVP |
-| UC-09 | Kelola master dokumen terkait | Admin | | Nomor dan judul WI, SOP, QEP yang dirujuk CP. | R-DOC-11 | M4.1 | Usulan |
+| UC-09 | Kelola master dokumen terkait | PPAP Engineer (D-209) | | Nomor dan judul WI, SOP, QEP yang dirujuk CP, beserta bawaan per proses (D-156). | R-DOC-11, D-156 | M4.1 | Usulan |
 
 ## B. Penomoran dan template
 
@@ -72,7 +72,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 
 | ID | Use case | Aktor utama | Aktor lain | Ringkasan | Rujukan | Milestone | Status |
 |---|---|---|---|---|---|---|---|
-| UC-30 | Rakit dokumen baru dari template | Penyusun | | Header diisi manual, isi dirakit dengan kotak centang; satu perakitan menghasilkan baris PFD, PFMEA, dan CP. | R-CMP-01, R-CMP-02 | M4.1, M4.5 | MVP |
+| UC-30 | Rakit dokumen baru dari template | Penyusun | | Header diisi manual, isi dirakit dengan kotak centang. Sejak D-214 PFD diisi langsung per dokumen, lalu PFMEA dan CP satu set dirakit dari langkah PFD dan process template terbit (D-211). | R-CMP-01, R-CMP-02, D-211, D-214 | M4.1, M4.5, C4 | MVP |
 | UC-31 | Mulai dari komposisi model lain | Penyusun | | Salinan menjadi dokumen mandiri. | R-CMP-05 | M4.7 | Usulan |
 | UC-32 | Edit baris di editor tabel | Penyusun | | Edit sel, tambah dan hapus baris, dengan penguncian optimistik. | R-DOC-01, R-DOC-07 | M4.2, M4.3 | MVP |
 | UC-33 | Tempel blok sel dari Excel | Penyusun | Microsoft Excel | Pratinjau dan pemetaan kolom; baris janggal ditandai. | R-MIG-02 | M4.4 | MVP |
@@ -117,7 +117,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | UC-60 | Masukkan dokumen lama sebagai baseline | Petugas migrasi | | Nomor asli, revisi saat ini, dan riwayat revisi sebagai teks. | R-MIG-02, R-MIG-03, R-REV-05 | M7.1, M7.2 | MVP |
 | UC-61 | Bandingkan dengan Excel lama | Petugas migrasi | Microsoft Excel | Excel lama hanya untuk dibandingkan dengan hasil perakitan. | R-MIG-04 | M7.3 | Usulan |
 | UC-62 | Tautkan baris hasil tempel ke template | Petugas migrasi | | Sistem mengusulkan pasangan, manusia mengonfirmasi. | R-MIG-05 | M7.4 | MVP |
-| UC-63 | Verifikasi terhadap hardcopy bertanda tangan | Petugas migrasi | | Status Released (migrated). | R-MIG-06 | M7.5 | Usulan |
+| UC-63 | Verifikasi terhadap hardcopy bertanda tangan | Petugas migrasi | | Orang kedua, bukan yang memasukkan; scan hardcopy opsional (D-186). Status Released (migrated). | R-MIG-06, D-177, D-186 | M7.5 | MVP |
 | UC-65 | Lihat laporan kinerja PPAP Engineer | Penyusun | Penyetuju form (supervisor) | Per minggu (Jumat sampai Kamis), bulan, dan tahun: permintaan perubahan per pemicu, yokoten, dan waktu per tahap, total dan per orang. | D-197, E-130 | Sesudah Tahap 7 | MVP |
 | UC-64 | Lihat dasbor ukuran | Pengguna internal | | Persentase baris yang mengikuti template, status dokumen dan yokoten, dan waktu revisi. Usulan UX-07: cakupan yokoten, yaitu persentase dokumen target yang sudah rilis per yokoten, sebagai ukuran utama QCC. | Brief bagian 2, UX-07 | M7.7 | MVP |
 | UC-66 | Import akun dari Excel | Admin | Microsoft Excel | Template diunduh, diisi (nama, nomor karyawan, login, email, peran, cakupan), Preview lalu Import. Login yang sudah ada dilewati. Akun baru memakai password sementara yang wajib diganti dan kedaluwarsa 7 hari. Import hanya saat Migration mode menyala. | D-224 | I1 | MVP |
