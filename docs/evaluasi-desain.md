@@ -166,6 +166,11 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-148 | Target performa belum ada, dan tempel banyak baris lambat | Celah | D-228, U14 | Tidak | Diputuskan sebagian |
 | E-149 | Fitur yang sudah dibangun belum punya use case di U3 | Celah | UML draft 0.27, D-139, D-198, D-205, D-207, D-209 | Tidak | Terbuka |
 | E-150 | UC-38 tercatat sudah dibangun, dan ringkasan kontrak titik poin masih menyebut PFD | Kontradiksi | UML draft 0.28, R-DOC-10, D-89, D-214 | Tidak | Terbuka |
+| E-151 | Baseline dokumen lama bisa diverifikasi tanpa isi | Celah | Tahap 7, D-177, D-186, R-MIG-06 | Tidak | Terbuka |
+| E-152 | CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong | Celah | Tahap 7, D-212, D-216 | Tidak | Terbuka |
+| E-153 | Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong | Celah | D-215, D-194, D-202 | Tidak | Terbuka |
+| E-154 | Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi | Celah | Tahap 7, D-177, R-MIG-03 | Tidak | Terbuka |
+| E-155 | PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field | Ambigu | D-199, R-MIG-06, D-71, ASUMSI E-132 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2595,6 +2600,97 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** UC-38 dipindah ke kolom Belum di Status pembangunan (atau ditandai "sebagian: dokumen terkait, UC-09"), dan ringkasan kontrak diganti menjadi "for PFMEA or CP", lalu `go generate ./...` dan `npm --prefix web run gen:api`.
   - **(b)** UC-38 dianggap selesai lewat UC-09 dan dihapus dari U3, karena D-89 sudah memutuskan SC-ESD-K001 sebagai dokumen terkait. R-DOC-10 ditutup sebagai [SUPERSEDED].
 - **Rekomendasi Claude Code (usulan):** (a) untuk ringkasan kontrak, karena itu hanya teks yang salah. Untuk UC-38, (a) bila titik masuk dan keluar masih diinginkan; (b) bila dokumen terkait sudah cukup.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-151 · Baseline dokumen lama bisa diverifikasi tanpa isi
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit alur dokumen lama (`docs/rencana/audit-alur-dokumen-lama.md`).
+- **Jenis:** Celah
+- **Rujukan:** R-MIG-06, D-177, D-186, `internal/document/migrate.go` (`VerifyMigration`), `web/e2e/m7-migration.test.ts`.
+- **Temuan:**
+  - `VerifyMigration` memeriksa hak E-10, mode migrasi, baseline yang belum diverifikasi, dan bahwa pemverifikasi bukan orang yang memasukkan atau mengisi draft.
+  - Ia tidak memeriksa bahwa dokumen punya baris. Test E2E M7 memverifikasi CP yang hanya berisi riwayat revisi, tanpa baris, dan hasilnya Released (migrated).
+  - Karena revisi terbit tidak bisa diubah (R-REV-02), dokumen kosong itu baru bisa diisi lewat permintaan perubahan dan revisi berikutnya.
+- **Opsi:**
+  - **(a)** Server menolak verifikasi bila dokumen tidak punya baris.
+  - **(b)** Server menerima, tetapi layar meminta konfirmasi bila dokumen kosong.
+  - **(c)** Tetap seperti sekarang.
+- **Rekomendasi Claude Code (usulan):** (a). Verifikasi berarti isi sudah dicocokkan dengan hardcopy, dan dokumen kosong tidak punya isi untuk dicocokkan. Test E2E M7 perlu mengisi baris sebelum verifikasi.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-152 · CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit alur dokumen lama.
+- **Jenis:** Celah
+- **Rujukan:** D-212, D-216, R-REV-02, `internal/document/migrate.go` (`VerifyMigration` memanggil `getDocument` lalu `makeSnapshot`), `internal/document/document.go` (`loadFlow`), `internal/document/pfdflow.go`.
+- **Temuan:**
+  - Saat CP diverifikasi, snapshot membekukan langkah PFD set yang sama apa adanya saat itu (D-212).
+  - Bila PFD masih kosong atau belum selesai, Process Flow CP di revisi Released (migrated) ikut kosong atau tidak lengkap. Hasil ini tidak bisa diperbaiki tanpa revisi berikutnya.
+  - Tidak ada pemeriksaan urutan: PFD, PFMEA, dan CP satu set bisa diverifikasi dalam urutan apa pun.
+- **Opsi:**
+  - **(a)** Server menolak verifikasi CP selama PFD set yang sama belum Released (migrated).
+  - **(b)** Server menolak hanya bila PFD set kosong.
+  - **(c)** Hanya peringatan di layar.
+- **Rekomendasi Claude Code (usulan):** (a). Ini sejalan dengan PFD dulu (D-211 sampai D-214), dan menjamin Process Flow yang dibekukan adalah PFD yang sudah dicocokkan dengan hardcopy.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-153 · Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit alur dokumen lama.
+- **Jenis:** Celah
+- **Rujukan:** D-215, D-194, D-202 (Ready to print), `internal/document/migrate_set.go` (keadaan `empty`, `to_verify`, `released`), `internal/notify/notify.go` (`migrationWaiting`, dipicu `document.migrated`).
+- **Temuan:**
+  - Papan status di `/migration` menebak "Waiting for check" dari jumlah baris lebih dari nol. Dokumen yang baru setengah diisi sudah tampil menunggu diperiksa.
+  - Email `migration_waiting` ke pemegang E-10 dipicu saat dokumen dimasukkan. Saat itu dokumen masih kosong.
+  - Penyusun tidak punya cara menyatakan "isinya sudah selesai, silakan diperiksa".
+- **Opsi:**
+  - **(a)** Tombol "Ready for check" pada baseline, mirip **Ready to print** (D-202). Papan status dan email memakai tanda ini, dan tanda hilang bila isi diubah lagi.
+  - **(b)** Tanpa tombol: email dipindah ke saat baris pertama disimpan.
+  - **(c)** Tetap seperti sekarang.
+- **Rekomendasi Claude Code (usulan):** (a). Pola dan istilahnya sudah ada di D-202, dan pemilik menyebut langkah "submit untuk verifikasi" di alur yang diharapkan.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-154 · Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit alur dokumen lama.
+- **Jenis:** Celah
+- **Rujukan:** D-177 (baseline tidak bisa diubah sesudah verifikasi), R-MIG-03 (baseline sama dengan hardcopy bertanda tangan), `api/openapi.yaml` (hanya `PUT /api/v1/documents/{documentId}/history`), `internal/document/migrate.go`.
+- **Temuan:**
+  - Revisi saat ini, tanggal berlaku, nama Prepared dan Approved di hardcopy, model, dan part number diketik sekali saat dokumen dimasukkan.
+  - Sesudah itu hanya riwayat revisi yang bisa diganti, padahal D-177 hanya mengunci baseline **sesudah** verifikasi.
+  - Salah ketik baru bisa dibetulkan lewat database, karena dokumen dan nomor tidak pernah dihapus.
+- **Opsi:**
+  - **(a)** Endpoint ubah baseline selama belum diverifikasi, oleh pemegang E-10, tercatat di audit log. Pemverifikasi tetap tidak boleh orang yang mengubahnya.
+  - **(b)** Hanya pemverifikasi yang boleh membetulkan, dengan catatan.
+  - **(c)** Tetap seperti sekarang.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-155 · PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit alur dokumen lama.
+- **Jenis:** Ambigu
+- **Rujukan:** D-199, D-69, R-MIG-06 ("The migration role is held by the PPAP Staff and the PPAP Engineer for now"), D-71, D-150 (kolom CP PIC dengan Owner), U1 (Prepared, Dokumen kontrol), `sql/migrations/00008_create_positions_and_routes.sql`, `00049_role_matrix.sql`, `00021_documents.sql`, `internal/review/review.go` (ASUMSI E-132).
+- **Temuan:**
+  - Alur yang diharapkan pemilik (17 Desember 2026) menyebut peran "PPAP Staff" dan "PPAP Supervisor", serta langkah "atur PIC".
+  - Di kode, PPAP Staff hanya jabatan untuk slot Prepared, bukan peran. PPAP Supervisor adalah PPAP Engineer Supervisor.
+  - R-MIG-06 masih menyebut PPAP Staff sebagai pemegang peran migrasi (D-69). Sejak D-199 hak migrasi E-10 dipegang PPAP Engineer dan PPAP Engineer Supervisor, jadi teks R-MIG-06 tertinggal.
+  - PIC hanya ada sebagai kolom isi CP (D-150). Dokumen tidak punya field penanggung jawab. Yang paling dekat adalah pemegang jabatan Project Leader dan Project Engineer per Project Group (Positions), dan penyusun dokumen pertama set, yang dipakai review berkala (ASUMSI E-132).
+- **Opsi:**
+  - **(a)** PIC dibaca sebagai Project Leader atau Project Engineer per Project Group, yang sudah ada. PPAP Staff dibuat admin sebagai peran baru di Admin → Roles bila perlu (D-199, tanpa kode).
+  - **(b)** Tambah field penanggung jawab per set dokumen, dipakai papan status, review berkala, dan email.
+  - **(c)** Keduanya.
+- **Rekomendasi Claude Code (usulan):** (a) dulu, karena tidak butuh kode. (b) hanya bila penanggung jawab set memang berbeda dari Project Leader Project Group dan dari penyusun.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka
 - **Keputusan pemilik:** belum.
