@@ -171,6 +171,10 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-153 | Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong | Celah | D-215, D-194, D-202 | Tidak | Terbuka |
 | E-154 | Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi | Celah | Tahap 7, D-177, R-MIG-03 | Tidak | Terbuka |
 | E-155 | PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field | Ambigu | D-199, R-MIG-06, D-71, ASUMSI E-132 | Tidak | Terbuka |
+| E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Terbuka |
+| E-157 | Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain | Celah | D-202, D-215, D-194 | Tidak | Terbuka |
+| E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Terbuka |
+| E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2691,6 +2695,88 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Tambah field penanggung jawab per set dokumen, dipakai papan status, review berkala, dan email.
   - **(c)** Keduanya.
 - **Rekomendasi Claude Code (usulan):** (a) dulu, karena tidak butuh kode. (b) hanya bila penanggung jawab set memang berbeda dari Project Leader Project Group dan dari penyusun.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-156 · Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit rilis PFD lama (`docs/rencana/audit-rilis-pfd-lama.md`).
+- **Jenis:** Kontradiksi
+- **Rujukan:** D-177, R-MIG-06, D-199, D-71, `internal/document/migrate.go` (`VerifyMigration` memeriksa `access.MigrateDocuments`), `sql/migrations/00049_role_matrix.sql`.
+- **Temuan:**
+  - Pernyataan pemilik (17 Desember 2026): verifikasi dokumen lama "perlu disetujui oleh PPAP Supervisor, Project Leader, atau Project Engineer dari customer terkait".
+  - D-177 menetapkan pemverifikasi adalah petugas migrasi (E-10) selain orang yang memasukkan atau mengisi dokumen.
+  - Di kode, E-10 dipegang PPAP Engineer dan PPAP Engineer Supervisor. Peran Project Leader (yang juga dipakai Project Engineer, D-199) tidak punya E-10.
+  - Memberi E-10 ke Project Leader lewat Admin → Roles membuat Project Leader juga bisa **memasukkan** dokumen lama, karena masuk dan verifikasi memakai hak yang sama.
+- **Opsi:**
+  - **(a)** D-177 tetap: verifikasi oleh pemegang E-10 saja. PPAP Engineer Supervisor sudah termasuk.
+  - **(b)** Hak baru di katalog, misalnya "verifikasi dokumen lama", terpisah dari E-10. Hak ini diberikan ke PPAP Engineer Supervisor dan Project Leader; cakupan Project Group berlaku (D-71). Aturan empat mata tetap.
+  - **(c)** Project Leader mendapat E-10 penuh lewat Admin → Roles, tanpa kode.
+- **Rekomendasi Claude Code (usulan):** (b), bila pemilik memang ingin Project Leader ikut. Hak verifikasi terpisah dari hak memasukkan, dan cakupan customer tetap dijaga fungsi izin.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-157 · Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit rilis PFD lama.
+- **Jenis:** Celah
+- **Rujukan:** D-202 (Home dan Waiting for you), D-215, D-194, E-153, `internal/inbox/inbox.go`, `internal/notify/notify.go` (`migrationWaiting`), `api/openapi.yaml` (`LegacySummary`: `entered_by`, `verified_by`).
+- **Temuan:**
+  - Waiting for you memuat tanda tangan, review berkala, verifikasi permintaan perubahan, konfirmasi review, rilis, dan yokoten. Dokumen lama tidak termasuk.
+  - Satu-satunya pemberitahuan adalah email `migration_waiting` ke semua pemegang E-10 customer, dikirim saat dokumen dimasukkan.
+  - Riwayat hanya berupa `entered_by` dan `verified_by` di papan `/migration`. Tidak ada catatan siapa yang menandai siap, dan tidak ada cara menolak atau mengembalikan dokumen lama dengan catatan.
+- **Opsi:**
+  - **(a)** Sesudah Ready for check (E-153), dokumen tampil di Waiting for you setiap orang yang boleh memverifikasinya (E-156). Begitu satu orang memverifikasi, tugas hilang dari yang lain, dan panel Legacy document menampilkan riwayatnya.
+  - **(b)** Seperti (a), ditambah aksi **Return** dengan catatan wajib, yang mengembalikan tugas ke penyusun.
+  - **(c)** Hanya email.
+- **Rekomendasi Claude Code (usulan):** (b). Pola tugas dan catatan sudah ada di verifikasi permintaan perubahan (M5.3).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-158 · Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit rilis PFD lama.
+- **Jenis:** Penyederhanaan
+- **Rujukan:** D-133, D-139, D-148, D-215, `internal/document/document.go` (`formSetOf`), `internal/template/formset.go` (`PublishFormSetVersion`), `sql/migrations/00011_create_format_templates.sql`, `00019_form_sets.sql`.
+- **Temuan:**
+  - Dokumen lama memakai form set customer atau form set bawaan. Form set hanya terbit bila ketiga format sheet-nya sudah terbit, dan form set diterbitkan pemegang V-3 yang bukan penyusunnya.
+  - Data awal format dan form set berstatus draft. Jadi untuk satu PFD lama pertama, PPAP Engineer menerbitkan PFD v1, PFMEA v1, dan Control Plan v1, lalu PPAP Engineer Supervisor menerbitkan form set.
+  - Daftar kesiapan di `/migration` hanya menulis "form set belum terbit" dengan tautan ke Form sets, tanpa menjelaskan rantai ini.
+- **Opsi:**
+  - **(a)** Aturan tetap. Daftar kesiapan merinci rantainya: format mana yang masih draft, siapa yang menerbitkan, dan tautan langsung ke versinya.
+  - **(b)** Dokumen boleh dimasukkan bila sheet jenisnya (misalnya PFD) sudah terbit, walau sheet lain belum. Ini mengubah model form set (satu versi form set mengikat tiga sheet).
+  - **(c)** Aturan tetap. Cukup dijelaskan di Help.
+- **Rekomendasi Claude Code (usulan):** (a). Model data tidak berubah, dan pengguna tahu langkah yang kurang.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-159 · Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task
+
+- **Tanggal dan milestone:** 17 Desember 2026, audit rilis PFD lama.
+- **Jenis:** Kontradiksi
+- **Rujukan:** D-202, D-215, D-127, `web/src/routes/+page.svelte`, `web/src/lib/menu.ts`, `web/src/lib/recent.ts`.
+- **Temuan:**
+  - Home sekarang (D-202) punya empat kartu (Make a new document set, Revise a document, Find a document, Print for signature), Waiting for you, dan Opened recently.
+  - Pemilik (17 Desember 2026) meminta Home PPAP Engineer berisi:
+    - Register nomor;
+    - Make document;
+    - Migration document yang hanya tampil saat mode migrasi menyala;
+    - Find document;
+    - Print for signature;
+    - Waiting for you;
+    - Opened recently;
+    - Open task.
+  - Yang belum ada: kartu Make document dan Migration document, serta daftar Open task (pekerjaan milik saya yang menunggu orang lain).
+  - Menu Legacy documents sekarang tampil untuk E-10 walau mode migrasi mati.
+- **Opsi:**
+  - **(a)** Susunan Home baru menggantikan D-202 untuk akun berperan PPAP Engineer. Kartu dan daftar tetap disaring hak dan mode migrasi.
+  - **(b)** D-202 tetap. Hanya kartu Migration document dan daftar Open task ditambahkan.
+  - **(c)** Tetap seperti sekarang.
+- **Rekomendasi Claude Code (usulan):** (a), dicatat sebagai D baru yang menggantikan bagian Home di D-202. Istilah Open task perlu dicek dulu di U1 supaya tidak membuat istilah baru.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka
 - **Keputusan pemilik:** belum.
