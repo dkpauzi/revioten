@@ -48,7 +48,7 @@
 <line x1="967.1" y1="1140.1" x2="563.3" y2="1140.1" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
 <path d="M573.3,1135.1 L563.3,1140.1 L573.3,1145.1" fill="none" stroke="#444444" stroke-width="1.2"/>
 <text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7-6 · Yokoten ke model lain</text>
-<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · UC-44, UC-45 · R-CHG-04, D-40, D-118</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-44, UC-45 · R-CHG-04, D-40, D-118</text>
 <circle cx="132.8" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="132.8" y1="115.5" x2="132.8" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="119.8" y1="122" x2="145.8" y2="122" stroke="#1F4E79" stroke-width="1.5"/>

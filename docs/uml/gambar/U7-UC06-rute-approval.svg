@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1237" height="1443" viewBox="0 0 1237 1443">
+<title>U7 · UC-06 · Kelola rute approval</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="772.3" y="354.9" width="383" height="128.8" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="772.3" y="780.6" width="383" height="95.6" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="772.3" y="1094.3" width="383" height="95.6" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="111.4" y1="184.4" x2="111.4" y2="1314.6" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="387.3" y1="184.4" x2="387.3" y2="1314.6" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="796.3" y1="184.4" x2="796.3" y2="1314.6" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1131.3" y1="184.4" x2="1131.3" y2="1314.6" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="791.3" y="271.3" width="10" height="243.6" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="791.3" y="697" width="10" height="210.4" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="791.3" y="1074.3" width="10" height="146.8" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="111.4" y1="240.8" x2="387.3" y2="240.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="387.3,240.8 377.3,245.3 377.3,236.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="387.3" y1="273.3" x2="791.3" y2="273.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="791.3,273.3 781.3,277.8 781.3,268.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M801.3,293.3 H827.3 V336.9 H802.3" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="802.3,336.9 812.3,332.4 812.3,341.4" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="801.3" y1="419.3" x2="1131.3" y2="419.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1131.3,419.3 1121.3,423.8 1121.3,414.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="801.3" y1="467.7" x2="1131.3" y2="467.7" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1131.3,467.7 1121.3,472.2 1121.3,463.2" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="791.3" y1="514.9" x2="387.3" y2="514.9" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M397.3,509.9 L387.3,514.9 L397.3,519.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="111.4" y1="652" x2="387.3" y2="652" stroke="#444444" stroke-width="1.2"/>
+<polygon points="387.3,652 377.3,656.5 377.3,647.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="387.3" y1="699" x2="791.3" y2="699" stroke="#444444" stroke-width="1.2"/>
+<polygon points="791.3,699 781.3,703.5 781.3,694.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M801.3,719.0 H827.3 V762.6 H802.3" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="802.3,762.6 812.3,758.1 812.3,767.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="801.3" y1="860.2" x2="1131.3" y2="860.2" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1131.3,860.2 1121.3,864.7 1121.3,855.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="791.3" y1="907.4" x2="387.3" y2="907.4" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M397.3,902.4 L387.3,907.4 L397.3,912.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="111.4" y1="1029.3" x2="387.3" y2="1029.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="387.3,1029.3 377.3,1033.8 377.3,1024.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="387.3" y1="1076.3" x2="791.3" y2="1076.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="791.3,1076.3 781.3,1080.8 781.3,1071.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="801.3" y1="1173.9" x2="1131.3" y2="1173.9" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1131.3,1173.9 1121.3,1178.4 1121.3,1169.4" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="791.3" y1="1221.1" x2="387.3" y2="1221.1" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M397.3,1216.1 L387.3,1221.1 L397.3,1226.1" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-06 · Kelola rute approval</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-06 · R-APR-08, R-APR-09, R-APR-11, R-APR-15, E-110, D-47, D-54, D-112, D-116, D-209</text>
+<circle cx="111.4" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="115.5" x2="111.4" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="98.4" y1="122" x2="124.4" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="133" x2="101.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="133" x2="121.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="111.4" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="111.4" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-11 (D-209)</text>
+<rect x="335.4" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="387.3" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="387.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="713.1" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="796.3" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="796.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="1054.3" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1131.3" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1131.3" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1131.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="123.4" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="134.4" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Positions: catat pemegang jabatan</text>
+<text x="134.4" y="232.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(orang, dan Project Group bila per group)</text>
+<text x="399.3" y="265.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="412.7" y="265.4" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/positions/{positionId}/holders</text>
+<text x="835.3" y="298.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="848.8" y="298.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin E-11; orang dari daftar kandidat</text>
+<text x="848.8" y="313.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(akun kerja aktif); Project Group wajib</text>
+<text x="848.8" y="328.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">untuk Project Leader dan Project Engineer</text>
+<text x="813.3" y="396" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="827.2" y="396" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kunci baris jabatan (E-38, D-115); jabatan</text>
+<text x="827.2" y="411.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">satu pemegang yang sudah terisi: 409</text>
+<text x="813.3" y="444.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="826.7" y="444.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT position_holders; audit</text>
+<text x="826.7" y="459.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">position.holder_added; COMMIT</text>
+<text x="399.3" y="506.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="412.9" y="506.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">201: pemegang tercatat</text>
+<path d="M662.1,530.9 H921.5 L930.5,539.9 V588.4 H662.1 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M921.5,530.9 V539.9 H930.5" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="673.1" y="548.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Pemegang jabatan Project Group menentukan</text>
+<text x="673.1" y="563" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">cakupan hak Project Leader dan Project</text>
+<text x="673.1" y="577.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Engineer (D-71) dan siapa Verifikator (D-51).</text>
+<text x="123.4" y="613.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="136.2" y="613.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Approval routes: tambah atau ubah rute</text>
+<text x="136.2" y="628.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(nama, slot berurutan, judul cetak,</text>
+<text x="136.2" y="643.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">jabatan per slot)</text>
+<text x="399.3" y="676.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="412.9" y="676.6" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/approval-routes</text>
+<text x="412.9" y="691.1" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">PUT /api/v1/approval-routes/{approvalRouteId}</text>
+<text x="835.3" y="724.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="848.9" y="724.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">satu Prepared, lalu satu Checked, lalu satu</text>
+<text x="848.9" y="739.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">atau lebih Approved; paling banyak 10 slot;</text>
+<text x="848.9" y="754.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">setiap slot punya jabatan yang ada; salah: 422</text>
+<text x="813.3" y="821.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">10</text>
+<text x="832.1" y="821.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">PUT: kunci rute, hapus slot lama;</text>
+<text x="832.1" y="836.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT route_slots dan route_slot_positions</text>
+<text x="832.1" y="852.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">menurut urutan; audit; COMMIT</text>
+<text x="399.3" y="899.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">11</text>
+<text x="415.4" y="899.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200 atau 201: rute dengan slot</text>
+<path d="M644.8,923.4 H938.7 L947.7,932.4 V980.9 H644.8 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M938.7,923.4 V932.4 H947.7" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="655.8" y="941" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Snapshot revisi hanya menyimpan ID dan nama</text>
+<text x="655.8" y="955.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">rute; slot dan pemegangnya dibaca saat dicetak.</text>
+<text x="655.8" y="970" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Pembekuan rute (R-APR-11) belum dibangun (E-110).</text>
+<text x="123.4" y="1006" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">12</text>
+<text x="141.8" y="1006" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Customers: pilih rute default customer;</text>
+<text x="141.8" y="1021.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Change types: rute per jenis perubahan</text>
+<text x="399.3" y="1053.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">13</text>
+<text x="417.9" y="1053.9" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">PUT /api/v1/customers/{customerId}/default-route</text>
+<text x="417.9" y="1068.4" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">PUT /api/v1/change-types/{changeTypeId}/approval-route</text>
+<text x="813.3" y="1135.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">14</text>
+<text x="832.2" y="1135.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kunci baris; rute tidak ada: 422; simpan ID rute;</text>
+<text x="832.2" y="1150.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">audit customer.default_route_changed atau</text>
+<text x="832.2" y="1165.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">change_type.route_changed; COMMIT</text>
+<text x="399.3" y="1213" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">15</text>
+<text x="417.8" y="1213" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200</text>
+<path d="M91.4,1237.1 H1142.3 L1151.3,1246.1 V1294.6 H91.4 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1142.3,1237.1 V1246.1 H1151.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="102.4" y="1254.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Dokumen memakai rutenya sendiri, dipilih saat dokumen dibuat: rute default customer, atau rute lain dengan alasan</text>
+<text x="102.4" y="1269.2" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(R-APR-09, D-116). Rute per jenis perubahan disimpan (D-112), tetapi belum dipakai saat cetak, karena urutan</text>
+<text x="102.4" y="1283.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">prioritasnya masih [OPEN] (E-35). Customer menunjuk ID rute, jadi nama rute boleh diganti (D-47).</text>
+<path d="M772.3,354.9 H829.4 V366.9 L823.4,372.9 H772.3 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="778.3" y="367.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="834.4" y="356.9" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="837.4" y="367.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+<path d="M772.3,780.6 H829.4 V792.6 L823.4,798.6 H772.3 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="778.3" y="793.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="834.4" y="782.6" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="837.4" y="793.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+<path d="M772.3,1094.3 H829.4 V1106.3 L823.4,1112.3 H772.3 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="778.3" y="1107.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="834.4" y="1096.3" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="837.4" y="1107.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+</g>
+<rect x="28" y="1332.6" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="1350.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="1372.6" x2="80" y2="1372.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,1372.6 70,1377.1 70,1368.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="1376.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="1372.6" x2="233.2" y2="1372.6" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,1377.6 L233.2,1372.6 L223.2,1367.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="1376.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="1363.6" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="1376.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="1376.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="1376.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="1412.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/approval/service.go (AddHolder, CreateRoute, UpdateRoute), internal/customer/service.go (SetDefaultRoute), internal/change/service.go (SetApprovalRoute)</text>
+<text x="28" y="1428.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

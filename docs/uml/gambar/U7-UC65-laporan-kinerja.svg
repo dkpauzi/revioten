@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1265" height="1095" viewBox="0 0 1265 1095">
+<title>U7 · UC-65 · Lihat laporan kinerja PPAP Engineer</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="808.4" y="390.2" width="374.9" height="192.4" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="153.1" y="710.6" width="1030.2" height="179.3" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="177.1" y1="184.4" x2="177.1" y2="966.9" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="511.8" y1="184.4" x2="511.8" y2="966.9" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="832.4" y1="184.4" x2="832.4" y2="966.9" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1159.3" y1="184.4" x2="1159.3" y2="966.9" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="827.4" y="285.8" width="10" height="406.8" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="827.4" y="790.3" width="10" height="83.6" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="177.1" y1="240.8" x2="511.8" y2="240.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="511.8,240.8 501.8,245.3 501.8,236.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="511.8" y1="287.8" x2="827.4" y2="287.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="827.4,287.8 817.4,292.3 817.4,283.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M837.4,307.8 H863.4 V323.8 H838.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="838.4,323.8 848.4,319.3 848.4,328.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M837.4,343.8 H863.4 V372.2 H838.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="838.4,372.2 848.4,367.7 848.4,376.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="837.4" y1="454.6" x2="1159.3" y2="454.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1159.3,454.6 1149.3,459.1 1149.3,450.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="837.4" y1="503" x2="1159.3" y2="503" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1159.3,503 1149.3,507.5 1149.3,498.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="837.4" y1="566.6" x2="1159.3" y2="566.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1159.3,566.6 1149.3,571.1 1149.3,562.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M837.4,600.6 H863.4 V644.2 H838.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="838.4,644.2 848.4,639.7 848.4,648.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="827.4" y1="692.6" x2="511.8" y2="692.6" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M521.8,687.6 L511.8,692.6 L521.8,697.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="177.1" y1="759.8" x2="511.8" y2="759.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="511.8,759.8 501.8,764.3 501.8,755.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="511.8" y1="792.3" x2="827.4" y2="792.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="827.4,792.3 817.4,796.8 817.4,787.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M837.4,812.3 H863.4 V840.7 H838.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="838.4,840.7 848.4,836.2 848.4,845.2" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="827.4" y1="873.9" x2="511.8" y2="873.9" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M521.8,868.9 L511.8,873.9 L521.8,878.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-65 · Lihat laporan kinerja PPAP Engineer</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-65 · D-197, D-201, D-202, E-130</text>
+<circle cx="177.1" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="177.1" y1="115.5" x2="177.1" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="164.1" y1="122" x2="190.1" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="177.1" y1="133" x2="167.1" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="177.1" y1="133" x2="187.1" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="177.1" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="177.1" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">sebagai Penyusun atau supervisor · hak L-5</text>
+<rect x="459.8" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="511.8" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="511.8" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="749.3" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="832.4" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="832.4" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="1082.3" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1159.3" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1159.3" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1159.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="189.1" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="200.1" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Documents: PPAP performance; pilih Week, Month,</text>
+<text x="200.1" y="232.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">atau Year, tanggal, saringan engineer dan customer</text>
+<text x="523.8" y="265.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="537.2" y="265.4" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">GET /api/v1/performance?period=week&amp;date=</text>
+<text x="537.2" y="279.9" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">&amp;customer_id=&amp;person_id=</text>
+<text x="871.4" y="312.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="885" y="312.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin L-5 (untuk customer bila disaring)</text>
+<text x="871.4" y="348.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="885.3" y="348.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">periode: minggu Jumat sampai Kamis, bulan,</text>
+<text x="885.3" y="364.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">atau tahun (zona WIB)</text>
+<text x="849.4" y="431.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="862.9" y="431.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">permintaan perubahan per pemicu (kunci laporan</text>
+<text x="862.9" y="446.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sumber perubahan, D-202) dan per mekanisme</text>
+<text x="849.4" y="479.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="863" y="479.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">yokoten dan keputusannya; perubahan yang</text>
+<text x="863" y="494.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">masih terbuka di akhir periode</text>
+<text x="849.4" y="528.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="862.2" y="528.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">revisi terbit beserta waktu diterima, edit pertama,</text>
+<text x="862.2" y="543.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">siap cetak, cetak untuk tanda tangan, scan,</text>
+<text x="862.2" y="558.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dan rilis (audit log, print_logs)</text>
+<text x="871.4" y="605.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="885" y="605.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">median dan jumlah per tahap, total dan per</text>
+<text x="885" y="620.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">orang; tanpa siap cetak: sampai dicetak</text>
+<text x="885" y="636.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(ASUMSI E-130); tren beberapa periode</text>
+<text x="523.8" y="669.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="537.4" y="669.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: ringkasan, tahap, per orang, banding</text>
+<text x="537.4" y="684.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">periode sebelumnya, tren</text>
+<text x="189.1" y="751.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">10</text>
+<text x="207.9" y="751.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Download weekly report</text>
+<text x="523.8" y="784.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">11</text>
+<text x="539.8" y="784.4" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">GET /api/v1/performance/export?period=...</text>
+<text x="871.4" y="817.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">12</text>
+<text x="889.8" y="817.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin L-5; hitungan yang sama;</text>
+<text x="889.8" y="832.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">tulis .xlsx dengan excelize</text>
+<text x="523.8" y="865.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">13</text>
+<text x="542.3" y="865.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: berkas Excel</text>
+<path d="M157.1,903.9 H1170.3 L1179.3,912.9 V946.9 H157.1 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1170.3,903.9 V912.9 H1179.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="168.1" y="921.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Semua angka dihitung dari kejadian yang tercatat; tidak ada angka yang diketik dan tidak ada target (D-201). Laporan hanya membaca:</text>
+<text x="168.1" y="936" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">tidak ada tulisan ke database. Tanda siap cetak berasal dari tombol Ready to print di draft (UC-43, D-202).</text>
+<path d="M808.4,390.2 H852.3 V402.2 L846.3,408.2 H808.4 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="814.4" y="403.2" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">loop</text>
+<rect x="857.3" y="392.2" width="206.7" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="860.3" y="403.2" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[periode ini dan periode sebelumnya]</text>
+<path d="M153.1,710.6 H191.1 V722.6 L185.1,728.6 H153.1 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="159.1" y="723.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">opt</text>
+<rect x="196.1" y="712.6" width="145.2" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="199.1" y="723.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[Download weekly report]</text>
+</g>
+<rect x="28" y="984.9" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="1002.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="1024.9" x2="80" y2="1024.9" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,1024.9 70,1029.4 70,1020.4" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="1028.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="1024.9" x2="233.2" y2="1024.9" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,1029.9 L233.2,1024.9 L223.2,1019.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="1028.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="1015.9" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="1028.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="1028.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="1028.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="1064.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/metrics/performance.go (Performance, compute), internal/metrics/export.go</text>
+<text x="28" y="1080.9" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

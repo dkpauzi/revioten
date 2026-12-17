@@ -70,7 +70,7 @@
 <path d="M605,1759.2 L595,1764.2 L605,1769.2" fill="none" stroke="#444444" stroke-width="1.2"/>
 <line x1="969.5" y1="1624.6" x2="1390.1" y2="1624.6" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
 <text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7-2 · Propagasi versi process template</text>
-<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · UC-23, UC-41, UC-43 · R-TPL-06 sampai R-TPL-09, R-CHG-03, D-51</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-23, UC-41, UC-43 · R-TPL-06 sampai R-TPL-09, R-CHG-03, D-51</text>
 <circle cx="167.3" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="167.3" y1="115.5" x2="167.3" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="154.3" y1="122" x2="180.3" y2="122" stroke="#1F4E79" stroke-width="1.5"/>

@@ -53,7 +53,7 @@
 <line x1="635.8" y1="974.4" x2="881.1" y2="974.4" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
 <line x1="635.8" y1="1038.4" x2="881.1" y2="1038.4" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
 <text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7-4 · Verifikasi cetakan lewat QR</text>
-<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · UC-56 · R-APR-03, R-APR-16, D-62, R-SEC-01</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-56 · R-APR-03, R-APR-16, D-62, R-SEC-01</text>
 <circle cx="104.2" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="104.2" y1="115.5" x2="104.2" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="91.2" y1="122" x2="117.2" y2="122" stroke="#1F4E79" stroke-width="1.5"/>

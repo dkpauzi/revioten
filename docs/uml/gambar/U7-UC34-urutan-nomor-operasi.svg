@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1201" height="887" viewBox="0 0 1201 887">
+<title>U7 · UC-34 · Atur urutan proses dan nomor operasi</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="722.2" y="341.8" width="409.1" height="306.8" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="734.2" y="472.6" width="385.1" height="128.8" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="136.2" y1="184.4" x2="136.2" y2="758.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="446.8" y1="184.4" x2="446.8" y2="758.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="758.2" y1="184.4" x2="758.2" y2="758.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1095.3" y1="184.4" x2="1095.3" y2="758.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="753.2" y="285.8" width="10" height="394" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="136.2" y1="240.8" x2="446.8" y2="240.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="446.8,240.8 436.8,245.3 436.8,236.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="446.8" y1="287.8" x2="753.2" y2="287.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="753.2,287.8 743.2,292.3 743.2,283.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M763.2,307.8 H789.2 V323.8 H764.2" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="764.2,323.8 774.2,319.3 774.2,328.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="763.2" y1="406.2" x2="1095.3" y2="406.2" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1095.3,406.2 1085.3,410.7 1085.3,401.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="763.2" y1="454.6" x2="1095.3" y2="454.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1095.3,454.6 1085.3,459.1 1085.3,450.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M763.2,508.6 H789.2 V537.0 H764.2" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="764.2,537 774.2,532.5 774.2,541.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="763.2" y1="585.4" x2="1095.3" y2="585.4" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1095.3,585.4 1085.3,589.9 1085.3,580.9" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="763.2" y1="632.6" x2="1095.3" y2="632.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1095.3,632.6 1085.3,637.1 1085.3,628.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="753.2" y1="679.8" x2="446.8" y2="679.8" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M456.8,674.8 L446.8,679.8 L456.8,684.8" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-34 · Atur urutan proses dan nomor operasi</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-34 · R-CMP-01, D-155, D-211, ASUMSI E-94, M4.6</text>
+<circle cx="136.2" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="136.2" y1="115.5" x2="136.2" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="123.2" y1="122" x2="149.2" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="136.2" y1="133" x2="126.2" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="136.2" y1="133" x2="146.2" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="136.2" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="136.2" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">sebagai Penyusun · hak E-2</text>
+<rect x="394.8" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="446.8" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="446.8" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="675" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="758.2" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="758.2" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="1018.4" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1095.3" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1095.3" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1095.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="148.2" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="159.2" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Order and operation numbers: geser baris</text>
+<text x="159.2" y="232.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(drag and drop), centang nomor otomatis; Save</text>
+<text x="458.8" y="265.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="472.2" y="265.4" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">PUT /api/v1/documents/{documentId}/order</text>
+<text x="472.2" y="279.9" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">{section_id, row_ids, number_operations}</text>
+<text x="797.2" y="312.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="810.7" y="312.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin E-2 untuk customer dokumen</text>
+<text x="775.2" y="382.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="789.1" y="382.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kunci dokumen; draft terbuka; setiap baris</text>
+<text x="789.1" y="398.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">bagian itu dikirim tepat sekali: bila tidak, 422</text>
+<text x="775.2" y="431.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="788.7" y="431.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">simpan urutan baru memakai posisi yang sudah</text>
+<text x="788.7" y="446.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">ditempati bagian itu (bagian lain tidak bergeser)</text>
+<text x="797.2" y="513.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="810.8" y="513.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">baris berurutan dengan proses yang sama =</text>
+<text x="810.8" y="528.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">satu langkah; nomor 10, 20, 30 (ASUMSI E-94)</text>
+<text x="775.2" y="562.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="788" y="562.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">UPDATE nomor operasi, kecuali nomor yang</text>
+<text x="788" y="577.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">diketik penyusun (operation_manual)</text>
+<text x="775.2" y="624.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="788.8" y="624.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">audit document.rows_reordered; COMMIT</text>
+<text x="458.8" y="671.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="472.4" y="671.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: dokumen terbaru</text>
+<path d="M116.2,695.8 H1106.3 L1115.3,704.8 V738.8 H116.2 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1106.3,695.8 V704.8 H1115.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="127.2" y="713.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Nomor operasi tetap bisa diubah di sel (UC-32): nomor yang diganti menjadi manual, nomor yang dikosongkan</text>
+<text x="127.2" y="727.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kembali otomatis. Di PFMEA dan CP yang dirakit dari PFD, nomor dan urutan mengikuti PFD (D-211).</text>
+<path d="M734.2,472.6 H772.2 V484.6 L766.2,490.6 H734.2 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="740.2" y="485.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">opt</text>
+<rect x="777.2" y="474.6" width="141.5" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="780.2" y="485.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[nomor otomatis diminta]</text>
+<path d="M722.2,341.8 H779.3 V353.8 L773.3,359.8 H722.2 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="728.2" y="354.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="784.3" y="343.8" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="787.3" y="354.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+</g>
+<rect x="28" y="776.8" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="794.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="816.8" x2="80" y2="816.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,816.8 70,821.3 70,812.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="820.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="816.8" x2="233.2" y2="816.8" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,821.8 L233.2,816.8 L223.2,811.8" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="820.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="807.8" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="820.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="820.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="820.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="856.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/document/order.go (Reorder, operationNumbers, isManual)</text>
+<text x="28" y="872.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

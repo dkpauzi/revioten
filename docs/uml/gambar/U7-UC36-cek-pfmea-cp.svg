@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1142" height="984" viewBox="0 0 1142 984">
+<title>U7 · UC-36 · Cek PFMEA dan CP berdampingan</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="691.6" y="649.5" width="368.8" height="95.6" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="111.4" y1="184.4" x2="111.4" y2="855.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="384.2" y1="184.4" x2="384.2" y2="855.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="715.6" y1="184.4" x2="715.6" y2="855.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1036.5" y1="184.4" x2="1036.5" y2="855.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="710.6" y="256.1" width="10" height="231.6" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="710.6" y="581.1" width="10" height="195.2" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="111.4" y1="225.6" x2="384.2" y2="225.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="384.2,225.6 374.2,230.1 374.2,221.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="384.2" y1="258.1" x2="710.6" y2="258.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="710.6,258.1 700.6,262.6 700.6,253.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M720.6,278.1 H746.6 V294.1 H721.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="721.6,294.1 731.6,289.6 731.6,298.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="720.6" y1="342.5" x2="1036.5" y2="342.5" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1036.5,342.5 1026.5,347 1026.5,338" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="1036.5" y1="375.7" x2="720.6" y2="375.7" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M730.6,370.7 L720.6,375.7 L730.6,380.7" fill="none" stroke="#444444" stroke-width="1.2"/>
+<path d="M720.6,395.7 H746.6 V454.5 H721.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="721.6,454.5 731.6,450 731.6,459" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="710.6" y1="487.7" x2="384.2" y2="487.7" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M394.2,482.7 L384.2,487.7 L394.2,492.7" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="111.4" y1="536.1" x2="384.2" y2="536.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="384.2,536.1 374.2,540.6 374.2,531.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="384.2" y1="583.1" x2="710.6" y2="583.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="710.6,583.1 700.6,587.6 700.6,578.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M720.6,603.1 H746.6 V631.5 H721.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="721.6,631.5 731.6,627 731.6,636" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="720.6" y1="729.1" x2="1036.5" y2="729.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1036.5,729.1 1026.5,733.6 1026.5,724.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="710.6" y1="776.3" x2="384.2" y2="776.3" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M394.2,771.3 L384.2,776.3 L394.2,781.3" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-36 · Cek PFMEA dan CP berdampingan</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-36 · R-DOC-06, D-65, D-155, M4.9</text>
+<circle cx="111.4" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="115.5" x2="111.4" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="98.4" y1="122" x2="124.4" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="133" x2="101.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="133" x2="121.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="111.4" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="111.4" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak V-2 (D-65)</text>
+<rect x="332.3" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="384.2" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="384.2" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="632.5" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="715.6" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="715.6" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="959.5" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1036.5" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1036.5" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1036.5" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="123.4" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="134.4" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">buka tab Check di workbook dokumen</text>
+<text x="396.2" y="250.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="409.6" y="250.2" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">GET /api/v1/documents/{documentId}/pfmea-cp</text>
+<text x="754.6" y="283.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="768.2" y="283.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin L-4; cari PFMEA dan CP satu set</text>
+<text x="732.6" y="319.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="746.5" y="319.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">baca baris PFMEA dan CP serta tanda di</text>
+<text x="746.5" y="334.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pfmea_cp_checks untuk revisi kedua dokumen</text>
+<text x="732.6" y="367.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="746.1" y="367.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">baris dan tanda</text>
+<text x="754.6" y="400.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="768.2" y="400.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kelompokkan per bagian PCB dan proses;</text>
+<text x="768.2" y="416" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sidik jari = SHA-256 dari ID dan versi</text>
+<text x="768.2" y="431.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">setiap baris; beda dengan saat dicek: perlu</text>
+<text x="768.2" y="446.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dicek ulang</text>
+<text x="396.2" y="479.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="409.1" y="479.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">PFMEA dan CP berdampingan per proses</text>
+<text x="123.4" y="512.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="137" y="512.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">periksa konsistensi dengan mata;</text>
+<text x="137" y="528" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">centang &quot;checked by, date&quot; satu proses</text>
+<text x="396.2" y="560.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="409.8" y="560.7" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">PUT /api/v1/documents/{documentId}/pfmea-cp</text>
+<text x="409.8" y="575.2" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">{section_key, process_id, checked}</text>
+<text x="754.6" y="608.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">10</text>
+<text x="773.4" y="608.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin V-2 untuk customer; section_key wajib</text>
+<text x="773.4" y="623.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">bila set punya bagian (D-155)</text>
+<text x="732.6" y="690.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">11</text>
+<text x="748.6" y="690.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">simpan atau cabut tanda dengan sidik jari saat</text>
+<text x="748.6" y="705.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">ini, orang, dan waktu; audit</text>
+<text x="748.6" y="721" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">document.pfmea_cp_checked; COMMIT</text>
+<text x="396.2" y="768.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">12</text>
+<text x="414.6" y="768.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: tampilan terbaru</text>
+<path d="M91.4,792.3 H1047.5 L1056.5,801.3 V835.3 H91.4 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1047.5,792.3 V801.3 H1056.5" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="102.4" y="809.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Konsistensi diperiksa orang, bukan mesin aturan (R-DOC-06). Baris proses itu yang ditambah, diubah, atau</text>
+<text x="102.4" y="824.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dihapus sesudah dicek membuat tandanya tampil &quot;perlu dicek ulang&quot;. PFD berdampingan masih usulan (UX-04).</text>
+<path d="M691.6,649.5 H748.7 V661.5 L742.7,667.5 H691.6 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="697.6" y="662.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="753.7" y="651.5" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="756.7" y="662.5" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+</g>
+<rect x="28" y="873.3" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="891.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="913.3" x2="80" y2="913.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,913.3 70,917.8 70,908.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="917.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="913.3" x2="233.2" y2="913.3" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,918.3 L233.2,913.3 L223.2,908.3" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="917.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="904.3" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="917.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="917.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="917.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="953.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/document/comparison.go (Comparison, groupComparison, fingerprint, MarkChecked)</text>
+<text x="28" y="969.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

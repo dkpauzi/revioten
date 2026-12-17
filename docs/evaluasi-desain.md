@@ -165,6 +165,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-147 | Kolom Process Flow CP terlalu sempit untuk cabang dan lompatan | Celah | D-227 | Ya, untuk lompatan | Diputuskan (D-227) |
 | E-148 | Target performa belum ada, dan tempel banyak baris lambat | Celah | D-228, U14 | Tidak | Diputuskan sebagian |
 | E-149 | Fitur yang sudah dibangun belum punya use case di U3 | Celah | UML draft 0.27, D-139, D-198, D-205, D-207, D-209 | Tidak | Terbuka |
+| E-150 | UC-38 tercatat sudah dibangun, dan ringkasan kontrak titik poin masih menyebut PFD | Kontradiksi | UML draft 0.28, R-DOC-10, D-89, D-214 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2579,6 +2580,22 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Masukkan ke use case yang ada sebagai catatan: tanda tangan digital di UC-50 dan UC-52, form set di UC-22, submission di UC-54, kesehatan web di UC-07.
 - **Rekomendasi Claude Code (usulan):** (a) untuk tanda tangan digital dan form set, karena keduanya punya aktor dan aturan sendiri (S-1, V-3, R-SEC-11); (b) untuk submission dan kesehatan web. Nomor UC di atas hanya contoh.
 - **Menghambat milestone?** Tidak. Gambar U3 draft 0.27 memakai catatan sampai diputuskan.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-150 · UC-38 tercatat sudah dibangun, dan ringkasan kontrak titik poin masih menyebut PFD
+
+- **Tanggal dan milestone:** 17 Desember 2026, UML draft 0.28 (sequence diagram U7 per use case PPAP Engineer).
+- **Jenis:** Kontradiksi
+- **Rujukan:** U3-daftar-use-case.md (UC-38 dan tabel Status pembangunan), R-DOC-10 [PROPOSED], D-89, D-130, D-214, `api/openapi.yaml` (`POST /api/v1/process-template-versions/{processVersionId}/points`), `internal/template/process_service.go`.
+- **Temuan:**
+  - Tabel Status pembangunan di U3 menulis "UC-30 sampai UC-38" sudah dibangun. Kode belum punya tautan ke dokumen yang saling bergantung beserta titik masuk dan keluarnya (R-DOC-10). Yang ada hanya master dokumen terkait (UC-09, D-130): SC-ESD-K001 dicatat sebagai dokumen terkait, sesuai D-89. Karena itu U7 tidak punya gambar untuk UC-38.
+  - Ringkasan endpoint `POST .../points` di kontrak masih "Add a point for PFD, PFMEA, or CP", padahal sejak D-214 server menolak poin PFD ("The PFD is filled in per document, so process templates have points for the PFMEA and the CP only."). Gambar U7-UC21 mengikuti kode.
+- **Opsi:**
+  - **(a)** UC-38 dipindah ke kolom Belum di Status pembangunan (atau ditandai "sebagian: dokumen terkait, UC-09"), dan ringkasan kontrak diganti menjadi "for PFMEA or CP", lalu `go generate ./...` dan `npm --prefix web run gen:api`.
+  - **(b)** UC-38 dianggap selesai lewat UC-09 dan dihapus dari U3, karena D-89 sudah memutuskan SC-ESD-K001 sebagai dokumen terkait. R-DOC-10 ditutup sebagai [SUPERSEDED].
+- **Rekomendasi Claude Code (usulan):** (a) untuk ringkasan kontrak, karena itu hanya teks yang salah. Untuk UC-38, (a) bila titik masuk dan keluar masih diinginkan; (b) bila dokumen terkait sudah cukup.
+- **Menghambat milestone?** Tidak.
 - **Status:** Terbuka
 - **Keputusan pemilik:** belum.
 

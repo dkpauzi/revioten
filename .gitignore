@@ -50,3 +50,6 @@ web/tour/alur.tour.ts
 
 # Skenario alur web: memuat nama orang dan isi dokumen Tokairika, tidak di-push (pemilik, 22 November 2026).
 docs/panduan/skenario-alur-web.md
+
+# Cache Python dari skrip gambar UML
+__pycache__/

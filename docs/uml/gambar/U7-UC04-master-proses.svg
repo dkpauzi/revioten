@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1169" viewBox="0 0 1080 1169">
+<title>U7 · UC-04 · Kelola master proses</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="549.9" y="339.7" width="501.3" height="250" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="87.4" y="638.9" width="830.9" height="324.1" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="549.9" y="738.6" width="356.4" height="177.2" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="111.4" y1="184.4" x2="111.4" y2="1040" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="308.5" y1="184.4" x2="308.5" y2="1040" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="573.9" y1="184.4" x2="573.9" y2="1040" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="882.3" y1="184.4" x2="882.3" y2="1040" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="568.9" y="271.3" width="10" height="349.6" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<rect x="568.9" y="718.6" width="10" height="228.4" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="111.4" y1="240.8" x2="308.5" y2="240.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="308.5,240.8 298.5,245.3 298.5,236.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="308.5" y1="273.3" x2="568.9" y2="273.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="568.9,273.3 558.9,277.8 558.9,268.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M578.9,293.3 H604.9 V321.7 H579.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="579.9,321.7 589.9,317.2 589.9,326.2" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="578.9" y1="404.1" x2="882.3" y2="404.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="882.3,404.1 872.3,408.6 872.3,399.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="578.9" y1="452.5" x2="882.3" y2="452.5" stroke="#444444" stroke-width="1.2"/>
+<polygon points="882.3,452.5 872.3,457 872.3,448" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="578.9" y1="573.7" x2="882.3" y2="573.7" stroke="#444444" stroke-width="1.2"/>
+<polygon points="882.3,573.7 872.3,578.2 872.3,569.2" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="568.9" y1="620.9" x2="308.5" y2="620.9" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M318.5,615.9 L308.5,620.9 L318.5,625.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="111.4" y1="688.1" x2="308.5" y2="688.1" stroke="#444444" stroke-width="1.2"/>
+<polygon points="308.5,688.1 298.5,692.6 298.5,683.6" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="308.5" y1="720.6" x2="568.9" y2="720.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="568.9,720.6 558.9,725.1 558.9,716.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="578.9" y1="787.8" x2="882.3" y2="787.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="882.3,787.8 872.3,792.3 872.3,783.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="578.9" y1="851.4" x2="882.3" y2="851.4" stroke="#444444" stroke-width="1.2"/>
+<polygon points="882.3,851.4 872.3,855.9 872.3,846.9" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="578.9" y1="899.8" x2="882.3" y2="899.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="882.3,899.8 872.3,904.3 872.3,895.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="568.9" y1="947" x2="308.5" y2="947" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M318.5,942 L308.5,947 L318.5,952" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-04 · Kelola master proses</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-04 · R-DOC-04, R-DOC-02, D-06, D-64, E-32 (D-110)</text>
+<circle cx="111.4" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="115.5" x2="111.4" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="98.4" y1="122" x2="124.4" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="133" x2="101.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="111.4" y1="133" x2="121.4" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="111.4" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="111.4" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">hak E-6 (D-64)</text>
+<rect x="256.5" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="308.5" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="308.5" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="490.7" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="573.9" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="573.9" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="805.3" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="882.3" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="882.3" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="882.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="123.4" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="134.4" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Processes: Add a process</text>
+<text x="134.4" y="232.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(nama, alias satu per baris)</text>
+<text x="320.5" y="265.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="333.9" y="265.4" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/processes</text>
+<text x="612.9" y="298.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="626.4" y="298.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin E-6; nama wajib, paling panjang</text>
+<text x="626.4" y="313.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200 karakter; paling banyak 20 alias</text>
+<text x="590.9" y="380.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="604.8" y="380.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT processes: hanya ID tetap (uuidv7),</text>
+<text x="604.8" y="396" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">tanpa nama (D-06, R-DOC-02)</text>
+<text x="590.9" y="429.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="604.3" y="429.2" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT process_names: nama tampilan,</text>
+<text x="604.3" y="444.4" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">lalu setiap alias</text>
+<path d="M725.4,468.5 H1030.2 L1039.2,477.5 V540.5 H725.4 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1030.2,468.5 V477.5 H1039.2" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="736.4" y="486.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Kunci utama process_names adalah nama dalam huruf</text>
+<text x="736.4" y="500.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kecil: satu nama hanya menunjuk satu proses, sebagai</text>
+<text x="736.4" y="515.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">nama atau alias, untuk semua customer (E-32, D-110).</text>
+<text x="736.4" y="529.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Nama yang sudah dipakai: 409.</text>
+<text x="590.9" y="565.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="604.5" y="565.6" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">audit process.created; COMMIT</text>
+<text x="320.5" y="612.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="333.3" y="612.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">201 Created: proses beserta alias</text>
+<text x="123.4" y="680" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="137" y="680" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">ubah nama dan alias; Save</text>
+<text x="320.5" y="712.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="334.1" y="712.7" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">PUT /api/v1/processes/{processId}</text>
+<text x="590.9" y="779.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">10</text>
+<text x="609.7" y="779.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kunci baris proses; baca nama dan alias lama</text>
+<text x="590.9" y="812.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">11</text>
+<text x="606.9" y="812.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">hapus alias lama, ganti nama tampilan,</text>
+<text x="606.9" y="828.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pasang alias baru (urutan ini membuat nama</text>
+<text x="606.9" y="843.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dan alias bisa bertukar dalam satu perubahan)</text>
+<text x="590.9" y="876.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">12</text>
+<text x="609.3" y="876.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">audit process.updated, hanya bila ada</text>
+<text x="609.3" y="891.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">yang berubah; COMMIT</text>
+<text x="320.5" y="938.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">13</text>
+<text x="339.1" y="938.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: nama baru</text>
+<path d="M91.4,977.0 H893.3 L902.3,986.0 V1020.0 H91.4 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M893.3,977.0 V986.0 H902.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="102.4" y="994.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Baris PFD, PFMEA, CP, dan process template menunjuk ID proses, jadi nama baru langsung tampil di mana-mana.</text>
+<text x="102.4" y="1009.1" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Proses tidak pernah dihapus (role aplikasi tanpa DELETE di processes). Import dari Excel: UC-68.</text>
+<path d="M549.9,339.7 H607.0 V351.7 L601.0,357.7 H549.9 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="555.9" y="352.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="612" y="341.7" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="615" y="352.7" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+<path d="M549.9,738.6 H607.0 V750.6 L601.0,756.6 H549.9 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="555.9" y="751.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="612" y="740.6" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="615" y="751.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+<path d="M87.4,638.9 H125.4 V650.9 L119.4,656.9 H87.4 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="93.4" y="651.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">opt</text>
+<rect x="130.4" y="640.9" width="186.5" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="133.4" y="651.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[Rename (ganti nama atau alias)]</text>
+</g>
+<rect x="28" y="1058" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="1076" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="1098" x2="80" y2="1098" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,1098 70,1102.5 70,1093.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="1102" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="1098" x2="233.2" y2="1098" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,1103 L233.2,1098 L223.2,1093" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="1102" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="1089" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="1102" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="1102" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="1102" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="1138" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/process/service.go (Create, Update), sql/migrations/00006_create_processes.sql</text>
+<text x="28" y="1154" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

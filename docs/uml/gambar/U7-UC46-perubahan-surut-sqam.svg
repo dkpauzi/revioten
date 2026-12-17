@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1215" height="1035" viewBox="0 0 1215 1035">
+<title>U7 · UC-46 · Terapkan perubahan surut SQAM</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="431.5" y="449.6" width="713.7" height="365.2" rx="0" fill="#F3F8FD" stroke="#6E7781" stroke-width="1.1"/>
+<rect x="443.5" y="532" width="689.7" height="268.8" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="136.2" y1="184.4" x2="136.2" y2="906.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="455.5" y1="184.4" x2="455.5" y2="906.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="799.9" y1="184.4" x2="799.9" y2="906.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1109.3" y1="184.4" x2="1109.3" y2="906.3" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="794.9" y="345.2" width="10" height="439.6" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="136.2" y1="271.2" x2="455.5" y2="271.2" stroke="#444444" stroke-width="1.2"/>
+<polygon points="455.5,271.2 445.5,275.7 445.5,266.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="455.5" y1="347.2" x2="794.9" y2="347.2" stroke="#444444" stroke-width="1.2"/>
+<polygon points="794.9,347.2 784.9,351.7 784.9,342.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M804.9,367.2 H830.9 V383.2 H805.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="805.9,383.2 815.9,378.7 815.9,387.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M804.9,403.2 H830.9 V431.6 H805.9" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="805.9,431.6 815.9,427.1 815.9,436.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="804.9" y1="514" x2="1109.3" y2="514" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1109.3,514 1099.3,518.5 1099.3,509.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="804.9" y1="596.4" x2="1109.3" y2="596.4" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1109.3,596.4 1099.3,600.9 1099.3,591.9" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="804.9" y1="660" x2="1109.3" y2="660" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1109.3,660 1099.3,664.5 1099.3,655.5" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="794.9" y1="708.4" x2="455.5" y2="708.4" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M465.5,703.4 L455.5,708.4 L465.5,713.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="794.9" y1="784.8" x2="455.5" y2="784.8" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M465.5,779.8 L455.5,784.8 L465.5,789.8" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="443.5" y1="724.4" x2="1133.3" y2="724.4" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-46 · Terapkan perubahan surut SQAM</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-46 · R-CHG-01, R-TPL-07, D-118, D-171, D-223, M5.10</text>
+<circle cx="136.2" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="136.2" y1="115.5" x2="136.2" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="123.2" y1="122" x2="149.2" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="136.2" y1="133" x2="126.2" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="136.2" y1="133" x2="146.2" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="136.2" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="136.2" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">sebagai Penyusun · hak E-3</text>
+<rect x="403.6" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="455.5" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="455.5" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="716.8" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="799.9" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="799.9" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="1032.3" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1109.3" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1109.3" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1109.3" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="148.2" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="159.2" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Changes: pilih customer; Submit a retroactive</text>
+<text x="159.2" y="232.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">SQAM change; isi rujukan revisi SQAM, tanggal</text>
+<text x="159.2" y="247.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">berlaku, jenis perubahan, kategori 4M (opsional),</text>
+<text x="159.2" y="263.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alasan, jenis dokumen (kosong = semua, D-171)</text>
+<text x="467.5" y="295.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="480.9" y="295.8" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/sqam-changes</text>
+<text x="480.9" y="310.3" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">{customer_id, sqam_reference, effective_date,</text>
+<text x="480.9" y="324.8" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start"> change_type_id, four_m_category_id, reason,</text>
+<text x="480.9" y="339.3" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start"> document_type_ids}</text>
+<text x="838.9" y="372.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="852.5" y="372.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">izin E-3 untuk customer itu</text>
+<text x="838.9" y="408.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="852.8" y="408.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">periksa isian: alasan, rujukan, dan tanggal</text>
+<text x="852.8" y="423.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">wajib; jenis dan kategori 4M dari master</text>
+<text x="816.9" y="490.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="830.4" y="490.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">daftar dokumen aktif customer untuk jenis</text>
+<text x="830.4" y="505.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">terpilih; nomor Obsolete dan Void tidak ikut</text>
+<text x="816.9" y="573.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="830.5" y="573.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT changes (mekanisme sqam, status</text>
+<text x="830.5" y="588.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Submitted, rujukan dan tanggal berlaku)</text>
+<text x="816.9" y="621.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="829.7" y="621.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">INSERT change_documents untuk setiap</text>
+<text x="829.7" y="636.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dokumen aktif; audit change.created</text>
+<text x="829.7" y="651.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(beserta nomor dokumen); COMMIT</text>
+<text x="467.5" y="685.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="481.1" y="685.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">201: perubahan CHG-nnnn dengan semua</text>
+<text x="481.1" y="700.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dokumen aktif</text>
+<text x="467.5" y="761.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="481.1" y="761.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">422: customer tidak punya dokumen aktif</text>
+<text x="481.1" y="776.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">untuk jenis yang dipilih</text>
+<path d="M116.2,828.8 H1120.3 L1129.3,837.8 V886.3 H116.2 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1120.3,828.8 V837.8 H1129.3" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="127.2" y="846.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Sesudah itu sama seperti perubahan biasa: diverifikasi orang lain (UC-41), lalu saat diterima setiap dokumen mendapat</text>
+<text x="127.2" y="860.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">draft baru atau masuk ke draft terbukanya (UC-43). Revisi terbit tidak pernah ditulis ulang (R-TPL-07); isi draft diubah</text>
+<text x="127.2" y="875.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">manual. Perubahan logo (POST /api/v1/logo-changes, D-223) memakai pola yang sama untuk semua dokumen aktif.</text>
+<path d="M443.5,532.0 H477.0 V544.0 L471.0,550.0 H443.5 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="449.5" y="545" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">alt</text>
+<rect x="482" y="534" width="115.2" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="485" y="545" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[ada dokumen aktif]</text>
+<rect x="450.5" y="728.4" width="64.9" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="453.5" y="739.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[tidak ada]</text>
+<path d="M431.5,449.6 H488.7 V461.6 L482.7,467.6 H431.5 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="437.5" y="462.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">critical</text>
+<rect x="493.7" y="451.6" width="90.3" height="15" rx="0" fill="#F3F8FD" stroke="#F3F8FD" stroke-width="0"/>
+<text x="496.7" y="462.6" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[satu transaksi]</text>
+</g>
+<rect x="28" y="924.3" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="942.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="964.3" x2="80" y2="964.3" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,964.3 70,968.8 70,959.8" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="968.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="964.3" x2="233.2" y2="964.3" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,969.3 L233.2,964.3 L223.2,959.3" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="968.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="955.3" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="968.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="968.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="968.3" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="1004.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/change/sqam.go (SubmitSQAM), internal/change/logo.go</text>
+<text x="28" y="1020.3" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

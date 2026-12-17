@@ -81,7 +81,7 @@
 <path d="M653.4,1896.3 L643.4,1901.3 L653.4,1906.3" fill="none" stroke="#444444" stroke-width="1.2"/>
 <line x1="962.4" y1="1657.1" x2="1388.9" y2="1657.1" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
 <text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7-3 · Cetak untuk tanda tangan, unggah scan, dan catat rilis</text>
-<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · UC-50, UC-52, UC-54 · R-REV-02, R-REV-06, R-APR-09, R-PRT-01, R-PRT-04, R-SEC-11, D-59</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-50, UC-52, UC-54 · R-REV-02, R-REV-06, R-APR-09, R-PRT-01, R-PRT-04, R-SEC-11, D-59</text>
 <circle cx="102.8" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="102.8" y1="115.5" x2="102.8" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="89.8" y1="122" x2="115.8" y2="122" stroke="#1F4E79" stroke-width="1.5"/>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1394" height="897" viewBox="0 0 1394 897">
+<title>U7 · UC-61 · Bandingkan dengan Excel lama</title>
+<rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(0.0,0)">
+<rect x="919.6" y="484.2" width="341.7" height="95.6" rx="0" fill="#FFFFFF" stroke="#6E7781" stroke-width="1.1"/>
+<line x1="151.8" y1="184.4" x2="151.8" y2="768.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="399.4" y1="184.4" x2="399.4" y2="768.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="552.9" y1="184.4" x2="552.9" y2="768.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="943.6" y1="184.4" x2="943.6" y2="768.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="1289" y1="184.4" x2="1289" y2="768.8" stroke="#9AA3AD" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="938.6" y="334.2" width="10" height="307.2" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<line x1="151.8" y1="225.6" x2="399.4" y2="225.6" stroke="#444444" stroke-width="1.2"/>
+<polygon points="399.4,225.6 389.4,230.1 389.4,221.1" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="151.8" y1="289.2" x2="552.9" y2="289.2" stroke="#444444" stroke-width="1.2"/>
+<polygon points="552.9,289.2 542.9,293.7 542.9,284.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="552.9" y1="336.2" x2="938.6" y2="336.2" stroke="#444444" stroke-width="1.2"/>
+<polygon points="938.6,336.2 928.6,340.7 928.6,331.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="948.6" y1="369.4" x2="1289" y2="369.4" stroke="#444444" stroke-width="1.2"/>
+<polygon points="1289,369.4 1279,373.9 1279,364.9" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M948.6,389.4 H974.6 V417.8 H949.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="949.6,417.8 959.6,413.3 959.6,422.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M948.6,437.8 H974.6 V466.2 H949.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="949.6,466.2 959.6,461.7 959.6,470.7" fill="#444444" stroke="#444444" stroke-width="1"/>
+<path d="M948.6,520.2 H974.6 V563.8 H949.6" fill="none" stroke="#444444" stroke-width="1.2"/>
+<polygon points="949.6,563.8 959.6,559.3 959.6,568.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<line x1="938.6" y1="641.4" x2="552.9" y2="641.4" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M562.9,636.4 L552.9,641.4 L562.9,646.4" fill="none" stroke="#444444" stroke-width="1.2"/>
+<line x1="151.8" y1="689.8" x2="552.9" y2="689.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="552.9,689.8 542.9,694.3 542.9,685.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7 · UC-61 · Bandingkan dengan Excel lama</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-61 · R-MIG-04, D-151, M7.3</text>
+<circle cx="151.8" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="151.8" y1="115.5" x2="151.8" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="138.8" y1="122" x2="164.8" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="151.8" y1="133" x2="141.8" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="151.8" y1="133" x2="161.8" y2="147" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="151.8" y="162" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PPAP Engineer</text>
+<text x="151.8" y="176.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">sebagai Petugas migrasi · hak L-4</text>
+<rect x="327.9" y="134" width="143" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="399.4" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Microsoft Excel</text>
+<text x="399.4" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">Excel lama dokumen itu</text>
+<rect x="500.9" y="134" width="104" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="552.9" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Browser</text>
+<text x="552.9" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">layar web (SPA)</text>
+<rect x="860.5" y="134" width="166.3" height="46.4" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="943.6" y="154" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">Server</text>
+<text x="943.6" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">API /api/v1 dan aturan bisnis</text>
+<rect x="1212" y="120.1" width="154" height="60.3" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="1289" y="140.1" font-size="12.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="middle">PostgreSQL</text>
+<text x="1289" y="154.7" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">«database» · RLS, trigger,</text>
+<text x="1289" y="168.6" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="middle">audit log berantai</text>
+<text x="163.8" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">1</text>
+<text x="174.8" y="217.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">ambil berkas .xlsx lama dokumen itu</text>
+<text x="163.8" y="250.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">2</text>
+<text x="177.2" y="250.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dokumen baseline: Legacy document; Compare</text>
+<text x="177.2" y="265.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">with the legacy Excel; pilih berkas (dan sheet,</text>
+<text x="177.2" y="281.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">kosong = sheet yang paling banyak cocok)</text>
+<text x="564.9" y="313.8" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">3</text>
+<text x="578.4" y="313.8" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">POST /api/v1/documents/{documentId}/excel-comparison</text>
+<text x="578.4" y="328.3" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" fill="#0B3D66" text-anchor="start">(multipart: file, sheet)</text>
+<text x="960.6" y="361.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">4</text>
+<text x="974.5" y="361.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">dokumen (disaring RLS, L-4) dan versi formatnya</text>
+<text x="982.6" y="394.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">5</text>
+<text x="996.1" y="394.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">baca paling besar 20 MB; buka dengan</text>
+<text x="996.1" y="409.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">excelize; bukan .xlsx: 422</text>
+<text x="982.6" y="442.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">6</text>
+<text x="996.2" y="442.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">isi dokumen dan header sebagai kumpulan teks;</text>
+<text x="996.2" y="458.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">label kolom dan judul grup form diabaikan</text>
+<text x="982.6" y="525.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">7</text>
+<text x="995.4" y="525.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">cari setiap isi dokumen di sheet, dan setiap</text>
+<text x="995.4" y="540.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">teks sheet di dokumen; huruf besar-kecil dan</text>
+<text x="995.4" y="555.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">spasi diabaikan; tidak memetakan kolom</text>
+<text x="564.9" y="602.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">8</text>
+<text x="578.5" y="602.9" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">200: sheet terpilih dan dua daftar selisih</text>
+<text x="578.5" y="618.1" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(isi dokumen tidak ada di Excel; teks Excel</text>
+<text x="578.5" y="633.3" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">tidak ada di dokumen), paling banyak 500</text>
+<text x="163.8" y="666.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F4E79" text-anchor="start">9</text>
+<text x="177.4" y="666.5" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">periksa selisih; perbaiki isi dokumen</text>
+<text x="177.4" y="681.7" font-size="11.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">bila perlu (UC-32)</text>
+<path d="M131.8,705.8 H1300.0 L1309.0,714.8 V748.8 H131.8 Z" fill="#FAFAF3" stroke="#8A8A80" stroke-width="1.1"/>
+<path d="M1300.0,705.8 V714.8 H1309.0" fill="none" stroke="#8A8A80" stroke-width="1.1"/>
+<text x="142.8" y="723.4" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">Excel lama hanya dibandingkan: tidak ada yang diimpor, tidak ada yang ditulis ke database, dan berkasnya tidak disimpan</text>
+<text x="142.8" y="737.9" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">(R-MIG-04, D-151). Form lama tidak seragam (sel gabung, judul bertingkat), jadi pembanding sengaja tidak memetakan kolom.</text>
+<path d="M919.6,484.2 H963.5 V496.2 L957.5,502.2 H919.6 Z" fill="#EAEEF2" stroke="#6E7781" stroke-width="1.1"/>
+<text x="925.6" y="497.2" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">loop</text>
+<rect x="968.5" y="486.2" width="187.7" height="15" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="971.5" y="497.2" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-style="italic" fill="#1F2328" text-anchor="start">[setiap sheet (atau sheet terpilih)]</text>
+</g>
+<rect x="28" y="786.8" width="1065.7" height="58" rx="4" fill="#FBFBFC" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="804.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#57606A" text-anchor="start">Keterangan</text>
+<line x1="40" y1="826.8" x2="80" y2="826.8" stroke="#444444" stroke-width="1.2"/>
+<polygon points="80,826.8 70,831.3 70,822.3" fill="#444444" stroke="#444444" stroke-width="1"/>
+<text x="92" y="830.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">pesan sinkron</text>
+<line x1="193.2" y1="826.8" x2="233.2" y2="826.8" stroke="#444444" stroke-width="1.1" stroke-dasharray="6 4"/>
+<path d="M223.2,831.8 L233.2,826.8 L223.2,821.8" fill="none" stroke="#444444" stroke-width="1.2"/>
+<text x="245.2" y="830.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">balasan</text>
+<rect x="327.6" y="817.8" width="10" height="18" rx="0" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.1"/>
+<text x="364.6" y="830.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">sedang bekerja</text>
+<text x="473.1" y="830.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">critical: satu transaksi database (semua berhasil atau semua batal)</text>
+<text x="858.6" y="830.8" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#1F2328" text-anchor="start">alt: pilihan · opt: bila · loop: berulang</text>
+<text x="28" y="866.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sumber kode: internal/document/excelcompare.go (CompareExcel)</text>
+<text x="28" y="882.8" font-size="10.5" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Digambar oleh docs/uml/tools/gambar_u7.py, tanpa PlantUML.</text>
+</svg>

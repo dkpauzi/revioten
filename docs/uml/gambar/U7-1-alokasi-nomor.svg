@@ -56,7 +56,7 @@
 <line x1="351" y1="1395.2" x2="680.4" y2="1395.2" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
 <line x1="351" y1="1456.4" x2="680.4" y2="1456.4" stroke="#6E7781" stroke-width="1" stroke-dasharray="5 3"/>
 <text x="28" y="48" font-size="19" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600" fill="#1F2328" text-anchor="start">U7-1 · Alokasi nomor dokumen</text>
-<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.27, 16 Desember 2026 · UC-10, UC-11 · R-NUM-01 sampai R-NUM-05, R-POR-01, R-SEC-03, R-API-13</text>
+<text x="28" y="68" font-size="12" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#57606A" text-anchor="start">Sequence diagram (UML 2.5.1) · paket UML draft 0.28, 17 Desember 2026 · UC-10, UC-11 · R-NUM-01 sampai R-NUM-05, R-POR-01, R-SEC-03, R-API-13</text>
 <circle cx="101.7" cy="108" r="7.5" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="101.7" y1="115.5" x2="101.7" y2="133" stroke="#1F4E79" stroke-width="1.5"/>
 <line x1="88.7" y1="122" x2="114.7" y2="122" stroke="#1F4E79" stroke-width="1.5"/>
