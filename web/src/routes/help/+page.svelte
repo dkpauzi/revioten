@@ -42,7 +42,10 @@
 		</ol>
 		{#if chapter.image}
 			<figure>
-				<img src="/help/{language.current}/{chapter.image}.png" alt={chapter.imageAlt} loading="lazy" />
+				<!-- Ukuran gambar dipesan lebih dulu (sama dengan viewport di
+				     playwright.help.config.ts), supaya gambar yang baru dimuat tidak
+				     mendorong bab tujuan daftar isi keluar dari layar. -->
+				<img src="/help/{language.current}/{chapter.image}.png" alt={chapter.imageAlt} width="1280" height="800" loading="lazy" />
 			</figure>
 		{/if}
 		{#if chapter.tips}

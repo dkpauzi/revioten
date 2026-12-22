@@ -159,6 +159,8 @@ Disampaikan dulu sebelum apa pun dibangun (CLAUDE.md bagian 3, butir 7):
 
 K-1 sampai K-3 dari audit sebelumnya tetap berlaku.
 
+**Status 22 Desember 2026:** K-1 sampai K-8 dan K-10 diperbaiki di Tahap B (`docs/catatan/tahap-B-rapikan-dokumen-lama.md`). K-9 tetap terbuka.
+
 ## 5. Rencana perbaikan terarah untuk rilis PFD lama (usulan)
 
 Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap tahap kecil, diuji, dan bisa dihentikan. Tahap yang menyentuh keputusan [DECIDED] menunggu jawaban pemilik.

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { FormatField, FormatTemplate, FormatVersion } from './api/gen/index.ts';
 import { en } from './i18n/en.ts';
 import {
+	allowedMethodologies,
+	allowedRiskMethods,
 	automaticSymbolNames,
 	fieldsOf,
 	kindText,
@@ -102,5 +104,30 @@ describe('pilihan dan simbol dari kotak isian', () => {
 			{ key: 'revision', name: 'Revision Mark' },
 			{ name: 'Safety' }
 		]);
+	});
+});
+
+// K-8: form Add a format template hanya menawarkan pilihan yang cocok dengan
+// jenis dokumen. AIAG 4th dan AIAG-VDA adalah manual FMEA, AIAG CP 2024 manual
+// Control Plan, dan SQAM manual customer yang bisa mengatur semua form.
+describe('pilihan form Add a format template', () => {
+	it('PFD: hanya SQAM, tanpa RPN dan AP', () => {
+		expect(allowedMethodologies('pfd')).toEqual(['sqam']);
+		expect(allowedRiskMethods('pfd')).toEqual(['none']);
+	});
+
+	it('PFMEA: manual FMEA dan SQAM, semua metode risiko', () => {
+		expect(allowedMethodologies('pfmea')).toEqual(['aiag_4th', 'aiag_vda', 'sqam']);
+		expect(allowedRiskMethods('pfmea')).toEqual(['rpn', 'ap', 'none']);
+	});
+
+	it('CP: SQAM dan AIAG CP 2024', () => {
+		expect(allowedMethodologies('cp')).toEqual(['sqam', 'aiag_cp_2024']);
+		expect(allowedRiskMethods('cp')).toEqual(['rpn', 'ap', 'none']);
+	});
+
+	it('jenis belum dipilih: semua pilihan', () => {
+		expect(allowedMethodologies(undefined)).toEqual(['aiag_4th', 'aiag_vda', 'sqam', 'aiag_cp_2024']);
+		expect(allowedRiskMethods(undefined)).toEqual(['rpn', 'ap', 'none']);
 	});
 });

@@ -103,6 +103,14 @@ describe('problemText dokumen lama', () => {
 	});
 });
 
+describe('problemText format template', () => {
+	// K-8: metodologi dan metode risiko yang tidak cocok dengan jenis dokumen.
+	it('memberi teks dua bahasa untuk metodologi dan metode risiko PFD', () => {
+		expect(problemText({ field: 'methodology', code: 'not_allowed', message: 'x' }, 'formatTemplate')).toBe(en.formatMethodologyNotAllowed);
+		expect(problemText({ field: 'risk_method', code: 'not_allowed', message: 'x' }, 'formatTemplate')).toBe(en.formatRiskNotAllowed);
+	});
+});
+
 describe('failureText', () => {
 	it('memberi tahu bila server tidak bisa dihubungi', () => {
 		expect(failureText({ status: 0, body: null })).toBe(en.errorNetwork);

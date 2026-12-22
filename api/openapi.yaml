@@ -3854,7 +3854,8 @@ paths:
       summary: Print a document as Excel or PDF and record the print (M6.2 to M6.6, R-PRT-01, R-PRT-04)
       description: >-
         A draft prints as draft (L-4) or for signature (E-5, fills the release date, D-59). A released revision
-        prints as reference (L-3) or as a numbered controlled copy (E-9). Drafts carry UNCONTROLLED COPY.
+        prints as reference (L-3) or as a numbered controlled copy (E-9). Drafts carry UNCONTROLLED COPY. The
+        draft of a legacy document that is not verified yet does not print for signature (R-MIG-06).
       parameters:
         - $ref: '#/components/parameters/DocumentId'
       requestBody:

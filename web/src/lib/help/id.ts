@@ -149,7 +149,8 @@ export const helpId: HelpContent = {
 				'Sistem dimulai dengan lima form: PFD v1, PFMEA v1 (AIAG 4th, RPN), dan Control Plan v1 (form yang dipakai sekarang), ditambah PFMEA v2 (AIAG-VDA, Action Priority) dan Control Plan v2 (AIAG 2024). Kelimanya bisa dipilih. Form yang tidak dipakai bisa disembunyikan dengan {formatHide}; centang {showHidden} untuk melihat form tersembunyi lagi.',
 				'{formatHide} mengeluarkan template dari pilihan baru (sheet form set, sumber salinan). Dokumen yang sudah memakainya tidak berubah. {formatShow} mengembalikannya.',
 				'Nomor operasi, nama proses, process flow, nomor dokumen, RPN, dan Action Priority diisi sistem dan tidak pernah diketik.',
-				'Mengganti label tidak mengubah data dokumen, karena dokumen menunjuk ID tetap sebuah field.'
+				'Mengganti label tidak mengubah data dokumen, karena dokumen menunjuk ID tetap sebuah field.',
+				'{formatCreateTitle} hanya menawarkan pilihan yang cocok dengan jenis dokumen: AIAG 4th dan AIAG-VDA untuk PFMEA, AIAG CP 2024 untuk Control Plan, dan SQAM untuk semua form. PFD tidak punya rating risiko dan simbol karakteristik, jadi metode risikonya selalu Tidak ada dan {formatSymbolsTitle} tidak tampil untuknya; simbol alurnya adalah pilihan kolom Flow Symbol.'
 			]
 		},
 		{
@@ -422,7 +423,7 @@ export const helpId: HelpContent = {
 				'Di {linkTitle}, tekan {linkFind}, centang pasangan yang benar, lalu tekan {linkConfirm}. Baris yang tertaut menerima pembaruan template berikutnya.',
 				'Petugas migrasi lain membuka dokumen itu, membandingkannya dengan hardcopy bertanda tangan, mengisi {migrationEffort}, lalu menekan {migrationVerify}. Statusnya menjadi {documentStatusReleasedMigrated}.'
 			],
-			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateToVerify}, atau {documentStatusReleasedMigrated}.', 'Orang yang memasukkan dokumen tidak bisa memverifikasinya.', 'Dokumen tanpa baris tidak bisa diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {revisions} sebelum verifikasi.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
+			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateToVerify}, atau {documentStatusReleasedMigrated}.', 'Orang yang memasukkan dokumen tidak bisa memverifikasinya.', 'Dokumen tanpa baris tidak bisa diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {revisions} sebelum verifikasi.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
 			image: 'migration',
 			imageAlt: 'Halaman Dokumen lama dengan pemeriksaan kesiapan, isian tiga nomor satu set, dan papan status.'
 		},

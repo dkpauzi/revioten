@@ -80,9 +80,8 @@ export function nextStep(d: StepInput): Step | null {
 	if (!d.canEdit) {
 		return null;
 	}
-	if (d.migrated && !d.verified) {
-		return { text: 'nextVerify', open: 'migration' };
-	}
+	// Dokumen kosong diisi dulu, juga dokumen lama: verifikasi dokumen lama
+	// tanpa baris ditolak server (D-229, K-1).
 	if (d.rows === 0) {
 		if (d.setRole === 'pfd') {
 			return { text: 'nextFillPfd' };
@@ -95,5 +94,18 @@ export function nextStep(d: StepInput): Step | null {
 		}
 		return { text: 'nextCompose', open: 'compose' };
 	}
+	// Dokumen lama berisi dicocokkan dengan hardcopy oleh orang selain
+	// penyusunnya (D-177), bukan ditandatangani lagi.
+	if (d.migrated && !d.verified) {
+		return { text: 'nextVerify', open: 'migration' };
+	}
 	return d.hasRoute ? { text: 'nextSign', open: 'signature' } : { text: 'nextPrint', open: 'print' };
+}
+
+// openBaseline: draft dokumen lama yang belum dicocokkan dengan hardcopy.
+// Draft ini terbit lewat verifikasi (R-MIG-06), jadi tidak dikirim untuk tanda
+// tangan dan tidak dicetak untuk tanda tangan (K-2, K-3). Sesudah verifikasi,
+// revisi berikutnya ditandatangani seperti dokumen biasa.
+export function openBaseline(d: { status: string; baseline?: { verified_at?: string } }): boolean {
+	return d.status === 'draft' && d.baseline !== undefined && d.baseline.verified_at === undefined;
 }

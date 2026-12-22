@@ -10,7 +10,7 @@
 	import type { LayoutProps } from './$types';
 	import LanguageSwitch from '#lib/LanguageSwitch.svelte';
 	import Toaster from '#lib/Toaster.svelte';
-	import { getSession, logout, setUnauthenticatedHandler } from '#lib/api/client.ts';
+	import { getSession, getSystemSettings, logout, setUnauthenticatedHandler } from '#lib/api/client.ts';
 	import { failureText } from '#lib/errors.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { language } from '#lib/i18n/language.svelte.ts';
@@ -29,7 +29,21 @@
 	// karena isinya mengikuti hak akun yang login. Akun yang wajib ganti
 	// password dulu belum mendapat menu.
 	let showMenu = $derived(session.current !== null && !session.current.must_change_password);
-	let menu = $derived(showMenu ? buildMenu(can) : []);
+	// Migration mode ikut menentukan menu Legacy documents (K-10). Dibaca ulang
+	// setiap pindah halaman, supaya saklar yang diubah admin terlihat tanpa
+	// memuat ulang browser. Bila gagal dibaca, menu itu tidak ditawarkan.
+	let migrationMode = $state(false);
+	$effect(() => {
+		void page.url.pathname;
+		if (!showMenu) {
+			migrationMode = false;
+			return;
+		}
+		getSystemSettings().then((result) => {
+			migrationMode = result.ok && result.data.migration_mode;
+		});
+	});
+	let menu = $derived(showMenu ? buildMenu(can, { migrationMode }) : []);
 	let current = $derived(activeGroup(menu, page.url.pathname));
 
 	// Kelompok menu yang sedang terbuka, atau null bila semua tertutup.

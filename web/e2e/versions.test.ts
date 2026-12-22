@@ -111,7 +111,8 @@ test('format template: versi terbit hanya bisa dibaca, dan versi 2 menyalin isin
 	await expect(firstRow).toBeVisible();
 	await expect(page.getByRole('button', { name: en.formatEdit })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: en.formatAddField })).toHaveCount(0);
-	await expect(page.getByLabel(en.formatSymbols)).toBeDisabled();
+	// PFD tidak punya kolom simbol karakteristik, jadi bagian Symbols tidak tampil (K-5).
+	await expect(page.getByLabel(en.formatSymbols)).toHaveCount(0);
 
 	// Versi 2 menyalin kolomnya; label diganti di versi 2 saja.
 	await page.getByRole('button', { name: en.versionNew }).click();

@@ -39,6 +39,8 @@
 	import ApTable from '#lib/formats/ApTable.svelte';
 	import FieldTable from '#lib/formats/FieldTable.svelte';
 	import {
+		allowedMethodologies,
+		allowedRiskMethods,
 		automaticSymbolNames,
 		kindName,
 		mergeSymbols,
@@ -99,6 +101,23 @@
 
 	// Versi yang bisa disalin: versi terakhir setiap template dengan jenis dokumen yang dipilih.
 	let copySources = $derived((templates ?? []).filter((ft) => ft.document_type.id === draft.documentTypeId && !ft.hidden));
+	// Jenis dokumen yang dipilih di form tambah, untuk menyaring metodologi dan
+	// metode risiko (K-8).
+	let draftTypeKey = $derived(documentTypes.find((d) => d.id === draft.documentTypeId)?.key);
+
+	// typeChanged mengosongkan pilihan yang tidak cocok lagi dengan jenis baru.
+	// Jenisnya dibaca dari select itu sendiri, tidak bergantung pada urutan
+	// bind:value dan onchange.
+	function typeChanged(event: Event & { currentTarget: HTMLSelectElement }) {
+		const key = documentTypes.find((d) => d.id === event.currentTarget.value)?.key;
+		draft.copyFrom = '';
+		if (draft.methodology && !(allowedMethodologies(key) as string[]).includes(draft.methodology)) {
+			draft.methodology = '';
+		}
+		if (draft.riskMethod && !(allowedRiskMethods(key) as string[]).includes(draft.riskMethod)) {
+			draft.riskMethod = '';
+		}
+	}
 
 	async function load() {
 		const [templateResult, typeResult, customerResult] = await Promise.all([
@@ -576,21 +595,24 @@
 			</section>
 		{/if}
 
-		<section>
-			<h2>{t('formatSymbolsTitle')}</h2>
-			<p class="hint">{t('formatSymbolsIntro')}</p>
-			{#if automaticSymbolNames(version.symbols)}
-				<p class="hint">{t('formatSymbolsAutomatic', { names: automaticSymbolNames(version.symbols) })}</p>
-			{/if}
-			<form class="row" onsubmit={saveSymbols} novalidate>
-				<div class="field">
-					<label for="format-symbols">{t('formatSymbols')}</label>
-					<textarea id="format-symbols" bind:value={symbolsText} rows="5" disabled={!editable}></textarea>
-					{#if fieldErrors.symbols}<p class="error">{fieldErrors.symbols}</p>{/if}
-				</div>
-				{#if editable}<button type="submit">{t('formatSymbolsSave')}</button>{/if}
-			</form>
-		</section>
+		<!-- PFD tidak punya kolom simbol karakteristik; simbol alurnya pilihan kolom Flow Symbol (K-5). -->
+		{#if selected.document_type.key !== 'pfd'}
+			<section>
+				<h2>{t('formatSymbolsTitle')}</h2>
+				<p class="hint">{t('formatSymbolsIntro')}</p>
+				{#if automaticSymbolNames(version.symbols)}
+					<p class="hint">{t('formatSymbolsAutomatic', { names: automaticSymbolNames(version.symbols) })}</p>
+				{/if}
+				<form class="row" onsubmit={saveSymbols} novalidate>
+					<div class="field">
+						<label for="format-symbols">{t('formatSymbols')}</label>
+						<textarea id="format-symbols" bind:value={symbolsText} rows="5" disabled={!editable}></textarea>
+						{#if fieldErrors.symbols}<p class="error">{fieldErrors.symbols}</p>{/if}
+					</div>
+					{#if editable}<button type="submit">{t('formatSymbolsSave')}</button>{/if}
+				</form>
+			</section>
+		{/if}
 	{/if}
 
 	{#if canEdit}
@@ -604,7 +626,7 @@
 				</div>
 				<div class="field">
 					<label for="create-type">{t('formatDocumentType')}</label>
-					<select id="create-type" bind:value={draft.documentTypeId} onchange={() => (draft.copyFrom = '')}>
+					<select id="create-type" bind:value={draft.documentTypeId} onchange={typeChanged}>
 						<option value=""></option>
 						{#each documentTypes as d (d.id)}
 							<option value={d.id}>{d.name}</option>
@@ -616,10 +638,9 @@
 					<label for="create-methodology">{t('formatMethodology')}</label>
 					<select id="create-methodology" bind:value={draft.methodology}>
 						<option value="">{t('formatMethodologyNone')}</option>
-						<option value="aiag_4th">{t('formatMethodAiag4th')}</option>
-						<option value="aiag_vda">{t('formatMethodAiagVda')}</option>
-						<option value="sqam">{t('formatMethodSqam')}</option>
-						<option value="aiag_cp_2024">{t('formatMethodAiagCp2024')}</option>
+						{#each allowedMethodologies(draftTypeKey) as m (m)}
+							<option value={m}>{methodologyText(m)}</option>
+						{/each}
 					</select>
 				</div>
 				<div class="field">
@@ -647,9 +668,9 @@
 						<label for="create-risk">{t('formatRiskMethod')}</label>
 						<select id="create-risk" bind:value={draft.riskMethod}>
 							<option value="">{t('formatRiskChoose')}</option>
-							<option value="rpn">{t('formatRiskRpn')}</option>
-							<option value="ap">{t('formatRiskAp')}</option>
-							<option value="none">{t('formatRiskNone')}</option>
+							{#each allowedRiskMethods(draftTypeKey) as r (r)}
+								<option value={r}>{riskText(r)}</option>
+							{/each}
 						</select>
 						{#if fieldErrors.risk_method}<p class="error">{fieldErrors.risk_method}</p>{/if}
 					</div>

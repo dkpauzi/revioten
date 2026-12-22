@@ -26,7 +26,7 @@
 	import SectionBar from '#lib/documents/SectionBar.svelte';
 	import Drawer from '#lib/documents/Drawer.svelte';
 	import SheetTabs from '#lib/documents/SheetTabs.svelte';
-	import { drawerTitle, nextStep, type DrawerId } from '#lib/documents/frame.ts';
+	import { drawerTitle, nextStep, openBaseline, type DrawerId } from '#lib/documents/frame.ts';
 	import PreviewSheet from '#lib/documents/PreviewSheet.svelte';
 	import Workbook from '#lib/documents/Workbook.svelte';
 	import ReviewBanner from '#lib/ReviewBanner.svelte';
@@ -498,7 +498,8 @@
 		<div class="wb-group" role="group" aria-labelledby="wb-output">
 			<div class="wb-buttons">
 				{@render drawerButton('print', 'wbShortPrint')}
-				{#if doc.status === 'draft' || doc.signing}
+				<!-- Draft dokumen lama terbit lewat verifikasi, bukan tanda tangan (K-2). -->
+				{#if (doc.status === 'draft' || doc.signing) && !openBaseline(doc)}
 					{@render drawerButton('signature', 'wbShortSign')}
 				{/if}
 				{@render drawerButton('submission', 'wbShortSubmission')}

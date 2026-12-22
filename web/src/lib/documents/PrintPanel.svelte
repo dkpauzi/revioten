@@ -5,6 +5,7 @@
 	// terkendali bernomor (E-9). Setiap cetakan tercatat (M6.6).
 	import { listDocumentPrints, listDocumentRevisions, printDocument, saveFile } from '#lib/api/client.ts';
 	import type { Document, DocumentRevision, PrintLog } from '#lib/api/gen/index.ts';
+	import { openBaseline } from '#lib/documents/frame.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -32,7 +33,8 @@
 				].filter((p) => p.allowed)
 			: [
 					{ key: 'draft', allowed: can('L-4') },
-					{ key: 'signature', allowed: can('E-5') }
+					// Draft dokumen lama terbit lewat verifikasi, bukan tanda tangan (K-3).
+					{ key: 'signature', allowed: can('E-5') && !openBaseline(doc) }
 				].filter((p) => p.allowed)
 	);
 

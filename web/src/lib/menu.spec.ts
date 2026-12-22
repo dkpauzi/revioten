@@ -71,6 +71,16 @@ describe('buildMenu', () => {
 		expect(hrefs(['A-4']).admin).toEqual(['/admin/audit']);
 	});
 
+	// K-10: Legacy documents hanya ditawarkan selama admin menyalakan Migration
+	// mode, karena tanpa mode itu dokumen lama tidak bisa dimasukkan (R-MIG-06).
+	it('menampilkan Legacy documents hanya untuk E-10 saat Migration mode menyala', () => {
+		expect(hrefs(['L-1', 'E-10']).documents).not.toContain('/migration');
+		const on = buildMenu(has('L-1', 'E-10'), { migrationMode: true });
+		expect(on.find((group) => group.id === 'documents')?.items.map((item) => item.href)).toContain('/migration');
+		const without = buildMenu(has('L-1'), { migrationMode: true });
+		expect(without.find((group) => group.id === 'documents')?.items.map((item) => item.href)).not.toContain('/migration');
+	});
+
 	// Kelompok tanpa isi tidak ditampilkan, supaya layar tidak menawarkan menu kosong.
 	it('tidak menampilkan kelompok Admin tanpa hak admin', () => {
 		expect(buildMenu(has('L-1')).some((group) => group.id === 'admin')).toBe(false);

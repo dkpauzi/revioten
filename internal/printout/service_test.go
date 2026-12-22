@@ -217,6 +217,12 @@ func TestPrintMigratedHistory(t *testing.T) {
 	if !strings.Contains(f.Name, "-04-draft.xlsx") {
 		t.Errorf("nama berkas: %s", f.Name)
 	}
+	// Baseline terbit lewat verifikasi dengan tanggal berlaku hardcopy
+	// (R-MIG-06), jadi tidak dicetak untuk tanda tangan: cetakan itu mengisi
+	// tanggal rilis dengan tanggal hari ini (K-3).
+	if _, err := s.Print(ctx, staff, d.ID, printout.Request{Purpose: printout.PurposeSignature, Format: "xlsx"}); code(t, err) != "purpose:not_allowed" {
+		t.Errorf("baseline dicetak untuk tanda tangan: %v", err)
+	}
 	book, err := excelize.OpenReader(bytes.NewReader(f.Body))
 	if err != nil {
 		t.Fatal(err)

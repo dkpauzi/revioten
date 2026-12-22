@@ -71,9 +71,18 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await baseline.getByRole('button', { name: en.historySave }).click();
 	await expect(baseline.getByRole('status')).toHaveText(en.historySaved);
 
+	// Dokumen lama kosong: langkah berikutnya mengisi, bukan verifikasi (K-1).
+	// Draft ini terbit lewat verifikasi, jadi tidak ada tombol tanda tangan
+	// (K-2) dan tidak ada cetak untuk tanda tangan (K-3).
+	await expect(page.getByText(en.nextCompose, { exact: true })).toBeVisible();
+	await expect(tool(page, en.sigTitle)).toHaveCount(0);
+	await openTool(page, en.printTitle);
+	await expect(page.getByLabel(en.printPurpose, { exact: true }).locator('option')).toHaveText([en.printPurpose_draft]);
+
 	// Isi diketik seperti hardcopy. Dokumen tanpa baris tidak bisa diverifikasi (D-229).
 	await tool(page, en.documentRowAdd).click();
 	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(1);
+	await expect(page.getByText(en.nextVerify, { exact: true })).toBeVisible();
 
 	await openTool(page, en.excelCompareTitle);
 	const compare = page.locator('section', { has: page.getByRole('heading', { name: en.excelCompareTitle }) });

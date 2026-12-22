@@ -171,6 +171,10 @@ test('M5.5: dokumen kontrol mencatat rilis, dan revisi terbit tidak bisa diubah'
 // asUser masuk sebagai akun lain lewat API, menjalankan isi fungsi di
 // halaman, lalu keluar lagi.
 async function asUser<T>(page: Page, login: string, password: string, run: () => Promise<T>): Promise<T> {
+	// Halaman login bertanya "sudah login?" saat dimuat. Bila jawabannya datang
+	// sesudah login lewat API di bawah, halaman itu pindah ke Home dan langkah
+	// berikutnya tidak menemukan formulir login. Jadi tunggu pertanyaan itu selesai.
+	await page.waitForLoadState('networkidle');
 	await page.evaluate(
 		({ login, password }) =>
 			fetch('/api/v1/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login, password }) }),

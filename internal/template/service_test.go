@@ -415,6 +415,7 @@ func TestCreateTemplate(t *testing.T) {
 	}
 	pfmeaT := f.template(t, "PFMEA v1")
 	cpT := f.template(t, "Control Plan v1")
+	pfdT := f.template(t, "PFD v1")
 
 	sqam, err := f.s.CreateFormatTemplate(ctx, f.master, NewTemplate{
 		Name: "PFMEA SQAM KT", DocumentTypeID: pfmeaT.DocumentTypeID, Methodology: MethodSQAM, CustomerID: kt.ID, RiskMethod: RiskAP,
@@ -461,6 +462,14 @@ func TestCreateTemplate(t *testing.T) {
 		{"metodologi tidak dikenal", NewTemplate{Name: "X", DocumentTypeID: pfmeaT.DocumentTypeID, Methodology: "iso", RiskMethod: RiskRPN}, []string{"methodology:invalid_format"}},
 		{"salinan jenis lain", NewTemplate{Name: "X", DocumentTypeID: cpT.DocumentTypeID, CopyFromVersionID: pfmeaT.Versions[0].ID}, []string{"copy_from_version_id:not_allowed"}},
 		{"customer tidak ada", NewTemplate{Name: "X", DocumentTypeID: cpT.DocumentTypeID, CustomerID: "01a180aa-a98b-7bf2-8e0d-b97a25ecc489", RiskMethod: RiskNone}, []string{"customer_id:invalid_format"}},
+		// K-8: PFD tidak punya rating risiko, dan manual FMEA atau Control Plan
+		// bukan metodologi PFD. SQAM boleh, karena manual customer bisa
+		// mengatur semua form.
+		{"PFD dengan RPN", NewTemplate{Name: "K8-1", DocumentTypeID: pfdT.DocumentTypeID, RiskMethod: RiskRPN}, []string{"risk_method:not_allowed"}},
+		{"PFD dengan AP", NewTemplate{Name: "K8-2", DocumentTypeID: pfdT.DocumentTypeID, RiskMethod: RiskAP}, []string{"risk_method:not_allowed"}},
+		{"PFD dengan AIAG-VDA", NewTemplate{Name: "K8-3", DocumentTypeID: pfdT.DocumentTypeID, Methodology: MethodAIAGVDA, RiskMethod: RiskNone}, []string{"methodology:not_allowed"}},
+		{"CP dengan AIAG 4th", NewTemplate{Name: "K8-4", DocumentTypeID: cpT.DocumentTypeID, Methodology: MethodAIAG4th, RiskMethod: RiskNone}, []string{"methodology:not_allowed"}},
+		{"PFMEA dengan AIAG CP 2024", NewTemplate{Name: "K8-5", DocumentTypeID: pfmeaT.DocumentTypeID, Methodology: MethodAIAGCP2024, RiskMethod: RiskRPN}, []string{"methodology:not_allowed"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -469,6 +478,12 @@ func TestCreateTemplate(t *testing.T) {
 				t.Errorf("CreateFormatTemplate = %v, ingin %v", got, tt.want)
 			}
 		})
+	}
+
+	if pfd, err := f.s.CreateFormatTemplate(ctx, f.master, NewTemplate{Name: "PFD SQAM KT", DocumentTypeID: pfdT.DocumentTypeID, Methodology: MethodSQAM, CustomerID: kt.ID, RiskMethod: RiskNone}); err != nil {
+		t.Errorf("PFD SQAM tanpa rating risiko: %v", err)
+	} else if pfd.Versions[0].RiskMethod != RiskNone {
+		t.Errorf("metode risiko PFD SQAM: %s", pfd.Versions[0].RiskMethod)
 	}
 
 	renamed, err := f.s.RenameFormatTemplate(ctx, f.master, copied.ID, "PFMEA customer KT")

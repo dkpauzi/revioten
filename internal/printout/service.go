@@ -133,6 +133,11 @@ func (s *Service) Print(ctx context.Context, actor access.Actor, id string, req 
 		return File{}, invalid("purpose", problem.NotAllowed, "A released revision prints as a reference or a controlled copy.")
 	case !released && (req.Purpose == PurposeReference || req.Purpose == PurposeControlled):
 		return File{}, invalid("purpose", problem.NotAllowed, "A draft prints as a draft or for signature.")
+	// Baseline dokumen lama terbit lewat verifikasi dengan tanggal berlaku
+	// hardcopy (R-MIG-06). Cetak untuk tanda tangan akan mengisi tanggal rilis
+	// dengan tanggal hari ini (D-59), jadi ditolak (K-3).
+	case !released && req.Purpose == PurposeSignature && d.Baseline != nil && d.Baseline.VerifiedAt == nil:
+		return File{}, invalid("purpose", problem.NotAllowed, "A legacy document is released by verifying it against the hard copy, not by printing it for signature.")
 	}
 	if err := s.authz.Authorize(ctx, actor, need, access.Resource{CustomerID: d.CustomerID}); err != nil {
 		return File{}, err

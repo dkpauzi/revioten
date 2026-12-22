@@ -83,7 +83,11 @@ test('PPAP Engineer menyusun, penyetuju form menerbitkan, lalu form set dipilih 
 	await logInFirstTime(page, 'ppap.supervisor.e2e', temporary, 'tanda tangan basah tetap di kertas');
 	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
 	const approverView = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG 4th set/ }) });
-	await expect(approverView.getByRole('button', { name: en.formSetSaveSheets })).toHaveCount(0);
+	// Tunggu bagiannya termuat dulu. Pemeriksaan lama "tanpa Save sheets" hanya
+	// lulus bila berjalan sebelum halaman selesai dimuat: sejak D-199 dan D-209
+	// PPAP Engineer Supervisor juga memegang E-11, jadi ia juga bisa menyusun sheet.
+	await expect(approverView.getByRole('heading', { name: /^AIAG 4th set/ })).toBeVisible();
+	await expect(approverView.getByRole('button', { name: en.formSetSaveSheets })).toBeVisible();
 	acceptNextDialog(page);
 	await approverView.getByRole('button', { name: en.versionPublish.replace('{version}', '1') }).click();
 	await expect(page.getByRole('status')).toHaveText(en.formSetPublished.replace('{version}', '1').replace('{name}', 'AIAG 4th set'));

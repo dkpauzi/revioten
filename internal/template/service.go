@@ -395,7 +395,7 @@ func (s *Service) cleanNewTemplate(ctx context.Context, in NewTemplate) (NewTemp
 	out := NewTemplate{Name: name, DocumentTypeID: in.DocumentTypeID, Methodology: in.Methodology,
 		CustomerID: in.CustomerID, RiskMethod: in.RiskMethod, CopyFromVersionID: in.CopyFromVersionID}
 
-	typeProblem, err := checkDocumentType(ctx, s.q, in.DocumentTypeID, "Only PFD, PFMEA, and CP have format templates.")
+	typeKey, typeProblem, err := checkDocumentType(ctx, s.q, in.DocumentTypeID, "Only PFD, PFMEA, and CP have format templates.")
 	if err != nil {
 		return NewTemplate{}, nil, err
 	}
@@ -428,29 +428,58 @@ func (s *Service) cleanNewTemplate(ctx context.Context, in NewTemplate) (NewTemp
 			list = append(list, &problem.Problem{Field: "risk_method", Code: problem.InvalidFormat, Message: "Choose RPN, AP, or none."})
 		}
 	}
+	// Metode risiko salinan ikut sumbernya, yang jenis dokumennya sama.
+	if typeProblem == nil {
+		list = append(list, checkMethodologyAndRisk(typeKey, in.Methodology, out.RiskMethod)...)
+	}
 	return out, source, problems(list...)
 }
 
 // checkDocumentType memeriksa jenis dokumen: hanya PFD, PFMEA, dan CP yang
 // punya format template dan poin process template (R-TPL-01). notAllowed
-// adalah pesan untuk jenis dokumen lain.
-func checkDocumentType(ctx context.Context, q *db.Queries, id, notAllowed string) (*problem.Problem, error) {
+// adalah pesan untuk jenis dokumen lain. Bila lolos, kuncinya (pfd, pfmea,
+// atau cp) dikembalikan.
+func checkDocumentType(ctx context.Context, q *db.Queries, id, notAllowed string) (string, *problem.Problem, error) {
 	if id == "" {
-		return &problem.Problem{Field: "document_type_id", Code: problem.Required, Message: "Choose the document type."}, nil
+		return "", &problem.Problem{Field: "document_type_id", Code: problem.Required, Message: "Choose the document type."}, nil
 	}
 	if !db.IsUUID(id) {
-		return &problem.Problem{Field: "document_type_id", Code: problem.InvalidFormat, Message: "Choose an existing document type."}, nil
+		return "", &problem.Problem{Field: "document_type_id", Code: problem.InvalidFormat, Message: "Choose an existing document type."}, nil
 	}
 	d, err := q.GetDocumentType(ctx, id)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return &problem.Problem{Field: "document_type_id", Code: problem.InvalidFormat, Message: "Choose an existing document type."}, nil
+		return "", &problem.Problem{Field: "document_type_id", Code: problem.InvalidFormat, Message: "Choose an existing document type."}, nil
 	case err != nil:
-		return nil, fmt.Errorf("membaca jenis dokumen: %w", err)
+		return "", nil, fmt.Errorf("membaca jenis dokumen: %w", err)
 	case d.Key == nil:
-		return &problem.Problem{Field: "document_type_id", Code: problem.NotAllowed, Message: notAllowed}, nil
+		return "", &problem.Problem{Field: "document_type_id", Code: problem.NotAllowed, Message: notAllowed}, nil
 	}
-	return nil, nil
+	return *d.Key, nil, nil
+}
+
+// methodologyTypes: jenis dokumen yang cocok untuk setiap metodologi (K-8).
+// AIAG 4th dan AIAG-VDA adalah manual FMEA, AIAG CP 2024 manual Control Plan.
+// SQAM adalah manual customer yang bisa mengatur semua form (glosarium U1),
+// jadi tidak dibatasi. Daftar yang sama dipakai layar (web/src/lib/formats.ts).
+var methodologyTypes = map[string][]string{
+	MethodAIAG4th:    {"pfmea"},
+	MethodAIAGVDA:    {"pfmea"},
+	MethodAIAGCP2024: {"cp"},
+}
+
+// checkMethodologyAndRisk memeriksa metodologi dan metode risiko terhadap
+// jenis dokumen (K-8). PFD tidak punya rating risiko, jadi hanya None.
+func checkMethodologyAndRisk(typeKey, methodology, risk string) []*problem.Problem {
+	var list []*problem.Problem
+	if types, limited := methodologyTypes[methodology]; limited && !slices.Contains(types, typeKey) {
+		list = append(list, &problem.Problem{Field: "methodology", Code: problem.NotAllowed,
+			Message: "This methodology does not fit the document type. AIAG 4th and AIAG-VDA are for the PFMEA, AIAG CP 2024 for the Control Plan."})
+	}
+	if typeKey == "pfd" && (risk == RiskRPN || risk == RiskAP) {
+		list = append(list, &problem.Problem{Field: "risk_method", Code: problem.NotAllowed, Message: "The PFD has no risk rating. Choose none."})
+	}
+	return list
 }
 
 // checkCustomer memeriksa customer format SQAM: boleh kosong, dan bila diisi

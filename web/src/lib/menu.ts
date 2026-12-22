@@ -18,8 +18,13 @@ export type MenuGroup = {
 };
 
 // Satu entri menu sebelum disaring menurut hak. Tanpa permission berarti
-// boleh dilihat semua akun yang login (hak dasar Lihat).
-type Entry = MenuItem & { permission?: string };
+// boleh dilihat semua akun yang login (hak dasar Lihat). migrationMode berarti
+// entri hanya tampil selama admin menyalakan Migration mode (K-10).
+type Entry = MenuItem & { permission?: string; migrationMode?: true };
+
+// MenuState adalah keadaan sistem yang ikut menentukan isi menu, dibaca dari
+// GET /api/v1/system-settings. Selama belum terbaca, semuanya dianggap mati.
+export type MenuState = { migrationMode?: boolean };
 
 const groups: { id: MenuGroup['id']; label: MessageKey; entries: Entry[] }[] = [
 	{ id: 'home', label: 'navHome', entries: [{ href: '/', label: 'navHome' }] },
@@ -42,8 +47,9 @@ const groups: { id: MenuGroup['id']; label: MessageKey; entries: Entry[] }[] = [
 			// Laporan kinerja PPAP Engineer (L-5, D-197).
 			{ href: '/performance', label: 'navPerformance', permission: 'L-5' },
 			{ href: '/numbers', label: 'navNumbers' },
-			// Menu migrasi dokumen lama (D-215): petugas migrasi (E-10).
-			{ href: '/migration', label: 'navLegacy', permission: 'E-10' },
+			// Menu migrasi dokumen lama (D-215): petugas migrasi (E-10), hanya
+			// selama Migration mode menyala (K-10).
+			{ href: '/migration', label: 'navLegacy', permission: 'E-10', migrationMode: true },
 			// Impor nomor lama hanya untuk document control (E-8, M2.5).
 			{ href: '/numbers/import', label: 'numberImportLink', permission: 'E-8' }
 		]
@@ -105,15 +111,16 @@ const groups: { id: MenuGroup['id']; label: MessageKey; entries: Entry[] }[] = [
 ];
 
 // buildMenu menyusun menu untuk akun yang login. has adalah pemeriksa hak,
-// biasanya can() dari session.svelte.ts. Kelompok yang isinya habis tersaring
-// tidak ikut ditampilkan.
-export function buildMenu(has: (permission: string) => boolean): MenuGroup[] {
+// biasanya can() dari session.svelte.ts, dan state keadaan sistem. Kelompok
+// yang isinya habis tersaring tidak ikut ditampilkan.
+export function buildMenu(has: (permission: string) => boolean, state: MenuState = {}): MenuGroup[] {
 	return groups
 		.map((group) => ({
 			id: group.id,
 			label: group.label,
 			items: group.entries
 				.filter((entry) => !entry.permission || has(entry.permission))
+				.filter((entry) => !entry.migrationMode || state.migrationMode === true)
 				.map(({ href, label }) => ({ href, label }))
 		}))
 		.filter((group) => group.items.length > 0);

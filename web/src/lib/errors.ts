@@ -156,6 +156,9 @@ const scopedKeys: Record<string, MessageKey> = {
 	'formatTemplate.name:required': 'formatNameRequired',
 	'formatTemplate.name:taken': 'formatNameTaken',
 	'formatTemplate.document_type_id:not_allowed': 'formatTypeNotAllowed',
+	// Metodologi dan metode risiko menurut jenis dokumen (K-8).
+	'formatTemplate.methodology:not_allowed': 'formatMethodologyNotAllowed',
+	'formatTemplate.risk_method:not_allowed': 'formatRiskNotAllowed',
 	'processTemplate.process_id:required': 'processTemplateProcessRequired',
 	'processTemplate.process_id:taken': 'processTemplateTaken',
 	'processTemplate.name:required': 'subprocessNameRequired',

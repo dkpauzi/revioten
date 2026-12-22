@@ -149,7 +149,8 @@ export const helpEn: HelpContent = {
 				'The system starts with five forms: PFD v1, PFMEA v1 (AIAG 4th, RPN), and Control Plan v1 (the form in use today), plus PFMEA v2 (AIAG-VDA, Action Priority) and Control Plan v2 (AIAG 2024). All five can be chosen. A form that is not used can be hidden with {formatHide}; tick {showHidden} to see hidden forms again.',
 				'{formatHide} takes a template out of new choices (sheets of a form set, copy sources). Documents that already use it do not change. {formatShow} brings it back.',
 				'The operation number, the process name, the process flow, the document number, RPN, and Action Priority are filled in by the system and are never typed.',
-				'Changing a label never changes the data of documents, because documents refer to the fixed ID of a field.'
+				'Changing a label never changes the data of documents, because documents refer to the fixed ID of a field.',
+				'{formatCreateTitle} offers only what fits the document type: AIAG 4th and AIAG-VDA for the PFMEA, AIAG CP 2024 for the Control Plan, and SQAM for every form. The PFD has no risk rating and no characteristic symbols, so its risk method is always None and {formatSymbolsTitle} is not shown for it; its flow symbols are the options of the Flow Symbol column.'
 			]
 		},
 		{
@@ -422,7 +423,7 @@ export const helpEn: HelpContent = {
 				'Under {linkTitle}, press {linkFind}, tick the pairs that are right, and press {linkConfirm}. Linked rows receive later template updates.',
 				'Another migration officer opens the document, compares it with the signed hard copy, fills in {migrationEffort}, and presses {migrationVerify}. The status becomes {documentStatusReleasedMigrated}.'
 			],
-			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateToVerify}, or {documentStatusReleasedMigrated}.', 'The person who entered a document cannot verify it.', 'A document without rows cannot be verified: enter the content first. The revision history alone is not content.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
+			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateToVerify}, or {documentStatusReleasedMigrated}.', 'The person who entered a document cannot verify it.', 'A document without rows cannot be verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
 			image: 'migration',
 			imageAlt: 'The Legacy documents page with the readiness checks, the set of three numbers, and the status board.'
 		},

@@ -78,6 +78,33 @@ export function methodologyText(methodology?: FormatTemplate['methodology']): st
 	return methodology ? t(methodologyKeys[methodology]) : '';
 }
 
+type Methodology = NonNullable<FormatTemplate['methodology']>;
+
+// methodologyTypes: jenis dokumen yang cocok untuk setiap metodologi (K-8).
+// AIAG 4th dan AIAG-VDA adalah manual FMEA, AIAG CP 2024 manual Control Plan.
+// SQAM adalah manual customer yang bisa mengatur semua form (glosarium U1).
+const methodologyTypes: Record<Methodology, string[] | 'all'> = {
+	aiag_4th: ['pfmea'],
+	aiag_vda: ['pfmea'],
+	sqam: 'all',
+	aiag_cp_2024: ['cp']
+};
+
+// allowedMethodologies memberi metodologi yang ditawarkan untuk jenis dokumen
+// itu (kunci pfd, pfmea, atau cp). Selama jenis belum dipilih, semuanya.
+export function allowedMethodologies(typeKey: string | undefined): Methodology[] {
+	return (Object.keys(methodologyTypes) as Methodology[]).filter((m) => {
+		const types = methodologyTypes[m];
+		return typeKey === undefined || types === 'all' || types.includes(typeKey);
+	});
+}
+
+// allowedRiskMethods memberi metode risiko yang ditawarkan. PFD tidak punya
+// rating risiko, jadi hanya None (K-8); server menolak RPN dan AP untuk PFD.
+export function allowedRiskMethods(typeKey: string | undefined): FormatVersion['risk_method'][] {
+	return typeKey === 'pfd' ? ['none'] : ['rpn', 'ap', 'none'];
+}
+
 // riskText memberi nama metode risiko.
 export function riskText(risk: FormatVersion['risk_method']): string {
 	return t(riskKeys[risk]);
