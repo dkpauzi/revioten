@@ -93,6 +93,16 @@ describe('problemText', () => {
 	});
 });
 
+describe('problemText dokumen lama', () => {
+	// Dokumen lama tanpa baris tidak bisa diverifikasi (D-229, E-151). Kode
+	// rows:required juga dipakai tempel baris, jadi teksnya khusus panel migrasi.
+	it('memberi teks verifikasi dokumen kosong hanya di panel migrasi', () => {
+		const empty = { field: 'rows', code: 'required', message: 'pesan server' } as const;
+		expect(problemText(empty, 'migration')).toBe(en.migrationVerifyNoRows);
+		expect(problemText(empty)).toBe('pesan server');
+	});
+});
+
 describe('failureText', () => {
 	it('memberi tahu bila server tidak bisa dihubungi', () => {
 		expect(failureText({ status: 0, body: null })).toBe(en.errorNetwork);

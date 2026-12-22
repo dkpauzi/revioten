@@ -118,6 +118,12 @@ func TestMigrateLegacyDocument(t *testing.T) {
 		t.Fatalf("riwayat: %+v, %v", d.Baseline, err)
 	}
 
+	// Dokumen tanpa baris belum punya isi untuk dicocokkan dengan hardcopy,
+	// jadi verifikasinya ditolak (D-229, E-151). Riwayat revisi saja tidak cukup.
+	if _, err := f.s.VerifyMigration(ctx, engineer, d.ID, nil); code(t, err) != "rows:required" {
+		t.Errorf("verifikasi dokumen kosong: %v", err)
+	}
+
 	// Isi diketik seperti dokumen biasa (R-CMP-06).
 	if _, err := f.s.AddRow(ctx, staff, d.ID, NewRow{Content: map[string]any{}}); err != nil {
 		t.Fatal(err)

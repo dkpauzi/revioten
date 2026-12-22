@@ -3063,8 +3063,9 @@ paths:
       operationId: verifyMigration
       summary: Confirm a migration baseline against the signed hard copy (E-10, M7.5)
       description: >-
-        The revision is released as Released (migrated) with a snapshot and SHA-256. The scan of the signed hard
-        copy must be uploaded first, and the person who entered the document cannot verify it (R-MIG-06, R-SEC-11).
+        The revision is released as Released (migrated) with a snapshot and SHA-256. The document must have at
+        least one row (D-229), and the person who entered the document cannot verify it (R-MIG-06, R-SEC-11).
+        The scan of the signed hard copy is optional (D-186).
       parameters:
         - $ref: '#/components/parameters/DocumentId'
       requestBody:

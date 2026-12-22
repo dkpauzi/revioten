@@ -29,7 +29,7 @@
 
 	function fail(error: Parameters<typeof failureText>[0]) {
 		const details = error.body?.details ?? [];
-		failure = details.length > 0 ? problemText(details[0]) : failureText(error);
+		failure = details.length > 0 ? problemText(details[0], 'migration') : failureText(error);
 	}
 
 	async function saveHistory(event: SubmitEvent) {

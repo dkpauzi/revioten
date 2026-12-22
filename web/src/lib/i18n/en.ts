@@ -698,6 +698,7 @@ export const en = {
 	settingsMigrationHint: 'Off by default. While on, migration officers can enter legacy documents and verify them against the signed hard copy. Switch it off when the migration is finished.',
 	migrationModeOff: 'Migration mode is off. Ask the admin to switch it on in Settings.',
 	migrationVerifierNotAllowed: 'The person who entered the document cannot verify it against the hard copy. Ask another migration officer.',
+	migrationVerifyNoRows: 'The document has no rows yet. Enter the content as on the hard copy before verifying it.',
 	navLegacy: 'Legacy documents',
 	legacyTitle: 'Legacy documents',
 	legacyIntro: 'Bring documents that already exist on paper into the system, one set at a time. Each document enters at its current revision, you type its content from the hard copy on the document page, and another migration officer checks it against the signed hard copy.',

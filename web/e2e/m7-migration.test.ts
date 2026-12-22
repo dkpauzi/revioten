@@ -3,7 +3,7 @@
 // Berjalan sesudah m5-changes.test.ts: customer CH dan model C-1 sudah ada.
 import { expect, test } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { createWorkAccount, logIn, logInFirstTime, logOut, openFromMenu, openTool } from './helpers.ts';
+import { createWorkAccount, logIn, logInFirstTime, logOut, openFromMenu, openTool, tool } from './helpers.ts';
 
 test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di dasbor', async ({ page }) => {
 	// Admin menyalakan mode migrasi dan membuat dua petugas migrasi.
@@ -71,6 +71,10 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await baseline.getByRole('button', { name: en.historySave }).click();
 	await expect(baseline.getByRole('status')).toHaveText(en.historySaved);
 
+	// Isi diketik seperti hardcopy. Dokumen tanpa baris tidak bisa diverifikasi (D-229).
+	await tool(page, en.documentRowAdd).click();
+	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(1);
+
 	await openTool(page, en.excelCompareTitle);
 	const compare = page.locator('section', { has: page.getByRole('heading', { name: en.excelCompareTitle }) });
 	await compare.getByLabel(en.excelCompareFile).setInputFiles({ name: 'old.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('bukan excel') });
@@ -99,6 +103,16 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await expect(baseline.getByRole('status')).toHaveText(en.migrationVerified.replace('{number}', number.number));
 	await expect(page.locator('.wb-sub .badge[data-status]')).toHaveText(en.documentStatusReleasedMigrated);
 	await expect(baseline).toContainText('-00');
+
+	// PFD lama yang belum diisi ditolak saat diverifikasi (D-229, E-151).
+	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
+	await page.getByTestId('migration-board').getByRole('link', { name: 'SH-CH-060' }).click();
+	await openTool(page, en.migrationTitle);
+	page.once('dialog', (dialog) => dialog.accept());
+	await baseline.getByRole('button', { name: en.migrationVerify }).click();
+	await expect(baseline.getByRole('alert')).toHaveText(en.migrationVerifyNoRows);
+	await expect(page.locator('.wb-sub .badge[data-status]')).toHaveText(en.versionStatusDraft);
 
 	// Dasbor menghitung dokumen migrasi dan menitnya.
 	await openFromMenu(page, en.navGroupDocuments, en.navDashboard);

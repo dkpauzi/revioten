@@ -422,7 +422,7 @@ export const helpEn: HelpContent = {
 				'Under {linkTitle}, press {linkFind}, tick the pairs that are right, and press {linkConfirm}. Linked rows receive later template updates.',
 				'Another migration officer opens the document, compares it with the signed hard copy, fills in {migrationEffort}, and presses {migrationVerify}. The status becomes {documentStatusReleasedMigrated}.'
 			],
-			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateToVerify}, or {documentStatusReleasedMigrated}.', 'The person who entered a document cannot verify it.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
+			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateToVerify}, or {documentStatusReleasedMigrated}.', 'The person who entered a document cannot verify it.', 'A document without rows cannot be verified: enter the content first. The revision history alone is not content.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
 			image: 'migration',
 			imageAlt: 'The Legacy documents page with the readiness checks, the set of three numbers, and the status board.'
 		},

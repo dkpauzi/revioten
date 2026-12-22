@@ -697,6 +697,7 @@ export const id: Messages = {
 	settingsMigrationHint: 'Bawaannya mati. Selama menyala, petugas migrasi bisa memasukkan dokumen lama dan memverifikasinya terhadap hardcopy bertanda tangan. Matikan setelah migrasi selesai.',
 	migrationModeOff: 'Mode migrasi mati. Minta admin menyalakannya di Settings.',
 	migrationVerifierNotAllowed: 'Orang yang memasukkan dokumen tidak bisa memverifikasinya terhadap hardcopy. Minta petugas migrasi lain.',
+	migrationVerifyNoRows: 'Dokumen belum punya baris. Isi dulu seperti hardcopy sebelum memverifikasinya.',
 	navLegacy: 'Dokumen lama',
 	legacyTitle: 'Dokumen lama',
 	legacyIntro: 'Masukkan dokumen yang sudah ada di kertas ke sistem, satu set setiap kali. Setiap dokumen masuk di revisinya yang sekarang, isinya Anda ketik dari hardcopy di halaman dokumen, lalu petugas migrasi lain mencocokkannya dengan hardcopy bertanda tangan.',

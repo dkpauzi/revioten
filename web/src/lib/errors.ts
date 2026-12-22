@@ -125,7 +125,8 @@ export type ProblemScope =
 	| 'formatTemplate'
 	| 'processTemplate'
 	| 'formSet'
-	| 'refDoc';
+	| 'refDoc'
+	| 'migration';
 
 // scopedKeys memetakan "formulir.field:kode masalah" ke kunci teks layar.
 const scopedKeys: Record<string, MessageKey> = {
@@ -195,7 +196,10 @@ const scopedKeys: Record<string, MessageKey> = {
 	'formatTemplate.approver:taken': 'approvalTaken',
 	'formSet.status:not_allowed': 'versionStatusNotAllowed',
 	// Dokumen (M4.1): pesan dari server dipakai bila tidak ada teks khusus.
-	'formatTemplate.approver:not_allowed': 'formSetSameApprover'
+	'formatTemplate.approver:not_allowed': 'formSetSameApprover',
+	// Dokumen lama tanpa baris tidak diverifikasi (D-229). rows:required juga
+	// dipakai tempel baris, jadi teksnya hanya untuk panel migrasi.
+	'migration.rows:required': 'migrationVerifyNoRows'
 };
 
 // problemText memberi teks layar untuk satu masalah input: teks khusus

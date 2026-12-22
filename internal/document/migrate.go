@@ -357,6 +357,12 @@ func (s *Service) VerifyMigration(ctx context.Context, actor access.Actor, id st
 		if prepared {
 			return problems(invalid("migration_verifier", problem.NotAllowed, "The person who entered the document cannot verify it against the hard copy. Ask another migration officer."))
 		}
+		// Verifikasi berarti isi sudah dicocokkan dengan hardcopy. Dokumen tanpa
+		// baris belum punya isi, dan revisi terbit tidak bisa diisi lagi (R-REV-02),
+		// jadi ditolak (D-229, E-151). Riwayat revisi saja tidak dihitung sebagai isi.
+		if len(d.Rows) == 0 {
+			return problems(invalid("rows", problem.Required, "Enter the rows of the document before verifying it against the hard copy."))
+		}
 		var effort *int32
 		if effortMinutes != nil {
 			if *effortMinutes < 1 || *effortMinutes > maxEffortMinutes {
