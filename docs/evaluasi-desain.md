@@ -171,7 +171,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-153 | Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong | Celah | D-215, D-194, D-202 | Tidak | Terbuka |
 | E-154 | Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi | Celah | Tahap 7, D-177, R-MIG-03 | Tidak | Terbuka |
 | E-155 | PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field | Ambigu | D-199, R-MIG-06, D-71, ASUMSI E-132 | Tidak | Terbuka |
-| E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Diputuskan sebagian (D-230) |
+| E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Diputuskan (D-230, D-231) |
 | E-157 | Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain | Celah | D-202, D-215, D-194 | Tidak | Terbuka |
 | E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Terbuka |
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
@@ -2715,8 +2715,10 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Project Leader mendapat E-10 penuh lewat Admin → Roles, tanpa kode.
 - **Rekomendasi Claude Code (usulan):** (b), bila pemilik memang ingin Project Leader ikut. Hak verifikasi terpisah dari hak memasukkan, dan cakupan customer tetap dijaga fungsi izin.
 - **Menghambat milestone?** Tidak.
-- **Status:** Diputuskan sebagian (D-230)
-- **Keputusan pemilik:** 17 Desember 2026, "ya boleh": Project Leader dan Project Engineer customer boleh ikut memverifikasi (opsi a ditolak). Pilihan antara (b) dan (c) belum diputuskan; ditanyakan sebelum Tahap D dibangun.
+- **Status:** Diputuskan (D-230, D-231)
+- **Keputusan pemilik:**
+  - 17 Desember 2026, "ya boleh": Project Leader dan Project Engineer customer boleh ikut memverifikasi (opsi a ditolak, D-230).
+  - 22 Desember 2026, "Opsi b hak baru V-4": hak baru V-4 "Verify legacy documents", terpisah dari E-10, dipegang PPAP Engineer, PPAP Engineer Supervisor, dan Project Leader (D-231). Opsi (c) dan usulan tambahan (d), memakai V-1, tidak dipilih. Belum dibangun; masuk Tahap D.
 
 ### E-157 · Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain
 
