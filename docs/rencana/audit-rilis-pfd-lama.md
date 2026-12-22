@@ -159,7 +159,7 @@ Disampaikan dulu sebelum apa pun dibangun (CLAUDE.md bagian 3, butir 7):
 
 K-1 sampai K-3 dari audit sebelumnya tetap berlaku.
 
-**Status 22 Desember 2026:** K-1 sampai K-8 dan K-10 diperbaiki di Tahap B (`docs/catatan/tahap-B-rapikan-dokumen-lama.md`). K-9 tetap terbuka.
+**Status 22 Desember 2026:** K-1 sampai K-8 dan K-10 diperbaiki di Tahap B (`docs/catatan/tahap-B-rapikan-dokumen-lama.md`). K-11 (poin PFD di Process templates) dan K-12 (tanda tangan digital revisi sesudah baseline terverifikasi) ditemukan saat Tahap B dan diperbaiki sesudahnya. K-9 tetap terbuka.
 
 ## 5. Rencana perbaikan terarah untuk rilis PFD lama (usulan)
 

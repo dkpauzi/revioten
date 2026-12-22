@@ -28,6 +28,13 @@ export function newPointTypes(types: DocumentType[]): DocumentType[] {
 	return pointTypes(types).filter((d) => d.key !== 'pfd');
 }
 
+// shownPointTypes adalah jenis dokumen yang daftar poinnya tampil untuk satu
+// sub-proses: PFMEA dan CP selalu, PFD hanya bila sub-proses itu masih punya
+// poin PFD lama untuk dibaca (K-11, D-214).
+export function shownPointTypes(types: DocumentType[], s: Subprocess): DocumentType[] {
+	return types.filter((d) => d.key !== 'pfd' || pointsOf(s, d.id).length > 0);
+}
+
 // pointsOf mengambil poin satu sub-proses untuk satu jenis dokumen, menurut urutan.
 export function pointsOf(s: Subprocess, documentTypeId: string): TemplatePoint[] {
 	return s.points.filter((p) => p.document_type.id === documentTypeId);

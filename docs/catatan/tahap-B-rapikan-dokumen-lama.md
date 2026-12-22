@@ -101,13 +101,13 @@
 ## 6. Temuan
 
 - **Tidak ada temuan desain baru.**
-- **K-12, cacat lama di luar Tahap B (usulan, belum diperbaiki):**
+- **K-12, cacat lama di luar Tahap B (diperbaiki sesudahnya, bagian 9):**
   - `internal/signature/signature.go` menolak pengiriman tanda tangan digital bila `d.Baseline != nil`;
   - baseline tetap ada sesudah diverifikasi (`loadBaseline` di `internal/document/migrate.go`), jadi draft revisi berikutnya dari dokumen lama yang sudah terbit (lewat permintaan perubahan) juga ikut ditolak;
   - syarat yang tepat: baseline yang belum diverifikasi, seperti `openBaseline` di layar;
   - belum ada test untuk kasus ini;
-  - usulan: satu baris perbaikan beserta test, di tahap berikutnya bila pemilik setuju.
-- **K-11, sisa teks D-214 di Process templates (usulan, belum diperbaiki):** terlihat di gambar Help Process templates.
+  - usulan waktu itu: satu baris perbaikan beserta test, bila pemilik setuju.
+- **K-11, sisa teks D-214 di Process templates (diperbaiki sesudahnya, bagian 9):** terlihat di gambar Help Process templates.
   - Teks pengantar poin masih "A point is one row-level item for PFD, PFMEA, or CP." (`en.ts` dan `id.ts`).
   - Daftar poin masih menampilkan judul PFD dengan "No points yet". D-214 hanya menyisakan poin PFD lama untuk dibaca, jadi judul itu cukup tampil bila memang ada poin PFD lama.
   - Sejenis dengan K-6, tetapi tidak ada di rencana yang disetujui.
@@ -139,3 +139,38 @@ Tanpa melihat kode, tulis fungsi TypeScript `allowedRiskMethods(typeKey: string 
 - jenis lain `['rpn', 'ap', 'none']`.
 
 Lalu tulis dua test Vitest: PFD dan PFMEA. Bandingkan dengan `web/src/lib/formats.ts` dan `formats.spec.ts`.
+
+## 9. Lanjutan: K-11 dan K-12 (22 Desember 2026)
+
+Pemilik meminta K-11 dan K-12 diperbaiki sesudah Tahap B ("Perbaiki K-11 dan K-12").
+
+### Yang dibuat
+
+- **K-12, tanda tangan digital revisi sesudah dokumen lama terverifikasi (D-198, R-MIG-06):**
+  - `Send` di `internal/signature/signature.go` sekarang hanya menolak baseline yang belum diverifikasi (`d.Baseline != nil && d.Baseline.VerifiedAt == nil`). Syaratnya sama dengan pencatatan rilis (`internal/document/release.go`), cetak For signature (`internal/printout/service.go`), dan `openBaseline` di layar.
+  - Test baru `TestLegacyDocumentNextRevision` (`internal/signature/signature_test.go`): baseline yang belum diverifikasi ditolak (`status:not_allowed`); sesudah diverifikasi orang lain, revisi berikutnya dibuka seperti `openDrafts` di `internal/change`, lalu terkirim untuk tanda tangan digital. Test ini gagal dulu sebelum perbaikan, di revisi 5.
+  - Layar tidak berubah: tombol Signature sudah memakai `openBaseline`, jadi sudah tampil untuk revisi itu. Hanya server yang menolaknya.
+- **K-11, poin PFD di Process templates (D-214):**
+  - Teks pengantar poin (`pointsIntro`, dua bahasa) sekarang menyebut PFMEA dan CP saja, dan bahwa poin PFD lama hanya untuk dibaca.
+  - Fungsi baru `shownPointTypes` (`web/src/lib/processTemplates.ts`): daftar poin sub-proses menampilkan PFMEA dan CP, dan PFD hanya bila sub-proses itu masih punya poin PFD lama.
+  - Test Vitest di `processTemplates.spec.ts` dan pemeriksaan E2E di `processtemplates.test.ts` (tidak ada judul PFD untuk sub-proses tanpa poin PFD).
+  - Bab Help Process templates sudah benar, jadi teksnya tidak diubah. Gambar `process-templates.png` dua bahasa diperbarui; gambar lain dikembalikan karena hanya berbeda penghalusan huruf.
+
+### Cara mengulang
+
+1. Server: pastikan customer-nya **Digital allowed** (Master data → Customers, kolom Signatures). Login sebagai PPAP Engineer, masukkan dokumen lama, tambah satu baris, lalu akun PPAP Engineer lain memverifikasinya. Ajukan perubahan untuk dokumen itu dan terima. Di draft revisi berikutnya, tekan **Signature**, pilih Prepared dan Checked, ketik password, lalu **Send for digital signature**. Sebelum K-12 ditolak "A migration baseline is released by verifying it against the hard copy."
+2. Layar: Template library → Process templates, pilih proses, tekan **Points** pada sub-proses. Tidak ada judul PFD kecuali sub-proses punya poin PFD lama.
+
+### Status test
+
+- Go: `TestLegacyDocumentNextRevision` gagal sebelum perbaikan dan lulus sesudahnya; seluruh paket `internal/signature` lulus; `go vet` dan `gofmt` bersih. Seluruh `go test ./...`: 29 paket lulus.
+- Vitest 31 berkas, 210 test lulus; svelte-check 0 error.
+- E2E 80 lulus dari 80; `help:shots` lulus.
+
+### Temuan
+
+Tidak ada temuan desain baru.
+
+### Latihan tulis tangan
+
+Tanpa melihat kode, tulis `shownPointTypes(types, subprocess)`: kembalikan semua jenis kecuali PFD, dan PFD hanya bila `subprocess.points` berisi poin dengan jenis PFD. Lalu tulis satu test untuk sub-proses tanpa poin PFD.

@@ -1967,7 +1967,7 @@ export const en = {
 	subprocessMoveDown: 'Move {name} down',
 	pointsTitle: 'Points of {name}',
 	pointsIntro:
-		'A point is one row-level item for PFD, PFMEA, or CP. For now a point holds one line of text; the full row content will follow the format template.',
+		'A point is one row-level item for the PFMEA or the CP. The PFD is not composed from templates: it is filled in per document, so old PFD points are only shown for reading.',
 	pointNone: 'No points yet.',
 	pointColumnNo: 'No.',
 	pointColumnText: 'Text',

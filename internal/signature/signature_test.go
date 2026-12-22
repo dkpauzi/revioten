@@ -19,6 +19,7 @@ import (
 	"github.com/dkpauzi/revioten/internal/document"
 	"github.com/dkpauzi/revioten/internal/document/doctest"
 	"github.com/dkpauzi/revioten/internal/notify"
+	"github.com/dkpauzi/revioten/internal/numbering"
 	"github.com/dkpauzi/revioten/internal/printout"
 	"github.com/dkpauzi/revioten/internal/problem"
 	"github.com/dkpauzi/revioten/internal/signature"
@@ -417,5 +418,61 @@ func TestHelperProjectLeader(t *testing.T) {
 		if err != nil || got != want {
 			t.Errorf("verifikator %s: %v, ingin %v (%v)", login, got, want, err)
 		}
+	}
+}
+
+// K-12: baseline dokumen lama tidak dikirim untuk tanda tangan digital, karena
+// terbit lewat verifikasi dengan hardcopy (R-MIG-06). Sesudah diverifikasi,
+// revisi berikutnya adalah revisi biasa lewat perubahan, jadi boleh
+// ditandatangani digital seperti dokumen lain (D-198).
+func TestLegacyDocumentNextRevision(t *testing.T) {
+	w := setup(t)
+	ctx := t.Context()
+	if _, err := w.Pool.Exec(ctx, "UPDATE system_settings SET migration_mode = true"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Numbers.RegisterSet(ctx, w.sender, numbering.NewSet{CustomerID: w.CustomerAB, IdempotencyKey: "mig-" + t.Name()}); err != nil {
+		t.Fatal(err)
+	}
+	numbers, err := w.Docs.MigratableNumbers(ctx, w.sender, w.CustomerAB)
+	if err != nil || len(numbers) == 0 {
+		t.Fatalf("nomor: %v", err)
+	}
+	d, err := w.Docs.Migrate(ctx, w.sender, document.LegacyDocument{
+		NewDocument: document.NewDocument{NumberID: numbers[len(numbers)-1].ID, ModelIDs: []string{w.ModelK125}},
+		Revision:    4, EffectiveDate: "2025-03-10", PreparedBy: "Budi Santoso", ApprovedBy: "Siti Aminah",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Docs.AddRow(ctx, w.sender, d.ID, document.NewRow{Content: map[string]any{}}); err != nil {
+		t.Fatal(err)
+	}
+	signers := map[int]string{1: w.sender.PersonID, 2: w.pl.PersonID}
+	if _, err := w.svc.Send(ctx, w.sender, d.ID, signature.SendInput{Signers: signers, Password: "benar"}); codeOf(t, err) != "status:not_allowed" {
+		t.Errorf("baseline dikirim untuk tanda tangan: %v", err)
+	}
+	if _, err := w.Docs.VerifyMigration(ctx, w.record, d.ID, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	// Perubahan yang diterima membuka revisi berikutnya sebagai draft, seperti
+	// openDrafts di internal/change.
+	last, err := w.Q.MaxDocumentRevision(ctx, d.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Q.CreateDocumentRevision(ctx, db.CreateDocumentRevisionParams{DocumentID: d.ID, Revision: last + 1, CreatedByPersonID: w.sender.PersonID}); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Q.OpenDocumentDraft(ctx, db.OpenDocumentDraftParams{ID: d.ID, Revision: last + 1}); err != nil {
+		t.Fatal(err)
+	}
+	r, err := w.svc.Send(ctx, w.sender, d.ID, signature.SendInput{Signers: signers, Password: "benar"})
+	if err != nil {
+		t.Fatalf("revisi %d sesudah baseline terverifikasi tidak bisa dikirim: %v", last+1, err)
+	}
+	if r.Revision != int(last+1) {
+		t.Errorf("revisi yang dikirim: %d, ingin %d", r.Revision, last+1)
 	}
 }

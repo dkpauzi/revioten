@@ -43,7 +43,7 @@
 	import PointTable from '#lib/processTemplates/PointTable.svelte';
 	import ScopePicker from '#lib/processTemplates/ScopePicker.svelte';
 	import SubprocessTable from '#lib/processTemplates/SubprocessTable.svelte';
-	import { newPointTypes, pointColumns, pointTypes, pointsOf, scopeLevels, scopeText, templateOf, type PointColumn, type ScopeLevel } from '#lib/processTemplates.ts';
+	import { newPointTypes, pointColumns, pointTypes, pointsOf, scopeLevels, shownPointTypes, scopeText, templateOf, type PointColumn, type ScopeLevel } from '#lib/processTemplates.ts';
 	import { can } from '#lib/session.svelte.ts';
 	import VersionBar from '#lib/templates/VersionBar.svelte';
 	import PropagationPanel from '#lib/templates/PropagationPanel.svelte';
@@ -398,7 +398,8 @@
 			<section>
 				<h2>{t('pointsTitle', { name: subprocess.name })}</h2>
 				<p class="hint">{t('pointsIntro')}</p>
-				{#each types as d (d.id)}
+				<!-- PFD tanpa poin lama tidak ditampilkan: PFD diisi per dokumen (K-11, D-214). -->
+				{#each shownPointTypes(types, subprocess) as d (d.id)}
 					<h3>{d.name}</h3>
 					<PointTable {version} points={pointsOf(subprocess, d.id)} columns={columnsByType[d.id] ?? []} {customers} canEdit={editable} onsaved={saved} />
 				{/each}

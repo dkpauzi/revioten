@@ -378,7 +378,9 @@ func (s *Service) Send(ctx context.Context, actor access.Actor, documentID strin
 			return invalid("status", problem.NotAllowed, fmt.Sprintf("%s has no open draft.", d.Number))
 		case d.Signing != "":
 			return invalid("status", problem.NotAllowed, fmt.Sprintf("%s is already sent for signature.", d.Number))
-		case d.Baseline != nil:
+		// Hanya baseline yang belum diverifikasi: revisi sesudahnya adalah
+		// revisi biasa lewat perubahan dan boleh ditandatangani digital (K-12).
+		case d.Baseline != nil && d.Baseline.VerifiedAt == nil:
 			return invalid("status", problem.NotAllowed, "A migration baseline is released by verifying it against the hard copy.")
 		}
 		p, err := s.plan(ctx, q, actor, d)

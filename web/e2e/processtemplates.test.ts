@@ -56,6 +56,10 @@ test('PPAP Engineer menyimpan contoh IQC dengan lima sub-proses beserta poinnya'
 		['CP', 'Check MSL label and humidity indicator card']
 	];
 	await expect(page.getByLabel(en.pointDocumentType).getByRole('option', { name: 'PFD', exact: true })).toHaveCount(0);
+	// Sub-proses tanpa poin PFD lama juga tidak menampilkan judul PFD (K-11).
+	const pointsSection = page.locator('section').filter({ has: page.getByRole('heading', { name: en.pointsTitle.replace('{name}', 'IQC MSD') }) });
+	await expect(pointsSection.getByRole('heading', { name: 'PFMEA', exact: true, level: 3 })).toBeVisible();
+	await expect(pointsSection.getByRole('heading', { name: 'PFD', exact: true, level: 3 })).toHaveCount(0);
 	for (const [type, text] of points) {
 		await page.getByLabel(en.pointDocumentType).selectOption({ label: type });
 		await page.getByLabel(en.pointText, { exact: true }).fill(text);

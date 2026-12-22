@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { DocumentType, FormatVersion, ProcessTemplate, Subprocess, TemplatePoint } from './api/gen/index.ts';
 import { en } from './i18n/en.ts';
-import { contentInput, newPointTypes, pointColumns, pointSummary, pointTypes, pointsOf, scopeText, templateOf, variantLevels, versionText } from './processTemplates.ts';
+import {
+	contentInput,
+	newPointTypes,
+	pointColumns,
+	pointSummary,
+	pointTypes,
+	pointsOf,
+	scopeText,
+	shownPointTypes,
+	templateOf,
+	variantLevels,
+	versionText
+} from './processTemplates.ts';
 
 const types: DocumentType[] = [
 	{ id: 'd-pfd', key: 'pfd', name: 'PFD', letter: 'H', prefix: 'SH' },
@@ -66,6 +78,9 @@ describe('process template di layar', () => {
 			points: [point('a', types[0], 1), point('b', types[1], 1), point('c', types[1], 2)]
 		};
 		expect(pointsOf(msd, 'd-pfmea').map((p) => p.id)).toEqual(['b', 'c']);
+		// Judul PFD hanya untuk sub-proses yang masih punya poin PFD lama (K-11, D-214).
+		expect(shownPointTypes(pointTypes(types), msd).map((d) => d.name)).toEqual(['PFD', 'PFMEA', 'CP']);
+		expect(shownPointTypes(pointTypes(types), { ...msd, points: [] }).map((d) => d.name)).toEqual(['PFMEA', 'CP']);
 		expect(pointSummary(msd, pointTypes(types))).toBe('PFD 1 · PFMEA 2');
 		expect(pointSummary({ ...msd, points: [] }, pointTypes(types))).toBe('');
 	});

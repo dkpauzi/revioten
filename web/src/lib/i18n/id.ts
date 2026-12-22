@@ -1966,7 +1966,7 @@ export const id: Messages = {
 	subprocessMoveDown: 'Turunkan {name}',
 	pointsTitle: 'Poin {name}',
 	pointsIntro:
-		'Poin adalah satu butir setingkat baris untuk PFD, PFMEA, atau CP. Untuk sekarang satu poin berisi satu baris teks; isi baris lengkap akan mengikuti format template.',
+		'Poin adalah satu butir setingkat baris untuk PFMEA atau CP. PFD tidak dirakit dari template: PFD diisi per dokumen, jadi poin PFD lama hanya ditampilkan untuk dibaca.',
 	pointNone: 'Belum ada poin.',
 	pointColumnNo: 'No.',
 	pointColumnText: 'Teks',
