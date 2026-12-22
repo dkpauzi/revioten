@@ -202,9 +202,9 @@ Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap
   3. Preview;
   4. unggah scan (opsional);
   5. **Ready for check** (D-232, keputusan E-153): wajib sebelum **Verify against the hard copy**; mengubah baris, field header, atau riwayat revisi teks menghapus tandanya; email ke pemegang V-4 dikirim saat ditandai.
-- **Ready for check** menulis tugas ke Waiting for you milik para pemverifikasi (E-157), dengan email opsional.
+- **Ready for check** menulis tugas ke Waiting for you milik para pemegang V-4 (D-233, keputusan E-157), selain email. Tugas hilang dari yang lain begitu satu orang memverifikasi. Pemverifikasi bisa menekan **Return** dengan catatan wajib: tanda Ready for check hilang dan tugas kembali ke orang yang menandainya.
 - Pemverifikasi mengikuti D-231 (keputusan E-156, 22 Desember 2026): pemegang hak baru V-4 "Verify legacy documents", yaitu PPAP Engineer, PPAP Engineer Supervisor, dan Project Leader (juga Project Engineer) yang memegang jabatan di Project Group customer (Positions). Memasukkan dokumen lama tetap E-10.
-- Riwayat (siapa memasukkan, siapa menandai siap, siapa memverifikasi) tampil di panel Legacy document dan di papan status.
+- Riwayat (siapa memasukkan, siapa menandai siap, siapa mengembalikan dengan catatan apa, siapa memverifikasi) tampil di panel Legacy document dan di papan status (D-233).
 
 ### Tahap E · Home PPAP Engineer (butuh keputusan E-159)
 
