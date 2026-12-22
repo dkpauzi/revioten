@@ -168,7 +168,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-150 | UC-38 tercatat sudah dibangun, dan ringkasan kontrak titik poin masih menyebut PFD | Kontradiksi | UML draft 0.28, R-DOC-10, D-89, D-214 | Tidak | Terbuka |
 | E-151 | Baseline dokumen lama bisa diverifikasi tanpa isi | Celah | Tahap 7, D-177, D-186, R-MIG-06 | Tidak | Diputuskan (D-229) |
 | E-152 | CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong | Celah | Tahap 7, D-212, D-216 | Tidak | Terbuka |
-| E-153 | Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong | Celah | D-215, D-194, D-202 | Tidak | Terbuka |
+| E-153 | Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong | Celah | D-215, D-194, D-202 | Tidak | Diputuskan (D-232) |
 | E-154 | Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi | Celah | Tahap 7, D-177, R-MIG-03 | Tidak | Terbuka |
 | E-155 | PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field | Ambigu | D-199, R-MIG-06, D-71, ASUMSI E-132 | Tidak | Terbuka |
 | E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Diputuskan (D-230, D-231) |
@@ -2659,8 +2659,8 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Tetap seperti sekarang.
 - **Rekomendasi Claude Code (usulan):** (a). Pola dan istilahnya sudah ada di D-202, dan pemilik menyebut langkah "submit untuk verifikasi" di alur yang diharapkan.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka
-- **Keputusan pemilik:** belum.
+- **Status:** Diputuskan (D-232)
+- **Keputusan pemilik:** 22 Desember 2026, "pilih (a1)": tombol **Ready for check** wajib sebelum **Verify against the hard copy**; mengubah isi baseline (baris, field header, atau riwayat revisi teks) menghapus tandanya; email menunggu verifikasi dikirim ke pemegang V-4 (D-231) saat ditandai, bukan saat dokumen dimasukkan; papan status memakai tanda ini. Berbeda dengan **Ready to print** (D-202), yang hanya dicatat untuk laporan kinerja dan tidak hilang saat isi diubah. Belum dibangun; masuk Tahap D.
 
 ### E-154 · Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi
 
