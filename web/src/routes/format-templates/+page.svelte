@@ -6,14 +6,17 @@
 	//
 	// Sejak M3.4 (R-TPL-05) versi berjalan dari draft ke terbit. Versi terbit
 	// hanya bisa dibaca; perubahan berikutnya masuk ke versi baru.
-	import { onMount } from 'svelte';
+	//
+	// Sejak Tahap C (D-238) halaman ini hanya untuk melihat dan mengubah. Template
+	// baru dibuat di /format-templates/new. Keterangan dan jenis kolom yang
+	// ditawarkan mengikuti jenis dokumen template yang dipilih.
+	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		addFormatField,
-		createFormatTemplate,
 		createFormatVersion,
 		getFormatVersion,
-		listCustomers,
-		listDocumentTypes,
 		listFormatTemplates,
 		publishFormatVersion,
 		renameFormatTemplate,
@@ -25,23 +28,21 @@
 		type ApiFailure
 	} from '#lib/api/client.ts';
 	import type {
-		Customer,
-		DocumentType,
 		FormatField,
 		ApRule,
 		FormatHighlights,
 		FormatTemplate,
 		FormatVersion,
-		NewFormatField,
-		NewFormatTemplate
+		NewFormatField
 	} from '#lib/api/gen/index.ts';
 	import { failureText, problemText, type ProblemScope } from '#lib/errors.ts';
 	import ApTable from '#lib/formats/ApTable.svelte';
 	import FieldTable from '#lib/formats/FieldTable.svelte';
 	import {
-		allowedMethodologies,
-		allowedRiskMethods,
 		automaticSymbolNames,
+		fieldKinds,
+		findVersion,
+		formatIntroText,
 		kindName,
 		mergeSymbols,
 		methodologyText,
@@ -58,13 +59,10 @@
 	import VersionBar from '#lib/templates/VersionBar.svelte';
 	import { isDraft, latestVersion } from '#lib/versions.ts';
 
-	const kinds: FormatField['kind'][] = ['text', 'date', 'select', 'symbol', 'rating', 'rpn', 'ap', 'operation_number', 'process', 'process_flow', 'document_number', 'product_char_number', 'process_char_number'];
 	const scales = ['severity', 'occurrence', 'detection'] as const;
 
 	// Data dari server. null berarti belum selesai dimuat.
 	let templates = $state<FormatTemplate[] | null>(null);
-	let documentTypes = $state<DocumentType[]>([]);
-	let customers = $state<Customer[]>([]);
 	let loadError = $state('');
 	let canEdit = $derived(can('E-11'));
 
@@ -79,7 +77,7 @@
 	// draft (M3.4). Nama template bukan bagian dari versi, jadi tetap memakai canEdit.
 	let editable = $derived(canEdit && isDraft(version));
 	// Versi bermetode AP membawa tabel AP, jadi diterbitkan penyetuju form (V-3,
-	// D-139); versi lain diterbitkan admin.
+	// D-139); versi lain diterbitkan PPAP Engineer (E-11, D-143, D-209).
 	let canPublish = $derived(version?.risk_method === 'ap' ? can('V-3') : canEdit);
 
 	let message = $state('');
@@ -91,71 +89,65 @@
 	let field = $state<{ area: FormatField['area']; kind: string; label: string; required: boolean; scale: string; set: number; options: string }>(
 		{ area: 'row', kind: '', label: '', required: false, scale: '', set: 1, options: '' }
 	);
+	// kinds: jenis field yang cocok untuk area, metode risiko, dan jenis dokumennya.
+	let kinds = $derived(version && selected ? fieldKinds(selected.document_type.key, field.area, version.risk_method) : []);
 	let criteria = $state<Record<string, string>>({});
 	let symbolsText = $state('');
 	let rpnAbove = $state(0);
 	let severityAtLeast = $state(0);
-	let draft = $state<{ name: string; documentTypeId: string; methodology: string; customerId: string; riskMethod: string; copyFrom: string }>(
-		{ name: '', documentTypeId: '', methodology: '', customerId: '', riskMethod: '', copyFrom: '' }
-	);
-
-	// Versi yang bisa disalin: versi terakhir setiap template dengan jenis dokumen yang dipilih.
-	let copySources = $derived((templates ?? []).filter((ft) => ft.document_type.id === draft.documentTypeId && !ft.hidden));
-	// Jenis dokumen yang dipilih di form tambah, untuk menyaring metodologi dan
-	// metode risiko (K-8).
-	let draftTypeKey = $derived(documentTypes.find((d) => d.id === draft.documentTypeId)?.key);
-
-	// typeChanged mengosongkan pilihan yang tidak cocok lagi dengan jenis baru.
-	// Jenisnya dibaca dari select itu sendiri, tidak bergantung pada urutan
-	// bind:value dan onchange.
-	function typeChanged(event: Event & { currentTarget: HTMLSelectElement }) {
-		const key = documentTypes.find((d) => d.id === event.currentTarget.value)?.key;
-		draft.copyFrom = '';
-		if (draft.methodology && !(allowedMethodologies(key) as string[]).includes(draft.methodology)) {
-			draft.methodology = '';
-		}
-		if (draft.riskMethod && !(allowedRiskMethods(key) as string[]).includes(draft.riskMethod)) {
-			draft.riskMethod = '';
-		}
-	}
 
 	async function load() {
-		const [templateResult, typeResult, customerResult] = await Promise.all([
-			listFormatTemplates(),
-			listDocumentTypes(),
-			listCustomers()
-		]);
-		if (!templateResult.ok) {
-			loadError = failureText(templateResult.error);
+		const result = await listFormatTemplates();
+		if (!result.ok) {
+			loadError = failureText(result.error);
 			return;
 		}
-		if (!typeResult.ok) {
-			loadError = failureText(typeResult.error);
-			return;
-		}
-		if (!customerResult.ok) {
-			loadError = failureText(customerResult.error);
-			return;
-		}
-		templates = templateResult.data.items;
-		// Hanya PFD, PFMEA, dan CP yang punya format template (R-TPL-01).
-		documentTypes = typeResult.data.items.filter((d) => d.key !== undefined);
-		customers = customerResult.data.items.filter((c) => c.active);
+		templates = result.data.items;
 		loadError = '';
 	}
 
-	// show memuat versi terakhir template yang dipilih: draft yang sedang
-	// dikerjakan, atau versi terbit terbaru (M3.4).
-	async function show() {
+	// Template yang dibuka ditentukan alamatnya (Tahap C, D-238): ?template=<id>
+	// membuka versi terakhirnya, ?version=<id> membuka satu versi tertentu.
+	// Dengan begitu pilihannya tetap ada sesudah halaman dimuat ulang.
+	//
+	// Memakai $effect, bukan afterNavigate: layout baru memasang halaman ini
+	// sesudah sesi diperiksa, jadi navigasi pertama sudah lewat.
+	let query = $derived(page.url.search);
+	$effect(() => {
+		const wanted = new URLSearchParams(query);
+		untrack(() => open(wanted.get('template') ?? '', wanted.get('version') ?? ''));
+	});
+
+	async function open(templateId: string, versionId: string) {
+		if (templates === null) {
+			await load();
+		}
+		const items = templates ?? [];
+		const found = findVersion(items, versionId);
+		selectedId = found?.template.id ?? items.find((ft) => ft.id === templateId)?.id ?? '';
+		await show(found?.version.id);
+		// Pesan yang dibawa halaman sebelumnya, misalnya sesudah Add a format template.
+		if (failure === '') {
+			message = page.state.notice ?? '';
+		}
+	}
+
+	// choose memindahkan pilihan ke alamat; $effect di atas lalu membukanya.
+	function choose() {
+		goto(selectedId === '' ? '/format-templates' : `/format-templates?template=${encodeURIComponent(selectedId)}`, { replace: true, reset: false });
+	}
+
+	// show memuat satu versi template yang dipilih: versionId, atau bila kosong
+	// versi terakhirnya (draft yang sedang dikerjakan, atau versi terbit terbaru, M3.4).
+	async function show(versionId?: string) {
 		version = null;
-		message = '';
-		failure = '';
+		reset();
 		const latest = selected === null ? null : latestVersion(selected.versions);
 		if (selected === null || latest === null) {
 			return;
 		}
 		newName = selected.name;
-		await showVersion(latest.id);
+		await showVersion(versionId ?? latest.id);
 	}
 
 	// showVersion memuat satu versi, misalnya versi lama yang dipilih dari daftar.
@@ -262,6 +254,15 @@
 		await load();
 	}
 
+	// areaChanged mengosongkan jenis yang tidak ada di area baru, misalnya RPN
+	// di field header.
+	function areaChanged(event: Event & { currentTarget: HTMLSelectElement }) {
+		const area = event.currentTarget.value as FormatField['area'];
+		if (selected && version && !(fieldKinds(selected.document_type.key, area, version.risk_method) as string[]).includes(field.kind)) {
+			field.kind = '';
+		}
+	}
+
 	async function addField(event: SubmitEvent) {
 		event.preventDefault();
 		reset();
@@ -360,37 +361,6 @@
 		saved(result.data, t('formatHighlightsSaved'));
 	}
 
-	async function create(event: SubmitEvent) {
-		event.preventDefault();
-		reset();
-		const input: NewFormatTemplate = { name: draft.name, document_type_id: draft.documentTypeId };
-		if (draft.methodology) {
-			input.methodology = draft.methodology as NewFormatTemplate['methodology'];
-		}
-		if (draft.customerId) {
-			input.customer_id = draft.customerId;
-		}
-		if (draft.copyFrom) {
-			input.copy_from_version_id = draft.copyFrom;
-		} else if (draft.riskMethod) {
-			input.risk_method = draft.riskMethod as NewFormatTemplate['risk_method'];
-		}
-		const result = await createFormatTemplate(input);
-		if (!result.ok) {
-			showErrors(result.error, 'formatTemplate');
-			return;
-		}
-		draft = { name: '', documentTypeId: '', methodology: '', customerId: '', riskMethod: '', copyFrom: '' };
-		await load();
-		// Template baru langsung dibuka, supaya field-nya bisa ditambah.
-		selectedId = result.data.id;
-		await show();
-		message = t('formatCreated', { name: result.data.name });
-	}
-
-	onMount(() => {
-		load();
-	});
 </script>
 
 <h1>{t('formatTitle')}</h1>
@@ -405,9 +375,11 @@
 	{#if message}<p role="status">{message}</p>{/if}
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 
+	{#if canEdit}<p><a class="button" href="/format-templates/new">{t('formatCreateTitle')}</a></p>{/if}
+
 	<div class="field chooser">
 		<label for="format-choose">{t('formatChoose')}</label>
-		<select id="format-choose" bind:value={selectedId} onchange={show}>
+		<select id="format-choose" bind:value={selectedId} onchange={choose}>
 			<option value="">{t('formatChooseOption')}</option>
 			{#each choices as ft (ft.id)}
 				<option value={ft.id}>{templateLabel(ft)}</option>
@@ -418,6 +390,7 @@
 
 	{#if selected && version}
 		<section>
+			<p class="hint">{formatIntroText(selected.document_type.key)}</p>
 			<dl>
 				<dt>{t('formatDocumentType')}</dt>
 				<dd>{selected.document_type.name}</dd>
@@ -425,8 +398,11 @@
 				<dd>{methodologyText(selected.methodology) || t('formatMethodologyNone')}</dd>
 				<dt>{t('formatCustomer')}</dt>
 				<dd>{selected.customer_code ?? t('formatCustomerAll')}</dd>
-				<dt>{t('formatRiskMethod')}</dt>
-				<dd>{riskText(version.risk_method)}</dd>
+				<!-- PFD tidak punya rating risiko (K-8), jadi barisnya tidak ditulis. -->
+				{#if selected.document_type.key !== 'pfd' || version.risk_method !== 'none'}
+					<dt>{t('formatRiskMethod')}</dt>
+					<dd>{riskText(version.risk_method)}</dd>
+				{/if}
 			</dl>
 			<VersionBar
 				id="format-template"
@@ -470,7 +446,7 @@
 				<form class="row" onsubmit={addField} novalidate>
 					<div class="field">
 						<label for="new-field-area">{t('formatArea')}</label>
-						<select id="new-field-area" bind:value={field.area}>
+						<select id="new-field-area" bind:value={field.area} onchange={areaChanged}>
 							<option value="row">{t('formatAreaRow')}</option>
 							<option value="header">{t('formatAreaHeader')}</option>
 						</select>
@@ -615,70 +591,6 @@
 		{/if}
 	{/if}
 
-	{#if canEdit}
-		<section>
-			<h2>{t('formatCreateTitle')}</h2>
-			<form class="row" onsubmit={create} novalidate>
-				<div class="field">
-					<label for="create-name">{t('formatName')}</label>
-					<input id="create-name" bind:value={draft.name} autocomplete="off" maxlength="200" />
-					{#if !selected && fieldErrors.name}<p class="error">{fieldErrors.name}</p>{/if}
-				</div>
-				<div class="field">
-					<label for="create-type">{t('formatDocumentType')}</label>
-					<select id="create-type" bind:value={draft.documentTypeId} onchange={typeChanged}>
-						<option value=""></option>
-						{#each documentTypes as d (d.id)}
-							<option value={d.id}>{d.name}</option>
-						{/each}
-					</select>
-					{#if fieldErrors.document_type_id}<p class="error">{fieldErrors.document_type_id}</p>{/if}
-				</div>
-				<div class="field">
-					<label for="create-methodology">{t('formatMethodology')}</label>
-					<select id="create-methodology" bind:value={draft.methodology}>
-						<option value="">{t('formatMethodologyNone')}</option>
-						{#each allowedMethodologies(draftTypeKey) as m (m)}
-							<option value={m}>{methodologyText(m)}</option>
-						{/each}
-					</select>
-				</div>
-				<div class="field">
-					<label for="create-customer">{t('formatCustomer')}</label>
-					<select id="create-customer" bind:value={draft.customerId}>
-						<option value="">{t('formatCustomerAll')}</option>
-						{#each customers as c (c.id)}
-							<option value={c.id}>{c.code} · {c.name}</option>
-						{/each}
-					</select>
-					{#if fieldErrors.customer_id}<p class="error">{fieldErrors.customer_id}</p>{/if}
-				</div>
-				<div class="field">
-					<label for="create-copy">{t('formatCopyFrom')}</label>
-					<select id="create-copy" bind:value={draft.copyFrom}>
-						<option value="">{t('formatCopyNone')}</option>
-						{#each copySources as ft (ft.id)}
-							<option value={latestVersion(ft.versions)?.id}>{templateLabel(ft)}</option>
-						{/each}
-					</select>
-					{#if fieldErrors.copy_from_version_id}<p class="error">{fieldErrors.copy_from_version_id}</p>{/if}
-				</div>
-				{#if !draft.copyFrom}
-					<div class="field">
-						<label for="create-risk">{t('formatRiskMethod')}</label>
-						<select id="create-risk" bind:value={draft.riskMethod}>
-							<option value="">{t('formatRiskChoose')}</option>
-							{#each allowedRiskMethods(draftTypeKey) as r (r)}
-								<option value={r}>{riskText(r)}</option>
-							{/each}
-						</select>
-						{#if fieldErrors.risk_method}<p class="error">{fieldErrors.risk_method}</p>{/if}
-					</div>
-				{/if}
-				<button type="submit">{t('formatCreate')}</button>
-			</form>
-		</section>
-	{/if}
 {/if}
 
 <style>

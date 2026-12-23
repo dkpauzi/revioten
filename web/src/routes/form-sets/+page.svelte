@@ -3,9 +3,10 @@
 	// (L-2). PPAP Engineer (E-11) menyusun form set dan memilih form set setiap
 	// customer; penyetuju form (V-3) menerbitkan versinya. Server tetap
 	// memeriksa setiap operasi, termasuk bahwa penyetuju bukan penyusunnya.
-	import { onMount } from 'svelte';
+	// Form set baru dibuat di /form-sets/new (Tahap C, D-238).
+	import { onMount, tick } from 'svelte';
+	import { page } from '$app/state';
 	import {
-		createFormSet,
 		createFormSetVersion,
 		listFormSets,
 		listFormatTemplates,
@@ -17,6 +18,7 @@
 	} from '#lib/api/client.ts';
 	import type { FormSet, FormSetList, FormSetVersion, FormatTemplate } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
+	import { findVersion } from '#lib/formats.ts';
 	import { formSetNameOf, sheetKeys, sheetOptions, sheetText, visibleItems, type SheetKey } from '#lib/formSets.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.ts';
 	import { can } from '#lib/session.svelte.ts';
@@ -44,11 +46,6 @@
 	let message = $state('');
 	let failure = $state('');
 	let fieldErrors = $state<Record<string, string>>({});
-	// Masalah formulir form set baru dipisah, supaya tidak tampil di formulir sheet lain.
-	let createErrors = $state<Record<string, string>>({});
-
-	// Formulir form set baru.
-	let draft = $state<{ name: string } & Record<SheetKey, string>>({ name: '', pfd: '', pfmea: '', cp: '' });
 
 	async function load() {
 		const [setResult, templateResult] = await Promise.all([listFormSets(), listFormatTemplates()]);
@@ -87,7 +84,6 @@
 		message = '';
 		failure = '';
 		fieldErrors = {};
-		createErrors = {};
 	}
 
 	function showErrors(error: ApiFailure) {
@@ -174,28 +170,13 @@
 		message = t(hidden ? 'formSetHidden' : 'formSetShown', { name: result.data.name });
 	}
 
-	async function create(event: SubmitEvent) {
-		event.preventDefault();
-		reset();
-		const result = await createFormSet({
-			name: draft.name,
-			pfd_format_version_id: draft.pfd,
-			pfmea_format_version_id: draft.pfmea,
-			cp_format_version_id: draft.cp
-		});
-		if (!result.ok) {
-			showErrors(result.error);
-			createErrors = fieldErrors;
-			fieldErrors = {};
-			return;
-		}
-		draft = { name: '', pfd: '', pfmea: '', cp: '' };
+	onMount(async () => {
 		await load();
-		message = t('formSetCreated', { name: result.data.name });
-	}
-
-	onMount(() => {
-		load();
+		// Pesan yang dibawa dari Add a form set (Tahap C, D-238).
+		message = page.state.notice ?? '';
+		// Tautan ke satu form set (#set-<id>) digulir sesudah daftarnya tampil.
+		await tick();
+		document.getElementById(page.url.hash.slice(1))?.scrollIntoView();
 	});
 </script>
 
@@ -213,6 +194,8 @@
 	{#each ['status', 'sheets', 'approver', 'hidden'] as field (field)}
 		{#if fieldErrors[field]}<p class="error" role="alert">{fieldErrors[field]}</p>{/if}
 	{/each}
+
+	{#if canEdit}<p><a class="button" href="/form-sets/new">{t('formSetCreateTitle')}</a></p>{/if}
 
 	<p class="hint">{t('formSetHiddenHint')}</p>
 	<label class="check"><input type="checkbox" bind:checked={showHidden} /> {t('showHidden')}</label>
@@ -252,6 +235,7 @@
 				{#if v.status === 'draft' && canEdit}
 					<form class="sheets" onsubmit={(e) => (e.preventDefault(), saveSheets(fs, v))} novalidate>
 						{#each sheetKeys as key (key)}
+							{@const chosen = findVersion(templates, sheetsOf(v)[key])}
 							<div class="field">
 								<label for="sheet-{v.id}-{key}">{t(sheetLabels[key])}</label>
 								<select id="sheet-{v.id}-{key}" bind:value={() => sheetsOf(v)[key], (id) => setSheet(v, key, id)}>
@@ -259,6 +243,8 @@
 										<option value={o.id}>{o.label}</option>
 									{/each}
 								</select>
+								<!-- Tautan ke format yang dipilih, supaya bisa diperiksa dan diterbitkan (D-238). -->
+								{#if chosen}<p class="open"><a href="/format-templates?version={chosen.version.id}">{t('formSetOpenSheet', { name: chosen.template.name })}</a></p>{/if}
 								{#if fieldErrors[`${key}_format_version_id`]}<p class="error">{fieldErrors[`${key}_format_version_id`]}</p>{/if}
 							</div>
 						{/each}
@@ -270,7 +256,7 @@
 							{#each sheetKeys as key (key)}
 								<tr>
 									<th scope="row">{t(sheetLabels[key])}</th>
-									<td>{sheetText(v[key])}</td>
+									<td><a href="/format-templates?version={v[key].format_version_id}">{sheetText(v[key])}</a></td>
 								</tr>
 							{/each}
 						</tbody>
@@ -315,32 +301,6 @@
 			</tbody>
 		</table>
 	</section>
-
-	{#if canEdit}
-		<section>
-			<h2>{t('formSetCreateTitle')}</h2>
-			<form class="sheets" onsubmit={create} novalidate>
-				<div class="field">
-					<label for="new-set-name">{t('formSetName')}</label>
-					<input id="new-set-name" bind:value={draft.name} autocomplete="off" maxlength="200" />
-					{#if createErrors.name}<p class="error">{createErrors.name}</p>{/if}
-				</div>
-				{#each sheetKeys as key (key)}
-					<div class="field">
-						<label for="new-set-{key}">{t(sheetLabels[key])}</label>
-						<select id="new-set-{key}" bind:value={draft[key]}>
-							<option value="">{t('formSetSheetRequired')}</option>
-							{#each sheetOptions(templates, key) as o (o.id)}
-								<option value={o.id}>{o.label}</option>
-							{/each}
-						</select>
-						{#if createErrors[`${key}_format_version_id`]}<p class="error">{createErrors[`${key}_format_version_id`]}</p>{/if}
-					</div>
-				{/each}
-				<button type="submit">{t('formSetCreate')}</button>
-			</form>
-		</section>
-	{/if}
 {/if}
 
 <style>
@@ -362,6 +322,11 @@
 
 	.sheets select {
 		max-width: 22rem;
+	}
+
+	.open {
+		margin: 4px 0 0;
+		font-size: 14px;
 	}
 
 	th[scope='row'] {

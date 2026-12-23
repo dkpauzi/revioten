@@ -1764,7 +1764,15 @@ export const en = {
 	numberImportAligned: 'All running numbers are aligned.',
 	formatTitle: 'Format templates',
 	formatIntro:
-		'A format template sets the header fields, columns, risk method, rating tables, and symbols of a PFD, PFMEA, or CP. A field keeps its ID when its label changes, so documents keep their data. Fields are hidden, never deleted. Some columns are never typed: the operation number, the process, and the process flow are filled from the row, and RPN is calculated.',
+		'A format template sets the header fields and columns of a PFD, PFMEA, or CP form. A field keeps its ID when its label changes, so documents keep their data. Fields are hidden, never deleted.',
+	formatIntroPfd:
+		'A PFD form has only header fields and columns. The flow symbols are the options of the column Flow Symbol. The operation number and the process are never typed; they are filled from the row.',
+	formatIntroPfmea:
+		'A PFMEA form also has characteristic symbols, and with a risk method it has rating tables and a highlight rule. RPN or Action Priority is calculated. The operation number and the process are never typed; they are filled from the row.',
+	formatIntroCp:
+		'A Control Plan form also has characteristic symbols. The operation number, the process, the process flow, and the numbers of the characteristics are never typed; the system fills them in.',
+	formatBack: 'Back to Format templates',
+	formatCreateIntro: 'A new format template is only needed when a customer uses a form of its own. To add a column, change the format template in use.',
 	formatLoading: 'Loading…',
 	formatReadOnly: 'Only a PPAP Engineer changes format templates.',
 	formatChoose: 'Format template',
@@ -1887,7 +1895,9 @@ export const en = {
 	formSetsIntro:
 		'A form set is one package of forms for PFD, PFMEA, and Control Plan. Each customer uses one form set for new documents; documents keep the form set they were made with.',
 	formSetsLoading: 'Loading…',
-	formSetsReadOnly: 'Only the admin changes form sets. A form approver publishes them.',
+	formSetsReadOnly: 'Only a PPAP Engineer changes form sets. A form approver publishes them.',
+	formSetsBack: 'Back to Form sets',
+	formSetOpenSheet: 'Open {name}',
 	formSetDefault: 'Default',
 	formSetDefaultHint: 'Customers that have not chosen a form set use this one.',
 	formSetSheetPfd: 'PFD',

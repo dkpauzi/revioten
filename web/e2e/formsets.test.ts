@@ -4,7 +4,7 @@
 // TestSeparationOfDuties.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { createWorkAccount, ensureProjectGroup, logIn, logInAsMaster, logInFirstTime, logOut, openFromMenu } from './helpers.ts';
+import { createWorkAccount, ensureProjectGroup, fitsPhone, logIn, logInAsMaster, logInFirstTime, logOut, openFromMenu } from './helpers.ts';
 
 // acceptNextDialog menyetujui kotak konfirmasi berikutnya.
 function acceptNextDialog(page: Page): void {
@@ -117,6 +117,14 @@ test('PPAP Engineer menyusun, penyetuju form menerbitkan, lalu form set dipilih 
 	await expect(gap.nth(2)).toHaveText(en.legacyGapDraft.replace('{name}', 'Control Plan v2').replace('{version}', '1'));
 	await expect(gap.nth(3)).toContainText(en.legacyGapSet.replace('{right}', en.permV3));
 	await expect(gap.nth(3)).toContainText('PPAP Supervisor E2E');
+	await fitsPhone(page);
+	// Tautannya langsung membuka versi draft itu, dan form set-nya (D-238).
+	await gap.nth(1).getByRole('link').click();
+	await expect(page).toHaveURL(/\/format-templates\?version=/);
+	await expect(page.getByLabel(en.formatChoose).locator('option:checked')).toHaveText(/^PFMEA v2/);
+	await page.goBack();
+	await gap.nth(3).getByRole('link').click();
+	await expect(page.getByRole('heading', { name: /^AIAG-VDA set/ })).toBeInViewport();
 });
 
 test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkannya', async ({ page }) => {
@@ -125,6 +133,7 @@ test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkan
 	await logOut(page);
 	await logInAsMaster(page);
 	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('PFMEA AP ubah');
 	await page.getByLabel(en.formatDocumentType, { exact: true }).selectOption({ index: 2 });
 	await page.getByLabel(en.formatRiskMethod, { exact: true }).selectOption({ label: en.formatRiskAp });
@@ -172,6 +181,32 @@ test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkan
 	await page.getByRole('button', { name: en.versionPublish.replace('{version}', '1') }).click();
 	await expect(page.getByRole('status')).toHaveText(en.versionPublished.replace('{version}', '1'));
 	await expect(page.getByText(en.approvalsPending)).toHaveCount(0);
+});
+
+test('Tahap C (D-238): form set baru dibuat di halaman sendiri, dan setiap sheet menaut ke formatnya', async ({ page }) => {
+	await logInAsMaster(page);
+	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
+	await page.getByRole('link', { name: en.formSetCreateTitle, exact: true }).click();
+	await expect(page.getByRole('heading', { name: en.formSetCreateTitle, level: 1 })).toBeVisible();
+	await fitsPhone(page);
+	// Pesan masalah tampil di formulir ini.
+	await page.getByRole('button', { name: en.formSetCreate }).click();
+	await expect(page.getByText(en.formSetNameRequired)).toBeVisible();
+
+	await page.getByLabel(en.formSetName, { exact: true }).fill('Set uji E2E');
+	for (const [sheet, name] of [[en.formSetSheetPfd, 'PFD v1'], [en.formSetSheetPfmea, 'PFMEA v1'], [en.formSetSheetCp, 'Control Plan v1']]) {
+		const choice = page.getByLabel(sheet, { exact: true });
+		await choice.selectOption((await choice.locator('option', { hasText: name }).first().getAttribute('value')) ?? '');
+	}
+	await page.getByRole('button', { name: en.formSetCreate }).click();
+	await expect(page).toHaveURL(/\/form-sets#set-/);
+	await expect(page.getByRole('status')).toHaveText(en.formSetCreated.replace('{name}', 'Set uji E2E'));
+	const section = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Set uji E2E' }) });
+	await expect(section.getByRole('heading')).toBeInViewport();
+
+	await section.getByRole('link', { name: en.formSetOpenSheet.replace('{name}', 'Control Plan v1') }).click();
+	await expect(page.getByLabel(en.formatChoose).locator('option:checked')).toHaveText(/^Control Plan v1/);
+	await expect(page.getByText(en.formatIntroCp)).toBeVisible();
 });
 
 test('admin melihat dan mengubah aturan persetujuan form di Settings', async ({ page }) => {

@@ -177,6 +177,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
 | E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235, D-236) |
+| E-162 | Server menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen, padahal layar hanya menawarkannya untuk jenis yang memakainya | Celah | D-122, D-222, D-238, R-TPL-01, R-DOC-09 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2756,7 +2757,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (a). Model data tidak berubah, dan pengguna tahu langkah yang kurang.
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-237), dibangun di Tahap D2
-- **Keputusan pemilik:** 23 Desember 2026, "Setuju, jalankan" atas rencana Tahap D2: opsi (a). Aturan form set tetap. Langkah **Form set** di menu migrasi merinci status ketiga format template, hak yang dibutuhkan untuk menerbitkan form set, dan orang yang persetujuannya masih ditunggu. Tautannya membuka halaman Format templates dan Form sets, belum langsung ke versinya, karena halaman itu ditata ulang di Tahap C.
+- **Keputusan pemilik:** 23 Desember 2026, "Setuju, jalankan" atas rencana Tahap D2: opsi (a). Aturan form set tetap. Langkah **Form set** di menu migrasi merinci status ketiga format template, hak yang dibutuhkan untuk menerbitkan form set, dan orang yang persetujuannya masih ditunggu. Sejak Tahap C (D-238) tautannya langsung membuka versi format dan form set itu.
 
 ### E-159 · Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task
 
@@ -2824,6 +2825,24 @@ Salin blok ini untuk setiap temuan baru.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka (sebagian diputuskan: D-234, D-235, D-236)
 - **Keputusan pemilik:** sebagian, 23 Desember 2026 (D-234, brief v1.62). Repo tetap public, dan data asli yang baru tidak di-commit. CLAUDE.md bagian 7, komentar `.gitignore`, dan `docs/referensi/README.md` sudah disesuaikan. Di hari yang sama, "Ya, keluarkan" (D-235, brief v1.63): opsi (b) untuk empat Excel customer di `docs/referensi/`, yang sekarang hanya ada di `data/referensi/` di komputer pemilik. Lalu "Ya, keluarkan juga" (D-236, brief v1.64): opsi (b) juga untuk `Process_Flow_PCBA_Generic` (.md dan .xlsx). Riwayat git tidak ditulis ulang. Belum diputuskan: nama customer dan nomor part yang tertulis di kode, test, dan dokumen; logo perusahaan; riwayat git; dan nama orang asli yang baru (D-158).
+
+### E-162 · Server menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen
+
+- **Tanggal dan milestone:** 23 Desember 2026, Tahap C.
+- **Jenis:** Celah
+- **Rujukan:** D-122 dan R-DOC-09 (kolom Process Flow milik CP), D-222 (nomor karakteristik milik CP), K-5 (PFD tidak punya simbol karakteristik), D-238, `cleanNewField` di `internal/template/template.go`.
+- **Temuan:**
+  - Sejak D-238 layar hanya menawarkan jenis kolom yang cocok untuk jenis dokumennya.
+  - Server menolak kolom yang tidak cocok dengan area dan metode risiko, tetapi tidak memeriksa jenis dokumennya. Lewat API, PFD masih bisa mendapat kolom Symbol, Process Flow, atau nomor karakteristik.
+  - Dampaknya kecil: hanya pemegang E-11 yang bisa menambah kolom, dan jalan biasanya lewat layar.
+- **Opsi:**
+  - **(a)** Tetap: aturan jenis dokumen hanya di layar.
+  - **(b)** Server menolak kolom itu juga, dengan aturan yang sama seperti `fieldKinds` di `web/src/lib/formats.ts`.
+- **Asumsi sementara di kode:** (a). Server tidak diubah di Tahap C.
+- **Rekomendasi Claude Code (usulan):** (b), karena aturan bisnis seharusnya ada di server (R-API-01). Perubahannya kecil, beserta test Go.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

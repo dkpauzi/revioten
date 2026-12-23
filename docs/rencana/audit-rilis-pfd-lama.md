@@ -164,7 +164,7 @@ K-1 sampai K-3 dari audit sebelumnya tetap berlaku.
 **Status 23 Desember 2026 (Tahap D2):**
 
 - **K-13, diperbaiki:** di tabel Revisions, judul kolom "Signed scan" dan "Changes" tertukar dengan isinya (`RevisionsPanel.svelte`).
-- **K-14, terbuka:** keterangan di Form sets masih menulis "Only the admin changes form sets." (`formSetsReadOnly` di `en.ts` dan `id.ts`). Sejak D-209 yang mengubahnya PPAP Engineer (E-11). Sejenis dengan K-4.
+- **K-14, diperbaiki di Tahap C (D-238):** keterangan di Form sets dulu menulis "Only the admin changes form sets." (`formSetsReadOnly` di `en.ts` dan `id.ts`). Sejak D-209 yang mengubahnya PPAP Engineer (E-11). Sejenis dengan K-4.
 
 ## 5. Rencana perbaikan terarah untuk rilis PFD lama (usulan)
 
@@ -187,6 +187,8 @@ Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap
 - Teks baru ditambahkan ke `en.ts` dan `id.ts`, dan bab Help diperbarui (D-141).
 
 ### Tahap C · Format templates dipisah (keputusan UI kecil)
+
+**Status 23 Desember 2026:** sudah dibangun (D-238), termasuk halaman **Add a form set** yang terpisah dan tautan langsung dari Form sets dan Legacy documents. Catatan: `docs/catatan/tahap-C-format-template-dan-form-set.md`.
 
 - **Add a format template** pindah ke halaman atau dialog sendiri, dibuka dengan tombol di atas daftar.
 - Halaman edit hanya menampilkan bagian yang dipakai jenis dokumennya. Untuk PFD: header, kolom, versi; tanpa Symbols.

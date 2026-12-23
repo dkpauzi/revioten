@@ -136,12 +136,12 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer',
 			intro: 'Format template mengatur field header dan kolom form PFD, PFMEA, atau Control Plan. Sistem dimulai dengan form yang dipakai sekarang.',
 			steps: [
-				'Buka {navGroupTemplates}, lalu {navFormatTemplates}, dan pilih satu di {formatChoose}.',
+				'Buka {navGroupTemplates}, lalu {navFormatTemplates}, dan pilih satu di {formatChoose}. Halaman ini hanya menampilkan bagian yang dipakai jenis dokumennya. PFD punya field header dan kolom. PFMEA dan Control Plan juga punya {formatSymbolsTitle}, dan PFMEA punya {formatRatingsTitle}.',
 				'Tekan {formatEdit} pada satu field untuk mengganti labelnya, menyembunyikannya, atau memindahkannya. Field disembunyikan, tidak pernah dihapus.',
-				'Di bagian {formatAddFieldTitle}, tambahkan field header atau kolom baru, lalu tekan {formatAddField}.',
-				'Di bagian {formatRatingsTitle}, isi kriteria severity, occurrence, dan detection dari form Anda, lalu tekan {formatRatingsSave}.',
+				'Di bagian {formatAddFieldTitle}, tambahkan field header atau kolom baru, lalu tekan {formatAddField}. {formatKind} hanya menawarkan jenis yang cocok untuk jenis dokumennya.',
+				'Untuk PFMEA, isi kriteria severity, occurrence, dan detection dari form Anda di bagian {formatRatingsTitle}, lalu tekan {formatRatingsSave}.',
 				'Template dengan metode risiko AP menampilkan {apTableTitle}. Pakai {apTryTitle} untuk melihat prioritas satu severity, occurrence, dan detection.',
-				'Untuk membuat format baru, pakai {formatCreateTitle} di bagian bawah halaman. Pilih {formatCopyFrom} untuk memulai dari format yang sudah ada.'
+				'Untuk membuat format baru, tekan {formatCreateTitle} di atas daftar. Pilih {formatCopyFrom} untuk memulai dari format yang sudah ada. Format template yang baru langsung terbuka sesudah ditambahkan.'
 			],
 			image: 'format-templates',
 			imageAlt: 'Halaman Format templates dengan kolom form PFMEA.',
@@ -223,10 +223,10 @@ export const helpId: HelpContent = {
 			steps: [
 				'Buka {navGroupTemplates}, lalu {navFormSets}.',
 				'Setiap form set menampilkan tiga sheet-nya: {formSetSheetPfd}, {formSetSheetPfmea}, dan {formSetSheetCp}. PPAP Engineer mengganti sheet versi draft dan menekan {formSetSaveSheets}.',
-				'Terbitkan dulu format template ketiga sheet itu, di {navFormatTemplates}.',
+				'Terbitkan dulu format template ketiga sheet itu. Nama sheet menaut ke format template-nya.',
 				'Penyetuju form membuka form set itu dan menekan [[Terbitkan versi 1]]. Orang yang menyusun draft tidak boleh menerbitkannya. Bawaannya semua penyetuju form harus setuju; daftarnya menampilkan {approvalsDone} dan {approvalsPending}. Admin bisa mengubah aturan ini di {navGroupAdmin}, lalu {navSettings}.',
 				'Di bagian {formSetCustomersTitle}, PPAP Engineer memilih form set setiap customer. Tanpa pilihan, customer memakai form set bawaan.',
-				'Untuk membuat paket baru, pakai {formSetCreateTitle} di bagian bawah halaman.',
+				'Untuk membuat paket baru, tekan {formSetCreateTitle} di atas daftar, isi namanya, lalu pilih format template setiap sheet.',
 				'Form set yang tersembunyi tidak bisa dipilih untuk customer. Centang {showHidden} untuk melihatnya, lalu tekan tombol tampilkan. Form set bawaan dan form set yang dipakai customer tidak bisa disembunyikan.'
 			],
 			image: 'form-sets',

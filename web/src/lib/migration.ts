@@ -103,9 +103,10 @@ export function readySteps(
 // FormSetGap merinci form set yang belum terbit (E-158 opsi a, D-237): status
 // format setiap sheet, dan nama penyetuju yang masih ditunggu.
 export type FormSetGap = {
+	id: string;
 	name: string;
 	version: number;
-	sheets: { key: TypeKey; name: string; version: number; published: boolean }[];
+	sheets: { key: TypeKey; versionId: string; name: string; version: number; published: boolean }[];
 	sheetsReady: boolean; // ketiga format sudah terbit; tinggal form set-nya
 	waiting: string[];
 };
@@ -121,11 +122,13 @@ export function formSetGap(list: FormSetList, customerId: string): FormSetGap | 
 	const latest = set.versions.reduce((a, b) => (b.version > a.version ? b : a));
 	const sheets = typeKeys.map((key) => ({
 		key,
+		versionId: latest[key].format_version_id,
 		name: latest[key].template_name,
 		version: latest[key].version,
 		published: latest[key].status === 'published'
 	}));
 	return {
+		id: set.id,
 		name: set.name,
 		version: latest.version,
 		sheets,

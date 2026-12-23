@@ -5,7 +5,10 @@ import {
 	allowedMethodologies,
 	allowedRiskMethods,
 	automaticSymbolNames,
+	fieldKinds,
 	fieldsOf,
+	findVersion,
+	formatIntroText,
 	kindText,
 	mergeOptions,
 	mergeSymbols,
@@ -129,5 +132,59 @@ describe('pilihan form Add a format template', () => {
 	it('jenis belum dipilih: semua pilihan', () => {
 		expect(allowedMethodologies(undefined)).toEqual(['aiag_4th', 'aiag_vda', 'sqam', 'aiag_cp_2024']);
 		expect(allowedRiskMethods(undefined)).toEqual(['rpn', 'ap', 'none']);
+	});
+});
+
+describe('jenis kolom yang ditawarkan (Tahap C, D-238)', () => {
+	it('PFD: tanpa rating, simbol karakteristik, dan kolom otomatis milik CP', () => {
+		expect(fieldKinds('pfd', 'row', 'none')).toEqual(['text', 'date', 'select', 'operation_number', 'process']);
+	});
+
+	it('PFMEA: rating dengan RPN atau AP, menurut metode risikonya', () => {
+		expect(fieldKinds('pfmea', 'row', 'rpn')).toEqual(['text', 'date', 'select', 'symbol', 'rating', 'rpn', 'operation_number', 'process']);
+		expect(fieldKinds('pfmea', 'row', 'ap')).toEqual(['text', 'date', 'select', 'symbol', 'rating', 'ap', 'operation_number', 'process']);
+	});
+
+	it('CP: Process Flow (D-122) dan nomor karakteristik (D-222)', () => {
+		expect(fieldKinds('cp', 'row', 'none')).toEqual([
+			'text',
+			'date',
+			'select',
+			'symbol',
+			'operation_number',
+			'process',
+			'process_flow',
+			'product_char_number',
+			'process_char_number'
+		]);
+	});
+
+	it('field header: isian biasa dan nomor dokumen, untuk semua jenis', () => {
+		for (const key of ['pfd', 'pfmea', 'cp']) {
+			expect(fieldKinds(key, 'header', 'rpn')).toEqual(['text', 'date', 'select', 'document_number']);
+		}
+	});
+});
+
+describe('halaman Format templates (Tahap C, D-238)', () => {
+	it('keterangan mengikuti jenis dokumen yang dipilih', () => {
+		expect(formatIntroText('pfd')).toBe(en.formatIntroPfd);
+		expect(formatIntroText('pfmea')).toBe(en.formatIntroPfmea);
+		expect(formatIntroText('cp')).toBe(en.formatIntroCp);
+		expect(formatIntroText(undefined)).toBe('');
+	});
+
+	it('mencari template dari id versinya, untuk tautan langsung ke satu versi', () => {
+		const template = (id: string, versions: string[]): FormatTemplate => ({
+			id,
+			name: id,
+			document_type: { id: 'd', key: 'pfd', name: 'PFD' },
+			hidden: false,
+			versions: versions.map((v, i) => ({ id: v, version: i + 1, status: 'draft', risk_method: 'none' })) as FormatTemplate['versions'],
+			created_at: '2026-10-31T00:00:00Z'
+		});
+		const items = [template('a', ['a1']), template('b', ['b1', 'b2'])];
+		expect(findVersion(items, 'b2')).toEqual({ template: items[1], version: items[1].versions[1] });
+		expect(findVersion(items, 'x')).toBeNull();
 	});
 });

@@ -136,12 +136,12 @@ export const helpEn: HelpContent = {
 			who: 'PPAP Engineer',
 			intro: 'A format template sets the header fields and columns of a PFD, PFMEA, or Control Plan form. The system starts with the forms in use.',
 			steps: [
-				'Open {navGroupTemplates}, then {navFormatTemplates}, and choose one under {formatChoose}.',
+				'Open {navGroupTemplates}, then {navFormatTemplates}, and choose one under {formatChoose}. The page shows only what its document type uses. A PFD has header fields and columns. A PFMEA and a Control Plan also have {formatSymbolsTitle}, and a PFMEA has {formatRatingsTitle}.',
 				'Press {formatEdit} on a field to change its label, hide it, or move it. A field is hidden, never deleted.',
-				'Under {formatAddFieldTitle}, add a new header field or column, then press {formatAddField}.',
-				'Under {formatRatingsTitle}, fill in the criteria of severity, occurrence, and detection from your form, then press {formatRatingsSave}.',
+				'Under {formatAddFieldTitle}, add a new header field or column, then press {formatAddField}. {formatKind} offers only the kinds that fit the document type.',
+				'For a PFMEA, fill in the criteria of severity, occurrence, and detection from your form under {formatRatingsTitle}, then press {formatRatingsSave}.',
 				'A template with the risk method AP shows the {apTableTitle}. Use {apTryTitle} to see the priority of one severity, occurrence, and detection.',
-				'To make a new format, use {formatCreateTitle} at the bottom of the page. Choose {formatCopyFrom} to start from an existing one.'
+				'To make a new format, press {formatCreateTitle} above the list. Choose {formatCopyFrom} to start from an existing one. The new format template opens as soon as it is added.'
 			],
 			image: 'format-templates',
 			imageAlt: 'The Format templates page with the columns of the PFMEA form.',
@@ -223,10 +223,10 @@ export const helpEn: HelpContent = {
 			steps: [
 				'Open {navGroupTemplates}, then {navFormSets}.',
 				'Each form set shows its three sheets: {formSetSheetPfd}, {formSetSheetPfmea}, and {formSetSheetCp}. The PPAP Engineer changes the sheets of a draft version and presses {formSetSaveSheets}.',
-				'Publish the format templates of the three sheets first, under {navFormatTemplates}.',
+				'Publish the format templates of the three sheets first. The name of a sheet links to its format template.',
 				'The form approver opens the form set and presses [[Publish version 1]]. The person who prepared the draft cannot publish it. By default every form approver must approve; the list shows {approvalsDone} and {approvalsPending}. The admin can change this rule under {navGroupAdmin}, then {navSettings}.',
 				'Under {formSetCustomersTitle}, the PPAP Engineer chooses the form set of each customer. Without a choice the customer uses the default form set.',
-				'To make a new package, use {formSetCreateTitle} at the bottom of the page.',
+				'To make a new package, press {formSetCreateTitle} above the list, enter a name, and choose the format template of each sheet.',
 				'A hidden form set cannot be chosen for a customer. Tick {showHidden} to see it, then press its show button. The default form set and a form set that a customer uses cannot be hidden.'
 			],
 			image: 'form-sets',

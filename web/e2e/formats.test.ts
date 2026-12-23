@@ -3,7 +3,7 @@
 // TestRenameKeepsData); kolom disembunyikan, tidak dihapus.
 import { expect, test } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { createWorkAccount, logIn, logInAsMaster, logInFirstTime, logOut, openFromMenu } from './helpers.ts';
+import { createWorkAccount, logIn, logInAsMaster, logInFirstTime, logOut, openFromMenu, fitsPhone } from './helpers.ts';
 
 test('PPAP Engineer mengganti label kolom PFMEA, menyembunyikan kolom, dan mengisi kriteria skala', async ({ page }) => {
 	// Format template diurus PPAP Engineer (E-11, D-209).
@@ -29,9 +29,11 @@ test('PPAP Engineer mengganti label kolom PFMEA, menyembunyikan kolom, dan mengi
 	await page.getByRole('button', { name: en.formatRatingsSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.formatRatingsSaved);
 
-	// Setelah dimuat ulang, perubahan tetap ada.
+	// Setelah dimuat ulang, template yang sama masih terbuka (pilihannya ada di
+	// alamat, D-238) dan perubahannya tetap ada.
+	await expect(page).toHaveURL(/\/format-templates\?template=/);
 	await page.reload();
-	await page.getByLabel(en.formatChoose).selectOption({ label: 'PFMEA v1 · PFMEA' });
+	await expect(page.getByLabel(en.formatChoose).locator('option:checked')).toHaveText('PFMEA v1 · PFMEA');
 	await expect(page.getByRole('row', { name: /^4 Failure Mode / })).toBeVisible();
 	await expect(page.getByLabel(en.formatRatingCriteriaFor.replace('{scale}', en.formatScaleSeverity).replace('{value}', '10'))).toHaveValue(
 		'Hazardous without warning'
@@ -58,12 +60,62 @@ test('akun tanpa hak E-11 hanya melihat format template', async ({ page }) => {
 	await expect(page.getByRole('row', { name: /^8 Process No / })).toContainText(en.formatKindProcessCharNo);
 	await expect(page.getByText(en.formatSymbolsAutomatic.replace('{names}', 'Revision'))).toBeVisible();
 	await expect(page.getByRole('button', { name: en.formatEdit })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: en.formatCreateTitle })).toHaveCount(0);
+	// Halaman tambah juga hanya berisi keterangan, tanpa formulir (D-238).
+	await page.goto('/format-templates/new');
+	await expect(page.getByText(en.formatReadOnly)).toBeVisible();
 	await expect(page.getByRole('button', { name: en.formatCreate })).toHaveCount(0);
+	// Form sets: keterangannya menyebut PPAP Engineer, bukan admin (K-14, D-209).
+	await page.goto('/form-sets');
+	await expect(page.getByText(en.formSetsReadOnly)).toBeVisible();
+	await expect(page.getByRole('link', { name: en.formSetCreateTitle })).toHaveCount(0);
+	await page.goto('/form-sets/new');
+	await expect(page.getByText(en.formSetsReadOnly)).toBeVisible();
+	await expect(page.getByRole('button', { name: en.formSetCreate })).toHaveCount(0);
+});
+
+test('Tahap C (D-238): keterangan dan jenis kolom mengikuti jenis dokumen, dan form tambah punya halaman sendiri', async ({ page }) => {
+	await logInAsMaster(page);
+	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	const choose = page.getByLabel(en.formatChoose);
+	const pick = async (name: string) => choose.selectOption((await choose.locator('option', { hasText: name }).getAttribute('value')) ?? '');
+	const kinds = page.getByLabel(en.formatKind, { exact: true }).locator('option');
+
+	// PFD: tanpa metode risiko, simbol karakteristik, dan jenis kolom milik PFMEA atau CP.
+	await pick('PFD v1');
+	await expect(page.getByText(en.formatIntroPfd)).toBeVisible();
+	await expect(kinds).toHaveText([en.formatKindChoose, en.formatKindText, en.formatKindDate, en.formatKindSelect, en.formatKindOperationNumber, en.formatKindProcess]);
+	await expect(page.getByText(en.formatRiskMethod, { exact: true })).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: en.formatSymbolsTitle, exact: true })).toHaveCount(0);
+
+	// PFMEA v1 (RPN): ada Rating dan RPN, tidak ada AP dan Process Flow.
+	await pick('PFMEA v1');
+	await expect(page.getByText(en.formatIntroPfmea)).toBeVisible();
+	await expect(kinds.filter({ hasText: en.formatKindRpn })).toHaveCount(1);
+	await expect(kinds.filter({ hasText: en.formatKindAp })).toHaveCount(0);
+	await expect(kinds.filter({ hasText: en.formatKindProcessFlow })).toHaveCount(0);
+	// Pindah ke field header mengosongkan jenis yang tidak ada di sana.
+	await page.getByLabel(en.formatKind, { exact: true }).selectOption('rpn');
+	await page.getByLabel(en.formatArea, { exact: true }).selectOption('header');
+	await expect(page.getByLabel(en.formatKind, { exact: true })).toHaveValue('');
+	await expect(kinds.filter({ hasText: en.formatKindDocumentNumber })).toHaveCount(1);
+
+	// Form tambah ada di halamannya sendiri, dan pesan masalahnya tampil di sana.
+	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
+	await expect(page).toHaveURL('/format-templates/new');
+	await expect(page.getByRole('heading', { name: en.formatCreateTitle, level: 1 })).toBeVisible();
+	await fitsPhone(page);
+	await page.getByRole('button', { name: en.formatCreate }).click();
+	await expect(page.getByText(en.formatNameRequired)).toBeVisible();
+	// Kembali ke daftar; tombol Back browser juga membuka template tadi lagi.
+	await page.goBack();
+	await expect(choose.locator('option:checked')).toHaveText(/^PFMEA v1/);
 });
 
 test('PPAP Engineer menyalin format template CP lalu menambah kolom pilihan', async ({ page }) => {
 	await logInAsMaster(page);
 	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('CP with phase');
 	await page.getByLabel(en.formatDocumentType, { exact: true }).selectOption({ label: 'CP' });
 	await page.getByLabel(en.formatCopyFrom).selectOption({ label: 'Control Plan v1 · CP' });
@@ -84,6 +136,7 @@ test('format template dengan metode AP menampilkan tabel Action Priority dan kal
 	// Form set langkah A (D-134): versi baru bermetode AP mendapat tabel handbook.
 	await logInAsMaster(page);
 	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('PFMEA AP E2E');
 	// Jenis dokumen kedua (PFMEA) dipilih menurut urutan, karena test lain boleh mengganti namanya.
 	await page.getByLabel(en.formatDocumentType, { exact: true }).selectOption({ index: 2 });

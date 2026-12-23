@@ -109,12 +109,13 @@ describe('formSetGap (E-158 opsi a, D-237)', () => {
 	it('merinci sheet yang masih draft dan penyetuju yang ditunggu', () => {
 		const gap = formSetGap(list([set('a', true, [version(1, 'draft', ['published', 'draft', 'draft'], ['Supervisor'])])]), 'c1');
 		expect(gap).toEqual({
+			id: 'a',
 			name: 'Form set a',
 			version: 1,
 			sheets: [
-				{ key: 'pfd', name: 'PFD v1', version: 1, published: true },
-				{ key: 'pfmea', name: 'PFMEA v1', version: 1, published: false },
-				{ key: 'cp', name: 'Control Plan v1', version: 1, published: false }
+				{ key: 'pfd', versionId: 'f0', name: 'PFD v1', version: 1, published: true },
+				{ key: 'pfmea', versionId: 'f1', name: 'PFMEA v1', version: 1, published: false },
+				{ key: 'cp', versionId: 'f2', name: 'Control Plan v1', version: 1, published: false }
 			],
 			sheetsReady: false,
 			waiting: ['Supervisor']

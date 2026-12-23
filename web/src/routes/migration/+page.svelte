@@ -239,11 +239,11 @@
 								<ul data-testid="form-set-gap">
 									{#each gap.sheets as sheet (sheet.key)}
 										<li>
-											{#if sheet.published}{t('legacyGapPublished', { name: sheet.name, version: String(sheet.version) })}{:else}<a href="/format-templates">{t('legacyGapDraft', { name: sheet.name, version: String(sheet.version) })}</a>{/if}
+											{#if sheet.published}{t('legacyGapPublished', { name: sheet.name, version: String(sheet.version) })}{:else}<a href="/format-templates?version={sheet.versionId}">{t('legacyGapDraft', { name: sheet.name, version: String(sheet.version) })}</a>{/if}
 										</li>
 									{/each}
 									<li>
-										<a href="/form-sets">{t('legacyGapSet', { right: t('permV3') })}</a>
+										<a href="/form-sets#set-{gap.id}">{t('legacyGapSet', { right: t('permV3') })}</a>
 										{#if gap.waiting.length > 0}{t('legacyGapWaiting', { names: gap.waiting.join(', ') })}{/if}
 									</li>
 								</ul>

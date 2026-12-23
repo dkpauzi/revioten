@@ -166,3 +166,51 @@ export function symbolLines(symbols: FormatSymbol[]): string {
 export function mergeSymbols(existing: FormatSymbol[], text: string): FormatSymbol[] {
 	return lines(text).map((name, i) => (i < existing.length ? { key: existing[i].key, name } : { name }));
 }
+
+// introKeys: keterangan halaman menurut jenis dokumen template yang dipilih.
+const introKeys: Record<string, MessageKey> = { pfd: 'formatIntroPfd', pfmea: 'formatIntroPfmea', cp: 'formatIntroCp' };
+
+// formatIntroText menjelaskan bagian yang dipunyai form jenis dokumen itu
+// (Tahap C, D-238). Kosong bila jenisnya tidak dikenal.
+export function formatIntroText(typeKey: string | undefined): string {
+	const key = introKeys[typeKey ?? ''];
+	return key ? t(key) : '';
+}
+
+// fieldKinds memberi jenis field yang ditawarkan di "Add a header field or
+// column" (Tahap C, D-238): sesuai area, metode risiko, dan jenis dokumennya.
+// PFD tidak punya simbol karakteristik (K-5). Process Flow (D-122) dan nomor
+// karakteristik (D-222) milik CP. Server tetap memeriksa area dan metode risiko.
+export function fieldKinds(typeKey: string | undefined, area: FormatField['area'], risk: FormatVersion['risk_method']): FormatField['kind'][] {
+	const typed: FormatField['kind'][] = ['text', 'date', 'select'];
+	if (area === 'header') {
+		return [...typed, 'document_number'];
+	}
+	const kinds = [...typed];
+	if (typeKey !== 'pfd') {
+		kinds.push('symbol');
+	}
+	if (risk !== 'none') {
+		kinds.push('rating', risk);
+	}
+	kinds.push('operation_number', 'process');
+	if (typeKey === 'cp') {
+		kinds.push('process_flow', 'product_char_number', 'process_char_number');
+	}
+	return kinds;
+}
+
+// findVersion mencari template dan versinya dari id versi, misalnya untuk
+// tautan /format-templates?version=<id>. null bila tidak ada.
+export function findVersion(
+	templates: FormatTemplate[],
+	versionId: string
+): { template: FormatTemplate; version: FormatTemplate['versions'][number] } | null {
+	for (const template of templates) {
+		const version = template.versions.find((v) => v.id === versionId);
+		if (version) {
+			return { template, version };
+		}
+	}
+	return null;
+}

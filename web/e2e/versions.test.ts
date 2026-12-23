@@ -94,6 +94,7 @@ test('format template: versi terbit hanya bisa dibaca, dan versi 2 menyalin isin
 	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
 
 	// Template baru khusus test ini, supaya template bawaan tetap draft untuk test lain.
+	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('PFD versi uji');
 	await page.getByLabel(en.formatDocumentType, { exact: true }).selectOption({ index: 1 });
 	await page.getByLabel(en.formatCopyFrom).selectOption({ index: 1 });

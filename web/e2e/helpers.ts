@@ -196,3 +196,18 @@ export function tinyPNG(): Buffer {
 		chunk('IEND', Buffer.alloc(0))
 	]);
 }
+
+// fitsPhone memastikan halaman yang terbuka tidak bergeser ke samping di HP
+// (375px), untuk formulir yang tidak terlihat admin di responsive.test.ts.
+export async function fitsPhone(page: Page): Promise<void> {
+	const before = page.viewportSize();
+	await page.setViewportSize({ width: 375, height: 812 });
+	const { scroll, client } = await page.evaluate(() => ({
+		scroll: document.documentElement.scrollWidth,
+		client: document.documentElement.clientWidth
+	}));
+	expect(scroll, `${page.url()} bergeser ke samping`).toBeLessThanOrEqual(client);
+	if (before) {
+		await page.setViewportSize(before);
+	}
+}

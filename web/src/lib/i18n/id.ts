@@ -1763,7 +1763,15 @@ export const id: Messages = {
 	numberImportAligned: 'Semua nomor berjalan sudah sejajar.',
 	formatTitle: 'Format template',
 	formatIntro:
-		'Format template mengatur field header, kolom, metode risiko, tabel skala, dan simbol PFD, PFMEA, atau CP. Field tetap memakai ID yang sama saat labelnya diganti, jadi data dokumen tetap aman. Field disembunyikan, tidak pernah dihapus. Beberapa kolom tidak pernah diketik: nomor operasi, proses, dan alur proses terisi dari baris, dan RPN dihitung.',
+		'Format template menentukan field header dan kolom form PFD, PFMEA, atau CP. ID field tetap sama saat labelnya diganti, jadi data dokumen tidak hilang. Field disembunyikan, tidak pernah dihapus.',
+	formatIntroPfd:
+		'Form PFD hanya punya field header dan kolom. Simbol alurnya adalah pilihan kolom Flow Symbol. Nomor operasi dan proses tidak pernah diketik; isinya diambil dari baris.',
+	formatIntroPfmea:
+		'Form PFMEA juga punya simbol karakteristik, dan bila memakai metode risiko, punya tabel skala dan aturan sorot. RPN atau Action Priority dihitung. Nomor operasi dan proses tidak pernah diketik; isinya diambil dari baris.',
+	formatIntroCp:
+		'Form Control Plan juga punya simbol karakteristik. Nomor operasi, proses, alur proses, dan nomor karakteristik tidak pernah diketik; sistem yang mengisinya.',
+	formatBack: 'Kembali ke Format template',
+	formatCreateIntro: 'Format template baru hanya dibutuhkan bila satu customer memakai form sendiri. Untuk menambah kolom, ubah format template yang sudah dipakai.',
 	formatLoading: 'Memuat…',
 	formatReadOnly: 'Hanya PPAP Engineer yang mengubah format template.',
 	formatChoose: 'Format template',
@@ -1886,7 +1894,9 @@ export const id: Messages = {
 	formSetsIntro:
 		'Form set adalah satu paket form untuk PFD, PFMEA, dan Control Plan. Setiap customer memakai satu form set untuk dokumen baru; dokumen tetap memakai form set saat ia dibuat.',
 	formSetsLoading: 'Memuat…',
-	formSetsReadOnly: 'Hanya admin yang mengubah form set. Penyetuju form yang menerbitkannya.',
+	formSetsReadOnly: 'Hanya PPAP Engineer yang mengubah form set. Penyetuju form yang menerbitkannya.',
+	formSetsBack: 'Kembali ke Form set',
+	formSetOpenSheet: 'Buka {name}',
 	formSetDefault: 'Bawaan',
 	formSetDefaultHint: 'Customer yang belum memilih form set memakai form set ini.',
 	formSetSheetPfd: 'PFD',
