@@ -185,7 +185,10 @@ SELECT d.id AS document_id, d.customer_id, n.number, r.revision, r.scan_uploaded
 FROM document_revisions r
 JOIN documents d ON d.id = r.document_id
 JOIN document_numbers n ON n.id = d.document_number_id
+LEFT JOIN document_baselines b ON b.document_id = d.id
 WHERE r.status = 'draft' AND r.scan_uploaded_at IS NOT NULL
+  AND (b.document_id IS NULL OR b.verified_at IS NOT NULL)
+  AND NOT draft_prepared_by(d.id, $1::uuid)
 ORDER BY r.scan_uploaded_at
 LIMIT 50
 `
@@ -200,9 +203,11 @@ type InboxScansReadyRow struct {
 }
 
 // InboxScansReady memberi draft yang scan bertanda tangannya sudah diunggah
-// dan menunggu rilis dicatat.
-func (q *Queries) InboxScansReady(ctx context.Context) ([]InboxScansReadyRow, error) {
-	rows, err := q.db.Query(ctx, inboxScansReady)
+// dan menunggu rilis dicatat. Tanpa draft yang ikut disusun orang itu, karena
+// ia tidak boleh mencatat rilisnya (R-SEC-11), dan tanpa dokumen lama yang
+// belum diverifikasi, karena terbitnya lewat verifikasi (R-MIG-06).
+func (q *Queries) InboxScansReady(ctx context.Context, personID string) ([]InboxScansReadyRow, error) {
+	rows, err := q.db.Query(ctx, inboxScansReady, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -235,6 +240,7 @@ JOIN document_revisions r ON r.id = sr.revision_id
 JOIN documents d ON d.id = sr.document_id
 JOIN document_numbers n ON n.id = d.document_number_id
 WHERE sr.status = 'completed' AND r.status = 'draft'
+  AND NOT draft_prepared_by(d.id, $1::uuid)
 ORDER BY sr.closed_at
 `
 
@@ -247,9 +253,9 @@ type InboxSignaturesCompletedRow struct {
 }
 
 // InboxSignaturesCompleted memberi draft yang sudah lengkap ditandatangani
-// digital dan menunggu rilis dicatat.
-func (q *Queries) InboxSignaturesCompleted(ctx context.Context) ([]InboxSignaturesCompletedRow, error) {
-	rows, err := q.db.Query(ctx, inboxSignaturesCompleted)
+// digital dan menunggu rilis dicatat, tanpa draft yang ikut disusun orang itu.
+func (q *Queries) InboxSignaturesCompleted(ctx context.Context, personID string) ([]InboxSignaturesCompletedRow, error) {
+	rows, err := q.db.Query(ctx, inboxSignaturesCompleted, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -367,6 +373,257 @@ func (q *Queries) InboxYokotenPending(ctx context.Context) ([]InboxYokotenPendin
 			&i.CustomerID,
 			&i.Targets,
 			&i.Decided,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const othersChanges = `-- name: OthersChanges :many
+SELECT c.id, c.seq, c.customer_id, cu.code AS customer_code, c.reason, c.created_at
+FROM changes c
+JOIN customers cu ON cu.id = c.customer_id
+WHERE c.status = 'submitted' AND c.requested_by_person_id = $1::uuid
+ORDER BY c.created_at
+LIMIT 50
+`
+
+type OthersChangesRow struct {
+	ID           string
+	Seq          *int64
+	CustomerID   string
+	CustomerCode string
+	Reason       string
+	CreatedAt    time.Time
+}
+
+// OthersChanges memberi permintaan perubahan orang ini yang belum diverifikasi.
+func (q *Queries) OthersChanges(ctx context.Context, personID string) ([]OthersChangesRow, error) {
+	rows, err := q.db.Query(ctx, othersChanges, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OthersChangesRow{}
+	for rows.Next() {
+		var i OthersChangesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Seq,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Reason,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const othersLegacyReady = `-- name: OthersLegacyReady :many
+SELECT d.id AS document_id, d.customer_id, cu.code AS customer_code, n.number, d.revision, c.created_at AS marked_at
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers cu ON cu.id = d.customer_id
+JOIN document_baselines b ON b.document_id = d.id
+JOIN baseline_latest_checks c ON c.document_id = d.id AND c.kind = 'ready' AND c.content_at = d.updated_at
+WHERE b.verified_at IS NULL AND c.person_id = $1
+ORDER BY c.created_at
+LIMIT 50
+`
+
+type OthersLegacyReadyRow struct {
+	DocumentID   string
+	CustomerID   string
+	CustomerCode string
+	Number       string
+	Revision     int16
+	MarkedAt     time.Time
+}
+
+// OthersLegacyReady memberi dokumen lama yang ditandai orang ini Ready for
+// check dan belum diperiksa (D-232).
+func (q *Queries) OthersLegacyReady(ctx context.Context, personID string) ([]OthersLegacyReadyRow, error) {
+	rows, err := q.db.Query(ctx, othersLegacyReady, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OthersLegacyReadyRow{}
+	for rows.Next() {
+		var i OthersLegacyReadyRow
+		if err := rows.Scan(
+			&i.DocumentID,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Number,
+			&i.Revision,
+			&i.MarkedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const othersReleases = `-- name: OthersReleases :many
+SELECT d.id AS document_id, d.customer_id, c.code AS customer_code, n.number, r.revision,
+       coalesce(sr.closed_at, r.scan_uploaded_at) AS signed_at
+FROM document_revisions r
+JOIN documents d ON d.id = r.document_id
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers c ON c.id = d.customer_id
+LEFT JOIN document_baselines b ON b.document_id = d.id
+LEFT JOIN signature_requests sr ON sr.revision_id = r.id AND sr.status = 'completed'
+WHERE r.status = 'draft' AND (r.scan_uploaded_at IS NOT NULL OR sr.id IS NOT NULL)
+  AND (b.document_id IS NULL OR b.verified_at IS NOT NULL)
+  AND draft_prepared_by(d.id, $1::uuid)
+ORDER BY signed_at
+LIMIT 50
+`
+
+type OthersReleasesRow struct {
+	DocumentID   string
+	CustomerID   string
+	CustomerCode string
+	Number       string
+	Revision     int16
+	SignedAt     *time.Time
+}
+
+// OthersReleases memberi draft yang ikut disusun orang ini, sudah lengkap
+// ditandatangani (scan atau digital), dan menunggu orang lain mencatat rilisnya.
+func (q *Queries) OthersReleases(ctx context.Context, personID string) ([]OthersReleasesRow, error) {
+	rows, err := q.db.Query(ctx, othersReleases, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OthersReleasesRow{}
+	for rows.Next() {
+		var i OthersReleasesRow
+		if err := rows.Scan(
+			&i.DocumentID,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Number,
+			&i.Revision,
+			&i.SignedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const othersReviews = `-- name: OthersReviews :many
+SELECT pr.customer_id, pr.customer_code, pr.sequence, pr.recorded_at
+FROM periodic_reviews pr
+WHERE pr.status = 'submitted' AND pr.recorded_by_person_id = $1
+ORDER BY pr.recorded_at
+LIMIT 50
+`
+
+type OthersReviewsRow struct {
+	CustomerID   string
+	CustomerCode string
+	Sequence     int32
+	RecordedAt   time.Time
+}
+
+// OthersReviews memberi catatan review tanpa perubahan dari orang ini yang
+// belum dikonfirmasi.
+func (q *Queries) OthersReviews(ctx context.Context, personID string) ([]OthersReviewsRow, error) {
+	rows, err := q.db.Query(ctx, othersReviews, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OthersReviewsRow{}
+	for rows.Next() {
+		var i OthersReviewsRow
+		if err := rows.Scan(
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Sequence,
+			&i.RecordedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const othersSignatures = `-- name: OthersSignatures :many
+
+SELECT sr.document_id, sr.customer_id, c.code AS customer_code, n.number, sr.revision, sr.sent_at, slot.person_name AS waits_for
+FROM signature_requests sr
+JOIN documents d ON d.id = sr.document_id
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers c ON c.id = sr.customer_id
+JOIN signature_slots slot ON slot.request_id = sr.id
+WHERE sr.status = 'waiting' AND sr.sent_by_person_id = $1
+  AND slot.person_id <> $1
+  AND slot.slot_order = (SELECT min(x.slot_order) FROM signature_slots x
+                         WHERE x.request_id = sr.id
+                           AND NOT EXISTS (SELECT 1 FROM signatures g WHERE g.request_id = x.request_id AND g.slot_order = x.slot_order))
+ORDER BY sr.sent_at
+LIMIT 50
+`
+
+type OthersSignaturesRow struct {
+	DocumentID   string
+	CustomerID   string
+	CustomerCode string
+	Number       string
+	Revision     int16
+	SentAt       time.Time
+	WaitsFor     string
+}
+
+// Waiting for others (D-240): kebalikan daftar di atas, yaitu pekerjaan yang
+// dikirim satu orang dan sekarang menunggu orang lain.
+// OthersSignatures memberi permintaan tanda tangan yang dikirim orang ini dan
+// menunggu orang lain, beserta nama penanda tangan yang sekarang gilirannya.
+func (q *Queries) OthersSignatures(ctx context.Context, personID string) ([]OthersSignaturesRow, error) {
+	rows, err := q.db.Query(ctx, othersSignatures, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OthersSignaturesRow{}
+	for rows.Next() {
+		var i OthersSignaturesRow
+		if err := rows.Scan(
+			&i.DocumentID,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Number,
+			&i.Revision,
+			&i.SentAt,
+			&i.WaitsFor,
 		); err != nil {
 			return nil, err
 		}

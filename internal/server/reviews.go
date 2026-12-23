@@ -31,6 +31,7 @@ type ReviewService interface {
 // InboxService adalah daftar "Waiting for you" di Home (D-202).
 type InboxService interface {
 	Tasks(ctx context.Context, actor access.Actor) ([]inbox.Task, int, error)
+	Others(ctx context.Context, actor access.Actor) ([]inbox.Task, int, error)
 }
 
 // ListReleasedDocuments menjawab GET /api/v1/released-documents.
@@ -252,16 +253,24 @@ func (a *apiServer) GetInbox(ctx context.Context, _ GetInboxRequestObject) (GetI
 	if err != nil {
 		return nil, err
 	}
-	out := Inbox{Total: total, Items: make([]InboxTask, 0, len(tasks))}
+	others, othersTotal, err := a.inbox.Others(ctx, actorFrom(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return GetInbox200JSONResponse(Inbox{Total: total, Items: toAPITasks(tasks), OthersTotal: othersTotal, Others: toAPITasks(others)}), nil
+}
+
+func toAPITasks(tasks []inbox.Task) []InboxTask {
+	out := make([]InboxTask, 0, len(tasks))
 	for _, t := range tasks {
 		item := InboxTask{Kind: InboxTaskKind(t.Kind), Title: t.Title, Detail: optional(t.Detail), Link: t.Link, Days: t.Days}
 		if !t.At.IsZero() {
 			at := t.At.UTC()
 			item.At = &at
 		}
-		out.Items = append(out.Items, item)
+		out = append(out, item)
 	}
-	return GetInbox200JSONResponse(out), nil
+	return out
 }
 
 // SetModelEol menjawab PUT /api/v1/models/{modelId}/eol (D-200).

@@ -1,7 +1,8 @@
-// Package inbox menyusun daftar "Waiting for you" di Home (D-202): pekerjaan
-// yang menunggu orang yang login, menurut haknya. Daftar ini hanya bacaan;
-// setiap tugas menautkan ke halaman tempat pekerjaannya dilakukan, dan
-// halaman itu tetap memeriksa hak sendiri.
+// Package inbox menyusun dua daftar di Home. "Waiting for you" (D-202) berisi
+// pekerjaan yang menunggu orang yang login, menurut haknya. "Waiting for
+// others" (D-240) kebalikannya: pekerjaan yang ia kirim dan sekarang menunggu
+// orang lain. Keduanya hanya bacaan; setiap tugas menautkan ke halaman tempat
+// pekerjaannya dilakukan, dan halaman itu tetap memeriksa hak sendiri.
 package inbox
 
 import (
@@ -17,7 +18,8 @@ import (
 	"github.com/dkpauzi/revioten/internal/review"
 )
 
-// Jenis tugas.
+// Jenis tugas. Di Waiting for others, jenisnya adalah pekerjaan yang ditunggu
+// dari orang lain, misalnya KindSign berarti menunggu tanda tangan orang lain.
 const (
 	KindVerify        = "verify"         // permintaan perubahan menunggu verifikasi (V-1)
 	KindRelease       = "release"        // scan bertanda tangan menunggu rilis (E-7)
@@ -57,11 +59,11 @@ func NewService(pool *pgxpool.Pool, authz access.Authorizer) *Service {
 	return &Service{q: db.New(pool), authz: authz, now: time.Now}
 }
 
-// Tasks memberi pekerjaan yang menunggu actor. Tugas yang tidak boleh
-// dikerjakan actor tidak ikut. Total adalah jumlah sebelum dibatasi.
-func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, error) {
+// permissions memberi pemeriksa hak actor per customer yang mengingat
+// jawabannya, supaya daftar panjang tidak bertanya ulang untuk customer sama.
+func (s *Service) permissions(ctx context.Context, actor access.Actor) func(access.Permission, string) bool {
 	allowed := map[string]bool{}
-	can := func(perm access.Permission, customerID string) bool {
+	return func(perm access.Permission, customerID string) bool {
 		key := string(perm) + "/" + customerID
 		ok, seen := allowed[key]
 		if !seen {
@@ -70,6 +72,12 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 		}
 		return ok
 	}
+}
+
+// Tasks memberi pekerjaan yang menunggu actor. Tugas yang tidak boleh
+// dikerjakan actor tidak ikut. Total adalah jumlah sebelum dibatasi.
+func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, error) {
+	can := s.permissions(ctx, actor)
 	var out []Task
 	total := 0
 	add := func(t Task, count *int) {
@@ -119,11 +127,7 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 		if !can(access.VerifyChanges, c.CustomerID) {
 			continue
 		}
-		ref := "CHG"
-		if c.Seq != nil {
-			ref = fmt.Sprintf("CHG-%04d", *c.Seq)
-		}
-		add(Task{Kind: KindVerify, Title: fmt.Sprintf("%s · %s", ref, c.Reason), Detail: fmt.Sprintf("%s · %s", strings.ToUpper(c.CustomerCode), c.RequestedBy),
+		add(Task{Kind: KindVerify, Title: fmt.Sprintf("%s · %s", changeRef(c.Seq), c.Reason), Detail: fmt.Sprintf("%s · %s", strings.ToUpper(c.CustomerCode), c.RequestedBy),
 			Link: "/changes/view?id=" + c.ID, At: c.CreatedAt}, &n)
 	}
 
@@ -140,7 +144,7 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 			Detail: r.RecordedBy, Link: "/periodic-reviews", At: r.RecordedAt}, &n)
 	}
 
-	scans, err := s.q.InboxScansReady(ctx)
+	scans, err := s.q.InboxScansReady(ctx, actor.PersonID)
 	if err != nil {
 		return nil, 0, fmt.Errorf("membaca scan: %w", err)
 	}
@@ -156,7 +160,7 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 		add(Task{Kind: KindRelease, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision), Link: "/documents/view?id=" + r.DocumentID, At: at}, &n)
 	}
 	// Draft yang lengkap ditandatangani digital juga menunggu rilis (D-198).
-	signed, err := s.q.InboxSignaturesCompleted(ctx)
+	signed, err := s.q.InboxSignaturesCompleted(ctx, actor.PersonID)
 	if err != nil {
 		return nil, 0, fmt.Errorf("membaca tanda tangan lengkap: %w", err)
 	}
@@ -236,4 +240,89 @@ func derefNote(v *string) string {
 		return ""
 	}
 	return *v
+}
+
+// Others memberi pekerjaan yang dikirim actor dan sekarang menunggu orang lain
+// (D-240). Pekerjaan customer yang draftnya tidak lagi boleh dilihat actor
+// tidak ikut (L-4, D-71). Total adalah jumlah sebelum dibatasi.
+func (s *Service) Others(ctx context.Context, actor access.Actor) ([]Task, int, error) {
+	can := s.permissions(ctx, actor)
+	out := []Task{}
+	total := 0
+	count := map[string]int{}
+	add := func(customerID string, t Task) {
+		if !can(access.ViewDrafts, customerID) {
+			return
+		}
+		total++
+		if count[t.Kind] < maxPerKind {
+			out = append(out, t)
+			count[t.Kind]++
+		}
+	}
+
+	signs, err := s.q.OthersSignatures(ctx, actor.PersonID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("membaca tanda tangan yang ditunggu: %w", err)
+	}
+	for _, r := range signs {
+		add(r.CustomerID, Task{Kind: KindSign, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision),
+			Detail: fmt.Sprintf("%s · %s", strings.ToUpper(r.CustomerCode), r.WaitsFor), Link: "/documents/view?id=" + r.DocumentID, At: r.SentAt})
+	}
+
+	changes, err := s.q.OthersChanges(ctx, actor.PersonID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("membaca perubahan yang dikirim: %w", err)
+	}
+	for _, c := range changes {
+		add(c.CustomerID, Task{Kind: KindVerify, Title: fmt.Sprintf("%s · %s", changeRef(c.Seq), c.Reason),
+			Detail: strings.ToUpper(c.CustomerCode), Link: "/changes/view?id=" + c.ID, At: c.CreatedAt})
+	}
+
+	reviews, err := s.q.OthersReviews(ctx, actor.PersonID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("membaca review yang dicatat: %w", err)
+	}
+	for _, r := range reviews {
+		add(r.CustomerID, Task{Kind: KindConfirmReview, Title: fmt.Sprintf("%s · %04d", strings.ToUpper(r.CustomerCode), r.Sequence),
+			Detail: strings.ToUpper(r.CustomerCode), Link: "/periodic-reviews", At: r.RecordedAt})
+	}
+
+	releases, err := s.q.OthersReleases(ctx, actor.PersonID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("membaca draft yang menunggu rilis: %w", err)
+	}
+	for _, r := range releases {
+		at := time.Time{}
+		if r.SignedAt != nil {
+			at = *r.SignedAt
+		}
+		add(r.CustomerID, Task{Kind: KindRelease, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision),
+			Detail: strings.ToUpper(r.CustomerCode), Link: "/documents/view?id=" + r.DocumentID, At: at})
+	}
+
+	// Selama mode migrasi mati tidak ada yang bisa memeriksa dokumen lama.
+	on, err := s.q.GetMigrationMode(ctx)
+	if err != nil {
+		return nil, 0, fmt.Errorf("membaca mode migrasi: %w", err)
+	}
+	if on {
+		legacy, err := s.q.OthersLegacyReady(ctx, actor.PersonID)
+		if err != nil {
+			return nil, 0, fmt.Errorf("membaca dokumen lama yang ditandai: %w", err)
+		}
+		for _, r := range legacy {
+			add(r.CustomerID, Task{Kind: KindLegacyVerify, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision),
+				Detail: strings.ToUpper(r.CustomerCode), Link: "/documents/view?id=" + r.DocumentID, At: r.MarkedAt})
+		}
+	}
+	return out, total, nil
+}
+
+// changeRef memberi nomor perubahan, misalnya CHG-0001.
+func changeRef(seq *int64) string {
+	if seq == nil {
+		return "CHG"
+	}
+	return fmt.Sprintf("CHG-%04d", *seq)
 }

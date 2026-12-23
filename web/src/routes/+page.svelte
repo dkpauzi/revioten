@@ -1,13 +1,15 @@
 <script lang="ts">
 	import AdminDashboard from '#lib/admin/AdminDashboard.svelte';
-	// Home (D-202, desain "Home v2"): sapaan, peringatan review 3 tahun, empat
-	// pekerjaan yang paling sering, pekerjaan yang menunggu orang ini, dan
-	// dokumen yang terakhir dibuka. Semua tautan menuju halaman yang memeriksa
-	// hak sendiri; kartu dan daftar hanya menampilkan yang boleh dibuka.
+	// Home (D-202, D-240): sapaan, peringatan review 3 tahun, kartu pekerjaan
+	// yang boleh dilakukan akun ini, pekerjaan yang menunggu orang ini, pekerjaan
+	// orang ini yang menunggu orang lain, dan dokumen yang terakhir dibuka. Semua
+	// tautan menuju halaman yang memeriksa hak sendiri.
 	import { onMount } from 'svelte';
-	import { getInbox, listReviewSets } from '#lib/api/client.ts';
+	import { getInbox, getSystemSettings, listReviewSets } from '#lib/api/client.ts';
 	import type { Inbox, InboxTask, ReviewSetList } from '#lib/api/gen/index.ts';
+	import { formatDateTime } from '#lib/format.ts';
 	import HealthStatus from '#lib/HealthStatus.svelte';
+	import { homeCards, othersText } from '#lib/home.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.ts';
 	import { readRecent, type RecentDocument } from '#lib/recent.ts';
 	import { can, session } from '#lib/session.svelte.ts';
@@ -22,15 +24,8 @@
 		return hour < 11 ? 'homeMorning' : hour < 15 ? 'homeAfternoon' : 'homeEvening';
 	});
 
-	type Action = { href: string; title: MessageKey; text: MessageKey; icon: string; tone: string; show: boolean };
-	let actions = $derived<Action[]>(
-		[
-			{ href: '/numbers', title: 'homeNewSet', text: 'homeNewSetHint', icon: 'plus', tone: 'accent', show: can('E-1') },
-			{ href: '/documents', title: 'homeRevise', text: 'homeReviseHint', icon: 'pen', tone: 'success', show: can('L-4') },
-			{ href: '/documents/released', title: 'homeFind', text: 'homeFindHint', icon: 'search', tone: 'warning', show: can('L-1') },
-			{ href: '/documents', title: 'homePrint', text: 'homePrintHint', icon: 'print', tone: 'muted', show: can('E-5') }
-		].filter((a) => a.show) as Action[]
-	);
+	let migrationMode = $state(false);
+	let actions = $derived(homeCards(can, { migrationMode }));
 
 	const kindLabel: Record<InboxTask['kind'], MessageKey> = {
 		review: 'homeKindReview',
@@ -70,9 +65,13 @@
 	onMount(async () => {
 		if (session.current?.account.kind === 'admin') return;
 		recent = readRecent();
+		// Kartu Legacy documents hanya ada selama Migration mode menyala (D-215).
+		const settings = can('E-10') ? getSystemSettings() : null;
 		const [sets, tasks] = await Promise.all([listReviewSets({}), getInbox()]);
 		review = sets.ok ? sets.data : null;
 		inbox = tasks.ok ? tasks.data : null;
+		const mode = await settings;
+		migrationMode = mode !== null && mode.ok && mode.data.migration_mode;
 	});
 </script>
 
@@ -98,12 +97,14 @@
 {/if}
 
 {#if actions.length > 0}
-	<div class="actions">
+	<div class="actions" data-count={actions.length} data-testid="home-cards">
 		{#each actions as a (a.title)}
 			<a class="action" href={a.href}>
 				<span class="action-icon" data-tone={a.tone} aria-hidden="true">
 					<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 						{#if a.icon === 'plus'}<path d="M12 5v14M5 12h14" />
+						{:else if a.icon === 'sheet'}<rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 10h16M10 10v10" />
+						{:else if a.icon === 'archive'}<rect x="3" y="4" width="18" height="5" rx="1" /><path d="M5 9v11h14V9M10 13h4" />
 						{:else if a.icon === 'pen'}<path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" />
 						{:else if a.icon === 'search'}<circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" />
 						{:else}<path d="M7 9V4h10v5" /><rect x="4" y="9" width="16" height="7" rx="2" /><path d="M7 14h10v6H7z" />{/if}
@@ -136,25 +137,46 @@
 			</ul>
 		{/if}
 	</section>
-	<section class="panel" aria-labelledby="home-recent">
-		<h2 id="home-recent">{t('homeRecent')}</h2>
-		{#if recent.length === 0}
-			<p class="empty">{t('homeRecentNone')}</p>
+	<section class="panel" aria-labelledby="home-others">
+		<h2 id="home-others">{t('homeOthers', { count: String(inbox?.others_total ?? 0) })}</h2>
+		{#if !inbox || inbox.others.length === 0}
+			<p class="empty">{t('homeOthersNone')}</p>
 		{:else}
-			<ul class="recent">
-				{#each recent as d (d.id)}
+			<ul class="tasks">
+				{#each inbox.others as task, i (task.kind + task.link + i)}
 					<li>
-						<a class="mono" href={d.view === 'released' ? `/documents/released/view?id=${d.id}` : `/documents/view?id=${d.id}`}>{d.number}</a>
-						<span>{d.title}</span>
-						<span class="badge" data-status={d.status === 'released' ? 'released' : 'in_use'}>
-							{t(d.status === 'released' ? 'homeRecentReleased' : 'homeRecentEditing', { revision: String(d.revision).padStart(2, '0') })}
+						<span class="badge">{t(kindLabel[task.kind])}</span>
+						<span class="task">
+							<strong>{task.title}</strong>
+							<span class="sub">{othersText(task)}</span>
+							{#if task.at}<span class="sub">{t('homeSince', { date: formatDateTime(task.at) })}</span>{/if}
 						</span>
+						<a class="button" href={task.link}>{t('homeOpen')}</a>
 					</li>
 				{/each}
 			</ul>
 		{/if}
 	</section>
 </div>
+
+<section class="panel recents" aria-labelledby="home-recent">
+	<h2 id="home-recent">{t('homeRecent')}</h2>
+	{#if recent.length === 0}
+		<p class="empty">{t('homeRecentNone')}</p>
+	{:else}
+		<ul class="recent">
+			{#each recent as d (d.id)}
+				<li>
+					<a class="mono" href={d.view === 'released' ? `/documents/released/view?id=${d.id}` : `/documents/view?id=${d.id}`}>{d.number}</a>
+					<span>{d.title}</span>
+					<span class="badge" data-status={d.status === 'released' ? 'released' : 'in_use'}>
+						{t(d.status === 'released' ? 'homeRecentReleased' : 'homeRecentEditing', { revision: String(d.revision).padStart(2, '0') })}
+					</span>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</section>
 
 <section class="guide" aria-label={t('homeGuideTitle')}>
 	<span class="icon" aria-hidden="true">
@@ -216,11 +238,30 @@
 		color: #ffffff;
 	}
 
+	/* Tiga kolom di laptop, dua di tablet, satu di HP; empat kartu tetap sebaris. */
 	.actions {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 16px;
 		margin-bottom: 24px;
+	}
+
+	.actions[data-count='4'] {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	@media (max-width: 1023px) {
+		.actions,
+		.actions[data-count='4'] {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 639px) {
+		.actions,
+		.actions[data-count='4'] {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	.action {
@@ -267,6 +308,26 @@
 		color: var(--text-2);
 	}
 
+	/* Di HP ikon di samping teks, supaya daftar tugas tidak jauh di bawah. */
+	@media (max-width: 639px) {
+		.actions {
+			gap: 10px;
+		}
+
+		.action {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			gap: 4px 14px;
+			padding: 16px;
+		}
+
+		.action-icon {
+			grid-row: 1 / span 2;
+			align-self: start;
+			padding: 10px;
+		}
+	}
+
 	.action-title {
 		font-size: 19px;
 		font-weight: 600;
@@ -289,6 +350,12 @@
 		border: 1.5px solid var(--border);
 		border-radius: var(--radius-lg);
 		min-width: 0;
+	}
+
+	/* Bagian halaman langsung di main punya jarak dalam sendiri; judul panel sudah memberinya. */
+	.panel.recents {
+		margin-bottom: 24px;
+		padding: 0;
 	}
 
 	.panel h2 {

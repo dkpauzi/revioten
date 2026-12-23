@@ -3849,8 +3849,11 @@ paths:
   /api/v1/inbox:
     get:
       operationId: getInbox
-      summary: The work waiting for the signed-in person (D-202)
-      description: At most five items of each kind. total counts all items before that limit.
+      summary: The work waiting for the signed-in person, and their own work waiting for others (D-202, D-240)
+      description: |
+        At most five items of each kind in each list. total and others_total
+        count all items before that limit. The kind of an item in others is
+        the work that is awaited from someone else.
       responses:
         '200':
           description: The waiting work.
@@ -8533,12 +8536,19 @@ components:
           format: date-time
     Inbox:
       type: object
-      required: [total, items]
+      required: [total, items, others_total, others]
       properties:
         total:
           type: integer
         items:
           type: array
+          items:
+            $ref: '#/components/schemas/InboxTask'
+        others_total:
+          type: integer
+        others:
+          type: array
+          description: Work the signed-in person sent that now waits for someone else.
           items:
             $ref: '#/components/schemas/InboxTask'
     Metrics:

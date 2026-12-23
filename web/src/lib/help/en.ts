@@ -43,9 +43,24 @@ export const helpEn: HelpContent = {
 				'Press [[EN]] or [[ID]] in the top bar to change the language of the screen.',
 				'After you save something, a message appears in the page and as a pop-up in the top right corner. Green means it worked; red means it did not. Click a pop-up to close it.',
 				'Press {navHelp} in the top bar to open this guide.'
+			]
+		},
+		{
+			id: 'home',
+			title: 'Home: start your work and see what is waiting',
+			who: 'Everyone (the admin sees Web health instead)',
+			intro: 'Home shows the work your account may do, so two people can see different cards.',
+			steps: [
+				'Press a card to start: {homeRegister}, {documentCreateTitle}, {navLegacy}, {homeRevise}, {homeFind}, or {homePrint}. {navLegacy} appears only while {settingsMigration} is on.',
+				'{documentCreateTitle} opens the page of all documents. Choose the customer, and the form opens at once.',
+				'{homeRevise} opens {navChanges}, because a released document is revised only after its change is accepted.',
+				'{homePrint} opens the list of documents. Choose the customer, then press {printTitle} in the row of the document.',
+				'Waiting for you lists the work that you can do now. Press {homeOpen} to go to it.',
+				'Waiting for others lists your own work that now waits for someone else: a signature, the verification of a change, the confirmation of a review, the release of a signed document, or the check of a legacy document. It disappears when that person has done it.'
 			],
 			image: 'home',
-			imageAlt: 'The home page with the menu groups in the top bar.'
+			imageAlt: 'The home page with the cards, Waiting for you, and Waiting for others.',
+			tips: ['A document you prepared yourself never asks you to record its release. Another person does that, so it shows under Waiting for others.']
 		},
 		{
 			id: 'accounts',

@@ -154,7 +154,8 @@
 		untrack(() => {
 			reset();
 			doc = null;
-			drawer = null;
+			// ?tool=print langsung membuka panel cetak, dari daftar dokumen (D-240).
+			drawer = page.url.searchParams.get('tool') === 'print' ? 'print' : null;
 			preview = null;
 			previewing = false;
 			// Pesan yang dibawa halaman sebelumnya, misalnya sesudah Enter one set (Tahap D2).

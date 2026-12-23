@@ -296,7 +296,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await page.getByLabel('K-125').first().check();
 	await page.getByRole('button', { name: en.documentCreate }).click();
 	await expect(page.getByRole('status')).toHaveText(en.documentCreated.replace('{number}', 'SH-LM-001'));
-	await page.getByRole('link', { name: 'SH-LM-001' }).click();
+	await page.getByRole('link', { name: 'SH-LM-001', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'SH-LM-001', level: 1 })).toBeVisible();
 	// PFD diisi langsung per dokumen, tanpa template (C4, D-211): satu langkah Laser marking.
 	await page.evaluate(async () => {
@@ -397,12 +397,12 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	// Dokumen terbit (D-195), review berkala (D-196), dan laporan kinerja (D-197).
 	await openFromMenu(page, en.navGroupDocuments, en.navReleasedDocuments);
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
-	await expect(page.getByRole('link', { name: 'SH-LM-001' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'SH-LM-001', exact: true })).toBeVisible();
 	await shot(page, 'released-documents');
 
 	await openFromMenu(page, en.navGroupDocuments, en.navPeriodicReviews);
 	await page.getByRole('button', { name: en.reviewTabAll, exact: true }).click();
-	await expect(page.getByRole('link', { name: 'SH-LM-001' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'SH-LM-001', exact: true })).toBeVisible();
 	await shot(page, 'periodic-review');
 
 	await openFromMenu(page, en.navGroupDocuments, en.navPerformance);

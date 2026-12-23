@@ -174,7 +174,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Diputuskan (D-230, D-231) |
 | E-157 | Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain | Celah | D-202, D-215, D-194 | Tidak | Diputuskan (D-233) |
 | E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Diputuskan (D-237) |
-| E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
+| E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Diputuskan (D-240) |
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
 | E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235, D-236) |
 | E-162 | Server menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen, padahal layar hanya menawarkannya untuk jenis yang memakainya | Celah | D-122, D-222, D-238, R-TPL-01, R-DOC-09 | Tidak | Diputuskan (D-239) |
@@ -2783,6 +2783,8 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Tetap seperti sekarang.
 - **Rekomendasi Claude Code (usulan):** (a), dicatat sebagai D baru yang menggantikan bagian Home di D-202. Istilah Open task perlu dicek dulu di U1 supaya tidak membuat istilah baru.
 - **Menghambat milestone?** Tidak.
+- **Status:** Diputuskan (D-240)
+- **Keputusan pemilik:** 24 Desember 2026, (a): "Setuju, jalankan" untuk rencana Tahap E. Berlaku untuk semua akun kerja menurut haknya. Kartu Revise a document tetap ada dan membuka Changes. "Open task" tidak ada di U1, jadi namanya **Waiting for others** (Menunggu orang lain).
 - **Status:** Terbuka
 - **Keputusan pemilik:** belum.
 

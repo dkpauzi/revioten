@@ -43,9 +43,24 @@ export const helpId: HelpContent = {
 				'Tekan [[EN]] atau [[ID]] di bilah atas untuk mengganti bahasa layar.',
 				'Setelah Anda menyimpan sesuatu, pesan muncul di halaman dan sebagai pop-up di pojok kanan atas. Hijau berarti berhasil; merah berarti gagal. Klik pop-up untuk menutupnya.',
 				'Tekan {navHelp} di bilah atas untuk membuka panduan ini.'
+			]
+		},
+		{
+			id: 'home',
+			title: 'Beranda: mulai bekerja dan lihat apa yang menunggu',
+			who: 'Semua pengguna (admin melihat Kesehatan web)',
+			intro: 'Beranda menampilkan pekerjaan yang boleh dilakukan akun Anda, jadi kartu dua orang bisa berbeda.',
+			steps: [
+				'Tekan satu kartu untuk mulai: {homeRegister}, {documentCreateTitle}, {navLegacy}, {homeRevise}, {homeFind}, atau {homePrint}. {navLegacy} hanya tampil selama {settingsMigration} menyala.',
+				'{documentCreateTitle} membuka halaman semua dokumen. Pilih customer, dan formulirnya langsung terbuka.',
+				'{homeRevise} membuka {navChanges}, karena dokumen terbit hanya direvisi sesudah perubahannya diterima.',
+				'{homePrint} membuka daftar dokumen. Pilih customer, lalu tekan {printTitle} di baris dokumennya.',
+				'Menunggu Anda berisi pekerjaan yang bisa Anda kerjakan sekarang. Tekan {homeOpen} untuk membukanya.',
+				'Menunggu orang lain berisi pekerjaan Anda sendiri yang sekarang menunggu orang lain: tanda tangan, verifikasi perubahan, konfirmasi review, pencatatan rilis dokumen yang sudah ditandatangani, atau pemeriksaan dokumen lama. Isinya hilang sesudah orang itu mengerjakannya.'
 			],
 			image: 'home',
-			imageAlt: 'Halaman beranda dengan kelompok menu di bilah atas.'
+			imageAlt: 'Halaman Beranda dengan kartu, Menunggu Anda, dan Menunggu orang lain.',
+			tips: ['Dokumen yang Anda susun sendiri tidak pernah meminta Anda mencatat rilisnya. Orang lain yang mencatatnya, jadi dokumen itu tampil di Menunggu orang lain.']
 		},
 		{
 			id: 'accounts',
@@ -435,7 +450,7 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer, PPAP Engineer Supervisor, Project Leader, dan Project Engineer customer itu',
 			intro: 'Dokumen lama terbit bila orang selain yang memasukkannya mencocokkannya dengan hardcopy bertanda tangan. Hak untuk ini adalah {permV4}.',
 			steps: [
-				'Buka Home. Dokumen lama yang siap diperiksa tampil di Menunggu Anda sebagai {homeKindLegacyVerify}; tekan {homeOpen}.',
+				'Buka Beranda. Dokumen lama yang siap diperiksa tampil di Menunggu Anda sebagai {homeKindLegacyVerify}; tekan {homeOpen}.',
 				'Tekan {migrationTitle} di toolbar. {legacyChecksTitle} menampilkan siapa yang memasukkan dokumen, siapa yang menandainya siap, dan pengembalian sebelumnya.',
 				'Cocokkan isi, header, dan {historyTitle} dengan hardcopy bertanda tangan. {previewOpen} di panel itu menampilkan halamannya seperti cetakan, dan scan, bila ada, bisa diunduh di sana.',
 				'Bila sama, isi {migrationEffort} bila mau, lalu tekan {migrationVerify}. Statusnya menjadi {documentStatusReleasedMigrated}.',

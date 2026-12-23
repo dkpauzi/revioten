@@ -2,7 +2,8 @@
 	// Halaman Documents (M4.1): dokumen draft satu customer, dan membuat
 	// dokumen baru dari nomor Reserved. Melihat butuh L-4, membuat butuh E-2;
 	// server tetap memeriksa setiap operasi.
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { page } from '$app/state';
 	import {
 		createDocument,
 		getSystemSettings,
@@ -26,6 +27,7 @@
 	let parts = $state<PartNumber[]>([]);
 	let loadError = $state('');
 	let canCreate = $derived(can('E-2'));
+	let canPrint = $derived(can('E-5'));
 
 	let draft = $state<{ numberId: string; modelIds: string[]; partIds: string[] }>({ numberId: '', modelIds: [], partIds: [] });
 	let fieldErrors = $state<Record<string, string>>({});
@@ -79,6 +81,16 @@
 		parts = partResult.ok ? partResult.data.items : [];
 	}
 
+	// Dari kartu Make a document di Home (/documents#make, D-240): sesudah
+	// customer dipilih, langsung ke formulirnya, tanpa menggulir melewati daftar.
+	async function pickCustomer() {
+		await chooseCustomer();
+		if (page.url.hash !== '#make') return;
+		await tick();
+		document.getElementById('make')?.scrollIntoView();
+		document.getElementById('document-number')?.focus({ preventScroll: true });
+	}
+
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
 		fieldErrors = {};
@@ -110,7 +122,7 @@
 
 <div class="field chooser">
 	<label for="documents-customer">{t('documentCustomer')}</label>
-	<select id="documents-customer" bind:value={customerId} onchange={chooseCustomer}>
+	<select id="documents-customer" bind:value={customerId} onchange={pickCustomer}>
 		<option value="">{t('numberCustomerChoose')}</option>
 		{#each customers as c (c.id)}
 			<option value={c.id}>{c.code} · {c.name}</option>
@@ -136,6 +148,7 @@
 						<th>{t('documentRows')}</th>
 						<th>{t('numberColumnStatus')}</th>
 						<th>{t('documentUpdated')}</th>
+						{#if canPrint}<th></th>{/if}
 					</tr>
 				</thead>
 				<tbody>
@@ -151,6 +164,9 @@
 								</span>
 							</td>
 							<td>{formatDateTime(d.updated_at)}</td>
+							{#if canPrint}
+								<td><a class="button" href="/documents/view?id={d.id}&tool=print" aria-label="{t('printTitle')} {d.number}">{t('printTitle')}</a></td>
+							{/if}
 						</tr>
 					{/each}
 				</tbody>
@@ -159,7 +175,7 @@
 	</section>
 
 	{#if canCreate}
-		<section>
+		<section id="make">
 			<h2>{t('documentCreateTitle')}</h2>
 			<p class="hint">{t('documentCreateHint')}</p>
 			<form onsubmit={create} novalidate>

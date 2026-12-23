@@ -4102,7 +4102,11 @@ type HistoryEntryList struct {
 // Inbox defines model for Inbox.
 type Inbox struct {
 	Items []InboxTask `json:"items"`
-	Total int         `json:"total"`
+
+	// Others Work the signed-in person sent that now waits for someone else.
+	Others      []InboxTask `json:"others"`
+	OthersTotal int         `json:"others_total"`
+	Total       int         `json:"total"`
 }
 
 // InboxTask defines model for InboxTask.
@@ -7843,7 +7847,7 @@ type ServerInterface interface {
 	// UpdateFourMCategory Rename a 4M category (E-11)
 	// (PUT /api/v1/four-m-categories/{fourMCategoryId})
 	UpdateFourMCategory(w http.ResponseWriter, r *http.Request, fourMCategoryId FourMCategoryId)
-	// GetInbox The work waiting for the signed-in person (D-202)
+	// GetInbox The work waiting for the signed-in person, and their own work waiting for others (D-202, D-240)
 	// (GET /api/v1/inbox)
 	GetInbox(w http.ResponseWriter, r *http.Request)
 	// SubmitLogoChange Submit the logo change of one customer for every active document (E-3, D-223)
@@ -24932,7 +24936,7 @@ type StrictServerInterface interface {
 	// UpdateFourMCategory Rename a 4M category (E-11)
 	// (PUT /api/v1/four-m-categories/{fourMCategoryId})
 	UpdateFourMCategory(ctx context.Context, request UpdateFourMCategoryRequestObject) (UpdateFourMCategoryResponseObject, error)
-	// GetInbox The work waiting for the signed-in person (D-202)
+	// GetInbox The work waiting for the signed-in person, and their own work waiting for others (D-202, D-240)
 	// (GET /api/v1/inbox)
 	GetInbox(ctx context.Context, request GetInboxRequestObject) (GetInboxResponseObject, error)
 	// SubmitLogoChange Submit the logo change of one customer for every active document (E-3, D-223)

@@ -217,6 +217,8 @@ Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap
 
 ### Tahap E · Home PPAP Engineer (butuh keputusan E-159)
 
+**Status 24 Desember 2026:** sudah dibangun (D-240, keputusan E-159 opsi a). Open task bernama **Waiting for others**. Catatan: `docs/catatan/tahap-E-home.md`.
+
 - Kartu:
   - **Register numbers** → `/numbers`;
   - **Make a document** → `/documents`, bagian Make a document;

@@ -2226,6 +2226,11 @@ export type InboxTask = {
 export type Inbox = {
     total: number;
     items: Array<InboxTask>;
+    others_total: number;
+    /**
+     * Work the signed-in person sent that now waits for someone else.
+     */
+    others: Array<InboxTask>;
 };
 
 export type Metrics = {

@@ -55,7 +55,7 @@ test('penyusun membuat dokumen CP, lalu baris dan header tersimpan', async ({ pa
 	await page.getByRole('button', { name: en.documentCreate }).click();
 	await expect(page.getByRole('status')).toHaveText(en.documentCreated.replace('{number}', number));
 
-	await page.getByRole('link', { name: number }).click();
+	await page.getByRole('link', { name: number, exact: true }).click();
 	await expect(page.getByRole('heading', { name: number, level: 1 })).toBeVisible();
 	await expect(page.getByText('AIAG 4th set')).toBeVisible();
 
