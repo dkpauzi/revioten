@@ -1,9 +1,10 @@
 # Dokumen referensi
 
-Dokumen asli yang dipakai sebagai acuan desain dan data contoh. Berkas di folder ini di-commit saat repo masih dianggap private (D-152, 14 November 2026). Repo ini sekarang public (D-234, 23 Desember 2026), jadi **jangan menambah dokumen asli baru di sini**; simpan di `data/`, yang tidak di-commit. Empat Excel customer sudah dikeluarkan dari repo dan hanya ada di `data/referensi/` di komputer pemilik (D-235); keterangannya tetap di bawah. Nasib berkas lain yang masih ada di folder ini belum diputuskan (E-161). Yang tetap dilarang: menyalinnya ke luar (repo publik, gist, situs paste, atau layanan lain), dan meng-commit rahasia (password, token, `.env`).
+Dokumen asli yang dipakai sebagai acuan desain dan data contoh. Berkas di folder ini di-commit saat repo masih dianggap private (D-152, 14 November 2026). Repo ini sekarang public (D-234, 23 Desember 2026), jadi **jangan menambah dokumen asli baru di sini**; simpan di `data/`, yang tidak di-commit. Semua dokumen di bawah sudah dikeluarkan dari repo dan hanya ada di `data/referensi/` di komputer pemilik (D-235, D-236); yang tersisa di sini keterangannya dan `logo-siix.png`, yang belum diputuskan (E-161). Yang tetap dilarang: menyalinnya ke luar (repo publik, gist, situs paste, atau layanan lain), dan meng-commit rahasia (password, token, `.env`).
 
 ## `Process_Flow_PCBA_Generic.md` (utama) dan `.xlsx`
 
+- **Tempat:** `data/referensi/`, tidak di-commit (D-236).
 - **Diterima:** 14 November 2026 dari pemilik ("Jadikan dokumen lampiran sebagai referensi"). Pemilik meminta file `.md` yang dibaca ("tolong baca file ini saja"): file itu **data master**, dan Excel serta draft PFMEA dan CP diturunkan darinya (bagian 0 file itu).
 - **Bentuk `.md`:** bagian 3 register dokumen (tabel), bagian 4 alur level 1 (Mermaid, termasuk panah NG putus-putus), bagian 5 reaksi dan kontrol umum, bagian 6 satu blok YAML per proses (`stage`, `symbol`, `type`, `group_condition`, `previous`, `next`, `ng_flow`, `steps` S01…, `failure_modes`, `references`), bagian 7 matriks dampak dokumen.
 - **Isi:** process flow PCBA umum (EMS) revisi 20, status DRAFT. Sumber kebenarannya WI General dan WI Process. SHA-256 berawalan `40DCD2CAB69968E4` untuk `.md` dan `E24EC47974B34755` untuk `.xlsx`.

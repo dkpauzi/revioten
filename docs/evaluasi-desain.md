@@ -176,7 +176,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Terbuka |
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
-| E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235) |
+| E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235, D-236) |
 
 ## Keputusan 4 November 2026
 
@@ -2822,8 +2822,8 @@ Salin blok ini untuk setiap temuan baru.
 - **Asumsi sementara:** (a), ditulis di CLAUDE.md bagian 7. Nama orang asli yang baru juga tidak di-commit (usulan).
 - **Rekomendasi Claude Code (usulan):** (d). Hanya (d) yang menutup data lama tanpa menulis ulang riwayat. Bila repo harus tetap public, minimal (b).
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka (sebagian diputuskan: D-234, D-235)
-- **Keputusan pemilik:** sebagian, 23 Desember 2026 (D-234, brief v1.62). Repo tetap public, dan data asli yang baru tidak di-commit. CLAUDE.md bagian 7, komentar `.gitignore`, dan `docs/referensi/README.md` sudah disesuaikan. Di hari yang sama, "Ya, keluarkan" (D-235, brief v1.63): opsi (b) untuk empat Excel customer di `docs/referensi/`, yang sekarang hanya ada di `data/referensi/` di komputer pemilik. Riwayat git tidak ditulis ulang. Belum diputuskan: data asli lain yang masih ada di repo, riwayatnya, dan nama orang asli yang baru (D-158).
+- **Status:** Terbuka (sebagian diputuskan: D-234, D-235, D-236)
+- **Keputusan pemilik:** sebagian, 23 Desember 2026 (D-234, brief v1.62). Repo tetap public, dan data asli yang baru tidak di-commit. CLAUDE.md bagian 7, komentar `.gitignore`, dan `docs/referensi/README.md` sudah disesuaikan. Di hari yang sama, "Ya, keluarkan" (D-235, brief v1.63): opsi (b) untuk empat Excel customer di `docs/referensi/`, yang sekarang hanya ada di `data/referensi/` di komputer pemilik. Lalu "Ya, keluarkan juga" (D-236, brief v1.64): opsi (b) juga untuk `Process_Flow_PCBA_Generic` (.md dan .xlsx). Riwayat git tidak ditulis ulang. Belum diputuskan: nama customer dan nomor part yang tertulis di kode, test, dan dokumen; logo perusahaan; riwayat git; dan nama orang asli yang baru (D-158).
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
