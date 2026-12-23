@@ -161,6 +161,24 @@ func (e AuditVerificationReason) Valid() bool {
 	}
 }
 
+// Defines values for BaselineCheckKind.
+const (
+	BaselineCheckKindReady    BaselineCheckKind = "ready"
+	BaselineCheckKindReturned BaselineCheckKind = "returned"
+)
+
+// Valid indicates whether the value is a known member of the BaselineCheckKind enum.
+func (e BaselineCheckKind) Valid() bool {
+	switch e {
+	case BaselineCheckKindReady:
+		return true
+	case BaselineCheckKindReturned:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ChangeMechanism.
 const (
 	ChangeMechanismLogo     ChangeMechanism = "logo"
@@ -1012,18 +1030,24 @@ func (e HealthStatus) Valid() bool {
 
 // Defines values for InboxTaskKind.
 const (
-	InboxTaskKindConfirmReview InboxTaskKind = "confirm_review"
-	InboxTaskKindRelease       InboxTaskKind = "release"
-	InboxTaskKindReview        InboxTaskKind = "review"
-	InboxTaskKindSign          InboxTaskKind = "sign"
-	InboxTaskKindVerify        InboxTaskKind = "verify"
-	InboxTaskKindYokoten       InboxTaskKind = "yokoten"
+	InboxTaskKindConfirmReview  InboxTaskKind = "confirm_review"
+	InboxTaskKindLegacyReturned InboxTaskKind = "legacy_returned"
+	InboxTaskKindLegacyVerify   InboxTaskKind = "legacy_verify"
+	InboxTaskKindRelease        InboxTaskKind = "release"
+	InboxTaskKindReview         InboxTaskKind = "review"
+	InboxTaskKindSign           InboxTaskKind = "sign"
+	InboxTaskKindVerify         InboxTaskKind = "verify"
+	InboxTaskKindYokoten        InboxTaskKind = "yokoten"
 )
 
 // Valid indicates whether the value is a known member of the InboxTaskKind enum.
 func (e InboxTaskKind) Valid() bool {
 	switch e {
 	case InboxTaskKindConfirmReview:
+		return true
+	case InboxTaskKindLegacyReturned:
+		return true
+	case InboxTaskKindLegacyVerify:
 		return true
 	case InboxTaskKindRelease:
 		return true
@@ -1042,17 +1066,23 @@ func (e InboxTaskKind) Valid() bool {
 
 // Defines values for LegacyDocumentSummaryState.
 const (
+	LegacyDocumentSummaryStateDraft    LegacyDocumentSummaryState = "draft"
 	LegacyDocumentSummaryStateEmpty    LegacyDocumentSummaryState = "empty"
 	LegacyDocumentSummaryStateReleased LegacyDocumentSummaryState = "released"
+	LegacyDocumentSummaryStateReturned LegacyDocumentSummaryState = "returned"
 	LegacyDocumentSummaryStateToVerify LegacyDocumentSummaryState = "to_verify"
 )
 
 // Valid indicates whether the value is a known member of the LegacyDocumentSummaryState enum.
 func (e LegacyDocumentSummaryState) Valid() bool {
 	switch e {
+	case LegacyDocumentSummaryStateDraft:
+		return true
 	case LegacyDocumentSummaryStateEmpty:
 		return true
 	case LegacyDocumentSummaryStateReleased:
+		return true
+	case LegacyDocumentSummaryStateReturned:
 		return true
 	case LegacyDocumentSummaryStateToVerify:
 		return true
@@ -2875,6 +2905,22 @@ type AuditVerification struct {
 // `hash_mismatch`: the content no longer matches the hash, so it was changed.
 type AuditVerificationReason string
 
+// BaselineCheck defines model for BaselineCheck.
+type BaselineCheck struct {
+	At   time.Time         `json:"at"`
+	By   string            `json:"by"`
+	Kind BaselineCheckKind `json:"kind"`
+
+	// Note The note of a return.
+	Note *string `json:"note,omitempty"`
+
+	// PersonId The person who marked or returned the document; a marker cannot check it (R-SEC-11).
+	PersonId string `json:"person_id"`
+}
+
+// BaselineCheckKind defines model for BaselineCheck.Kind.
+type BaselineCheckKind string
+
 // CategoryCounts Counts per trigger group (ecr, customer_claim, audit_finding, yokoten, periodic_review, other).
 type CategoryCounts map[string]int
 
@@ -3330,18 +3376,24 @@ type DocumentStatus string
 
 // DocumentBaseline The hard copy data of a migrated document (R-MIG-03).
 type DocumentBaseline struct {
-	ApprovedBy    string    `json:"approved_by"`
-	CreatedAt     time.Time `json:"created_at"`
-	CreatedBy     string    `json:"created_by"`
-	EffectiveDate string    `json:"effective_date"`
+	ApprovedBy string `json:"approved_by"`
+
+	// Checks Ready for check marks and returns, oldest first (D-233).
+	Checks        []BaselineCheck `json:"checks"`
+	CreatedAt     time.Time       `json:"created_at"`
+	CreatedBy     string          `json:"created_by"`
+	EffectiveDate string          `json:"effective_date"`
 
 	// EffortMinutes Minutes spent on migrating this document, entered at verification (M7.6).
 	EffortMinutes *int           `json:"effort_minutes,omitempty"`
 	History       []HistoryEntry `json:"history"`
 	PreparedBy    string         `json:"prepared_by"`
-	Revision      int            `json:"revision"`
-	VerifiedAt    *time.Time     `json:"verified_at,omitempty"`
-	VerifiedBy    *string        `json:"verified_by,omitempty"`
+
+	// Ready True when the last ready for check mark still holds, so the document can be verified (D-232).
+	Ready      bool       `json:"ready"`
+	Revision   int        `json:"revision"`
+	VerifiedAt *time.Time `json:"verified_at,omitempty"`
+	VerifiedBy *string    `json:"verified_by,omitempty"`
 }
 
 // DocumentCellChange defines model for DocumentCellChange.
@@ -4098,20 +4150,23 @@ type LegacyDocument struct {
 
 // LegacyDocumentSummary defines model for LegacyDocumentSummary.
 type LegacyDocumentSummary struct {
-	DocumentType    string                     `json:"document_type"`
-	DocumentTypeKey string                     `json:"document_type_key"`
-	EnteredAt       time.Time                  `json:"entered_at"`
-	EnteredBy       string                     `json:"entered_by"`
-	Id              string                     `json:"id"`
-	Number          string                     `json:"number"`
-	Revision        int                        `json:"revision"`
-	Rows            int                        `json:"rows"`
-	State           LegacyDocumentSummaryState `json:"state"`
-	VerifiedAt      *time.Time                 `json:"verified_at,omitempty"`
-	VerifiedBy      *string                    `json:"verified_by,omitempty"`
+	DocumentType    string         `json:"document_type"`
+	DocumentTypeKey string         `json:"document_type_key"`
+	EnteredAt       time.Time      `json:"entered_at"`
+	EnteredBy       string         `json:"entered_by"`
+	Id              string         `json:"id"`
+	LastCheck       *BaselineCheck `json:"last_check,omitempty"`
+	Number          string         `json:"number"`
+	Revision        int            `json:"revision"`
+	Rows            int            `json:"rows"`
+
+	// State empty has no rows; draft has rows but no valid ready mark; returned was returned with a note; to_verify is marked ready for check (D-232, D-233).
+	State      LegacyDocumentSummaryState `json:"state"`
+	VerifiedAt *time.Time                 `json:"verified_at,omitempty"`
+	VerifiedBy *string                    `json:"verified_by,omitempty"`
 }
 
-// LegacyDocumentSummaryState defines model for LegacyDocumentSummary.State.
+// LegacyDocumentSummaryState empty has no rows; draft has rows but no valid ready mark; returned was returned with a note; to_verify is marked ready for check (D-232, D-233).
 type LegacyDocumentSummaryState string
 
 // LegacySet defines model for LegacySet.
@@ -4278,6 +4333,12 @@ type MigrationOverview struct {
 
 	// Processes Processes in the master.
 	Processes int `json:"processes"`
+}
+
+// MigrationReturn defines model for MigrationReturn.
+type MigrationReturn struct {
+	// Note What differs from the hard copy (required, at most 2000 characters).
+	Note string `json:"note"`
 }
 
 // MigrationVerification defines model for MigrationVerification.
@@ -7123,6 +7184,9 @@ type SetDocumentHistoryJSONRequestBody = HistoryEntryList
 // LinkDocumentRowsJSONRequestBody defines body for LinkDocumentRows for application/json ContentType.
 type LinkDocumentRowsJSONRequestBody = RowLinkList
 
+// ReturnMigrationJSONRequestBody defines body for ReturnMigration for application/json ContentType.
+type ReturnMigrationJSONRequestBody = MigrationReturn
+
 // VerifyMigrationJSONRequestBody defines body for VerifyMigration for application/json ContentType.
 type VerifyMigrationJSONRequestBody = MigrationVerification
 
@@ -7608,7 +7672,13 @@ type ServerInterface interface {
 	// LinkDocumentRows Link rows to template points after a person confirmed them (E-2, M7.4)
 	// (POST /api/v1/documents/{documentId}/links)
 	LinkDocumentRows(w http.ResponseWriter, r *http.Request, documentId DocumentId)
-	// VerifyMigration Confirm a migration baseline against the signed hard copy (E-10, M7.5)
+	// MarkMigrationReady Mark a legacy document ready for check (E-10, D-232)
+	// (POST /api/v1/documents/{documentId}/migration/ready)
+	MarkMigrationReady(w http.ResponseWriter, r *http.Request, documentId DocumentId)
+	// ReturnMigration Return a legacy document marked ready for check, with a note (V-4, D-233)
+	// (POST /api/v1/documents/{documentId}/migration/return)
+	ReturnMigration(w http.ResponseWriter, r *http.Request, documentId DocumentId)
+	// VerifyMigration Confirm a migration baseline against the signed hard copy (V-4, M7.5, D-231)
 	// (POST /api/v1/documents/{documentId}/migration/verify)
 	VerifyMigration(w http.ResponseWriter, r *http.Request, documentId DocumentId)
 	// ReorderDocumentRows Save a new order of the rows, and number the operations when asked (E-2, M4.6)
@@ -10150,6 +10220,58 @@ func (siw *ServerInterfaceWrapper) LinkDocumentRows(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.LinkDocumentRows(w, r, documentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MarkMigrationReady operation middleware
+func (siw *ServerInterfaceWrapper) MarkMigrationReady(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MarkMigrationReady(w, r, documentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReturnMigration operation middleware
+func (siw *ServerInterfaceWrapper) ReturnMigration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReturnMigration(w, r, documentId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -14517,6 +14639,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/migration/overview", wrapper.GetMigrationOverview)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/migration/sets", wrapper.MigrateSet)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/history", wrapper.SetDocumentHistory)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/ready", wrapper.MarkMigrationReady)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/return", wrapper.ReturnMigration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/verify", wrapper.VerifyMigration)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/link-suggestions", wrapper.ListLinkSuggestions)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/links", wrapper.LinkDocumentRows)
@@ -17878,6 +18002,85 @@ type LinkDocumentRowsdefaultJSONResponse struct {
 }
 
 func (response LinkDocumentRowsdefaultJSONResponse) VisitLinkDocumentRowsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MarkMigrationReadyRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+}
+
+type MarkMigrationReadyResponseObject interface {
+	VisitMarkMigrationReadyResponse(w http.ResponseWriter) error
+}
+
+type MarkMigrationReady200JSONResponse Document
+
+func (response MarkMigrationReady200JSONResponse) VisitMarkMigrationReadyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MarkMigrationReadydefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response MarkMigrationReadydefaultJSONResponse) VisitMarkMigrationReadyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnMigrationRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+	Body       *ReturnMigrationJSONRequestBody
+}
+
+type ReturnMigrationResponseObject interface {
+	VisitReturnMigrationResponse(w http.ResponseWriter) error
+}
+
+type ReturnMigration200JSONResponse Document
+
+func (response ReturnMigration200JSONResponse) VisitReturnMigrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnMigrationdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ReturnMigrationdefaultJSONResponse) VisitReturnMigrationResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -24558,7 +24761,13 @@ type StrictServerInterface interface {
 	// LinkDocumentRows Link rows to template points after a person confirmed them (E-2, M7.4)
 	// (POST /api/v1/documents/{documentId}/links)
 	LinkDocumentRows(ctx context.Context, request LinkDocumentRowsRequestObject) (LinkDocumentRowsResponseObject, error)
-	// VerifyMigration Confirm a migration baseline against the signed hard copy (E-10, M7.5)
+	// MarkMigrationReady Mark a legacy document ready for check (E-10, D-232)
+	// (POST /api/v1/documents/{documentId}/migration/ready)
+	MarkMigrationReady(ctx context.Context, request MarkMigrationReadyRequestObject) (MarkMigrationReadyResponseObject, error)
+	// ReturnMigration Return a legacy document marked ready for check, with a note (V-4, D-233)
+	// (POST /api/v1/documents/{documentId}/migration/return)
+	ReturnMigration(ctx context.Context, request ReturnMigrationRequestObject) (ReturnMigrationResponseObject, error)
+	// VerifyMigration Confirm a migration baseline against the signed hard copy (V-4, M7.5, D-231)
 	// (POST /api/v1/documents/{documentId}/migration/verify)
 	VerifyMigration(ctx context.Context, request VerifyMigrationRequestObject) (VerifyMigrationResponseObject, error)
 	// ReorderDocumentRows Save a new order of the rows, and number the operations when asked (E-2, M4.6)
@@ -27400,6 +27609,65 @@ func (sh *strictHandler) LinkDocumentRows(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(LinkDocumentRowsResponseObject); ok {
 		if err := validResponse.VisitLinkDocumentRowsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MarkMigrationReady operation middleware
+func (sh *strictHandler) MarkMigrationReady(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request MarkMigrationReadyRequestObject
+
+	request.DocumentId = documentId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.MarkMigrationReady(ctx, request.(MarkMigrationReadyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MarkMigrationReady")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MarkMigrationReadyResponseObject); ok {
+		if err := validResponse.VisitMarkMigrationReadyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReturnMigration operation middleware
+func (sh *strictHandler) ReturnMigration(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request ReturnMigrationRequestObject
+
+	request.DocumentId = documentId
+
+	var body ReturnMigrationJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ReturnMigration(ctx, request.(ReturnMigrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReturnMigration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReturnMigrationResponseObject); ok {
+		if err := validResponse.VisitReturnMigrationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

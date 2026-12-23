@@ -3058,14 +3058,58 @@ paths:
                 $ref: '#/components/schemas/Document'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/documents/{documentId}/migration/ready:
+    post:
+      operationId: markMigrationReady
+      summary: Mark a legacy document ready for check (E-10, D-232)
+      description: >-
+        The document must have at least one row (D-229). The mark holds while the content stays the same: a change
+        to the rows, the header fields, or the text revision history removes it. People with V-4 who may verify the
+        document get a task in Waiting for you and an email (D-233).
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: The document with the mark.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/documents/{documentId}/migration/return:
+    post:
+      operationId: returnMigration
+      summary: Return a legacy document marked ready for check, with a note (V-4, D-233)
+      description: >-
+        The mark is removed and the task goes back to the person who marked the document ready. The same people who
+        may verify the document may return it; the person who entered or changed it may not (R-SEC-11).
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MigrationReturn'
+      responses:
+        '200':
+          description: The document after the return.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/documents/{documentId}/migration/verify:
     post:
       operationId: verifyMigration
-      summary: Confirm a migration baseline against the signed hard copy (E-10, M7.5)
+      summary: Confirm a migration baseline against the signed hard copy (V-4, M7.5, D-231)
       description: >-
         The revision is released as Released (migrated) with a snapshot and SHA-256. The document must have at
-        least one row (D-229), and the person who entered the document cannot verify it (R-MIG-06, R-SEC-11).
-        The scan of the signed hard copy is optional (D-186).
+        least one row (D-229) and be marked ready for check with no change since (D-232). The person who entered
+        or changed the document cannot verify it (R-MIG-06, R-SEC-11). Project Leaders and Project Engineers verify
+        for the customers of their Project Group (D-71). The scan of the signed hard copy is optional (D-186).
       parameters:
         - $ref: '#/components/parameters/DocumentId'
       requestBody:
@@ -7331,7 +7375,12 @@ components:
           format: date-time
         state:
           type: string
-          enum: [empty, to_verify, released]
+          description: >-
+            empty has no rows; draft has rows but no valid ready mark; returned was returned with a note; to_verify
+            is marked ready for check (D-232, D-233).
+          enum: [empty, draft, returned, to_verify, released]
+        last_check:
+          $ref: '#/components/schemas/BaselineCheck'
     MigratableNumberList:
       type: object
       required: [items]
@@ -7393,7 +7442,7 @@ components:
     DocumentBaseline:
       type: object
       description: The hard copy data of a migrated document (R-MIG-03).
-      required: [revision, effective_date, prepared_by, approved_by, created_by, created_at, history]
+      required: [revision, effective_date, prepared_by, approved_by, created_by, created_at, history, ready, checks]
       properties:
         revision:
           type: integer
@@ -7420,6 +7469,39 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/HistoryEntry'
+        ready:
+          type: boolean
+          description: True when the last ready for check mark still holds, so the document can be verified (D-232).
+        checks:
+          type: array
+          description: Ready for check marks and returns, oldest first (D-233).
+          items:
+            $ref: '#/components/schemas/BaselineCheck'
+    BaselineCheck:
+      type: object
+      required: [kind, person_id, by, at]
+      properties:
+        kind:
+          type: string
+          enum: [ready, returned]
+        person_id:
+          type: string
+          description: The person who marked or returned the document; a marker cannot check it (R-SEC-11).
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          description: The note of a return.
+    MigrationReturn:
+      type: object
+      required: [note]
+      properties:
+        note:
+          type: string
+          description: What differs from the hard copy (required, at most 2000 characters).
     MigrationVerification:
       type: object
       properties:
@@ -8431,7 +8513,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [verify, release, review, confirm_review, yokoten, sign]
+          enum: [verify, release, review, confirm_review, yokoten, sign, legacy_verify, legacy_returned]
         title:
           type: string
         detail:

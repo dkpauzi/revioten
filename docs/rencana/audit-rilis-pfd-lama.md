@@ -189,6 +189,8 @@ Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap
 
 ### Tahap D · Alur migrasi PFD dari awal sampai rilis (butuh keputusan E-153, E-156, E-157)
 
+**Status 23 Desember 2026:** D1 sudah dibangun (V-4, Ready for check, Return, Waiting for you, riwayat pemeriksaan; catatan `docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md`). D2 belum: langkah bernomor di `/migration`, membuka PFD sesudah **Enter one set**, dan urutan panel.
+
 - `/migration` menjadi langkah bernomor, masih dalam D-215:
   1. mode migrasi;
   2. form set terbit (dengan penjelasan bahwa tiga format perlu terbit, E-158);

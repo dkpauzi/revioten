@@ -132,6 +132,8 @@ const (
 	ActionDocumentHistoryChanged      = "document.history_changed"       // M7.2
 	ActionDocumentRowsLinked          = "document.rows_linked"           // M7.4
 	ActionDocumentMigrationVerified   = "document.migration_verified"    // M7.5
+	ActionDocumentMigrationReady      = "document.migration_ready"       // D-232
+	ActionDocumentMigrationReturned   = "document.migration_returned"    // D-233
 	ActionChangeImpactsSaved          = "change.impacts_saved"           // M5.7
 	ActionDocumentTemplateModeChanged = "document.template_mode_changed" // M5.8
 	ActionChangeTemplateApplied       = "change.template_applied"        // M5.8

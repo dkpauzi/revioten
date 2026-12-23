@@ -49,7 +49,9 @@ type LegacySet struct {
 // Keadaan dokumen lama di papan menu migrasi.
 const (
 	LegacyEmpty     = "empty"     // belum ada baris
-	LegacyToVerify  = "to_verify" // sudah berisi, menunggu dicocokkan dengan hardcopy
+	LegacyDraft     = "draft"     // sudah berisi, belum ditandai Ready for check (atau berubah sesudah ditandai)
+	LegacyReturned  = "returned"  // dikembalikan pemeriksa dengan catatan (D-233)
+	LegacyToVerify  = "to_verify" // ditandai Ready for check, menunggu dicocokkan dengan hardcopy (D-232)
 	LegacyCompleted = "released"  // Released (migrated)
 )
 
@@ -66,6 +68,9 @@ type LegacySummary struct {
 	VerifiedBy      string // "" sebelum diverifikasi
 	VerifiedAt      *time.Time
 	State           string
+	// LastCheck adalah kejadian pemeriksaan terakhir; nil bila belum pernah
+	// ditandai siap (D-233).
+	LastCheck *BaselineCheck
 }
 
 // MigrationOverview adalah isi menu migrasi satu customer: prasyarat dan
@@ -110,13 +115,20 @@ func (s *Service) MigrationOverview(ctx context.Context, actor access.Actor, cus
 		l := LegacySummary{
 			ID: r.ID, Number: r.Number, DocumentTypeKey: deref(r.DocumentTypeKey), DocumentType: r.DocumentTypeName,
 			Revision: int(r.Revision), Rows: int(r.Rows), EnteredBy: r.EnteredBy, EnteredAt: r.EnteredAt,
-			VerifiedBy: deref(r.VerifiedBy), VerifiedAt: r.VerifiedAt, State: LegacyToVerify,
+			VerifiedBy: deref(r.VerifiedBy), VerifiedAt: r.VerifiedAt, State: LegacyDraft,
+		}
+		if r.CheckKind != nil && r.CheckAt != nil {
+			l.LastCheck = &BaselineCheck{Kind: *r.CheckKind, PersonID: deref(r.CheckPersonID), By: deref(r.CheckBy), At: r.CheckAt.UTC(), Note: deref(r.CheckNote)}
 		}
 		switch {
 		case r.VerifiedAt != nil:
 			l.State = LegacyCompleted
 		case r.Rows == 0:
 			l.State = LegacyEmpty
+		case l.LastCheck != nil && l.LastCheck.Kind == CheckReady && r.CheckCurrent:
+			l.State = LegacyToVerify
+		case l.LastCheck != nil && l.LastCheck.Kind == CheckReturned:
+			l.State = LegacyReturned
 		}
 		out.Documents = append(out.Documents, l)
 	}

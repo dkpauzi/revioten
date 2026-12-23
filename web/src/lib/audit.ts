@@ -122,6 +122,8 @@ const actionKeys: Record<string, MessageKey> = {
 	'document.history_changed': 'auditActionDocumentHistoryChanged',
 	'document.rows_linked': 'auditActionDocumentRowsLinked',
 	'document.migration_verified': 'auditActionDocumentMigrationVerified',
+	'document.migration_ready': 'auditActionDocumentMigrationReady',
+	'document.migration_returned': 'auditActionDocumentMigrationReturned',
 	'document.scan_uploaded': 'auditActionDocumentScanUploaded',
 	'print_layout.changed': 'auditActionPrintLayoutChanged',
 	'customer.layout_changed': 'auditActionCustomerLayoutChanged',

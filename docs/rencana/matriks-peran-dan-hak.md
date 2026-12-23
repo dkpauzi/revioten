@@ -55,6 +55,7 @@ Engineer dan Supervisor Project Leader **berhak sama**. Bedanya hanya di kolom t
 | **V-1** | Verifikasi permintaan perubahan | — | ✓ | ✓ (PG) | — | — | — |
 | **V-2** | Beri tanda dicek PFMEA–CP | ✓ | ✓ | — | — | — | — |
 | **V-3** | Setujui form set dan tabel AP | — | ✓ | — | — | — | — |
+| **V-4** | **Baru (D-231, 22 Desember 2026).** Verifikasi dokumen lama terhadap hardcopy atau kembalikan dengan catatan | ✓ | ✓ | ✓ (PG) | — | — | — |
 | **S-1** | **Baru.** Tanda tangan digital pada slot rute approval | ✓ | ✓ | ✓ (PG) | ✓ | — | — |
 | **G-1** | **Baru.** Beri catatan di tampilan genba (tidak mengubah dokumen) | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | **A-1** | Kelola akun, peran, dan isi peran | — | — | — | — | — | ✓🔒 |

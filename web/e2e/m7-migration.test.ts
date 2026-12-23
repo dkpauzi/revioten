@@ -1,9 +1,19 @@
 // Test E2E Tahap 7: mode migrasi, dokumen lama di revisi -04, riwayat teks,
-// verifikasi hardcopy oleh petugas lain, dan dasbor.
+// pemeriksaan hardcopy (Tahap D: Ready for check, Return dengan catatan,
+// verifikasi oleh pemegang V-4), dan dasbor.
 // Berjalan sesudah m5-changes.test.ts: customer CH dan model C-1 sudah ada.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
 import { createWorkAccount, logIn, logInFirstTime, logOut, openFromMenu, openTool, tool } from './helpers.ts';
+
+// logInAs masuk lagi dengan akun kerja yang passwordnya sudah diganti.
+async function logInAs(page: Page, login: string, password: string) {
+	await page.goto('/login');
+	await page.getByLabel(en.loginName, { exact: true }).fill(login);
+	await page.getByLabel(en.loginPassword, { exact: true }).fill(password);
+	await page.getByRole('button', { name: en.loginSubmit }).click();
+	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
+}
 
 test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di dasbor', async ({ page }) => {
 	// Admin menyalakan mode migrasi dan membuat dua petugas migrasi.
@@ -14,6 +24,10 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await expect(page.getByRole('status')).toHaveText(en.settingsSaved);
 	const first = await createWorkAccount(page, 'Petugas migrasi satu', 'migrasi1.e2e', ['ppap_engineer']);
 	const second = await createWorkAccount(page, 'Petugas migrasi dua', 'migrasi2.e2e', ['ppap_engineer']);
+	// Project Leader ikut memeriksa dokumen lama (V-4, D-230, D-231). Cakupan
+	// semua customer (D-206), supaya pemegang jabatan GR1 dari test lain tidak
+	// diubah; cakupan per Project Group diuji di test Go.
+	const leader = await createWorkAccount(page, 'Project Leader migrasi', 'leader.migrasi.e2e', ['project_leader']);
 	await logOut(page);
 
 	// Petugas pertama membuka menu Legacy documents (D-215) dan memasukkan CP lama di revisi 4.
@@ -82,7 +96,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	// Isi diketik seperti hardcopy. Dokumen tanpa baris tidak bisa diverifikasi (D-229).
 	await tool(page, en.documentRowAdd).click();
 	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(1);
-	await expect(page.getByText(en.nextVerify, { exact: true })).toBeVisible();
+	await expect(page.getByText(en.nextMarkReady, { exact: true })).toBeVisible();
 
 	await openTool(page, en.excelCompareTitle);
 	const compare = page.locator('section', { has: page.getByRole('heading', { name: en.excelCompareTitle }) });
@@ -93,18 +107,63 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	// Scan hardcopy tidak diunggah: untuk baseline migrasi scan opsional (D-186).
 	await openTool(page, en.revisions);
 	const revisions = page.locator('section', { has: page.getByRole('heading', { name: en.revisions, exact: true }) });
-	// Baseline tidak punya tombol rilis biasa, dan pemasuk tidak bisa memverifikasi sendiri.
+	// Baseline tidak punya tombol rilis biasa.
 	await expect(revisions.getByRole('button', { name: en.revisionRelease.replace('{revision}', '4') })).toHaveCount(0);
+
+	// D-232: petugas menandai Ready for check. Penandanya tidak memeriksa
+	// sendiri, jadi Verify dan Return tidak tampil untuknya.
 	await openTool(page, en.migrationTitle);
-	page.once('dialog', (dialog) => dialog.accept());
-	await baseline.getByRole('button', { name: en.migrationVerify }).click();
-	await expect(baseline.getByRole('alert')).toHaveText(en.migrationVerifierNotAllowed);
-	const url = page.url();
+	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toHaveCount(0);
+	await baseline.getByRole('button', { name: en.legacyMarkButton }).click();
+	await expect(baseline.getByRole('status')).toHaveText(en.legacyMarkDone.replace('{number}', number.number));
+	await expect(page.getByText(en.nextWaitingCheck, { exact: true })).toBeVisible();
+	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toHaveCount(0);
+	await expect(baseline.getByTestId('legacy-checks')).toContainText(en.legacyCheckReady.replace('{name}', 'Petugas migrasi satu'));
 	await logOut(page);
 
-	// Petugas kedua mencocokkan dengan hardcopy dan mencatat menit usahanya.
-	await logInFirstTime(page, 'migrasi2.e2e', second, 'hardcopy selalu jadi acuan');
-	await page.goto(url);
+	// D-233: Project Leader mendapat tugas di Waiting for you, mencocokkan
+	// dengan hardcopy, lalu mengembalikan dengan catatan (catatan wajib).
+	const note = 'Baris 2 di hardcopy belum diketik.';
+	await logInFirstTime(page, 'leader.migrasi.e2e', leader, 'pemeriksa dokumen lama');
+	await page.goto('/');
+	const verifyTask = page.locator('.tasks li', { hasText: `${number.number} rev 04` });
+	await expect(verifyTask).toContainText(en.homeTaskLegacyVerify.replace('{detail}', 'CH · Petugas migrasi satu'));
+	await verifyTask.getByRole('link', { name: en.homeOpen }).click();
+	await expect(page.getByText(en.nextCheckLegacy, { exact: true })).toBeVisible();
+	await openTool(page, en.migrationTitle);
+	await baseline.getByRole('button', { name: en.legacyReturnButton }).click();
+	await expect(baseline.getByRole('alert')).toHaveText(en.legacyReturnNoteRequired);
+	await baseline.getByLabel(en.legacyReturnNote, { exact: true }).fill(note);
+	await baseline.getByRole('button', { name: en.legacyReturnButton }).click();
+	await expect(baseline.getByRole('status')).toHaveText(en.legacyReturnDone.replace('{number}', number.number));
+	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toHaveCount(0);
+	await logOut(page);
+
+	// Petugas pertama menerima dokumennya kembali, membaca catatan, memperbaiki,
+	// lalu menandai lagi. Papan status menulis Returned beserta catatannya.
+	await logInAs(page, 'migrasi1.e2e', 'dokumen lama masuk apa adanya');
+	await page.goto('/');
+	const returnedTask = page.locator('.tasks li', { hasText: `${number.number} rev 04` });
+	await expect(returnedTask).toContainText(en.homeTaskLegacyReturned.replace('{note}', note));
+	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
+	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(en.legacyStateReturned);
+	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(note);
+	await page.goto('/');
+	await returnedTask.getByRole('link', { name: en.homeOpen }).click();
+	await expect(page.getByText(en.nextFixReturned, { exact: true })).toBeVisible();
+	await tool(page, en.documentRowAdd).click();
+	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(2);
+	await openTool(page, en.migrationTitle);
+	await expect(baseline.getByTestId('legacy-checks')).toContainText(note);
+	await baseline.getByRole('button', { name: en.legacyMarkButton }).click();
+	await expect(baseline.getByRole('status')).toHaveText(en.legacyMarkDone.replace('{number}', number.number));
+	await logOut(page);
+
+	// Project Leader memverifikasi dan mencatat menit usahanya (D-231).
+	await logInAs(page, 'leader.migrasi.e2e', 'pemeriksa dokumen lama');
+	await page.goto('/');
+	await verifyTask.getByRole('link', { name: en.homeOpen }).click();
 	await openTool(page, en.migrationTitle);
 	await baseline.getByLabel(en.migrationEffort, { exact: true }).fill('30');
 	page.once('dialog', (dialog) => dialog.accept());
@@ -112,15 +171,19 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await expect(baseline.getByRole('status')).toHaveText(en.migrationVerified.replace('{number}', number.number));
 	await expect(page.locator('.wb-sub .badge[data-status]')).toHaveText(en.documentStatusReleasedMigrated);
 	await expect(baseline).toContainText('-00');
+	await expect(baseline.getByTestId('legacy-checks')).toContainText(en.legacyCheckVerified.replace('{name}', 'Project Leader migrasi'));
+	await logOut(page);
+	await logInFirstTime(page, 'migrasi2.e2e', second, 'hardcopy selalu jadi acuan');
 
-	// PFD lama yang belum diisi ditolak saat diverifikasi (D-229, E-151).
+	// PFD lama yang belum diisi tidak bisa ditandai siap, jadi juga tidak bisa
+	// diverifikasi (D-229, E-151); server menolaknya juga.
 	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
+	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(en.documentStatusReleasedMigrated);
 	await page.getByTestId('migration-board').getByRole('link', { name: 'SH-CH-060' }).click();
 	await openTool(page, en.migrationTitle);
-	page.once('dialog', (dialog) => dialog.accept());
-	await baseline.getByRole('button', { name: en.migrationVerify }).click();
-	await expect(baseline.getByRole('alert')).toHaveText(en.migrationVerifyNoRows);
+	await expect(baseline.getByRole('button', { name: en.legacyMarkButton })).toBeDisabled();
+	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toHaveCount(0);
 	await expect(page.locator('.wb-sub .badge[data-status]')).toHaveText(en.versionStatusDraft);
 
 	// Dasbor menghitung dokumen migrasi dan menitnya.

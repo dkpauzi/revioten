@@ -452,6 +452,9 @@ func TestLegacyDocumentNextRevision(t *testing.T) {
 	if _, err := w.svc.Send(ctx, w.sender, d.ID, signature.SendInput{Signers: signers, Password: "benar"}); codeOf(t, err) != "status:not_allowed" {
 		t.Errorf("baseline dikirim untuk tanda tangan: %v", err)
 	}
+	if _, err := w.Docs.MarkMigrationReady(ctx, w.sender, d.ID); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := w.Docs.VerifyMigration(ctx, w.record, d.ID, nil); err != nil {
 		t.Fatal(err)
 	}

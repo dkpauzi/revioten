@@ -62,3 +62,37 @@ JOIN documents d ON d.id = sr.document_id
 JOIN document_numbers n ON n.id = d.document_number_id
 WHERE sr.status = 'completed' AND r.status = 'draft'
 ORDER BY sr.closed_at;
+
+-- name: InboxLegacyReady :many
+-- InboxLegacyReady memberi dokumen lama yang tandanya Ready for check masih
+-- berlaku dan belum diverifikasi (D-232, D-233), tanpa dokumen yang ikut
+-- disusun orang itu: ia tidak memeriksanya sendiri (R-SEC-11).
+SELECT d.id AS document_id, d.customer_id, cu.code AS customer_code, n.number, d.revision,
+       p.name AS marked_by, c.created_at AS marked_at
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers cu ON cu.id = d.customer_id
+JOIN document_baselines b ON b.document_id = d.id
+JOIN baseline_latest_checks c ON c.document_id = d.id AND c.kind = 'ready' AND c.content_at = d.updated_at
+JOIN people p ON p.id = c.person_id
+WHERE b.verified_at IS NULL
+  AND NOT draft_prepared_by(d.id, sqlc.arg(person_id)::uuid)
+ORDER BY c.created_at
+LIMIT 50;
+
+-- name: InboxLegacyReturned :many
+-- InboxLegacyReturned memberi dokumen lama yang dikembalikan pemeriksa dan
+-- belum ditandai lagi, untuk orang yang terakhir menandainya siap (D-233).
+SELECT d.id AS document_id, d.customer_id, cu.code AS customer_code, n.number, d.revision,
+       p.name AS returned_by, c.note, c.created_at AS returned_at
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers cu ON cu.id = d.customer_id
+JOIN document_baselines b ON b.document_id = d.id
+JOIN baseline_latest_checks c ON c.document_id = d.id AND c.kind = 'returned'
+JOIN people p ON p.id = c.person_id
+WHERE b.verified_at IS NULL
+  AND (SELECT r.person_id FROM baseline_checks r WHERE r.document_id = d.id AND r.kind = 'ready'
+       ORDER BY r.created_at DESC, r.id DESC LIMIT 1) = sqlc.arg(person_id)::uuid
+ORDER BY c.created_at
+LIMIT 50;

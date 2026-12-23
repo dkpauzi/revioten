@@ -675,7 +675,17 @@ export function migrateSet(input: LegacySet, fetchFn: typeof fetch = fetch): Pro
 	return call<MigratedSet>(fetchFn, '/api/v1/migration/sets', jsonRequest('POST', input));
 }
 
-// verifyMigration memanggil POST /api/v1/documents/{id}/migration/verify (E-10, M7.5).
+// markMigrationReady memanggil POST /api/v1/documents/{id}/migration/ready (E-10, D-232).
+export function markMigrationReady(id: string, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
+	return call<Document>(fetchFn, itemPath('documents', id) + '/migration/ready', { method: 'POST' });
+}
+
+// returnMigration memanggil POST /api/v1/documents/{id}/migration/return (V-4, D-233).
+export function returnMigration(id: string, note: string, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
+	return call<Document>(fetchFn, itemPath('documents', id) + '/migration/return', jsonRequest('POST', { note }));
+}
+
+// verifyMigration memanggil POST /api/v1/documents/{id}/migration/verify (V-4, M7.5, D-231).
 export function verifyMigration(id: string, effortMinutes: number | undefined, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
 	return call<Document>(fetchFn, itemPath('documents', id) + '/migration/verify', jsonRequest('POST', { effort_minutes: effortMinutes }));
 }

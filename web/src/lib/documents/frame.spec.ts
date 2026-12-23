@@ -1,6 +1,6 @@
 // Test langkah berikutnya di kepala workbook (D-145, C1).
 import { describe, expect, it } from 'vitest';
-import { nextStep, openBaseline, type StepInput } from './frame.ts';
+import { legacyCheckState, nextStep, openBaseline, type StepInput } from './frame.ts';
 
 const draft: StepInput = { status: 'draft', rows: 3, hasRoute: true, canEdit: true, canPropose: true, canRecord: true };
 
@@ -42,8 +42,31 @@ describe('nextStep', () => {
 		expect(nextStep({ ...draft, signing: 'completed' })).toEqual({ text: 'nextRecord', open: 'revisions' });
 	});
 
-	it('dokumen lama berisi yang belum diverifikasi: cocokkan dengan hardcopy', () => {
-		expect(nextStep({ ...draft, migrated: true, verified: false })).toEqual({ text: 'nextVerify', open: 'migration' });
+	// D-232, D-233: dokumen lama berisi ditandai siap oleh petugas migrasi
+	// (E-10), lalu diperiksa pemegang V-4.
+	const legacy: StepInput = { ...draft, migrated: true, verified: false, canMigrate: true, canVerifyLegacy: true };
+
+	it('dokumen lama berisi yang belum ditandai: tandai Ready for check', () => {
+		expect(nextStep({ ...legacy, legacy: 'draft' })).toEqual({ text: 'nextMarkReady', open: 'migration' });
+	});
+
+	it('dokumen lama yang dikembalikan: perbaiki lalu tandai lagi', () => {
+		expect(nextStep({ ...legacy, legacy: 'returned' })).toEqual({ text: 'nextFixReturned', open: 'migration' });
+	});
+
+	it('dokumen lama ditandai siap: pemeriksa mencocokkan dengan hardcopy', () => {
+		expect(nextStep({ ...legacy, legacy: 'ready' })).toEqual({ text: 'nextCheckLegacy', open: 'migration' });
+	});
+
+	it('penanda siap tidak memeriksa sendiri: ia menunggu', () => {
+		expect(nextStep({ ...legacy, legacy: 'ready', markedByMe: true })).toEqual({ text: 'nextWaitingCheck', open: 'migration' });
+	});
+
+	it('Project Leader tanpa E-10: langkahnya hanya memeriksa, juga tanpa E-2', () => {
+		const leader = { ...legacy, canMigrate: false, canEdit: false };
+		expect(nextStep({ ...leader, legacy: 'ready' })).toEqual({ text: 'nextCheckLegacy', open: 'migration' });
+		expect(nextStep({ ...leader, legacy: 'draft' })).toBeNull();
+		expect(nextStep({ ...leader, legacy: 'returned' })).toBeNull();
 	});
 
 	// K-1, D-229: dokumen lama kosong ditolak saat diverifikasi, jadi langkahnya
@@ -61,6 +84,14 @@ describe('nextStep', () => {
 
 	it('dokumen lama kosong tanpa PFD di set-nya: rakit atau ketik dulu', () => {
 		expect(nextStep({ ...draft, rows: 0, migrated: true, verified: false })).toEqual({ text: 'nextCompose', open: 'compose' });
+	});
+
+	it('keadaan pemeriksaan dibaca dari baseline', () => {
+		expect(legacyCheckState({ ready: false, checks: [] })).toBe('draft');
+		expect(legacyCheckState({ ready: true, checks: [{ kind: 'ready' }] })).toBe('ready');
+		expect(legacyCheckState({ ready: false, checks: [{ kind: 'ready' }, { kind: 'returned' }] })).toBe('returned');
+		// Isi berubah sesudah ditandai: tandanya tidak berlaku lagi.
+		expect(legacyCheckState({ ready: false, checks: [{ kind: 'ready' }] })).toBe('draft');
 	});
 
 	it('dokumen terbit: perubahan lewat permintaan perubahan', () => {

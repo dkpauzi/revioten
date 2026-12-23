@@ -133,7 +133,7 @@ func (n *Notifier) dispatch(ctx context.Context, q *db.Queries, actor access.Act
 	case audit.ActionYokotenCreated:
 		// Sasaran peristiwa ini perubahan sumber; ID yokoten ada di rincian.
 		return n.yokotenCreated(ctx, q, actor, e.Details["yokoten"])
-	case audit.ActionDocumentMigrated:
+	case audit.ActionDocumentMigrationReady:
 		return n.migrationWaiting(ctx, q, actor, e.TargetID)
 	case audit.ActionPeriodicReviewRecorded:
 		return n.reviewWaiting(ctx, q, actor, e.TargetID)
@@ -321,19 +321,22 @@ func derefSeq(v *int64) int64 {
 	return *v
 }
 
+// migrationWaiting memberi tahu pemegang V-4 customer itu bahwa dokumen lama
+// ditandai Ready for check (D-231, D-232). Email dikirim saat ditandai, bukan
+// saat dokumen dimasukkan.
 func (n *Notifier) migrationWaiting(ctx context.Context, q *db.Queries, actor access.Actor, id string) error {
 	d, err := q.DocumentForNotice(ctx, id)
 	if err != nil {
 		return err
 	}
-	people, err := q.PeopleWithPermission(ctx, db.PeopleWithPermissionParams{Permission: string(access.MigrateDocuments), CustomerID: &d.CustomerID})
+	people, err := q.PeopleWithPermission(ctx, db.PeopleWithPermissionParams{Permission: string(access.VerifyLegacyDocuments), CustomerID: &d.CustomerID})
 	if err != nil {
 		return err
 	}
 	m := message{
 		event:   EventMigrationWaiting,
 		subject: fmt.Sprintf("[%s] Legacy document %s waits for verification", d.CustomerCode, d.Number),
-		body: fmt.Sprintf("%s entered the legacy document %s at revision %d. Another migration officer compares it with the signed hard copy and verifies it.\nDokumen lama %s menunggu verifikasi terhadap hardcopy.",
+		body: fmt.Sprintf("%s marked the legacy document %s (revision %d) ready for check. Compare it with the signed hard copy, then verify it or return it with a note.\nDokumen lama %s siap diperiksa: cocokkan dengan hardcopy, lalu verifikasi atau kembalikan dengan catatan.",
 			actor.PersonName, d.Number, d.Revision, d.Number) + n.link("/documents/view?id="+d.ID),
 	}
 	return enqueue(ctx, q, actor, m, people)

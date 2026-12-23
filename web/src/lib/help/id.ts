@@ -66,7 +66,7 @@ export const helpId: HelpContent = {
 			imageAlt: 'Halaman Accounts dengan kotak kata sandi sementara di atas formulir.',
 			tips: [
 				'{rolePpapEngineer}: menyusun, mencetak, mencatat rilis, mengelola template dan nomor, dan memasukkan dokumen lama. {rolePpapEngineerSupervisor}: sama, ditambah memverifikasi perubahan dan menerbitkan form set serta tabel AP.',
-				'{roleProjectLeader}: menyusun, mencetak, dan memverifikasi untuk customer di Project Group sendiri; cakupannya terpilih otomatis. {roleManager}: menandatangani dan melihat laporan kinerja. Akun tanpa peran bisa melihat dan memberi catatan genba.',
+				'{roleProjectLeader}: menyusun, mencetak, memverifikasi perubahan, dan memeriksa dokumen lama untuk customer di Project Group sendiri; cakupannya terpilih otomatis. {roleManager}: menandatangani dan melihat laporan kinerja. Akun tanpa peran bisa melihat dan memberi catatan genba.',
 				'Admin menentukan isi setiap peran di {navRoles}, dan bisa menambah peran di sana.',
 				'{roleProjectLeader} bawaannya dibatasi ke Project Group sendiri. Untuk Project Leader yang membantu Project Group lain, pilih {scopeAll}: orang itu lalu juga bisa menandatangani dan memverifikasi untuk Project Group itu.',
 				'Kata sandi sementara hanya tampil satu kali. Bila hilang, atur ulang kata sandi akun itu.',
@@ -412,7 +412,7 @@ export const helpId: HelpContent = {
 			id: 'migration',
 			title: 'Dokumen lama',
 			who: 'PPAP Engineer, Admin untuk saklarnya',
-			intro: 'Dokumen yang sudah ada di kertas masuk di revisinya yang sekarang dan terbit setelah orang lain mencocokkannya dengan hardcopy bertanda tangan. Isinya tidak dirapikan saat masuk.',
+			intro: 'Dokumen yang sudah ada di kertas masuk di revisinya yang sekarang. Bila isinya sudah sama dengan hardcopy bertanda tangan, Anda menandainya siap diperiksa, lalu orang lain memeriksa dan menerbitkannya. Isinya tidak dirapikan saat masuk.',
 			steps: [
 				'Admin menyalakan {settingsMigration} di {navGroupAdmin}, lalu {navSettings}.',
 				'Buka {navGroupDocuments}, lalu {navLegacy}, dan pilih customer. Di {legacyReadyTitle}, setiap baris harus bertanda centang; baris tanpa centang menautkan ke halaman yang memperbaikinya.',
@@ -421,11 +421,28 @@ export const helpId: HelpContent = {
 				'Buka dokumennya dari {legacyBoardTitle}. Ketik atau rakit isinya sampai sama dengan hardcopy. Tekan {migrationTitle} di toolbar; di {historyTitle}, tekan {historyAdd} untuk setiap baris tabel riwayat lama, lalu {historySave}.',
 				'Untuk memeriksa ketikan, unggah berkas lama di {excelCompareTitle} dan tekan {excelCompareButton}. Berkas hanya dibandingkan, tidak pernah diimpor.',
 				'Di {linkTitle}, tekan {linkFind}, centang pasangan yang benar, lalu tekan {linkConfirm}. Baris yang tertaut menerima pembaruan template berikutnya.',
-				'Petugas migrasi lain membuka dokumen itu, membandingkannya dengan hardcopy bertanda tangan, mengisi {migrationEffort}, lalu menekan {migrationVerify}. Statusnya menjadi {documentStatusReleasedMigrated}.'
+				'Bila isi, header, dan riwayatnya sudah sama dengan hardcopy, tekan {legacyMarkButton} di {legacyMarkTitle}. Orang yang memverifikasi dokumen lama mendapat tugas di Menunggu Anda dan email; bagian mereka ada di bab Memeriksa dokumen lama.',
+				'Bila dokumen kembali sebagai {legacyStateReturned}, tugas di Menunggu Anda dan {legacyChecksTitle} menampilkan catatannya. Perbaiki dokumen, lalu tekan {legacyMarkButton} lagi.'
 			],
-			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateToVerify}, atau {documentStatusReleasedMigrated}.', 'Orang yang memasukkan dokumen tidak bisa memverifikasinya.', 'Dokumen tanpa baris tidak bisa diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {revisions} sebelum verifikasi.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
+			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {revisions} sebelum verifikasi.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
 			image: 'migration',
 			imageAlt: 'Halaman Dokumen lama dengan pemeriksaan kesiapan, isian tiga nomor satu set, dan papan status.'
+		},
+		{
+			id: 'legacy-check',
+			title: 'Memeriksa dokumen lama',
+			who: 'PPAP Engineer, PPAP Engineer Supervisor, Project Leader, dan Project Engineer customer itu',
+			intro: 'Dokumen lama terbit bila orang selain yang memasukkannya mencocokkannya dengan hardcopy bertanda tangan. Hak untuk ini adalah {permV4}.',
+			steps: [
+				'Buka Home. Dokumen lama yang siap diperiksa tampil di Menunggu Anda sebagai {homeKindLegacyVerify}; tekan {homeOpen}.',
+				'Tekan {migrationTitle} di toolbar. {legacyChecksTitle} menampilkan siapa yang memasukkan dokumen, siapa yang menandainya siap, dan pengembalian sebelumnya.',
+				'Cocokkan isi, header, dan {historyTitle} dengan hardcopy bertanda tangan.',
+				'Bila sama, isi {migrationEffort} bila mau, lalu tekan {migrationVerify}. Statusnya menjadi {documentStatusReleasedMigrated}.',
+				'Bila ada yang berbeda, tulis bedanya di {legacyReturnNote}, lalu tekan {legacyReturnButton}. Orang yang menandai dokumen menerimanya kembali bersama catatan Anda.'
+			],
+			tips: ['{migrationVerify} dan {legacyReturnButton} baru tampil sesudah dokumen ditandai siap diperiksa.', 'Orang yang memasukkan atau mengubah dokumen tidak bisa memeriksanya. Minta orang lain yang memegang {permV4}.', 'Project Leader atau Project Engineer hanya memeriksa customer di Project Group sendiri, kecuali akunnya bercakupan {scopeAll}.', '{legacyReturnButton} tidak mengirim email; catatannya menunggu di Menunggu Anda.'],
+			image: 'legacy-check',
+			imageAlt: 'Panel Dokumen lama untuk dokumen yang sudah ditandai siap diperiksa, dengan Verifikasi dan catatan untuk pengembalian.'
 		},
 		{
 			id: 'refill-after-reset',

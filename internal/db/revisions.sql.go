@@ -257,14 +257,7 @@ func (q *Queries) OpenDocumentDraft(ctx context.Context, arg OpenDocumentDraftPa
 }
 
 const preparedDraft = `-- name: PreparedDraft :one
-SELECT EXISTS (
-    SELECT 1 FROM audit_log a
-    WHERE a.target_id = $1 AND a.actor_person_id = $2
-      AND a.action LIKE 'document.%'
-      -- Bukan perubahan isi: membuka draft, rilis, cetak, unggah scan, dan mode tautan template.
-      AND a.action NOT IN ('document.draft_opened', 'document.released', 'document.printed', 'document.scan_uploaded', 'document.template_mode_changed', 'document.migration_verified')
-      AND a.seq > coalesce((SELECT max(r.seq) FROM audit_log r WHERE r.target_id = $1 AND r.action IN ('document.released', 'document.migration_verified')), 0)
-)
+SELECT coalesce(draft_prepared_by($1::uuid, $2::uuid), false)::boolean AS prepared
 `
 
 type PreparedDraftParams struct {
@@ -273,14 +266,13 @@ type PreparedDraftParams struct {
 }
 
 // PreparedDraft melaporkan apakah orang itu ikut menyusun draft yang
-// terbuka: ada entri audit perubahan isi dokumen olehnya sesudah rilis
-// terakhir dokumen itu (R-APR-02, D-166). Membuka draft, mencetak, dan
-// mengunggah scan tidak dihitung sebagai menyusun.
+// terbuka (R-APR-02, D-166). Aturannya ada di fungsi draft_prepared_by
+// (migrasi 00062), supaya daftar Waiting for you memakai aturan yang sama.
 func (q *Queries) PreparedDraft(ctx context.Context, arg PreparedDraftParams) (bool, error) {
 	row := q.db.QueryRow(ctx, preparedDraft, arg.DocumentID, arg.PersonID)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
+	var prepared bool
+	err := row.Scan(&prepared)
+	return prepared, err
 }
 
 const releaseDocumentRevision = `-- name: ReleaseDocumentRevision :execrows

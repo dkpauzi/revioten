@@ -23,6 +23,8 @@ type MigrationService interface {
 	MigrationOverview(ctx context.Context, actor access.Actor, customerID string) (document.MigrationOverview, error)
 	SetHistory(ctx context.Context, actor access.Actor, id string, entries []document.HistoryEntry) (document.Document, error)
 	VerifyMigration(ctx context.Context, actor access.Actor, id string, effortMinutes *int) (document.Document, error)
+	MarkMigrationReady(ctx context.Context, actor access.Actor, id string) (document.Document, error)
+	ReturnMigration(ctx context.Context, actor access.Actor, id, note string) (document.Document, error)
 	LinkSuggestions(ctx context.Context, actor access.Actor, id string) ([]document.LinkSuggestion, error)
 	LinkRows(ctx context.Context, actor access.Actor, id string, links []document.RowLink) (document.Document, error)
 	CompareExcel(ctx context.Context, actor access.Actor, id, sheet string, r io.Reader) (document.ExcelComparison, error)
@@ -84,6 +86,10 @@ func (a *apiServer) GetMigrationOverview(ctx context.Context, req GetMigrationOv
 		if d.VerifiedBy != "" {
 			item.VerifiedBy = &d.VerifiedBy
 		}
+		if d.LastCheck != nil {
+			c := toAPICheck(*d.LastCheck)
+			item.LastCheck = &c
+		}
 		out.Documents = append(out.Documents, item)
 	}
 	return GetMigrationOverview200JSONResponse(out), nil
@@ -133,6 +139,24 @@ func (a *apiServer) VerifyMigration(ctx context.Context, req VerifyMigrationRequ
 		return nil, err
 	}
 	return VerifyMigration200JSONResponse(toAPIDocument(d)), nil
+}
+
+// MarkMigrationReady menjawab POST /api/v1/documents/{documentId}/migration/ready (D-232).
+func (a *apiServer) MarkMigrationReady(ctx context.Context, req MarkMigrationReadyRequestObject) (MarkMigrationReadyResponseObject, error) {
+	d, err := a.migration.MarkMigrationReady(ctx, actorFrom(ctx), req.DocumentId)
+	if err != nil {
+		return nil, err
+	}
+	return MarkMigrationReady200JSONResponse(toAPIDocument(d)), nil
+}
+
+// ReturnMigration menjawab POST /api/v1/documents/{documentId}/migration/return (D-233).
+func (a *apiServer) ReturnMigration(ctx context.Context, req ReturnMigrationRequestObject) (ReturnMigrationResponseObject, error) {
+	d, err := a.migration.ReturnMigration(ctx, actorFrom(ctx), req.DocumentId, req.Body.Note)
+	if err != nil {
+		return nil, err
+	}
+	return ReturnMigration200JSONResponse(toAPIDocument(d)), nil
 }
 
 // ListLinkSuggestions menjawab GET /api/v1/documents/{documentId}/link-suggestions.
@@ -253,9 +277,18 @@ func toAPIBaseline(b *document.Baseline) *DocumentBaseline {
 		Revision: b.Revision, EffectiveDate: b.EffectiveDate, PreparedBy: b.PreparedBy, ApprovedBy: b.ApprovedBy,
 		CreatedBy: b.CreatedBy, CreatedAt: b.CreatedAt, VerifiedBy: optional(b.VerifiedBy), VerifiedAt: b.VerifiedAt,
 		EffortMinutes: b.EffortMinutes, History: make([]HistoryEntry, 0, len(b.History)),
+		Ready: b.Ready, Checks: make([]BaselineCheck, 0, len(b.Checks)),
 	}
 	for _, h := range b.History {
 		out.History = append(out.History, HistoryEntry{Revision: h.Revision, Date: optional(h.Date), Description: h.Description})
 	}
+	for _, c := range b.Checks {
+		out.Checks = append(out.Checks, toAPICheck(c))
+	}
 	return out
+}
+
+// toAPICheck mengubah satu kejadian pemeriksaan dokumen lama menjadi bentuk kontrak.
+func toAPICheck(c document.BaselineCheck) BaselineCheck {
+	return BaselineCheck{Kind: BaselineCheckKind(c.Kind), PersonId: c.PersonID, By: c.By, At: c.At, Note: optional(c.Note)}
 }

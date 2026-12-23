@@ -26,7 +26,7 @@
 	import SectionBar from '#lib/documents/SectionBar.svelte';
 	import Drawer from '#lib/documents/Drawer.svelte';
 	import SheetTabs from '#lib/documents/SheetTabs.svelte';
-	import { drawerTitle, nextStep, openBaseline, type DrawerId } from '#lib/documents/frame.ts';
+	import { drawerTitle, legacyCheckState, nextStep, openBaseline, type DrawerId } from '#lib/documents/frame.ts';
 	import PreviewSheet from '#lib/documents/PreviewSheet.svelte';
 	import Workbook from '#lib/documents/Workbook.svelte';
 	import ReviewBanner from '#lib/ReviewBanner.svelte';
@@ -34,7 +34,7 @@
 	import { cleanContent, rowsOfSection, typedFields } from '#lib/documents.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.ts';
-	import { can } from '#lib/session.svelte.ts';
+	import { can, session } from '#lib/session.svelte.ts';
 
 	let doc = $state<Document | null>(null);
 	let format = $state<FormatVersion | null>(null);
@@ -342,6 +342,10 @@
 					signing: doc.signing,
 					migrated: doc.origin === 'migrated',
 					verified: doc.baseline?.verified_at !== undefined,
+					legacy: doc.baseline ? legacyCheckState(doc.baseline) : undefined,
+					markedByMe: doc.baseline?.ready === true && doc.baseline.checks.at(-1)?.person_id === session.current?.person.id,
+					canMigrate: can('E-10'),
+					canVerifyLegacy: can('V-4'),
 					canEdit,
 					canPropose: can('E-3'),
 					canRecord: can('E-7'),

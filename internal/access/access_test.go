@@ -45,12 +45,12 @@ var u3Matrix = map[string][]Permission{
 	// data) pindah dari admin ke kedua peran PPAP sejak D-209 (migrasi 00053).
 	RolePPAPEngineer: {ViewReleased, ViewRegister, ExportReleased, ViewDrafts, ViewPerformance, RegisterNumbers, EditDrafts, ProposeChanges,
 		WorkRevisions, PrintForSignature, ManageTemplates, RecordRelease, ManageNumbers, ControlledCopies, MigrateDocuments, ManageMasterData, CheckPFMEACP,
-		SignDigitally, GenbaNotes},
+		VerifyLegacyDocuments, SignDigitally, GenbaNotes},
 	RolePPAPEngineerSupervisor: {ViewReleased, ViewRegister, ExportReleased, ViewDrafts, ViewPerformance, RegisterNumbers, EditDrafts, ProposeChanges,
 		WorkRevisions, PrintForSignature, ManageTemplates, RecordRelease, ManageNumbers, ControlledCopies, MigrateDocuments, ManageMasterData, VerifyChanges,
-		CheckPFMEACP, ApproveForms, SignDigitally, GenbaNotes},
+		CheckPFMEACP, ApproveForms, VerifyLegacyDocuments, SignDigitally, GenbaNotes},
 	RoleProjectLeader: {ViewReleased, ViewRegister, ExportReleased, ViewDrafts, RegisterNumbers, EditDrafts, ProposeChanges, WorkRevisions,
-		PrintForSignature, VerifyChanges, SignDigitally, GenbaNotes},
+		PrintForSignature, VerifyChanges, VerifyLegacyDocuments, SignDigitally, GenbaNotes},
 	RoleManager: {ViewReleased, ViewRegister, ExportReleased, ViewDrafts, ViewPerformance, SignDigitally, GenbaNotes},
 }
 

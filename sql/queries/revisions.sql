@@ -50,17 +50,9 @@ UPDATE documents SET status = 'released', released_revision = $2, updated_at = n
 
 -- name: PreparedDraft :one
 -- PreparedDraft melaporkan apakah orang itu ikut menyusun draft yang
--- terbuka: ada entri audit perubahan isi dokumen olehnya sesudah rilis
--- terakhir dokumen itu (R-APR-02, D-166). Membuka draft, mencetak, dan
--- mengunggah scan tidak dihitung sebagai menyusun.
-SELECT EXISTS (
-    SELECT 1 FROM audit_log a
-    WHERE a.target_id = sqlc.arg(document_id) AND a.actor_person_id = sqlc.arg(person_id)
-      AND a.action LIKE 'document.%'
-      -- Bukan perubahan isi: membuka draft, rilis, cetak, unggah scan, dan mode tautan template.
-      AND a.action NOT IN ('document.draft_opened', 'document.released', 'document.printed', 'document.scan_uploaded', 'document.template_mode_changed', 'document.migration_verified')
-      AND a.seq > coalesce((SELECT max(r.seq) FROM audit_log r WHERE r.target_id = sqlc.arg(document_id) AND r.action IN ('document.released', 'document.migration_verified')), 0)
-);
+-- terbuka (R-APR-02, D-166). Aturannya ada di fungsi draft_prepared_by
+-- (migrasi 00062), supaya daftar Waiting for you memakai aturan yang sama.
+SELECT coalesce(draft_prepared_by(sqlc.narg(document_id)::uuid, sqlc.narg(person_id)::uuid), false)::boolean AS prepared;
 
 -- name: GetDocumentRevision :one
 SELECT r.id, r.revision, r.status, r.released_at, r.snapshot, r.snapshot_sha256

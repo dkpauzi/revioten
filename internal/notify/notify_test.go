@@ -234,3 +234,69 @@ func auditScan(ctx context.Context, e doctest.Env, actor access.Actor, docID str
 		return audit.Record(ctx, db.New(e.Pool).WithTx(tx), actor, audit.Event{Action: audit.ActionDocumentScanUploaded, TargetType: audit.TargetDocument, TargetID: docID})
 	})
 }
+
+// Tahap D · Email "dokumen lama menunggu verifikasi" dikirim saat dokumen
+// ditandai Ready for check, bukan saat dimasukkan, ke pemegang V-4 yang boleh
+// memverifikasinya (D-231, D-232).
+func TestMigrationWaitingNotice(t *testing.T) {
+	e := doctest.Setup(t)
+	ctx := t.Context()
+	audit.SetListener(notify.NewNotifier("http://contoh.test").Strict().Listener())
+	t.Cleanup(func() { audit.SetListener(nil) })
+	if _, err := e.Pool.Exec(ctx, "UPDATE system_settings SET migration_mode = true"); err != nil {
+		t.Fatal(err)
+	}
+	var group2 string
+	if err := e.Pool.QueryRow(ctx, "INSERT INTO project_groups (code, name) VALUES ('GR2', 'Project Group 2') RETURNING id").Scan(&group2); err != nil {
+		t.Fatal(err)
+	}
+	ownGroup := access.RoleGrant{Role: access.RoleProjectLeader, Scope: access.ScopeOwnProjectGroup}
+	staff := doctest.NewActor(t, e.Pool, "ppap.staff", "work", doctest.All(access.RolePPAPEngineer))
+	leader := doctest.NewActor(t, e.Pool, "pl.gr1", "work", ownGroup)
+	outsider := doctest.NewActor(t, e.Pool, "pl.gr2", "work", ownGroup)
+	for a, group := range map[access.Actor]string{leader: e.GroupID, outsider: group2} {
+		if _, err := e.Pool.Exec(ctx, `INSERT INTO position_holders (position_id, per_project_group, person_id, project_group_id)
+			SELECT id, per_project_group, $1, $2 FROM positions WHERE key = 'project_leader'`, a.PersonID, group); err != nil {
+			t.Fatal(err)
+		}
+	}
+	recipients := func() map[string]bool {
+		t.Helper()
+		rows, err := e.Pool.Query(ctx, "SELECT recipient_person_id FROM notification_outbox WHERE event = 'migration_waiting'")
+		if err != nil {
+			t.Fatal(err)
+		}
+		people, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]bool{}
+		for _, p := range people {
+			out[p] = true
+		}
+		return out
+	}
+
+	doc := func(key, number string) document.LegacySetDocument {
+		return document.LegacySetDocument{TypeKey: key, Number: number, Revision: 2, EffectiveDate: "2025-03-10", PreparedBy: "Budi Santoso", ApprovedBy: "Siti Aminah"}
+	}
+	docs, err := e.Docs.MigrateSet(ctx, staff, document.LegacySet{CustomerID: e.CustomerAB, OneSet: true, ModelIDs: []string{e.ModelK125},
+		Documents: []document.LegacySetDocument{doc("pfd", "SH-AB-030"), doc("pfmea", ""), doc("cp", "")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cp := docs[2]
+	if _, err := e.Docs.AddRow(ctx, staff, cp.ID, document.NewRow{Content: map[string]any{}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := recipients(); len(got) != 0 {
+		t.Errorf("email sebelum ditandai siap: %v", got)
+	}
+	if _, err := e.Docs.MarkMigrationReady(ctx, staff, cp.ID); err != nil {
+		t.Fatal(err)
+	}
+	got := recipients()
+	if !got[leader.PersonID] || got[outsider.PersonID] || got[staff.PersonID] {
+		t.Errorf("penerima sesudah ditandai siap: %v (leader %s, outsider %s, staff %s)", got, leader.PersonID, outsider.PersonID, staff.PersonID)
+	}
+}

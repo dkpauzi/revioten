@@ -63,6 +63,26 @@ type Baseline struct {
 	VerifiedAt    *time.Time // nil sebelum diverifikasi
 	EffortMinutes *int       // menit kerja migrasi (M7.6); nil bila tidak diisi
 	History       []HistoryEntry
+	// Ready true bila tanda Ready for check terakhir masih berlaku: isi
+	// dokumen tidak berubah sesudah ditandai (D-232).
+	Ready bool
+	// Checks adalah riwayat pemeriksaan, urut waktu (D-233).
+	Checks []BaselineCheck
+}
+
+// Jenis kejadian pemeriksaan dokumen lama (D-232, D-233).
+const (
+	CheckReady    = "ready"    // ditandai Ready for check oleh petugas migrasi (E-10)
+	CheckReturned = "returned" // dikembalikan pemeriksa (V-4) dengan catatan
+)
+
+// BaselineCheck adalah satu kejadian pemeriksaan dokumen lama.
+type BaselineCheck struct {
+	Kind     string // CheckReady atau CheckReturned
+	PersonID string
+	By       string
+	At       time.Time
+	Note     string // catatan Return; kosong untuk CheckReady
 }
 
 // HistoryEntry adalah satu baris riwayat revisi dari tabel Excel lama (R-REV-05).
@@ -302,6 +322,11 @@ func (s *Service) SetHistory(ctx context.Context, actor access.Actor, id string,
 		if err := problems(list...); err != nil {
 			return err
 		}
+		// Riwayat revisi adalah bagian isi yang dicocokkan dengan hardcopy, jadi
+		// mengubahnya ikut menghapus tanda Ready for check (D-232).
+		if err := q.TouchDocument(ctx, id); err != nil {
+			return err
+		}
 		if err := q.DeleteHistoryEntries(ctx, id); err != nil {
 			return err
 		}
@@ -322,17 +347,20 @@ func (s *Service) SetHistory(ctx context.Context, actor access.Actor, id string,
 }
 
 // VerifyMigration mencatat bahwa isi baseline sudah dicocokkan dengan
-// hardcopy bertanda tangan (E-10, M7.5). Revisi itu terbit sebagai Released
-// (migrated) dengan snapshot dan SHA-256. Pemeriksa bukan orang yang
-// memasukkan atau mengisi dokumen itu (R-SEC-11, D-177). Scan hardcopy
-// tidak wajib (D-186).
+// hardcopy bertanda tangan (V-4, M7.5, D-231). Revisi itu terbit sebagai
+// Released (migrated) dengan snapshot dan SHA-256. Dokumen harus sudah
+// ditandai Ready for check dan tidak berubah sesudahnya (D-232). Pemeriksa
+// bukan orang yang memasukkan atau mengisi dokumen itu (R-SEC-11, D-177).
+// Scan hardcopy tidak wajib (D-186).
 // effortMinutes adalah menit kerja migrasi dokumen ini (M7.6), boleh nil.
 func (s *Service) VerifyMigration(ctx context.Context, actor access.Actor, id string, effortMinutes *int) (Document, error) {
 	d, err := s.load(ctx, id)
 	if err != nil {
 		return Document{}, err
 	}
-	if err := s.authz.Authorize(ctx, actor, access.MigrateDocuments, access.Resource{CustomerID: d.CustomerID}); err != nil {
+	// Pemeriksa adalah pemegang V-4 di cakupannya, juga Project Leader dan
+	// Project Engineer Project Group customer (D-231, D-71).
+	if err := s.authz.Authorize(ctx, actor, access.VerifyLegacyDocuments, access.Resource{CustomerID: d.CustomerID}); err != nil {
 		return Document{}, err
 	}
 	err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
@@ -350,18 +378,17 @@ func (s *Service) VerifyMigration(ctx context.Context, actor access.Actor, id st
 		if err := openBaseline(d); err != nil {
 			return err
 		}
-		prepared, err := q.PreparedDraft(ctx, db.PreparedDraftParams{DocumentID: &id, PersonID: &actor.PersonID})
-		if err != nil {
+		if err := requireOtherPerson(ctx, q, id, actor); err != nil {
 			return err
-		}
-		if prepared {
-			return problems(invalid("migration_verifier", problem.NotAllowed, "The person who entered the document cannot verify it against the hard copy. Ask another migration officer."))
 		}
 		// Verifikasi berarti isi sudah dicocokkan dengan hardcopy. Dokumen tanpa
 		// baris belum punya isi, dan revisi terbit tidak bisa diisi lagi (R-REV-02),
 		// jadi ditolak (D-229, E-151). Riwayat revisi saja tidak dihitung sebagai isi.
 		if len(d.Rows) == 0 {
 			return problems(invalid("rows", problem.Required, "Enter the rows of the document before verifying it against the hard copy."))
+		}
+		if !d.Baseline.Ready {
+			return problems(invalid("ready_for_check", problem.Required, "The document is not marked ready for check, or it changed after it was marked. Ask the migration officer to mark it again."))
 		}
 		var effort *int32
 		if effortMinutes != nil {
@@ -445,6 +472,17 @@ func loadBaseline(ctx context.Context, q *db.Queries, id string) (*Baseline, err
 			item.Date = e.EntryDate.Time.Format(time.DateOnly)
 		}
 		out.History = append(out.History, item)
+	}
+	checks, err := q.ListBaselineChecks(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("membaca riwayat pemeriksaan: %w", err)
+	}
+	out.Checks = []BaselineCheck{}
+	for _, c := range checks {
+		out.Checks = append(out.Checks, BaselineCheck{Kind: c.Kind, PersonID: c.PersonID, By: c.Person, At: c.CreatedAt.UTC(), Note: deref(c.Note)})
+	}
+	if n := len(checks); n > 0 {
+		out.Ready = checks[n-1].Kind == CheckReady && checks[n-1].Current
 	}
 	return out, nil
 }

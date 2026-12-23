@@ -66,6 +66,120 @@ func (q *Queries) InboxChangesToVerify(ctx context.Context) ([]InboxChangesToVer
 	return items, nil
 }
 
+const inboxLegacyReady = `-- name: InboxLegacyReady :many
+SELECT d.id AS document_id, d.customer_id, cu.code AS customer_code, n.number, d.revision,
+       p.name AS marked_by, c.created_at AS marked_at
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers cu ON cu.id = d.customer_id
+JOIN document_baselines b ON b.document_id = d.id
+JOIN baseline_latest_checks c ON c.document_id = d.id AND c.kind = 'ready' AND c.content_at = d.updated_at
+JOIN people p ON p.id = c.person_id
+WHERE b.verified_at IS NULL
+  AND NOT draft_prepared_by(d.id, $1::uuid)
+ORDER BY c.created_at
+LIMIT 50
+`
+
+type InboxLegacyReadyRow struct {
+	DocumentID   string
+	CustomerID   string
+	CustomerCode string
+	Number       string
+	Revision     int16
+	MarkedBy     string
+	MarkedAt     time.Time
+}
+
+// InboxLegacyReady memberi dokumen lama yang tandanya Ready for check masih
+// berlaku dan belum diverifikasi (D-232, D-233), tanpa dokumen yang ikut
+// disusun orang itu: ia tidak memeriksanya sendiri (R-SEC-11).
+func (q *Queries) InboxLegacyReady(ctx context.Context, personID string) ([]InboxLegacyReadyRow, error) {
+	rows, err := q.db.Query(ctx, inboxLegacyReady, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []InboxLegacyReadyRow{}
+	for rows.Next() {
+		var i InboxLegacyReadyRow
+		if err := rows.Scan(
+			&i.DocumentID,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Number,
+			&i.Revision,
+			&i.MarkedBy,
+			&i.MarkedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const inboxLegacyReturned = `-- name: InboxLegacyReturned :many
+SELECT d.id AS document_id, d.customer_id, cu.code AS customer_code, n.number, d.revision,
+       p.name AS returned_by, c.note, c.created_at AS returned_at
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN customers cu ON cu.id = d.customer_id
+JOIN document_baselines b ON b.document_id = d.id
+JOIN baseline_latest_checks c ON c.document_id = d.id AND c.kind = 'returned'
+JOIN people p ON p.id = c.person_id
+WHERE b.verified_at IS NULL
+  AND (SELECT r.person_id FROM baseline_checks r WHERE r.document_id = d.id AND r.kind = 'ready'
+       ORDER BY r.created_at DESC, r.id DESC LIMIT 1) = $1::uuid
+ORDER BY c.created_at
+LIMIT 50
+`
+
+type InboxLegacyReturnedRow struct {
+	DocumentID   string
+	CustomerID   string
+	CustomerCode string
+	Number       string
+	Revision     int16
+	ReturnedBy   string
+	Note         *string
+	ReturnedAt   time.Time
+}
+
+// InboxLegacyReturned memberi dokumen lama yang dikembalikan pemeriksa dan
+// belum ditandai lagi, untuk orang yang terakhir menandainya siap (D-233).
+func (q *Queries) InboxLegacyReturned(ctx context.Context, personID string) ([]InboxLegacyReturnedRow, error) {
+	rows, err := q.db.Query(ctx, inboxLegacyReturned, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []InboxLegacyReturnedRow{}
+	for rows.Next() {
+		var i InboxLegacyReturnedRow
+		if err := rows.Scan(
+			&i.DocumentID,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Number,
+			&i.Revision,
+			&i.ReturnedBy,
+			&i.Note,
+			&i.ReturnedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const inboxScansReady = `-- name: InboxScansReady :many
 SELECT d.id AS document_id, d.customer_id, n.number, r.revision, r.scan_uploaded_at, r.created_by_person_id
 FROM document_revisions r

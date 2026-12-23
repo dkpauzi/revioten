@@ -8,7 +8,7 @@
 	import type { Customer, MigrationOverview, Model, PartNumber } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { formatDateTime } from '#lib/format.ts';
-	import { t } from '#lib/i18n/index.ts';
+	import { t, type MessageKey } from '#lib/i18n/index.ts';
 	import { emptyRows, fillNames, followingNumber, revisionText, setDocuments, splitLegacyNumber, type SetRow, type TypeKey } from '#lib/migration.ts';
 	import { can } from '#lib/session.svelte.ts';
 
@@ -129,8 +129,17 @@
 		return followingNumber(splitLegacyNumber(source.number).number, prefixes[source.key] ?? '', prefixes[key] ?? '');
 	}
 
+	// Keadaan papan status (D-215, D-232, D-233).
+	const stateKeys: Record<string, MessageKey> = {
+		empty: 'legacyStateEmpty',
+		draft: 'legacyStateDraft',
+		returned: 'legacyStateReturned',
+		to_verify: 'legacyStateToVerify',
+		released: 'documentStatusReleasedMigrated'
+	};
+
 	function stateText(state: string): string {
-		return t(state === 'released' ? 'documentStatusReleasedMigrated' : state === 'empty' ? 'legacyStateEmpty' : 'legacyStateToVerify');
+		return t(stateKeys[state] ?? 'legacyStateDraft');
 	}
 
 	async function submit(event: SubmitEvent) {
@@ -319,8 +328,14 @@
 									<td>{d.rows}</td>
 									<td>{d.entered_by} · {formatDateTime(d.entered_at)}</td>
 									<td>
-										<span class="badge" data-status={d.state === 'released' ? 'released' : 'draft'}>{stateText(d.state)}</span>
-										{#if d.verified_by}<span class="hint">{t('legacyVerifiedBy', { name: d.verified_by })}</span>{/if}
+										<span class="badge" data-legacy={d.state}>{stateText(d.state)}</span>
+										{#if d.verified_by}
+											<span class="hint">{t('legacyVerifiedBy', { name: d.verified_by })}</span>
+										{:else if d.state === 'to_verify' && d.last_check}
+											<span class="hint">{t('legacyMarkedBy', { name: d.last_check.by })}</span>
+										{:else if d.state === 'returned' && d.last_check}
+											<span class="hint">{t('legacyReturnedBy', { name: d.last_check.by, note: d.last_check.note ?? '' })}</span>
+										{/if}
 									</td>
 								</tr>
 							{/each}

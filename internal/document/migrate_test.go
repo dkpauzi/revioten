@@ -56,8 +56,9 @@ func TestMigrateLegacyDocument(t *testing.T) {
 	f := newFixture(t)
 	ctx := t.Context()
 	numbers := f.reservedNumbers(t)
-	staff := newActor(t, f.pool, "ppap.staff", access.AccountWork, all(access.RoleMigration), all(access.RoleAuthor))
-	engineer := newActor(t, f.pool, "ppap.engineer2", access.AccountWork, all(access.RoleMigration))
+	staff := newActor(t, f.pool, "ppap.staff", access.AccountWork, all(access.RolePPAPEngineer))
+	// Pemeriksa hardcopy memegang V-4 (D-231); PPAP Engineer memegangnya bersama E-10.
+	engineer := newActor(t, f.pool, "ppap.engineer2", access.AccountWork, all(access.RolePPAPEngineer))
 	in := LegacyDocument{
 		NewDocument: NewDocument{NumberID: numbers["cp"], ModelIDs: []string{f.k125}},
 		Revision:    4, EffectiveDate: "2025-03-10", PreparedBy: "Budi Santoso", ApprovedBy: "Siti Aminah, Agus Wijaya",
@@ -128,11 +129,15 @@ func TestMigrateLegacyDocument(t *testing.T) {
 	if _, err := f.s.AddRow(ctx, staff, d.ID, NewRow{Content: map[string]any{}}); err != nil {
 		t.Fatal(err)
 	}
+	// Verifikasi menunggu tanda Ready for check (D-232; rinciannya di TestLegacyCheck).
+	if _, err := f.s.MarkMigrationReady(ctx, staff, d.ID); err != nil {
+		t.Fatal(err)
+	}
 
 	// Verifikasi hardcopy (M7.5): bukan oleh orang yang memasukkan, dan hanya saat mode menyala.
 	effort := 45
 	if _, err := f.s.VerifyMigration(ctx, f.author, d.ID, &effort); !errors.Is(err, access.ErrForbidden) {
-		t.Errorf("verifikasi tanpa E-10: %v", err)
+		t.Errorf("verifikasi tanpa V-4: %v", err)
 	}
 	if _, err := f.s.VerifyMigration(ctx, staff, d.ID, &effort); code(t, err) != "migration_verifier:not_allowed" {
 		t.Errorf("memverifikasi masukan sendiri: %v", err)

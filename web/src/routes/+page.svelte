@@ -38,7 +38,9 @@
 		confirm_review: 'homeKindConfirm',
 		release: 'homeKindRelease',
 		yokoten: 'homeKindYokoten',
-		sign: 'homeKindSign'
+		sign: 'homeKindSign',
+		legacy_verify: 'homeKindLegacyVerify',
+		legacy_returned: 'homeKindLegacyReturned'
 	};
 
 	function taskText(task: InboxTask): string {
@@ -55,6 +57,10 @@
 				return t('homeTaskYokoten', { decided: task.detail ?? '' });
 			case 'sign':
 				return t('homeTaskSign', { detail: task.detail ?? '' });
+			case 'legacy_verify':
+				return t('homeTaskLegacyVerify', { detail: task.detail ?? '' });
+			case 'legacy_returned':
+				return t('homeTaskLegacyReturned', { note: task.detail ?? '' });
 		}
 	}
 
@@ -124,7 +130,7 @@
 							<strong>{task.title}</strong>
 							<span class="sub">{taskText(task)}</span>
 						</span>
-						<a class="button" class:primary={task.kind === 'review' || task.kind === 'verify' || task.kind === 'sign'} href={task.link}>{t('homeOpen')}</a>
+						<a class="button" class:primary={task.kind === 'review' || task.kind === 'verify' || task.kind === 'sign' || task.kind === 'legacy_verify'} href={task.link}>{t('homeOpen')}</a>
 					</li>
 				{/each}
 			</ul>

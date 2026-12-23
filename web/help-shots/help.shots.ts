@@ -379,6 +379,14 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await baseline.getByLabel(`${en.historyDescription} 1`).fill('Initial release');
 	await baseline.getByRole('button', { name: en.historySave }).click();
 	await expect(baseline.getByRole('status')).toHaveText(en.historySaved);
+	// Tahap D (D-232): isi satu baris, lalu tandai Ready for check. Gambar
+	// pemeriksaannya diambil nanti oleh akun dokumen kontrol (V-4).
+	await tool(page, en.documentRowAdd).click();
+	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(1);
+	await openTool(page, en.migrationTitle);
+	await baseline.getByRole('button', { name: en.legacyMarkButton }).click();
+	await expect(baseline.getByRole('status')).toHaveText(en.legacyMarkDone.replace('{number}', 'SC-LM-001'));
+	const legacyURL = page.url();
 
 	await openFromMenu(page, en.navGroupDocuments, en.navDashboard);
 	await expect(page.getByRole('heading', { name: en.dashboardRows })).toBeVisible();
@@ -398,6 +406,17 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await openFromMenu(page, en.navGroupDocuments, en.navPerformance);
 	await expect(page.getByRole('heading', { name: en.performanceReceived, exact: true })).toBeVisible();
 	await shot(page, 'performance');
+
+	// Pemeriksa dokumen lama (V-4, D-231, D-233): panel dengan riwayat
+	// pemeriksaan, Verify, dan catatan Return.
+	await logOut(page);
+	await logInAs(page, control.login, control.password);
+	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
+	await page.goto(legacyURL);
+	await openTool(page, en.migrationTitle);
+	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toBeVisible();
+	await baseline.getByLabel(en.legacyReturnNote, { exact: true }).fill('Contoh: baris 2 di hardcopy belum diketik.');
+	await shot(page, 'legacy-check', baseline.getByRole('heading', { name: en.migrationVerify }));
 
 	// Admin: audit log.
 	await logOut(page);

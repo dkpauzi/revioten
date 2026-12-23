@@ -101,6 +101,7 @@ const problemKeys: Record<string, MessageKey> = {
 	'permissions:not_allowed': 'rolesNoAdminRights',
 	'migration_mode:not_allowed': 'migrationModeOff',
 	'migration_verifier:not_allowed': 'migrationVerifierNotAllowed',
+	'ready_for_check:required': 'legacyNotReady',
 	'route:required': 'printRouteRequired',
 	'purpose:not_allowed': 'printPurposeNotAllowed',
 	'sqam_reference:required': 'sqamReferenceRequired',
@@ -130,6 +131,7 @@ export type ProblemScope =
 
 // scopedKeys memetakan "formulir.field:kode masalah" ke kunci teks layar.
 const scopedKeys: Record<string, MessageKey> = {
+	'migration.note:required': 'legacyReturnNoteRequired',
 	'projectGroup.code:required': 'projectGroupCodeRequired',
 	'projectGroup.code:invalid_format': 'projectGroupCodeInvalid',
 	'projectGroup.code:taken': 'projectGroupCodeTaken',

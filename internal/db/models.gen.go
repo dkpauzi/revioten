@@ -54,6 +54,25 @@ type AuditLog struct {
 	Hash           string
 }
 
+type BaselineCheck struct {
+	ID         string
+	DocumentID string
+	Kind       string
+	ContentAt  *time.Time
+	Note       *string
+	PersonID   string
+	CreatedAt  time.Time
+}
+
+type BaselineLatestCheck struct {
+	DocumentID string
+	Kind       string
+	Note       *string
+	PersonID   string
+	ContentAt  *time.Time
+	CreatedAt  time.Time
+}
+
 type Change struct {
 	ID                          string
 	Seq                         *int64

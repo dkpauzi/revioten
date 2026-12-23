@@ -77,11 +77,14 @@ const (
 	VerifyChanges    Permission = "V-1" // verifikasi permintaan perubahan
 	CheckPFMEACP     Permission = "V-2" // tanda dicek PFMEA dan CP
 	ApproveForms     Permission = "V-3" // setujui (terbitkan) form set dan tabel AP (D-139)
-	SignDigitally    Permission = "S-1" // tanda tangan digital pada slot rute (D-198, dipakai fase 3)
-	GenbaNotes       Permission = "G-1" // catatan di tampilan genba (D-137, dipakai saat tampilan genba dibangun)
-	ManageUsers      Permission = "A-1" // kelola pengguna dan hak akses
-	ManageSettings   Permission = "A-3" // kelola pengaturan sistem
-	ViewAuditLog     Permission = "A-4" // lihat audit log
+	// VerifyLegacyDocuments memverifikasi dokumen lama terhadap hardcopy, atau
+	// mengembalikannya dengan catatan (D-231, D-233). Memasukkannya tetap E-10.
+	VerifyLegacyDocuments Permission = "V-4"
+	SignDigitally         Permission = "S-1" // tanda tangan digital pada slot rute (D-198, dipakai fase 3)
+	GenbaNotes            Permission = "G-1" // catatan di tampilan genba (D-137, dipakai saat tampilan genba dibangun)
+	ManageUsers           Permission = "A-1" // kelola pengguna dan hak akses
+	ManageSettings        Permission = "A-3" // kelola pengaturan sistem
+	ViewAuditLog          Permission = "A-4" // lihat audit log
 
 	// ManageOwnAccount bukan hak di katalog: setiap aktor boleh mengurus
 	// akunnya sendiri (lihat sesi, logout, ganti password). Tetap lewat

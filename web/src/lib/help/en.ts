@@ -66,7 +66,7 @@ export const helpEn: HelpContent = {
 			imageAlt: 'The Accounts page with the box of the temporary password above the form.',
 			tips: [
 				'{rolePpapEngineer}: composes, prints, records releases, manages master data, templates, and numbers, and enters legacy documents. {rolePpapEngineerSupervisor}: the same, and also verifies changes and publishes form sets and AP tables.',
-				'{roleProjectLeader}: composes, prints, and verifies for the customers of the own project group; the scope is chosen automatically. {roleManager}: signs and views the performance report. An account without a role can view and add genba notes.',
+				'{roleProjectLeader}: composes, prints, verifies changes, and checks legacy documents for the customers of the own project group; the scope is chosen automatically. {roleManager}: signs and views the performance report. An account without a role can view and add genba notes.',
 				'The admin decides what each role holds under {navRoles}, and can add a role there.',
 				'A {roleProjectLeader} is limited to the own project group by default. For a Project Leader who helps another group, choose {scopeAll}: the person can then also sign and verify for that group.',
 				'The temporary password is shown only once. If it is lost, reset the password of the account.',
@@ -412,7 +412,7 @@ export const helpEn: HelpContent = {
 			id: 'migration',
 			title: 'Legacy documents',
 			who: 'PPAP Engineer, Admin for the switch',
-			intro: 'A document that already exists on paper enters at its current revision and is released after another person checks it against the signed hard copy. Nothing is cleaned up on the way in.',
+			intro: 'A document that already exists on paper enters at its current revision. When its content equals the signed hard copy, you mark it ready for check, and another person checks it and releases it. Nothing is cleaned up on the way in.',
 			steps: [
 				'The admin switches on {settingsMigration} under {navGroupAdmin}, then {navSettings}.',
 				'Open {navGroupDocuments}, then {navLegacy}, and choose the customer. Under {legacyReadyTitle}, every line needs a tick; a line without one links to the page that fixes it.',
@@ -421,11 +421,28 @@ export const helpEn: HelpContent = {
 				'Open the document from {legacyBoardTitle}. Type or compose the content until it equals the hard copy. Press {migrationTitle} in the toolbar; under {historyTitle}, press {historyAdd} for each line of the old history table, then {historySave}.',
 				'To check your typing, upload the old file under {excelCompareTitle} and press {excelCompareButton}. The file is only compared, never imported.',
 				'Under {linkTitle}, press {linkFind}, tick the pairs that are right, and press {linkConfirm}. Linked rows receive later template updates.',
-				'Another migration officer opens the document, compares it with the signed hard copy, fills in {migrationEffort}, and presses {migrationVerify}. The status becomes {documentStatusReleasedMigrated}.'
+				'When the content, the header, and the history equal the hard copy, press {legacyMarkButton} under {legacyMarkTitle}. People who verify legacy documents get a task under Waiting for you and an email; the chapter Checking a legacy document describes their part.',
+				'If the document comes back as {legacyStateReturned}, the task under Waiting for you and {legacyChecksTitle} show the note. Correct the document and press {legacyMarkButton} again.'
 			],
-			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateToVerify}, or {documentStatusReleasedMigrated}.', 'The person who entered a document cannot verify it.', 'A document without rows cannot be verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
+			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
 			image: 'migration',
 			imageAlt: 'The Legacy documents page with the readiness checks, the set of three numbers, and the status board.'
+		},
+		{
+			id: 'legacy-check',
+			title: 'Checking a legacy document',
+			who: 'PPAP Engineer, PPAP Engineer Supervisor, Project Leader, and the Project Engineer of the customer',
+			intro: 'A legacy document is released when someone other than the people who entered it compares it with the signed hard copy. The right to do this is {permV4}.',
+			steps: [
+				'Open Home. A legacy document that is ready for check appears under Waiting for you as {homeKindLegacyVerify}; press {homeOpen}.',
+				'Press {migrationTitle} in the toolbar. {legacyChecksTitle} shows who entered the document, who marked it ready, and any earlier return.',
+				'Compare the content, the header, and {historyTitle} with the signed hard copy.',
+				'When they are equal, fill in {migrationEffort} if you like and press {migrationVerify}. The status becomes {documentStatusReleasedMigrated}.',
+				'When something differs, write what differs under {legacyReturnNote} and press {legacyReturnButton}. The person who marked the document gets it back with your note.'
+			],
+			tips: ['{migrationVerify} and {legacyReturnButton} appear only after the document is marked ready for check.', 'The person who entered or changed the document cannot check it. Ask another person who holds {permV4}.', 'A Project Leader or Project Engineer checks only the customers of the own project group, unless the account has {scopeAll}.', '{legacyReturnButton} sends no email; the note waits under Waiting for you.'],
+			image: 'legacy-check',
+			imageAlt: 'The Legacy document panel of a document marked ready for check, with Verify and the note for a return.'
 		},
 		{
 			id: 'refill-after-reset',

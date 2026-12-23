@@ -480,6 +480,7 @@ kbd {
 /* Versi template (M3.4): draft seperti Reserved, terbit seperti Released. */
 .badge[data-status='reserved'],
 .badge[data-status='draft'],
+.badge[data-legacy='draft'],
 .badge[data-change-status='submitted'],
 .badge[data-yokoten='waiting_verification'],
 .badge[data-yokoten='in_draft'] {
@@ -493,6 +494,7 @@ kbd {
 }
 
 .badge[data-status='released'],
+.badge[data-legacy='released'],
 .badge[data-status='published'],
 .badge[data-change-status='accepted'],
 .badge[data-yokoten='released'] {
@@ -503,6 +505,7 @@ kbd {
 .badge[data-review='eol'],
 .badge[data-review='due_year'],
 .badge[data-status='obsolete'],
+.badge[data-legacy='empty'],
 .badge[data-yokoten='undecided'],
 .badge[data-yokoten='not_applicable'] {
 	background: #f2f4f7;
@@ -511,10 +514,17 @@ kbd {
 
 .badge[data-review='overdue'],
 .badge[data-status='void'],
+.badge[data-legacy='returned'],
 .badge[data-change-status='rejected'],
 .badge[data-yokoten='rejected'] {
 	background: var(--danger-weak);
 	color: var(--danger);
+}
+
+/* Dokumen lama yang ditandai Ready for check menunggu pemeriksa (D-232). */
+.badge[data-legacy='to_verify'] {
+	background: var(--warning-weak);
+	color: var(--warning);
 }
 
 .badge[data-status='skipped'] {

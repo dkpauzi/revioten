@@ -12,6 +12,41 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const addBaselineReady = `-- name: AddBaselineReady :exec
+INSERT INTO baseline_checks (document_id, kind, content_at, person_id)
+SELECT d.id, 'ready', d.updated_at, $1::uuid
+FROM documents d WHERE d.id = $2::uuid
+`
+
+type AddBaselineReadyParams struct {
+	PersonID   string
+	DocumentID string
+}
+
+// AddBaselineReady mencatat tanda Ready for check bersama cap ubahan dokumen
+// saat ini (D-232). Tanda berlaku selama documents.updated_at masih sama.
+func (q *Queries) AddBaselineReady(ctx context.Context, arg AddBaselineReadyParams) error {
+	_, err := q.db.Exec(ctx, addBaselineReady, arg.PersonID, arg.DocumentID)
+	return err
+}
+
+const addBaselineReturn = `-- name: AddBaselineReturn :exec
+INSERT INTO baseline_checks (document_id, kind, note, person_id)
+VALUES ($1::uuid, 'returned', $2::text, $3::uuid)
+`
+
+type AddBaselineReturnParams struct {
+	DocumentID string
+	Note       string
+	PersonID   string
+}
+
+// AddBaselineReturn mencatat Return dengan catatan pemeriksa (D-233).
+func (q *Queries) AddBaselineReturn(ctx context.Context, arg AddBaselineReturnParams) error {
+	_, err := q.db.Exec(ctx, addBaselineReturn, arg.DocumentID, arg.Note, arg.PersonID)
+	return err
+}
+
 const addHistoryEntry = `-- name: AddHistoryEntry :exec
 INSERT INTO document_history_entries (document_id, position, revision_label, entry_date, description, created_by_person_id)
 VALUES ($1, $2, $3, $4, $5, $6)
@@ -158,6 +193,54 @@ func (q *Queries) LinkDocumentRow(ctx context.Context, arg LinkDocumentRowParams
 	return result.RowsAffected(), nil
 }
 
+const listBaselineChecks = `-- name: ListBaselineChecks :many
+SELECT c.kind, c.note, c.person_id, p.name AS person, c.created_at,
+       coalesce(c.content_at = d.updated_at, false)::boolean AS current
+FROM baseline_checks c
+JOIN people p ON p.id = c.person_id
+JOIN documents d ON d.id = c.document_id
+WHERE c.document_id = $1
+ORDER BY c.created_at, c.id
+`
+
+type ListBaselineChecksRow struct {
+	Kind      string
+	Note      *string
+	PersonID  string
+	Person    string
+	CreatedAt time.Time
+	Current   bool
+}
+
+// ListBaselineChecks memberi riwayat pemeriksaan satu dokumen lama, urut
+// waktu. current berarti tanda siap itu masih berlaku.
+func (q *Queries) ListBaselineChecks(ctx context.Context, documentID string) ([]ListBaselineChecksRow, error) {
+	rows, err := q.db.Query(ctx, listBaselineChecks, documentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListBaselineChecksRow{}
+	for rows.Next() {
+		var i ListBaselineChecksRow
+		if err := rows.Scan(
+			&i.Kind,
+			&i.Note,
+			&i.PersonID,
+			&i.Person,
+			&i.CreatedAt,
+			&i.Current,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listHistoryEntries = `-- name: ListHistoryEntries :many
 SELECT id, position, revision_label, entry_date, description
 FROM document_history_entries WHERE document_id = $1 ORDER BY position
@@ -200,13 +283,17 @@ func (q *Queries) ListHistoryEntries(ctx context.Context, documentID string) ([]
 const listLegacyDocuments = `-- name: ListLegacyDocuments :many
 SELECT d.id, n.number, t.key AS document_type_key, t.name AS document_type_name, b.revision,
        (SELECT count(*) FROM document_rows r WHERE r.document_id = d.id) AS rows,
-       cp.name AS entered_by, b.created_at AS entered_at, vp.name AS verified_by, b.verified_at
+       cp.name AS entered_by, b.created_at AS entered_at, vp.name AS verified_by, b.verified_at,
+       lc.kind AS check_kind, lc.note AS check_note, lc.person_id AS check_person_id, lp.name AS check_by, lc.created_at AS check_at,
+       coalesce(lc.content_at = d.updated_at, false)::boolean AS check_current
 FROM documents d
 JOIN document_numbers n ON n.id = d.document_number_id
 JOIN document_types t ON t.id = d.document_type_id
 JOIN document_baselines b ON b.document_id = d.id
 JOIN people cp ON cp.id = b.created_by_person_id
 LEFT JOIN people vp ON vp.id = b.verified_by_person_id
+LEFT JOIN baseline_latest_checks lc ON lc.document_id = d.id
+LEFT JOIN people lp ON lp.id = lc.person_id
 WHERE d.customer_id = $1 AND d.origin = 'migrated'
 ORDER BY n.sequence, t.position, n.number
 `
@@ -222,11 +309,18 @@ type ListLegacyDocumentsRow struct {
 	EnteredAt        time.Time
 	VerifiedBy       *string
 	VerifiedAt       *time.Time
+	CheckKind        *string
+	CheckNote        *string
+	CheckPersonID    *string
+	CheckBy          *string
+	CheckAt          *time.Time
+	CheckCurrent     bool
 }
 
 // ListLegacyDocuments memberi papan status dokumen lama satu customer
-// (D-215): nomor, jenis, revisi baseline, jumlah baris, pemasuk, dan
-// pemeriksa hardcopy.
+// (D-215): nomor, jenis, revisi baseline, jumlah baris, pemasuk, pemeriksa
+// hardcopy, dan kejadian pemeriksaan terakhir (D-232, D-233). check_current
+// berarti tanda siap terakhir masih berlaku: isi tidak berubah sesudahnya.
 func (q *Queries) ListLegacyDocuments(ctx context.Context, customerID string) ([]ListLegacyDocumentsRow, error) {
 	rows, err := q.db.Query(ctx, listLegacyDocuments, customerID)
 	if err != nil {
@@ -247,6 +341,12 @@ func (q *Queries) ListLegacyDocuments(ctx context.Context, customerID string) ([
 			&i.EnteredAt,
 			&i.VerifiedBy,
 			&i.VerifiedAt,
+			&i.CheckKind,
+			&i.CheckNote,
+			&i.CheckPersonID,
+			&i.CheckBy,
+			&i.CheckAt,
+			&i.CheckCurrent,
 		); err != nil {
 			return nil, err
 		}

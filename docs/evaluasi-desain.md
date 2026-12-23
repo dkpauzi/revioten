@@ -175,6 +175,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-157 | Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain | Celah | D-202, D-215, D-194 | Tidak | Diputuskan (D-233) |
 | E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Terbuka |
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
+| E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2660,7 +2661,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (a). Pola dan istilahnya sudah ada di D-202, dan pemilik menyebut langkah "submit untuk verifikasi" di alur yang diharapkan.
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-232)
-- **Keputusan pemilik:** 22 Desember 2026, "pilih (a1)": tombol **Ready for check** wajib sebelum **Verify against the hard copy**; mengubah isi baseline (baris, field header, atau riwayat revisi teks) menghapus tandanya; email menunggu verifikasi dikirim ke pemegang V-4 (D-231) saat ditandai, bukan saat dokumen dimasukkan; papan status memakai tanda ini. Berbeda dengan **Ready to print** (D-202), yang hanya dicatat untuk laporan kinerja dan tidak hilang saat isi diubah. Belum dibangun; masuk Tahap D.
+- **Keputusan pemilik:** 22 Desember 2026, "pilih (a1)": tombol **Ready for check** wajib sebelum **Verify against the hard copy**; mengubah isi baseline (baris, field header, atau riwayat revisi teks) menghapus tandanya; email menunggu verifikasi dikirim ke pemegang V-4 (D-231) saat ditandai, bukan saat dokumen dimasukkan; papan status memakai tanda ini. Berbeda dengan **Ready to print** (D-202), yang hanya dicatat untuk laporan kinerja dan tidak hilang saat isi diubah. Dibangun 23 Desember 2026, Tahap D1 (`docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md`).
 
 ### E-154 · Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi
 
@@ -2718,7 +2719,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Status:** Diputuskan (D-230, D-231)
 - **Keputusan pemilik:**
   - 17 Desember 2026, "ya boleh": Project Leader dan Project Engineer customer boleh ikut memverifikasi (opsi a ditolak, D-230).
-  - 22 Desember 2026, "Opsi b hak baru V-4": hak baru V-4 "Verify legacy documents", terpisah dari E-10, dipegang PPAP Engineer, PPAP Engineer Supervisor, dan Project Leader (D-231). Opsi (c) dan usulan tambahan (d), memakai V-1, tidak dipilih. Belum dibangun; masuk Tahap D.
+  - 22 Desember 2026, "Opsi b hak baru V-4": hak baru V-4 "Verify legacy documents", terpisah dari E-10, dipegang PPAP Engineer, PPAP Engineer Supervisor, dan Project Leader (D-231). Opsi (c) dan usulan tambahan (d), memakai V-1, tidak dipilih. Dibangun 23 Desember 2026, Tahap D1 (`docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md`).
 
 ### E-157 · Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain
 
@@ -2736,7 +2737,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (b). Pola tugas dan catatan sudah ada di verifikasi permintaan perubahan (M5.3).
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-233)
-- **Keputusan pemilik:** 22 Desember 2026, "(b) Seperti (a), ditambah tombol Return": sesudah **Ready for check** (D-232) dokumen tampil di Waiting for you setiap pemegang V-4 yang boleh memverifikasinya (D-231), dan hilang dari yang lain begitu satu orang memverifikasi. Pemverifikasi bisa menekan **Return** dengan catatan wajib: tanda Ready for check hilang dan tugas kembali ke orang yang menandainya, beserta catatannya. Panel Legacy document menampilkan riwayat (dimasukkan, ditandai siap, dikembalikan dengan catatan, diverifikasi). Belum dibangun; masuk Tahap D.
+- **Keputusan pemilik:** 22 Desember 2026, "(b) Seperti (a), ditambah tombol Return": sesudah **Ready for check** (D-232) dokumen tampil di Waiting for you setiap pemegang V-4 yang boleh memverifikasinya (D-231), dan hilang dari yang lain begitu satu orang memverifikasi. Pemverifikasi bisa menekan **Return** dengan catatan wajib: tanda Ready for check hilang dan tugas kembali ke orang yang menandainya, beserta catatannya. Panel Legacy document menampilkan riwayat (dimasukkan, ditandai siap, dikembalikan dengan catatan, diverifikasi). Dibangun 23 Desember 2026, Tahap D1 (`docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md`).
 
 ### E-158 · Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu
 
@@ -2779,6 +2780,25 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** D-202 tetap. Hanya kartu Migration document dan daftar Open task ditambahkan.
   - **(c)** Tetap seperti sekarang.
 - **Rekomendasi Claude Code (usulan):** (a), dicatat sebagai D baru yang menggantikan bagian Home di D-202. Istilah Open task perlu dicek dulu di U1 supaya tidak membuat istilah baru.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** belum.
+
+### E-160 · Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD
+
+- **Tanggal dan milestone:** 23 Desember 2026, Tahap D1.
+- **Jenis:** Ambigu
+- **Rujukan:** D-232 ("mengubah baris, field header, atau riwayat revisi teks menghapus tandanya"), D-211, D-212 (langkah PFD dibekukan di snapshot CP), `internal/document/migrate_check.go`, `sql/queries/migration.sql` (`AddBaselineReady`, `content_at`).
+- **Temuan:**
+  - Tanda Ready for check menyimpan waktu ubah dokumen itu sendiri (`documents.updated_at`). Tanda berlaku selama waktu itu tidak berubah.
+  - Kolom Process Flow CP tidak diketik di CP, tetapi diambil dari PFD satu set (D-122, D-211). Bila PFD diubah sesudah CP ditandai, cetakan CP ikut berubah, tetapi tanda CP tetap berlaku.
+  - Pemeriksa tetap melihat isi CP yang terbaru saat memverifikasi, dan snapshot rilis membekukan langkah PFD saat itu (D-212). Jadi risikonya hanya bahwa petugas migrasi belum mencocokkan alur baru itu sendiri.
+- **Opsi:**
+  - **(a)** Tetap: hanya perubahan pada dokumen itu sendiri yang menghapus tanda.
+  - **(b)** Perubahan langkah PFD juga menghapus tanda PFMEA dan CP satu set yang mengikutinya.
+  - **(c)** Seperti (a), ditambah pemberitahuan di panel CP bila PFD berubah sesudah CP ditandai.
+- **Asumsi sementara di kode (ASUMSI E-160):** (a), di `MarkMigrationReady` (`internal/document/migrate_check.go`).
+- **Rekomendasi Claude Code (usulan):** (a) untuk sekarang. Pemeriksa membandingkan isi yang tampil saat verifikasi, termasuk alurnya. Bila PFD lama biasanya diperbaiki sesudah CP-nya ditandai, (b) lebih aman.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka
 - **Keputusan pemilik:** belum.

@@ -48,6 +48,12 @@ export type StepInput = {
 	// migrated dan verified: dokumen lama (Tahap 7) dan apakah sudah dicocokkan dengan hardcopy.
 	migrated?: boolean;
 	verified?: boolean;
+	// legacy: keadaan pemeriksaan dokumen lama (D-232, D-233). markedByMe: tanda
+	// siap terakhir dipasang orang yang login, jadi ia tidak memeriksanya sendiri.
+	legacy?: LegacyCheckState;
+	markedByMe?: boolean;
+	canMigrate?: boolean; // E-10
+	canVerifyLegacy?: boolean; // V-4
 	canEdit: boolean; // E-2 pada draft yang tidak terkunci
 	canPropose: boolean; // E-3
 	canRecord: boolean; // E-7
@@ -77,6 +83,11 @@ export function nextStep(d: StepInput): Step | null {
 	if (d.signing === 'waiting') {
 		return d.canEdit || d.canRecord ? { text: 'nextWaiting', open: 'signature' } : null;
 	}
+	// Dokumen lama berisi diperiksa terhadap hardcopy, bukan ditandatangani
+	// lagi. Pemeriksanya pemegang V-4, yang belum tentu memegang E-2 (D-231).
+	if (d.migrated && !d.verified && d.rows > 0) {
+		return legacyStep(d);
+	}
 	if (!d.canEdit) {
 		return null;
 	}
@@ -94,12 +105,35 @@ export function nextStep(d: StepInput): Step | null {
 		}
 		return { text: 'nextCompose', open: 'compose' };
 	}
-	// Dokumen lama berisi dicocokkan dengan hardcopy oleh orang selain
-	// penyusunnya (D-177), bukan ditandatangani lagi.
-	if (d.migrated && !d.verified) {
-		return { text: 'nextVerify', open: 'migration' };
-	}
 	return d.hasRoute ? { text: 'nextSign', open: 'signature' } : { text: 'nextPrint', open: 'print' };
+}
+
+// legacyStep: langkah dokumen lama yang berisi (D-232, D-233). Petugas
+// migrasi menandai siap, pemeriksa memverifikasi atau mengembalikan, dan
+// dokumen yang dikembalikan diperbaiki lalu ditandai lagi.
+function legacyStep(d: StepInput): Step | null {
+	if (d.legacy === 'ready') {
+		if (d.canVerifyLegacy && !d.markedByMe) {
+			return { text: 'nextCheckLegacy', open: 'migration' };
+		}
+		return d.canMigrate ? { text: 'nextWaitingCheck', open: 'migration' } : null;
+	}
+	if (!d.canMigrate) {
+		return null;
+	}
+	return d.legacy === 'returned' ? { text: 'nextFixReturned', open: 'migration' } : { text: 'nextMarkReady', open: 'migration' };
+}
+
+// LegacyCheckState: draft (berisi, belum ditandai atau berubah sesudah
+// ditandai), ready (ditandai Ready for check), returned (dikembalikan).
+export type LegacyCheckState = 'draft' | 'ready' | 'returned';
+
+// legacyCheckState membaca keadaan pemeriksaan dari baseline dokumen lama.
+export function legacyCheckState(b: { ready: boolean; checks: { kind: string }[] }): LegacyCheckState {
+	if (b.ready) {
+		return 'ready';
+	}
+	return b.checks.at(-1)?.kind === 'returned' ? 'returned' : 'draft';
 }
 
 // openBaseline: draft dokumen lama yang belum dicocokkan dengan hardcopy.

@@ -122,16 +122,45 @@ SELECT (SELECT s.migration_mode FROM system_settings s LIMIT 1)::boolean AS migr
 
 -- name: ListLegacyDocuments :many
 -- ListLegacyDocuments memberi papan status dokumen lama satu customer
--- (D-215): nomor, jenis, revisi baseline, jumlah baris, pemasuk, dan
--- pemeriksa hardcopy.
+-- (D-215): nomor, jenis, revisi baseline, jumlah baris, pemasuk, pemeriksa
+-- hardcopy, dan kejadian pemeriksaan terakhir (D-232, D-233). check_current
+-- berarti tanda siap terakhir masih berlaku: isi tidak berubah sesudahnya.
 SELECT d.id, n.number, t.key AS document_type_key, t.name AS document_type_name, b.revision,
        (SELECT count(*) FROM document_rows r WHERE r.document_id = d.id) AS rows,
-       cp.name AS entered_by, b.created_at AS entered_at, vp.name AS verified_by, b.verified_at
+       cp.name AS entered_by, b.created_at AS entered_at, vp.name AS verified_by, b.verified_at,
+       lc.kind AS check_kind, lc.note AS check_note, lc.person_id AS check_person_id, lp.name AS check_by, lc.created_at AS check_at,
+       coalesce(lc.content_at = d.updated_at, false)::boolean AS check_current
 FROM documents d
 JOIN document_numbers n ON n.id = d.document_number_id
 JOIN document_types t ON t.id = d.document_type_id
 JOIN document_baselines b ON b.document_id = d.id
 JOIN people cp ON cp.id = b.created_by_person_id
 LEFT JOIN people vp ON vp.id = b.verified_by_person_id
+LEFT JOIN baseline_latest_checks lc ON lc.document_id = d.id
+LEFT JOIN people lp ON lp.id = lc.person_id
 WHERE d.customer_id = $1 AND d.origin = 'migrated'
 ORDER BY n.sequence, t.position, n.number;
+
+
+-- name: AddBaselineReady :exec
+-- AddBaselineReady mencatat tanda Ready for check bersama cap ubahan dokumen
+-- saat ini (D-232). Tanda berlaku selama documents.updated_at masih sama.
+INSERT INTO baseline_checks (document_id, kind, content_at, person_id)
+SELECT d.id, 'ready', d.updated_at, sqlc.arg(person_id)::uuid
+FROM documents d WHERE d.id = sqlc.arg(document_id)::uuid;
+
+-- name: AddBaselineReturn :exec
+-- AddBaselineReturn mencatat Return dengan catatan pemeriksa (D-233).
+INSERT INTO baseline_checks (document_id, kind, note, person_id)
+VALUES (sqlc.arg(document_id)::uuid, 'returned', sqlc.arg(note)::text, sqlc.arg(person_id)::uuid);
+
+-- name: ListBaselineChecks :many
+-- ListBaselineChecks memberi riwayat pemeriksaan satu dokumen lama, urut
+-- waktu. current berarti tanda siap itu masih berlaku.
+SELECT c.kind, c.note, c.person_id, p.name AS person, c.created_at,
+       coalesce(c.content_at = d.updated_at, false)::boolean AS current
+FROM baseline_checks c
+JOIN people p ON p.id = c.person_id
+JOIN documents d ON d.id = c.document_id
+WHERE c.document_id = $1
+ORDER BY c.created_at, c.id;

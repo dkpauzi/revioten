@@ -55,11 +55,12 @@ Semua akun kerja otomatis memegang hak peran Viewer (L-1 sampai L-3 dan G-1). Ak
 | **E-7** | Catat rilis | UC-52 | ✓ | ✓ | — | — | — | — |
 | **E-8** | Ubah status nomor dan impor nomor lama | UC-13, UC-14 | ✓ | ✓ | — | — | — | — |
 | **E-9** | Cetak salinan terkendali | UC-53, UC-55 | ✓ | ✓ | — | — | — | — |
-| **E-10** | Migrasikan dokumen lama | UC-60 sampai UC-63 | ✓ | ✓ | — | — | — | — |
+| **E-10** | Migrasikan dokumen lama dan tandai Ready for check (D-232) | UC-60 sampai UC-62 | ✓ | ✓ | — | — | — | — |
 | **E-11** | Kelola master data (customer, Project Group, model, jenis dokumen dan perubahan, jabatan dan pemegangnya, rute approval), format template, form set, layout cetak, dan pengaturan dokumen (D-209, menggantikan A-2) | UC-03, UC-05, UC-06, UC-09, UC-20, UC-24, UC-67 | ✓ | ✓ | — | — | — | — |
 | **V-1** | Verifikasi permintaan perubahan | UC-41 | — | ✓ | ✓ (PG) | — | — | — |
 | **V-2** | Beri tanda dicek di perbandingan PFMEA dan CP | UC-36 | ✓ | ✓ | — | — | — | — |
 | **V-3** | Setujui (terbitkan) form set dan versi format bermetode AP | Form set (D-139) | — | ✓ | — | — | — | — |
+| **V-4** | Verifikasi dokumen lama terhadap hardcopy atau kembalikan dengan catatan (D-231, D-233). Project Leader juga Project Engineer Project Group customer lewat Positions (D-230) | UC-63 | ✓ | ✓ | ✓ (PG) | — | — | — |
 | **S-1** | Tanda tangan digital pada slot rute approval (D-198, dipakai fase 3) | — | ✓ | ✓ | ✓ (PG) | ✓ | — | — |
 | **G-1** | Beri catatan di tampilan genba (D-137, dipakai saat tampilan genba dibangun) | — | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | **A-1** | Kelola pengguna, peran dan isinya, service account, dan alamat email orang lain | UC-02, UC-70, UC-80, UC-66 | — | — | — | — | — | ✓ |

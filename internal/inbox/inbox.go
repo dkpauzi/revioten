@@ -25,6 +25,10 @@ const (
 	KindConfirmReview = "confirm_review" // catatan review menunggu konfirmasi (V-1)
 	KindYokoten       = "yokoten"        // target yokoten belum diputuskan (E-4)
 	KindSign          = "sign"           // dokumen menunggu tanda tangan digital orang ini (S-1, D-198)
+	// Dokumen lama (D-233): ditandai Ready for check dan menunggu pemeriksa
+	// (V-4), atau dikembalikan dengan catatan ke orang yang menandainya (E-10).
+	KindLegacyVerify   = "legacy_verify"
+	KindLegacyReturned = "legacy_returned"
 )
 
 // Task adalah satu pekerjaan yang menunggu.
@@ -167,6 +171,10 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 		add(Task{Kind: KindRelease, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision), Link: "/documents/view?id=" + r.DocumentID, At: at}, &n)
 	}
 
+	if err := s.legacyTasks(ctx, actor, can, add); err != nil {
+		return nil, 0, err
+	}
+
 	yokotens, err := s.q.InboxYokotenPending(ctx)
 	if err != nil {
 		return nil, 0, fmt.Errorf("membaca yokoten: %w", err)
@@ -182,4 +190,50 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 		out = []Task{}
 	}
 	return out, total, nil
+}
+
+// legacyTasks menambah tugas dokumen lama (D-233). Selama mode migrasi mati,
+// pemeriksaan dan perbaikan tidak bisa dikerjakan, jadi tidak ada tugas.
+func (s *Service) legacyTasks(ctx context.Context, actor access.Actor, can func(access.Permission, string) bool, add func(Task, *int)) error {
+	on, err := s.q.GetMigrationMode(ctx)
+	if err != nil {
+		return fmt.Errorf("membaca mode migrasi: %w", err)
+	}
+	if !on {
+		return nil
+	}
+	// Yang ikut mengisi dokumen sudah disaring query (R-SEC-11).
+	ready, err := s.q.InboxLegacyReady(ctx, actor.PersonID)
+	if err != nil {
+		return fmt.Errorf("membaca dokumen lama siap diperiksa: %w", err)
+	}
+	n := 0
+	for _, r := range ready {
+		if !can(access.VerifyLegacyDocuments, r.CustomerID) {
+			continue
+		}
+		add(Task{Kind: KindLegacyVerify, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision),
+			Detail: fmt.Sprintf("%s · %s", strings.ToUpper(r.CustomerCode), r.MarkedBy), Link: "/documents/view?id=" + r.DocumentID, At: r.MarkedAt}, &n)
+	}
+	returned, err := s.q.InboxLegacyReturned(ctx, actor.PersonID)
+	if err != nil {
+		return fmt.Errorf("membaca dokumen lama yang dikembalikan: %w", err)
+	}
+	n = 0
+	for _, r := range returned {
+		if !can(access.MigrateDocuments, r.CustomerID) {
+			continue
+		}
+		// Detail memuat catatan pemeriksa, karena itulah yang perlu diperbaiki.
+		add(Task{Kind: KindLegacyReturned, Title: fmt.Sprintf("%s rev %02d", r.Number, r.Revision),
+			Detail: derefNote(r.Note), Link: "/documents/view?id=" + r.DocumentID, At: r.ReturnedAt}, &n)
+	}
+	return nil
+}
+
+func derefNote(v *string) string {
+	if v == nil {
+		return ""
+	}
+	return *v
 }

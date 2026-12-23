@@ -1557,7 +1557,11 @@ export type LegacyDocumentSummary = {
     entered_at: string;
     verified_by?: string;
     verified_at?: string;
-    state: 'empty' | 'to_verify' | 'released';
+    /**
+     * empty has no rows; draft has rows but no valid ready mark; returned was returned with a note; to_verify is marked ready for check (D-232, D-233).
+     */
+    state: 'empty' | 'draft' | 'returned' | 'to_verify' | 'released';
+    last_check?: BaselineCheck;
 };
 
 export type MigratableNumberList = {
@@ -1621,6 +1625,35 @@ export type DocumentBaseline = {
      */
     effort_minutes?: number;
     history: Array<HistoryEntry>;
+    /**
+     * True when the last ready for check mark still holds, so the document can be verified (D-232).
+     */
+    ready: boolean;
+    /**
+     * Ready for check marks and returns, oldest first (D-233).
+     */
+    checks: Array<BaselineCheck>;
+};
+
+export type BaselineCheck = {
+    kind: 'ready' | 'returned';
+    /**
+     * The person who marked or returned the document; a marker cannot check it (R-SEC-11).
+     */
+    person_id: string;
+    by: string;
+    at: string;
+    /**
+     * The note of a return.
+     */
+    note?: string;
+};
+
+export type MigrationReturn = {
+    /**
+     * What differs from the hard copy (required, at most 2000 characters).
+     */
+    note: string;
 };
 
 export type MigrationVerification = {
@@ -2179,7 +2212,7 @@ export type SubmissionEntry = {
 };
 
 export type InboxTask = {
-    kind: 'verify' | 'release' | 'review' | 'confirm_review' | 'yokoten' | 'sign';
+    kind: 'verify' | 'release' | 'review' | 'confirm_review' | 'yokoten' | 'sign' | 'legacy_verify' | 'legacy_returned';
     title: string;
     detail?: string;
     link: string;
@@ -9274,6 +9307,76 @@ export type SetDocumentHistoryResponses = {
 };
 
 export type SetDocumentHistoryResponse = SetDocumentHistoryResponses[keyof SetDocumentHistoryResponses];
+
+export type MarkMigrationReadyData = {
+    body?: never;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{documentId}/migration/ready';
+};
+
+export type MarkMigrationReadyErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type MarkMigrationReadyError = MarkMigrationReadyErrors[keyof MarkMigrationReadyErrors];
+
+export type MarkMigrationReadyResponses = {
+    /**
+     * The document with the mark.
+     */
+    200: Document;
+};
+
+export type MarkMigrationReadyResponse = MarkMigrationReadyResponses[keyof MarkMigrationReadyResponses];
+
+export type ReturnMigrationData = {
+    body: MigrationReturn;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{documentId}/migration/return';
+};
+
+export type ReturnMigrationErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type ReturnMigrationError = ReturnMigrationErrors[keyof ReturnMigrationErrors];
+
+export type ReturnMigrationResponses = {
+    /**
+     * The document after the return.
+     */
+    200: Document;
+};
+
+export type ReturnMigrationResponse = ReturnMigrationResponses[keyof ReturnMigrationResponses];
 
 export type VerifyMigrationData = {
     body: MigrationVerification;
