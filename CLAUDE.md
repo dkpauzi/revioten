@@ -112,10 +112,13 @@ Kode sekarang punya dua tujuan: belajar, dan menguji apakah desain (brief, UML, 
 
 ## 7. Data asli dan keamanan
 
-- Data asli perusahaan dan customer boleh dipakai dalam pengembangan dan boleh di-commit ke repo private ini (D-29, D-152, 14 November 2026: "web di jalankan di local komputer dan juga github private"). Itu termasuk dokumen referensi di `docs/referensi/` (D-154), data awal (seed), dan data test. R-SEC-08 (repo data terpisah) tidak berlaku lagi.
-- Jangan pernah menyalin data asli ke tempat lain: repo publik, gist, situs paste, atau layanan lain. Kode tetap tidak diserahkan ke IT (R-SEC-05).
-- Folder `data/` tetap ada di `.gitignore` untuk file yang memang tidak perlu di-commit, misalnya file besar atau sementara.
-- Nama orang asli boleh dipakai di dokumen, data awal, test, contoh, dan gambar Help (D-158, jawaban Q-61, 14 November 2026).
+- **Repo ini public** (pernyataan pemilik, 23 Desember 2026: tetap public, karena beberapa orang mengerjakannya). Semua yang di-push bisa dibaca siapa saja, juga berkas yang sudah dihapus di commit berikutnya, karena riwayatnya tetap ada.
+- **Data asli perusahaan dan customer yang baru tidak di-commit.** Ini berlaku untuk dokumen, data awal (seed), data test, contoh, dan gambar. Izin meng-commit data asli (D-29, D-152) bersyarat repo private, dan syarat itu tidak terpenuhi lagi (E-161). Test dan contoh baru memakai data karangan.
+- Data asli tetap boleh dipakai di komputer sendiri. Simpan di `data/` atau berkas lain yang ada di `.gitignore`. Sebelum commit, periksa `git diff --cached` untuk memastikan tidak ada yang ikut.
+- Data asli yang sudah ada di repo, misalnya `docs/referensi/` (D-154), dibiarkan sampai pemilik memutuskan. Jangan ditambah, dan jangan disalin ke berkas lain. Riwayat git tidak ditulis ulang tanpa izin pemilik.
+- Jangan pernah menyalin data asli ke tempat lain: repo publik lain, gist, situs paste, atau layanan lain. Kode tetap tidak diserahkan ke IT (R-SEC-05).
+- **(usulan)** Nama orang asli yang baru juga tidak di-commit. D-158 mengizinkannya sebagai perluasan D-152, jadi syaratnya ikut gugur. Menunggu keputusan pemilik (E-161).
+- Sampai brief diperbarui, tiga butir pertama di atas menang atas D-29 dan D-152, karena pernyataan terbaru pemilik ada di urutan pertama (bagian 2).
 - Password dan rahasia lain disimpan di `.env` yang tidak di-commit. Sediakan `.env.example`.
 - Password, token, kunci, dan alamat koneksi yang memuat password tidak pernah ditulis ke log, pesan error, atau audit log. Pesan error ke pengguna tidak memuat detail teknis internal; detailnya dicatat di log server bersama request ID (R-API-13). Aturan ini dibuktikan dengan test (R-SEC-14, D-95).
 

@@ -176,6 +176,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Terbuka |
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
+| E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2802,6 +2803,27 @@ Salin blok ini untuk setiap temuan baru.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka
 - **Keputusan pemilik:** belum.
+
+### E-161 · Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public
+
+- **Tanggal dan milestone:** 23 Desember 2026, sesudah folder lokal disamakan dengan GitHub.
+- **Jenis:** Kontradiksi
+- **Rujukan:** D-29, D-152 ("committed to this private repository"), D-154 (`docs/referensi/`), D-158 (nama orang asli, perluasan D-152), R-SEC-08 (digantikan D-152), brief bagian 15 butir 8, CLAUDE.md bagian 7.
+- **Temuan:**
+  - D-152 mengizinkan data asli di-commit karena repo private, dan melarang menyalinnya ke repo publik. Sekarang repo ini sendiri public, jadi setiap push data asli melanggar larangan itu.
+  - Pemilik memutuskan repo tetap public, karena beberapa orang mengerjakannya, dan meminta CLAUDE.md yang diubah.
+  - Brief masih memuat D-29, D-152, dan bagian 15 butir 8 dengan syarat repo private. Komentar di `.gitignore` dan pembuka `docs/referensi/README.md` juga masih menulis bahwa data asli boleh di-commit.
+  - Data asli yang sudah ada tetap terbaca, termasuk dari riwayat, walaupun berkasnya dihapus di commit baru.
+- **Opsi untuk data yang sudah ada:**
+  - **(a)** Dibiarkan. Hanya data baru yang tidak di-commit.
+  - **(b)** Berkasnya dikeluarkan dari commit berikutnya dan disimpan di `data/`. Riwayat lama tetap memuatnya.
+  - **(c)** Seperti (b), lalu riwayat ditulis ulang. Ini butuh force-push, yang dilarang aturan git, dan semua orang harus meng-clone ulang. Salinan yang sudah diambil orang lain tidak ikut terhapus.
+  - **(d)** Repo dijadikan private lagi, dan orang yang mengerjakannya diundang sebagai collaborator. D-152 dan D-158 berlaku lagi tanpa perubahan.
+- **Asumsi sementara:** (a), ditulis di CLAUDE.md bagian 7. Nama orang asli yang baru juga tidak di-commit (usulan).
+- **Rekomendasi Claude Code (usulan):** (d). Hanya (d) yang menutup data lama tanpa menulis ulang riwayat. Bila repo harus tetap public, minimal (b).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka
+- **Keputusan pemilik:** sebagian. Repo tetap public, dan CLAUDE.md diubah (23 Desember 2026). Belum diputuskan: data asli yang sudah ada, nama orang (D-158), dan pembaruan brief.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
