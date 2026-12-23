@@ -37,7 +37,13 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
 	await expect(page.getByRole('heading', { name: en.legacyTitle, level: 1 })).toBeVisible();
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
-	await expect(page.getByTestId('migration-ready')).toContainText(en.legacyReadyModeOn);
+	// Lima langkah prasyarat berurutan (Tahap D2); nomor lama opsional.
+	const steps = page.getByTestId('migration-ready').locator(':scope > li');
+	await expect(steps.locator('strong')).toHaveText([en.settingsMigration, en.documentFormSet, en.documentModels, en.navProcesses, en.legacyNumbersStep]);
+	for (const at of [0, 1, 2]) {
+		await expect(steps.nth(at)).toHaveAttribute('data-state', 'done');
+	}
+	await expect(steps.first()).toContainText(en.legacyReadyModeOn);
 	const set = page.getByTestId('migration-set');
 	const row = (type: string) => set.locator('tr').filter({ has: page.getByRole('rowheader', { name: type, exact: true }) });
 
@@ -52,7 +58,13 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await row('CP').getByLabel(en.legacyPreparedOf.replace('{type}', 'CP')).fill('Budi Santoso');
 	await row('CP').getByLabel(en.legacyApprovedOf.replace('{type}', 'CP')).fill('Siti Aminah, Agus Wijaya');
 	await page.getByRole('button', { name: en.legacySetSubmit }).click();
+	// Set tanpa PFD membuka dokumen pertamanya, dan pesannya ikut terbawa (Tahap D2).
+	await expect(page.getByRole('heading', { name: 'SC-CH-050', level: 1 })).toBeVisible();
 	await expect(page.getByRole('status')).toHaveText(en.legacySetDone.replace('{numbers}', 'SC-CH-050'));
+
+	// Kembali ke menu migrasi: customer yang sama sudah terpilih.
+	await page.getByRole('link', { name: en.legacyBack }).click();
+	await expect(page.getByLabel(en.documentCustomer, { exact: true }).locator('option:checked')).toHaveText('CH · Customer CH');
 	const board = page.getByTestId('migration-board');
 	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(en.legacyStateEmpty);
 
@@ -71,7 +83,29 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await row('PFD').getByLabel(en.legacyPreparedOf.replace('{type}', 'PFD')).fill('Budi Santoso');
 	await row('PFD').getByLabel(en.legacyApprovedOf.replace('{type}', 'PFD')).fill('Siti Aminah');
 	await page.getByRole('button', { name: en.legacySetSubmit }).click();
+	// PFD langsung terbuka sesudah satu set masuk (Tahap D2).
+	await expect(page.getByRole('heading', { name: 'SH-CH-060', level: 1 })).toBeVisible();
 	await expect(page.getByRole('status')).toHaveText(en.legacySetDone.replace('{numbers}', 'SH-CH-060, SF-CH-060, SC-CH-060'));
+	await expect(page.getByText(en.nextFillPfd, { exact: true })).toBeVisible();
+
+	// Panel baseline berisi lima langkah berurutan. Scan hardcopy diunggah di
+	// sini (opsional), bukan lagi di Revisions.
+	await openTool(page, en.migrationTitle);
+	const panel = page.getByTestId('legacy-steps');
+	await expect(panel.locator(':scope > li > h3:first-of-type')).toHaveText([en.legacyDataTitle, en.historyTitle, en.sheetPreviewTitle, en.legacyScanTitle, en.legacyMarkTitle]);
+	await panel.getByRole('button', { name: en.previewOpen }).click();
+	await expect(page.locator('#preview-h')).toBeVisible();
+	await panel.getByLabel(en.scanUpload).setInputFiles({ name: 'hardcopy.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 hardcopy') });
+	await panel.getByRole('button', { name: en.scanUploadButton }).click();
+	await expect(panel.getByRole('link', { name: 'hardcopy.pdf' })).toBeVisible();
+	await openTool(page, en.revisions);
+	const history = page.locator('section', { has: page.getByRole('heading', { name: en.revisions, exact: true }) });
+	await expect(history.getByLabel(en.scanUpload)).toHaveCount(0);
+	// Nama scan ada di bawah judul kolomnya sendiri (K-13).
+	const titles = await history.getByRole('columnheader').allTextContents();
+	await expect(history.getByRole('row').nth(1).getByRole('cell').nth(titles.indexOf(en.scanTitle))).toHaveText('hardcopy.pdf');
+
+	await page.getByRole('link', { name: en.legacyBack }).click();
 	await expect(board.getByRole('row')).toHaveCount(5);
 	const number = { number: 'SC-CH-050' };
 

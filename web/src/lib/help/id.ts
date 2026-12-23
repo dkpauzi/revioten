@@ -415,18 +415,19 @@ export const helpId: HelpContent = {
 			intro: 'Dokumen yang sudah ada di kertas masuk di revisinya yang sekarang. Bila isinya sudah sama dengan hardcopy bertanda tangan, Anda menandainya siap diperiksa, lalu orang lain memeriksa dan menerbitkannya. Isinya tidak dirapikan saat masuk.',
 			steps: [
 				'Admin menyalakan {settingsMigration} di {navGroupAdmin}, lalu {navSettings}.',
-				'Buka {navGroupDocuments}, lalu {navLegacy}, dan pilih customer. Di {legacyReadyTitle}, setiap baris harus bertanda centang; baris tanpa centang menautkan ke halaman yang memperbaikinya.',
+				'Buka {navGroupDocuments}, lalu {navLegacy}, dan pilih customer. {legacyReadyTitle} berisi lima langkah berurutan. Langkah bertanda {legacyStepOpen} menautkan ke halaman yang memperbaikinya; {legacyNumbersStep} boleh dilewati. Bila form set belum terbit, {documentFormSet} merinci format template mana yang masih draft dan siapa yang harus menerbitkan form set-nya. Ketiga format template dibutuhkan, juga bila Anda hanya memasukkan PFD.',
 				'Di {legacySetTitle}, biarkan {legacyOneSet} tercentang bila PFD, PFMEA, dan CP memakai satu nomor berjalan, lalu ketik satu nomor, misalnya SH-TR-020. Revisi yang ikut diketik, seperti SH-TR-020-02, pindah ke {migrateRevision}. Hilangkan centangnya bila nomornya tidak sejajar, misalnya SC-TR-005, SF-TR-005, SH-TR-004, lalu ketik setiap nomor.',
-				'Isi {migrateRevision}, {migrateEffectiveDate}, dan nama di hardcopy untuk setiap dokumen, centang modelnya, lalu tekan {legacySetSubmit}. Nomor yang belum ada di register didaftarkan berstatus Released, sebagai satu set.',
-				'Buka dokumennya dari {legacyBoardTitle}. Ketik atau rakit isinya sampai sama dengan hardcopy. Tekan {migrationTitle} di toolbar; di {historyTitle}, tekan {historyAdd} untuk setiap baris tabel riwayat lama, lalu {historySave}.',
+				'Isi {migrateRevision}, {migrateEffectiveDate}, dan nama di hardcopy untuk setiap dokumen, centang modelnya, lalu tekan {legacySetSubmit}. Nomor yang belum ada di register didaftarkan berstatus Released, sebagai satu set. PFD set itu langsung terbuka; tanpa PFD, yang terbuka dokumen pertamanya.',
+				'Ketik atau rakit isinya sampai sama dengan hardcopy. Dokumen lain di set itu ada di tab bagian bawah, dan {legacyBack} kembali ke {legacyBoardTitle}.',
+				'Tekan {migrationTitle} di toolbar dan ikuti langkahnya: periksa {legacyDataTitle}; di {historyTitle}, tekan {historyAdd} untuk setiap baris tabel riwayat lama, lalu {historySave}; tekan {previewOpen} untuk mencocokkan halamannya; dan unggah scan bila ingin menyimpannya.',
 				'Untuk memeriksa ketikan, unggah berkas lama di {excelCompareTitle} dan tekan {excelCompareButton}. Berkas hanya dibandingkan, tidak pernah diimpor.',
 				'Di {linkTitle}, tekan {linkFind}, centang pasangan yang benar, lalu tekan {linkConfirm}. Baris yang tertaut menerima pembaruan template berikutnya.',
-				'Bila isi, header, dan riwayatnya sudah sama dengan hardcopy, tekan {legacyMarkButton} di {legacyMarkTitle}. Orang yang memverifikasi dokumen lama mendapat tugas di Menunggu Anda dan email; bagian mereka ada di bab Memeriksa dokumen lama.',
+				'Bila isi, header, dan riwayatnya sudah sama dengan hardcopy, tekan {legacyMarkButton} di langkah terakhir panel itu. Orang yang memverifikasi dokumen lama mendapat tugas di Menunggu Anda dan email; bagian mereka ada di bab Memeriksa dokumen lama.',
 				'Bila dokumen kembali sebagai {legacyStateReturned}, tugas di Menunggu Anda dan {legacyChecksTitle} menampilkan catatannya. Perbaiki dokumen, lalu tekan {legacyMarkButton} lagi.'
 			],
-			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {revisions} sebelum verifikasi.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
+			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {migrationTitle} sebelum verifikasi.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
 			image: 'migration',
-			imageAlt: 'Halaman Dokumen lama dengan pemeriksaan kesiapan, isian tiga nomor satu set, dan papan status.'
+			imageAlt: 'Halaman Dokumen lama dengan lima langkah bernomor, isian tiga nomor satu set, dan papan status.'
 		},
 		{
 			id: 'legacy-check',
@@ -436,7 +437,7 @@ export const helpId: HelpContent = {
 			steps: [
 				'Buka Home. Dokumen lama yang siap diperiksa tampil di Menunggu Anda sebagai {homeKindLegacyVerify}; tekan {homeOpen}.',
 				'Tekan {migrationTitle} di toolbar. {legacyChecksTitle} menampilkan siapa yang memasukkan dokumen, siapa yang menandainya siap, dan pengembalian sebelumnya.',
-				'Cocokkan isi, header, dan {historyTitle} dengan hardcopy bertanda tangan.',
+				'Cocokkan isi, header, dan {historyTitle} dengan hardcopy bertanda tangan. {previewOpen} di panel itu menampilkan halamannya seperti cetakan, dan scan, bila ada, bisa diunduh di sana.',
 				'Bila sama, isi {migrationEffort} bila mau, lalu tekan {migrationVerify}. Statusnya menjadi {documentStatusReleasedMigrated}.',
 				'Bila ada yang berbeda, tulis bedanya di {legacyReturnNote}, lalu tekan {legacyReturnButton}. Orang yang menandai dokumen menerimanya kembali bersama catatan Anda.'
 			],

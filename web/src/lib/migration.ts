@@ -2,7 +2,7 @@
 // hardcopy atau nama berkasnya, misalnya SH-TR-020-02; layar memisahkan
 // nomor (SH-TR-020) dan revisinya (2). Bawaannya satu set: cukup satu nomor,
 // dan dua lainnya mengikuti nomor berjalan yang sama di server.
-import type { LegacySetDocument } from '#lib/api/gen/index.ts';
+import type { FormSetList, LegacySetDocument, MigrationOverview } from '#lib/api/gen/index.ts';
 
 export type TypeKey = LegacySetDocument['document_type_key'];
 
@@ -74,4 +74,62 @@ export function fillNames(rows: SetRow[]): SetRow[] {
 		preparedBy: r.preparedBy.trim() === '' ? first.preparedBy : r.preparedBy,
 		approvedBy: r.approvedBy.trim() === '' ? first.approvedBy : r.approvedBy
 	}));
+}
+
+// ReadyStep adalah satu langkah prasyarat di menu migrasi (Tahap D2). done:
+// terpenuhi; open: harus dibereskan dulu; optional: boleh dilewati.
+export type ReadyStep = {
+	key: 'mode' | 'form_set' | 'models' | 'processes' | 'numbers';
+	state: 'done' | 'open' | 'optional';
+};
+
+// readySteps menyusun kelima langkah prasyarat berurutan. freeNumbers adalah
+// jumlah nomor terdaftar yang belum punya dokumen. Langkah nomor lama
+// opsional, karena Enter one set juga mendaftarkan nomor baru (D-216).
+export function readySteps(
+	o: Pick<MigrationOverview, 'migration_mode' | 'form_set_published' | 'models' | 'processes'>,
+	freeNumbers: number
+): ReadyStep[] {
+	const state = (ok: boolean): ReadyStep['state'] => (ok ? 'done' : 'open');
+	return [
+		{ key: 'mode', state: state(o.migration_mode) },
+		{ key: 'form_set', state: state(o.form_set_published) },
+		{ key: 'models', state: state(o.models > 0) },
+		{ key: 'processes', state: state(o.processes > 0) },
+		{ key: 'numbers', state: freeNumbers > 0 ? 'done' : 'optional' }
+	];
+}
+
+// FormSetGap merinci form set yang belum terbit (E-158 opsi a, D-237): status
+// format setiap sheet, dan nama penyetuju yang masih ditunggu.
+export type FormSetGap = {
+	name: string;
+	version: number;
+	sheets: { key: TypeKey; name: string; version: number; published: boolean }[];
+	sheetsReady: boolean; // ketiga format sudah terbit; tinggal form set-nya
+	waiting: string[];
+};
+
+// formSetGap membaca kekurangan form set satu customer: form set pilihannya,
+// atau form set bawaan. null bila form set itu sudah punya versi terbit.
+export function formSetGap(list: FormSetList, customerId: string): FormSetGap | null {
+	const chosen = list.customer_defaults.find((c) => c.customer_id === customerId)?.form_set_id;
+	const set = list.items.find((s) => (chosen ? s.id === chosen : s.default));
+	if (!set || set.versions.length === 0 || set.versions.some((v) => v.status === 'published')) {
+		return null;
+	}
+	const latest = set.versions.reduce((a, b) => (b.version > a.version ? b : a));
+	const sheets = typeKeys.map((key) => ({
+		key,
+		name: latest[key].template_name,
+		version: latest[key].version,
+		published: latest[key].status === 'published'
+	}));
+	return {
+		name: set.name,
+		version: latest.version,
+		sheets,
+		sheetsReady: sheets.every((s) => s.published),
+		waiting: (latest.pending_approvers ?? []).map((p) => p.person_name)
+	};
 }

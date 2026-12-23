@@ -5,6 +5,7 @@
 	// CP, Check). Kolom terisi otomatis (nomor operasi, proses) diambil dari
 	// atribut baris (D-122, D-123); kolom yang dihitung tidak diketik.
 	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { addDocumentRow, addDocumentRows, deleteDocumentRow, fillDocumentReferences, reorderDocumentRows, getDocument, getFormatVersion, getPagePreview, getPfdComposition, listProcesses, setDocumentHeader, updateDocumentRow, type ApiFailure } from '#lib/api/client.ts';
 	import type { Document, DocumentRow, DocumentRowInput, FormatVersion, PagePreview, Process } from '#lib/api/gen/index.ts';
@@ -107,6 +108,17 @@
 		}
 	}
 
+	// showPreview membuka atau memperbarui pratinjau dari panel baseline (Tahap
+	// D2). Di sheet Cover, lembar dokumennya dibuka dulu.
+	async function showPreview() {
+		reset();
+		if (doc && sheet === 'cover') {
+			await goto(`/documents/view?id=${encodeURIComponent(doc.id)}`, { reset: false });
+		}
+		previewing = true;
+		await loadPreview();
+	}
+
 	// compareRound naik setiap tautan diputus, supaya panel banding memuat ulang perbandingannya.
 	let compareRound = $state(0);
 	// showDiagram: diagram PFD sedang ditampilkan (M4.10). Hanya untuk dokumen PFD.
@@ -145,6 +157,8 @@
 			drawer = null;
 			preview = null;
 			previewing = false;
+			// Pesan yang dibawa halaman sebelumnya, misalnya sesudah Enter one set (Tahap D2).
+			message = page.state.notice ?? '';
 			load(id);
 		});
 	});
@@ -423,7 +437,14 @@
 {:else}
 	{@const linkable = canEdit && doc.rows.some((r) => r.process_id && !r.template_point_id)}
 	{@const isPfd = doc.document_type.key === 'pfd'}
-	<p class="back"><a href="/documents">{t('documentBack')}</a></p>
+	<!-- Dokumen lama yang belum diverifikasi kembali ke menu migrasi, dengan customer yang sama (Tahap D2). -->
+	<p class="back">
+		{#if openBaseline(doc) && can('E-10')}
+			<a href="/migration?customer={encodeURIComponent(doc.customer_id)}">{t('legacyBack')}</a>
+		{:else}
+			<a href="/documents">{t('documentBack')}</a>
+		{/if}
+	</p>
 	<!-- Kepala workbook (D-145): nomor, model, form set, status, dan satu langkah berikutnya. -->
 	<header class="wb-head">
 		<div>
@@ -666,7 +687,7 @@
 			{:else if open === 'submission'}
 				<SubmissionPanel {doc} />
 			{:else if open === 'migration'}
-				<MigrationPanel {doc} onchanged={(d) => (doc = d)} />
+				<MigrationPanel {doc} onchanged={(d) => (doc = d)} onpreview={showPreview} />
 			{:else if open === 'excel'}
 				<ExcelComparePanel {doc} />
 			{:else if open === 'link'}

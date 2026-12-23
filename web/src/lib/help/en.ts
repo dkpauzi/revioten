@@ -415,18 +415,19 @@ export const helpEn: HelpContent = {
 			intro: 'A document that already exists on paper enters at its current revision. When its content equals the signed hard copy, you mark it ready for check, and another person checks it and releases it. Nothing is cleaned up on the way in.',
 			steps: [
 				'The admin switches on {settingsMigration} under {navGroupAdmin}, then {navSettings}.',
-				'Open {navGroupDocuments}, then {navLegacy}, and choose the customer. Under {legacyReadyTitle}, every line needs a tick; a line without one links to the page that fixes it.',
+				'Open {navGroupDocuments}, then {navLegacy}, and choose the customer. {legacyReadyTitle} lists five steps in order. A step marked {legacyStepOpen} links to the page that fixes it; {legacyNumbersStep} may be skipped. When the form set is not published yet, {documentFormSet} shows which format templates are still drafts and who must publish the form set. All three format templates are needed, also when you only enter a PFD.',
 				'Under {legacySetTitle}, keep {legacyOneSet} ticked when PFD, PFMEA, and CP share one running number, and type one number, for example SH-TR-020. A revision typed with it, such as SH-TR-020-02, moves to {migrateRevision}. Untick it when the numbers are not aligned, for example SC-TR-005, SF-TR-005, SH-TR-004, and type each number.',
-				'Fill in {migrateRevision}, {migrateEffectiveDate}, and the names on the hard copy for each document, tick the models, and press {legacySetSubmit}. Numbers that are not in the register yet are registered as Released, as one set.',
-				'Open the document from {legacyBoardTitle}. Type or compose the content until it equals the hard copy. Press {migrationTitle} in the toolbar; under {historyTitle}, press {historyAdd} for each line of the old history table, then {historySave}.',
+				'Fill in {migrateRevision}, {migrateEffectiveDate}, and the names on the hard copy for each document, tick the models, and press {legacySetSubmit}. Numbers that are not in the register yet are registered as Released, as one set. The PFD of the set opens at once; without a PFD, its first document opens.',
+				'Type or compose the content until it equals the hard copy. The other documents of the set are in the tabs at the bottom, and {legacyBack} returns to {legacyBoardTitle}.',
+				'Press {migrationTitle} in the toolbar and follow its steps: check {legacyDataTitle}; under {historyTitle}, press {historyAdd} for each line of the old history table, then {historySave}; press {previewOpen} to compare the pages; and upload a scan if you want to keep one.',
 				'To check your typing, upload the old file under {excelCompareTitle} and press {excelCompareButton}. The file is only compared, never imported.',
 				'Under {linkTitle}, press {linkFind}, tick the pairs that are right, and press {linkConfirm}. Linked rows receive later template updates.',
-				'When the content, the header, and the history equal the hard copy, press {legacyMarkButton} under {legacyMarkTitle}. People who verify legacy documents get a task under Waiting for you and an email; the chapter Checking a legacy document describes their part.',
+				'When the content, the header, and the history equal the hard copy, press {legacyMarkButton} in the last step of the panel. People who verify legacy documents get a task under Waiting for you and an email; the chapter Checking a legacy document describes their part.',
 				'If the document comes back as {legacyStateReturned}, the task under Waiting for you and {legacyChecksTitle} show the note. Correct the document and press {legacyMarkButton} again.'
 			],
-			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {revisions} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
+			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {migrationTitle} before the verification.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
 			image: 'migration',
-			imageAlt: 'The Legacy documents page with the readiness checks, the set of three numbers, and the status board.'
+			imageAlt: 'The Legacy documents page with the five numbered steps, the set of three numbers, and the status board.'
 		},
 		{
 			id: 'legacy-check',
@@ -436,7 +437,7 @@ export const helpEn: HelpContent = {
 			steps: [
 				'Open Home. A legacy document that is ready for check appears under Waiting for you as {homeKindLegacyVerify}; press {homeOpen}.',
 				'Press {migrationTitle} in the toolbar. {legacyChecksTitle} shows who entered the document, who marked it ready, and any earlier return.',
-				'Compare the content, the header, and {historyTitle} with the signed hard copy.',
+				'Compare the content, the header, and {historyTitle} with the signed hard copy. {previewOpen} in the panel shows the pages as printed, and a scan, when there is one, can be downloaded there.',
 				'When they are equal, fill in {migrationEffort} if you like and press {migrationVerify}. The status becomes {documentStatusReleasedMigrated}.',
 				'When something differs, write what differs under {legacyReturnNote} and press {legacyReturnButton}. The person who marked the document gets it back with your note.'
 			],

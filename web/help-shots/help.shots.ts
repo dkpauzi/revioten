@@ -366,8 +366,10 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await cpRow.getByLabel(en.legacyApprovedOf.replace('{type}', 'CP')).fill('Contoh NPI Manager, Contoh QA Manager');
 	await page.getByRole('checkbox', { name: 'K-125' }).check();
 	await page.getByRole('button', { name: en.legacySetSubmit }).click();
+	// Dokumennya langsung terbuka (Tahap D2); kembali ke menu untuk gambarnya.
 	await expect(page.getByRole('status')).toHaveText(en.legacySetDone.replace('{numbers}', 'SC-LM-001'));
-	await page.getByRole('checkbox', { name: en.legacyOneSet }).check();
+	await page.getByRole('link', { name: en.legacyBack }).click();
+	await expect(page.getByTestId('migration-board')).toBeVisible();
 	await page.getByTestId('migration-set').locator('tr').filter({ has: page.getByRole('rowheader', { name: 'PFD', exact: true }) }).getByLabel(en.legacyNumberOf.replace('{type}', 'PFD')).fill('SH-LM-050-02');
 	await shot(page, 'migration', page.getByRole('heading', { name: en.legacyTitle, level: 1 }));
 	await page.getByTestId('migration-board').getByRole('link', { name: 'SC-LM-001' }).click();

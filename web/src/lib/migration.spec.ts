@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emptyRows, fillNames, followingNumber, setDocuments, splitLegacyNumber, type SetRow } from './migration.ts';
+import { emptyRows, fillNames, followingNumber, formSetGap, readySteps, setDocuments, splitLegacyNumber, type SetRow } from './migration.ts';
+import type { FormSet, FormSetList, FormSetVersion } from '#lib/api/gen/index.ts';
 
 describe('splitLegacyNumber (D-216)', () => {
 	it('memisahkan akhiran revisi dari nomor seperti di nama berkas lama', () => {
@@ -67,5 +68,73 @@ describe('fillNames', () => {
 			['Budi', 'Siti'],
 			['Budi', 'Agus']
 		]);
+	});
+});
+
+describe('readySteps (D-215, Tahap D2)', () => {
+	const complete = { migration_mode: true, form_set_published: true, models: 2, processes: 5 };
+
+	it('lima langkah berurutan: mode, form set, model, proses, nomor lama', () => {
+		expect(readySteps(complete, 3).map((s) => s.key)).toEqual(['mode', 'form_set', 'models', 'processes', 'numbers']);
+		expect(readySteps(complete, 3).map((s) => s.state)).toEqual(['done', 'done', 'done', 'done', 'done']);
+	});
+	it('langkah yang belum terpenuhi ditandai sendiri-sendiri', () => {
+		const states = readySteps({ migration_mode: false, form_set_published: true, models: 0, processes: 5 }, 0).map((s) => s.state);
+		expect(states).toEqual(['open', 'done', 'open', 'done', 'optional']);
+	});
+	it('nomor lama opsional, karena Enter one set juga mendaftarkan nomor baru', () => {
+		expect(readySteps(complete, 0).at(-1)).toEqual({ key: 'numbers', state: 'optional' });
+	});
+});
+
+describe('formSetGap (E-158 opsi a, D-237)', () => {
+	const version = (v: number, status: 'draft' | 'published', sheets: ('draft' | 'published')[], pending: string[] = []): FormSetVersion => {
+		const sheet = (i: number, name: string) => ({ format_version_id: `f${i}`, template_name: name, version: 1, status: sheets[i] });
+		return {
+			id: `v${v}`,
+			version: v,
+			status,
+			pfd: sheet(0, 'PFD v1'),
+			pfmea: sheet(1, 'PFMEA v1'),
+			cp: sheet(2, 'Control Plan v1'),
+			pending_approvers: pending.map((name) => ({ person_id: name, person_name: name }))
+		};
+	};
+	const set = (id: string, isDefault: boolean, versions: FormSetVersion[]): FormSet => ({ id, key: id, name: `Form set ${id}`, default: isDefault, hidden: false, versions });
+	const list = (items: FormSet[], chosen?: string): FormSetList => ({
+		items,
+		customer_defaults: [{ customer_id: 'c1', customer_code: 'AB', customer_name: 'Customer AB', form_set_id: chosen }]
+	});
+
+	it('merinci sheet yang masih draft dan penyetuju yang ditunggu', () => {
+		const gap = formSetGap(list([set('a', true, [version(1, 'draft', ['published', 'draft', 'draft'], ['Supervisor'])])]), 'c1');
+		expect(gap).toEqual({
+			name: 'Form set a',
+			version: 1,
+			sheets: [
+				{ key: 'pfd', name: 'PFD v1', version: 1, published: true },
+				{ key: 'pfmea', name: 'PFMEA v1', version: 1, published: false },
+				{ key: 'cp', name: 'Control Plan v1', version: 1, published: false }
+			],
+			sheetsReady: false,
+			waiting: ['Supervisor']
+		});
+	});
+	it('sheetsReady bila ketiga format sudah terbit dan tinggal form set-nya', () => {
+		const gap = formSetGap(list([set('a', true, [version(1, 'draft', ['published', 'published', 'published'])])]), 'c1');
+		expect(gap?.sheetsReady).toBe(true);
+		expect(gap?.waiting).toEqual([]);
+	});
+	it('memakai form set pilihan customer, bukan bawaan', () => {
+		const items = [set('a', true, [version(1, 'published', ['published', 'published', 'published'])]), set('b', false, [version(1, 'draft', ['draft', 'draft', 'draft'])])];
+		expect(formSetGap(list(items, 'b'), 'c1')?.name).toBe('Form set b');
+		expect(formSetGap(list(items), 'c1')).toBeNull();
+	});
+	it('kosong bila sudah ada versi terbit, walau versi berikutnya masih draft', () => {
+		const items = [set('a', true, [version(2, 'draft', ['draft', 'draft', 'draft']), version(1, 'published', ['published', 'published', 'published'])])];
+		expect(formSetGap(list(items), 'c1')).toBeNull();
+	});
+	it('kosong bila form set tidak ditemukan', () => {
+		expect(formSetGap(list([]), 'c1')).toBeNull();
 	});
 });

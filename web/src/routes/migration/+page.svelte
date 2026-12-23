@@ -1,15 +1,18 @@
 <script lang="ts">
 	// Menu migrasi dokumen lama (D-215, D-216). Satu halaman untuk seluruh
-	// alur: prasyarat, satu set dokumen lama dari nomor aslinya, dan papan
-	// status sampai Released (migrated). Isi dokumen tetap diketik di halaman
+	// alur: lima langkah prasyarat bernomor (Tahap D2), satu set dokumen lama
+	// dari nomor aslinya, dan papan status sampai Released (migrated). Sesudah
+	// satu set masuk, PFD-nya langsung terbuka. Isi dokumen diketik di halaman
 	// dokumen, dan dicocokkan dengan hardcopy oleh orang lain (M7.5).
 	import { onMount } from 'svelte';
-	import { getMigrationOverview, listCustomers, listDocumentTypes, listMigratableNumbers, listModels, listPartNumbers, migrateSet } from '#lib/api/client.ts';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { getMigrationOverview, listCustomers, listDocumentTypes, listFormSets, listMigratableNumbers, listModels, listPartNumbers, migrateSet } from '#lib/api/client.ts';
 	import type { Customer, MigrationOverview, Model, PartNumber } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.ts';
-	import { emptyRows, fillNames, followingNumber, revisionText, setDocuments, splitLegacyNumber, type SetRow, type TypeKey } from '#lib/migration.ts';
+	import { emptyRows, fillNames, followingNumber, formSetGap, readySteps, revisionText, setDocuments, splitLegacyNumber, type FormSetGap, type ReadyStep, type SetRow, type TypeKey } from '#lib/migration.ts';
 	import { can } from '#lib/session.svelte.ts';
 
 	let customers = $state<Customer[]>([]);
@@ -22,6 +25,8 @@
 	// Revisi nomor yang sudah terdaftar tanpa dokumen, misalnya dari nomor lama
 	// yang diimpor sebagai SC-TR-020-03 (I4). Dipakai mengisi kolom revisi.
 	let knownRevisions = $state<Record<string, number>>({});
+	// Rincian form set yang belum terbit (E-158 opsi a, D-237).
+	let gap = $state<FormSetGap | null>(null);
 	let loadError = $state('');
 	let canMigrate = $derived(can('E-10'));
 
@@ -30,16 +35,23 @@
 	let modelIds = $state<string[]>([]);
 	let partIds = $state<string[]>([]);
 	let errors = $state<Record<string, string>>({});
-	let message = $state('');
 	let failure = $state('');
 	let busy = $state(false);
 
 	let partChoices = $derived(parts.filter((p) => modelIds.includes(p.model.id)));
 	// Nomor sumber satu set: baris bernomor pertama.
 	let source = $derived(rows.find((r) => r.number.trim() !== ''));
-	let ready = $derived(
-		overview !== null && overview.migration_mode && overview.form_set_published && overview.models > 0 && overview.processes > 0
-	);
+	let steps = $derived(overview ? readySteps(overview, Object.keys(knownRevisions).length) : []);
+	let ready = $derived(steps.length > 0 && steps.every((s) => s.state !== 'open'));
+
+	const stepTitle: Record<ReadyStep['key'], MessageKey> = {
+		mode: 'settingsMigration',
+		form_set: 'documentFormSet',
+		models: 'documentModels',
+		processes: 'navProcesses',
+		numbers: 'legacyNumbersStep'
+	};
+	const stepState: Record<ReadyStep['state'], MessageKey> = { done: 'legacyStepDone', open: 'legacyStepOpen', optional: 'legacyStepOptional' };
 
 	onMount(async () => {
 		const [customerResult, typeResult] = await Promise.all([listCustomers(), listDocumentTypes()]);
@@ -56,13 +68,21 @@
 				}
 			}
 		}
+		// Customer di alamat (?customer=) dipilih lagi, misalnya saat kembali dari dokumen.
+		const wanted = page.url.searchParams.get('customer') ?? '';
+		if (customers.some((c) => c.id === wanted)) {
+			customerId = wanted;
+			await refresh();
+		}
 	});
 
 	async function chooseCustomer() {
 		overview = null;
-		message = '';
+		gap = null;
 		failure = '';
 		resetForm();
+		// Pilihan ikut di alamat, supaya tombol Back browser kembali ke customer yang sama.
+		goto(customerId === '' ? '/migration' : `/migration?customer=${encodeURIComponent(customerId)}`, { replace: true, reset: false });
 		if (customerId === '') {
 			return;
 		}
@@ -85,6 +105,11 @@
 		models = modelResult.ok ? modelResult.data.items.filter((m) => !m.eol_at) : [];
 		parts = partResult.ok ? partResult.data.items : [];
 		knownRevisions = numberResult.ok ? Object.fromEntries(numberResult.data.items.map((n) => [n.number, n.revision])) : {};
+		gap = null;
+		if (!viewResult.data.form_set_published) {
+			const formSets = await listFormSets();
+			gap = formSets.ok ? formSetGap(formSets.data, customerId) : null;
+		}
 	}
 
 	function resetForm() {
@@ -145,7 +170,6 @@
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		errors = {};
-		message = '';
 		failure = '';
 		rows.forEach(splitNumber);
 		rows = fillNames(rows);
@@ -169,10 +193,10 @@
 			}
 			return;
 		}
+		// Dokumen pertama langsung dibuka: PFD bila ada di set itu (server memberi
+		// urutan PFD, PFMEA, CP). Pesan hasilnya tampil di halaman dokumen.
 		const numbers = result.data.items.map((d) => d.number).join(', ');
-		resetForm();
-		await refresh();
-		message = t('legacySetDone', { numbers });
+		await goto(`/documents/view?id=${encodeURIComponent(result.data.items[0].id)}`, { state: { notice: t('legacySetDone', { numbers }) } });
 	}
 </script>
 
@@ -194,30 +218,51 @@
 		</select>
 	</div>
 
-	{#if message}<p role="status">{message}</p>{/if}
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 
 	{#if overview}
 		<section aria-labelledby="migration-ready-h">
 			<h2 id="migration-ready-h">{t('legacyReadyTitle')}</h2>
-			<ul class="checks" data-testid="migration-ready">
-				<li class:ok={overview.migration_mode}>
-					{overview.migration_mode ? '✓' : '✗'}
-					{t(overview.migration_mode ? 'legacyReadyModeOn' : 'legacyReadyModeOff')}
-				</li>
-				<li class:ok={overview.form_set_published}>
-					{overview.form_set_published ? '✓' : '✗'}
-					{#if overview.form_set_published}{t('legacyReadyFormSet')}{:else}<a href="/form-sets">{t('legacyReadyNoFormSet')}</a>{/if}
-				</li>
-				<li class:ok={overview.models > 0}>
-					{overview.models > 0 ? '✓' : '✗'}
-					{#if overview.models > 0}{t('legacyReadyModels', { count: String(overview.models) })}{:else}<a href="/models">{t('legacyReadyNoModels')}</a>{/if}
-				</li>
-				<li class:ok={overview.processes > 0}>
-					{overview.processes > 0 ? '✓' : '✗'}
-					{#if overview.processes > 0}{t('legacyReadyProcesses', { count: String(overview.processes) })}{:else}<a href="/processes">{t('legacyReadyNoProcesses')}</a>{/if}
-				</li>
-			</ul>
+			<ol class="steps" data-testid="migration-ready">
+				{#each steps as step (step.key)}
+					<li data-state={step.state}>
+						<strong>{t(stepTitle[step.key])}</strong>
+						<span class="mark">{t(stepState[step.state])}</span>
+						{#if step.key === 'mode'}
+							<p>{t(step.state === 'done' ? 'legacyReadyModeOn' : 'legacyReadyModeOff')}</p>
+						{:else if step.key === 'form_set'}
+							{#if step.state === 'done'}
+								<p>{t('legacyReadyFormSet')}</p>
+							{:else if gap}
+								<!-- E-158 opsi a (D-237): rantai yang harus terbit, dan siapa yang ditunggu. -->
+								<p>{t('legacyGapIntro', { name: gap.name, version: String(gap.version) })}</p>
+								<ul data-testid="form-set-gap">
+									{#each gap.sheets as sheet (sheet.key)}
+										<li>
+											{#if sheet.published}{t('legacyGapPublished', { name: sheet.name, version: String(sheet.version) })}{:else}<a href="/format-templates">{t('legacyGapDraft', { name: sheet.name, version: String(sheet.version) })}</a>{/if}
+										</li>
+									{/each}
+									<li>
+										<a href="/form-sets">{t('legacyGapSet', { right: t('permV3') })}</a>
+										{#if gap.waiting.length > 0}{t('legacyGapWaiting', { names: gap.waiting.join(', ') })}{/if}
+									</li>
+								</ul>
+							{:else}
+								<p><a href="/form-sets">{t('legacyReadyNoFormSet')}</a></p>
+							{/if}
+						{:else if step.key === 'models'}
+							<p>{#if step.state === 'done'}{t('legacyReadyModels', { count: String(overview.models) })}{:else}<a href="/models">{t('legacyReadyNoModels')}</a>{/if}</p>
+						{:else if step.key === 'processes'}
+							<p>{#if step.state === 'done'}{t('legacyReadyProcesses', { count: String(overview.processes) })}{:else}<a href="/processes">{t('legacyReadyNoProcesses')}</a>{/if}</p>
+						{:else}
+							<p>
+								{step.state === 'done' ? t('legacyNumbersFree', { count: String(Object.keys(knownRevisions).length) }) : t('legacyNumbersNone')}
+								{#if can('E-8')}<a href="/numbers/import">{t('numberImportTitle')}</a>{/if}
+							</p>
+						{/if}
+					</li>
+				{/each}
+			</ol>
 		</section>
 
 		<section aria-labelledby="migration-set-h">
@@ -353,20 +398,40 @@
 		margin-bottom: 1.5rem;
 	}
 
-	.checks {
-		list-style: none;
-		padding: 0;
+	.steps {
 		margin: 0;
+		padding-left: 1.5rem;
 		display: grid;
-		gap: 4px;
+		gap: 10px;
 	}
 
-	.checks li {
-		color: var(--warning);
+	.steps > li::marker {
+		font-weight: 600;
 	}
 
-	.checks li.ok {
+	.steps p {
+		margin: 2px 0 0;
 		color: var(--text-2);
+	}
+
+	.steps ul {
+		margin: 4px 0 0;
+		padding-left: 1.25rem;
+	}
+
+	.mark {
+		margin-left: 6px;
+		font-size: 14px;
+		color: var(--text-3);
+	}
+
+	[data-state='open'] > .mark {
+		color: var(--warning);
+		font-weight: 600;
+	}
+
+	[data-state='done'] > .mark {
+		color: var(--success);
 	}
 
 	.table-wrap {

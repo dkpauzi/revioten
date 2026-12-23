@@ -173,7 +173,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-155 | PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field | Ambigu | D-199, R-MIG-06, D-71, ASUMSI E-132 | Tidak | Terbuka |
 | E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Diputuskan (D-230, D-231) |
 | E-157 | Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain | Celah | D-202, D-215, D-194 | Tidak | Diputuskan (D-233) |
-| E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Terbuka |
+| E-158 | Satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu | Penyederhanaan | D-133, D-139, D-148, D-215 | Tidak | Diputuskan (D-237) |
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
 | E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235, D-236) |
@@ -2755,8 +2755,8 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Aturan tetap. Cukup dijelaskan di Help.
 - **Rekomendasi Claude Code (usulan):** (a). Model data tidak berubah, dan pengguna tahu langkah yang kurang.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka
-- **Keputusan pemilik:** belum.
+- **Status:** Diputuskan (D-237), dibangun di Tahap D2
+- **Keputusan pemilik:** 23 Desember 2026, "Setuju, jalankan" atas rencana Tahap D2: opsi (a). Aturan form set tetap. Langkah **Form set** di menu migrasi merinci status ketiga format template, hak yang dibutuhkan untuk menerbitkan form set, dan orang yang persetujuannya masih ditunggu. Tautannya membuka halaman Format templates dan Form sets, belum langsung ke versinya, karena halaman itu ditata ulang di Tahap C.
 
 ### E-159 · Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task
 

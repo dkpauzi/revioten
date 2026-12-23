@@ -102,6 +102,21 @@ test('PPAP Engineer menyusun, penyetuju form menerbitkan, lalu form set dipilih 
 	acceptNextDialog(page);
 	await vdaSet.getByRole('button', { name: en.versionPublish.replace('{version}', '1') }).click();
 	await expect(page.getByRole('alert').first()).toHaveText(en.formSetSheetsNotPublished);
+
+	// E-158 opsi a (D-237): menu migrasi merinci apa yang belum terbit untuk
+	// customer FS, yaitu dua format draft dan form set-nya, beserta penyetujunya.
+	await page.goto('/migration');
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'FS · Customer FS' });
+	await expect(page).toHaveURL(/\/migration\?customer=/);
+	const formSetStep = page.getByTestId('migration-ready').locator(':scope > li').nth(1);
+	await expect(formSetStep).toHaveAttribute('data-state', 'open');
+	const gap = page.getByTestId('form-set-gap').getByRole('listitem');
+	await expect(gap).toHaveCount(4);
+	await expect(gap.nth(0)).toHaveText(en.legacyGapPublished.replace('{name}', 'PFD v1').replace('{version}', '1'));
+	await expect(gap.nth(1)).toHaveText(en.legacyGapDraft.replace('{name}', 'PFMEA v2').replace('{version}', '1'));
+	await expect(gap.nth(2)).toHaveText(en.legacyGapDraft.replace('{name}', 'Control Plan v2').replace('{version}', '1'));
+	await expect(gap.nth(3)).toContainText(en.legacyGapSet.replace('{right}', en.permV3));
+	await expect(gap.nth(3)).toContainText('PPAP Supervisor E2E');
 });
 
 test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkannya', async ({ page }) => {

@@ -161,6 +161,11 @@ K-1 sampai K-3 dari audit sebelumnya tetap berlaku.
 
 **Status 22 Desember 2026:** K-1 sampai K-8 dan K-10 diperbaiki di Tahap B (`docs/catatan/tahap-B-rapikan-dokumen-lama.md`). K-11 (poin PFD di Process templates) dan K-12 (tanda tangan digital revisi sesudah baseline terverifikasi) ditemukan saat Tahap B dan diperbaiki sesudahnya. K-9 tetap terbuka.
 
+**Status 23 Desember 2026 (Tahap D2):**
+
+- **K-13, diperbaiki:** di tabel Revisions, judul kolom "Signed scan" dan "Changes" tertukar dengan isinya (`RevisionsPanel.svelte`).
+- **K-14, terbuka:** keterangan di Form sets masih menulis "Only the admin changes form sets." (`formSetsReadOnly` di `en.ts` dan `id.ts`). Sejak D-209 yang mengubahnya PPAP Engineer (E-11). Sejenis dengan K-4.
+
 ## 5. Rencana perbaikan terarah untuk rilis PFD lama (usulan)
 
 Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap tahap kecil, diuji, dan bisa dihentikan. Tahap yang menyentuh keputusan [DECIDED] menunggu jawaban pemilik.
@@ -189,7 +194,7 @@ Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap
 
 ### Tahap D · Alur migrasi PFD dari awal sampai rilis (butuh keputusan E-153, E-156, E-157)
 
-**Status 23 Desember 2026:** D1 sudah dibangun (V-4, Ready for check, Return, Waiting for you, riwayat pemeriksaan; catatan `docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md`). D2 belum: langkah bernomor di `/migration`, membuka PFD sesudah **Enter one set**, dan urutan panel.
+**Status 23 Desember 2026:** D1 sudah dibangun (V-4, Ready for check, Return, Waiting for you, riwayat pemeriksaan; catatan `docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md`). D2 juga sudah dibangun (D-237): langkah bernomor di `/migration`, PFD terbuka sesudah **Enter one set**, dan urutan panel; catatan `docs/catatan/tahap-D2-alur-dokumen-lama.md`.
 
 - `/migration` menjadi langkah bernomor, masih dalam D-215:
   1. mode migrasi;
