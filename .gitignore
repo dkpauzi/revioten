@@ -1,6 +1,6 @@
-# Sejak D-152 data asli boleh di-commit ke repo private ini (misalnya di
-# docs/referensi/). Folder data/ tetap tidak di-commit, untuk file besar atau
-# sementara yang memang tidak perlu ada di GitHub.
+# Repo ini public, jadi data asli yang baru tidak di-commit (D-234). Simpan
+# data asli, file besar, dan file sementara di folder data/, yang hanya ada
+# di komputer sendiri.
 /data/
 
 # Catatan belajar pribadi pemilik (panduan pemula, status, catatan sesi).

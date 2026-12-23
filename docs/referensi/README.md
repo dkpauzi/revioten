@@ -1,6 +1,6 @@
 # Dokumen referensi
 
-Dokumen asli yang dipakai sebagai acuan desain dan data contoh. Sejak D-152 (14 November 2026) data asli boleh disimpan di repo private ini dan dipakai di pengembangan. Yang tetap dilarang: menyalinnya ke luar (repo publik, gist, situs paste, atau layanan lain), dan meng-commit rahasia (password, token, `.env`).
+Dokumen asli yang dipakai sebagai acuan desain dan data contoh. Berkas di folder ini di-commit saat repo masih dianggap private (D-152, 14 November 2026). Repo ini sekarang public (D-234, 23 Desember 2026), jadi **jangan menambah dokumen asli baru di sini**; simpan di `data/`, yang tidak di-commit. Nasib berkas yang sudah ada belum diputuskan (E-161). Yang tetap dilarang: menyalinnya ke luar (repo publik, gist, situs paste, atau layanan lain), dan meng-commit rahasia (password, token, `.env`).
 
 ## `Process_Flow_PCBA_Generic.md` (utama) dan `.xlsx`
 
