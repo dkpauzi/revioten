@@ -69,7 +69,7 @@
 
 ## 6. Temuan
 
-- **E-162 (baru, terbuka):** server masih menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen. Layar sudah menyaringnya; servernya belum.
+- **E-162 (baru):** server masih menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen. Layar sudah menyaringnya; servernya belum. Diputuskan dan dibangun sehari sesudahnya (D-239, bagian 9).
 
 ## 7. Status test
 
@@ -98,3 +98,34 @@ Tanpa melihat kode, tulis fungsi `fieldKinds(typeKey, area, risk)` dalam TypeScr
 - **Hasil:** daftar jenis field yang ditawarkan, menurut tabel di bagian 1. Field header hanya boleh Text, Date, Select, dan Document number.
 
 Lalu tulis satu test untuk PFMEA bermetode AP. Bandingkan dengan `web/src/lib/formats.ts` dan `web/src/lib/formats.spec.ts`.
+
+## 9. Lanjutan 24 Desember 2026: server ikut menolak (D-239, E-162)
+
+**Keputusan pemilik:** "Ya, buat".
+
+**Yang berubah**
+- `cleanNewField` di `internal/template/template.go` menolak kolom Symbol untuk PFD, dan kolom Process Flow serta nomor karakteristik untuk PFD dan PFMEA. Jawabannya 422, kode `not_allowed` di field `kind`.
+- `GetFormatVersion` di `sql/queries/templates.sql` ikut membaca jenis dokumen template-nya, supaya aturan itu tidak butuh query tambahan.
+- Kontrak `addFormatField` di `api/openapi.yaml` menyebut aturannya. Bentuk data API tidak berubah.
+- Kolom yang sudah ada tidak disentuh. Di database pengembangan tidak ada kolom yang melanggar aturan ini.
+
+**Mengapa aturannya ditulis dua kali**
+- Layar memakainya untuk menyusun pilihan, server untuk menolak. Yang menjaga data adalah server, karena API bisa dipanggil tanpa layar (R-API-01).
+- Tabel di `internal/template/field_kinds_test.go` dan `web/src/lib/formats.spec.ts` sama. Bila aturannya berubah, keduanya diubah bersama.
+
+**Cara mencoba**
+1. Jalankan `go test -short ./internal/template -run TestFieldKindsPerDocumentType -v`. Test ini tidak butuh Docker.
+2. Baca tabelnya, lalu hapus sementara satu `case` D-239 di `cleanNewField` dan jalankan lagi. Test menyebut jenis kolom mana yang lolos.
+
+**Status test**
+
+Dijalankan di komputer pemilik (Windows), 24 Desember 2026:
+
+| Test | Hasil |
+|---|---|
+| Test Go semua paket (`go test ./...`) | Lulus. Test baru ditulis dulu dan gagal dulu |
+| Uji performa (`TestPerformance`) | Lulus |
+| `formats.spec.ts` dan `npm --prefix web run check` | 16 test lulus, 0 error |
+| E2E `formats`, `formsets`, `versions` | 12 dari 12 lulus. E2E penuh tidak diulang, karena layar tidak berubah |
+
+Pada putaran pertama paket `internal/server` gagal sebelum test-nya mulai: testcontainers melaporkan "rootless Docker is not supported on Windows", padahal Docker menyala dan paket lain lulus. Sesudah dijalankan ulang sendirian, 68 test-nya lulus. Bila pesan itu muncul lagi, jalankan ulang paketnya; test yang tidak sempat jalan tidak boleh dihitung lulus.

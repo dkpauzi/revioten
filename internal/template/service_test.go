@@ -309,6 +309,10 @@ func TestFieldRules(t *testing.T) {
 		{"proses di header", pfmeaV, NewField{Area: AreaHeader, Kind: KindProcess, Label: "Proses"}, []string{"kind:not_allowed"}},
 		{"kolom proses ganda", pfmeaV, NewField{Area: AreaRow, Kind: KindProcess, Label: "Process 2"}, []string{"kind:taken"}},
 		{"process flow ganda", cp, NewField{Area: AreaRow, Kind: KindProcessFlow, Label: "Flow 2"}, []string{"kind:taken"}},
+		// Jenis kolom mengikuti jenis dokumennya, yang dibaca dari database (D-239).
+		{"simbol di PFD", pfd, NewField{Area: AreaRow, Kind: KindSymbol, Label: "Class"}, []string{"kind:not_allowed"}},
+		{"process flow di PFD", pfd, NewField{Area: AreaRow, Kind: KindProcessFlow, Label: "Process Flow"}, []string{"kind:not_allowed"}},
+		{"nomor karakteristik di PFMEA", pfmeaV, NewField{Area: AreaRow, Kind: KindProductCharNo, Label: "No"}, []string{"kind:not_allowed"}},
 		{"pilihan kosong", pfmeaV, NewField{Area: AreaRow, Kind: KindSelect, Label: "Phase"}, []string{"options:required"}},
 		{"pilihan kembar", pfmeaV, NewField{Area: AreaRow, Kind: KindSelect, Label: "Phase", Options: []Option{{Label: "Production"}, {Label: "production"}}}, []string{"options:taken"}},
 	}

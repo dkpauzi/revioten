@@ -177,7 +177,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-159 | Isi Home yang diminta pemilik berbeda dengan Home D-202, termasuk kartu migrasi dan Open task | Kontradiksi | D-202, D-215, D-127 | Tidak | Terbuka |
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
 | E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235, D-236) |
-| E-162 | Server menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen, padahal layar hanya menawarkannya untuk jenis yang memakainya | Celah | D-122, D-222, D-238, R-TPL-01, R-DOC-09 | Tidak | Terbuka |
+| E-162 | Server menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen, padahal layar hanya menawarkannya untuk jenis yang memakainya | Celah | D-122, D-222, D-238, R-TPL-01, R-DOC-09 | Tidak | Diputuskan (D-239) |
 
 ## Keputusan 4 November 2026
 
@@ -2838,11 +2838,11 @@ Salin blok ini untuk setiap temuan baru.
 - **Opsi:**
   - **(a)** Tetap: aturan jenis dokumen hanya di layar.
   - **(b)** Server menolak kolom itu juga, dengan aturan yang sama seperti `fieldKinds` di `web/src/lib/formats.ts`.
-- **Asumsi sementara di kode:** (a). Server tidak diubah di Tahap C.
+- **Asumsi sementara di kode:** (a) selama Tahap C, sampai D-239.
 - **Rekomendasi Claude Code (usulan):** (b), karena aturan bisnis seharusnya ada di server (R-API-01). Perubahannya kecil, beserta test Go.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka
-- **Keputusan pemilik:** belum.
+- **Status:** Diputuskan (D-239)
+- **Keputusan pemilik:** 24 Desember 2026, (b): "Ya, buat". Dibangun hari itu juga di `cleanNewField` (`internal/template/template.go`), dengan test `TestFieldKindsPerDocumentType`.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

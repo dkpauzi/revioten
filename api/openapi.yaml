@@ -2089,6 +2089,11 @@ paths:
     post:
       operationId: addFormatField
       summary: Add a header field or a column at the end of its area in a draft version (E-11, R-TPL-02)
+      description: |
+        The kind has to fit the document type (D-239): symbol is for the PFMEA
+        and the CP, and process_flow, product_char_number, and
+        process_char_number are for the CP only. A kind that does not fit
+        gives 422 with code not_allowed on field kind.
       parameters:
         - $ref: '#/components/parameters/FormatVersionId'
       requestBody:

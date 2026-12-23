@@ -1,7 +1,7 @@
 # PFMEA / Control Plan / PFD Web System: Design Brief for AI Collaborators
 
-- Version: 1.66
-- Date: 2026-12-23
+- Version: 1.67
+- Date: 2026-12-24
 - Status: living document. Update it whenever a decision changes, and mark replaced items [SUPERSEDED].
 - Owner language: Indonesian. This brief is in English for precision and to match the earlier spec package. Domain terms stay in Indonesian where they matter (section 3).
 
@@ -624,6 +624,7 @@ stateDiagram-v2
 | D-236 | Process_Flow_PCBA_Generic (.md and .xlsx) is also removed from the repository and kept only on the owner's computer, in data/referensi/. It stays the reference of D-154; docs/referensi/README.md keeps its description. The git history is not rewritten, so earlier commits still contain both files. Partly decides E-161 (option b, for these two files). Still open: customer names and part numbers written in code, tests, and documents, the company logo, the git history, and new names of real people (D-158). Amends D-154 (storage place). | Owner (2026-12-23), asked "Keluarkan juga Process_Flow_PCBA_Generic (.md dan .xlsx) dari repo ke data/?": "Ya, keluarkan juga". | [DECIDED] |
 | D-237 | Stage D2 of the audit: the Legacy documents menu follows one order from the preconditions to Ready for check. (1) Under the customer, Ready to migrate? is five numbered steps: migration mode, published form set, models, processes, and legacy numbers (optional, because Enter one set also registers new numbers). (2) The rule for the form set stays: one legacy document, also only a PFD, needs a published form set, and its three format templates are published first. While the form set is not published, step 2 lists the status of each format template, the right needed to publish the form set, and the people whose approval is still needed. (3) Enter one set opens the PFD of the set; a set without a PFD opens its first document. (4) The Migration baseline panel is ordered: data on the hard copy, revision history, Preview, scan (optional, moved from the Revisions panel), then Ready for check, or Verify and Return for the checker. Decides E-158 (option a); refines D-215 and D-232. | Owner (2026-12-23), asked "Setujui rencana D2, termasuk rincian form set yang belum terbit (E-158 opsi a)?": "Setuju, jalankan". | [DECIDED] |
 | D-238 | Stage C of the audit: adding is separated from editing in the Template library. (1) Add a format template and Add a form set each have their own page (/format-templates/new, /form-sets/new), opened with a button above the list; the new item opens as soon as it is added. (2) The Format templates page follows the document type of the chosen template: its explanation, its sections, and the kinds of field it offers. Process Flow (D-122) and the characteristic numbers (D-222) are offered for the Control Plan only, characteristic symbols not for the PFD, and Rating, RPN, and Action Priority only with the matching risk method. (3) The chosen format template is kept in the address, so sheets of a form set and step 2 of Legacy documents (D-237) link straight to a format version or a form set. The rules for publishing (D-139, D-143, D-148) and hiding (D-218) do not change. | Owner (2026-12-23), asked "Setujui rencana Tahap C, termasuk halaman Add a form set yang terpisah?": "Setuju, jalankan". | [DECIDED] |
+| D-239 | The server applies the same rule as the page for the kinds of field per document type (E-162, option b). Adding a characteristic symbol column to a PFD, or a Process Flow or characteristic number column to a PFD or PFMEA, is refused with 422, code not_allowed on field kind. Fields that already exist do not change. | Owner (2026-12-24), asked "Buat server ikut menolak jenis kolom yang tidak cocok dengan jenis dokumennya (E-162)?": "Ya, buat". | [DECIDED] |
 
 ## 7. Technology stack
 
@@ -1194,6 +1195,7 @@ Findings from the TR-020 documents
 - 1.51 (2026-11-23): recorded D-222 (characteristic number columns in the Control Plan).
 - 1.53 (2026-11-24): recorded D-224 (shared temporary password for imported accounts, only in Migration mode, expires after 7 days; decides E-143).
 - 1.54 (2026-11-25): recorded D-225 (revision of a legacy number stored as its initial revision; decides E-146).
+- 1.67 (2026-12-24): recorded D-239 (the server refuses a kind of field that does not fit the document type).
 - 1.66 (2026-12-23): recorded D-238 (stage C: separate pages to add a format template and a form set, and a Format templates page that follows the document type).
 - 1.65 (2026-12-23): recorded D-237 (stage D2: numbered steps in the Legacy documents menu, the PFD opens after Enter one set, order of the baseline panel; decides E-158).
 - 1.64 (2026-12-23): recorded D-236 (Process_Flow_PCBA_Generic removed from docs/referensi/ and kept only on the owner's computer; partly decides E-161).

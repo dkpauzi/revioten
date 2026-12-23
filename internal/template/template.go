@@ -100,6 +100,9 @@ var (
 	// filledKinds adalah kolom terisi otomatis: tidak diketik, dan paling
 	// banyak satu kolom per jenis dalam satu versi.
 	filledKinds = []string{KindOperationNumber, KindProcess, KindProcessFlow, KindProductCharNo, KindProcessCharNo}
+	// cpKinds adalah kolom terisi otomatis yang hanya ada di form CP: Process
+	// Flow (D-122) dan nomor karakteristik (D-222).
+	cpKinds = []string{KindProcessFlow, KindProductCharNo, KindProcessCharNo}
 	// notTyped adalah semua jenis yang isinya tidak pernah diketik: dihitung
 	// (RPN, AP) atau diisi sistem (kolom terisi otomatis, nomor dokumen).
 	notTyped  = []string{KindRPN, KindAP, KindOperationNumber, KindProcess, KindProcessFlow, KindDocumentNumber, KindProductCharNo, KindProcessCharNo}
@@ -134,11 +137,12 @@ type VersionSummary struct {
 
 // FormatVersion adalah satu versi format template lengkap dengan isinya.
 type FormatVersion struct {
-	ID         string
-	TemplateID string
-	Version    int
-	Status     string
-	RiskMethod string
+	ID              string
+	TemplateID      string
+	DocumentTypeKey string // pfd, pfmea, atau cp, dari format template-nya
+	Version         int
+	Status          string
+	RiskMethod      string
 	// Aturan sorot (R-TPL-11): 0 berarti mati.
 	HighlightRPNAbove        int
 	HighlightSeverityAtLeast int
@@ -549,6 +553,12 @@ func cleanNewField(v FormatVersion, in NewField) (NewField, []*problem.Problem) 
 		add("kind", problem.NotAllowed, "The risk method of this format template has no such column.")
 	case in.Kind == KindDocumentNumber && in.Area == AreaRow:
 		add("kind", problem.NotAllowed, "The document number is a header field, not a column.")
+	// Jenis dokumen (D-239). Aturan yang sama menyusun pilihan Kind di layar:
+	// fieldKinds di web/src/lib/formats.ts.
+	case in.Kind == KindSymbol && v.DocumentTypeKey == "pfd":
+		add("kind", problem.NotAllowed, "The PFD has no characteristic symbols.")
+	case slices.Contains(cpKinds, in.Kind) && v.DocumentTypeKey != "cp":
+		add("kind", problem.NotAllowed, "Only the CP has Process Flow and characteristic number columns.")
 	}
 	kindAllowed := len(list) == kindProblems
 	label, labelProblem := problem.Text("label", in.Label, true, maxLabelLength)

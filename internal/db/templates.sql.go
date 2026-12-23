@@ -269,14 +269,34 @@ func (q *Queries) GetFormatTemplate(ctx context.Context, id string) (GetFormatTe
 }
 
 const getFormatVersion = `-- name: GetFormatVersion :one
-SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id
-FROM format_template_versions
-WHERE id = $1
+SELECT v.id, v.template_id, v.version, v.status, v.risk_method, v.highlight_rpn_above, v.highlight_severity_at_least,
+    v.created_at, v.published_at, v.ap_rules, v.changed_by_person_id, d.key AS document_type_key
+FROM format_template_versions v
+JOIN format_templates t ON t.id = v.template_id
+JOIN document_types d ON d.id = t.document_type_id
+WHERE v.id = $1
 `
 
-func (q *Queries) GetFormatVersion(ctx context.Context, id string) (FormatTemplateVersion, error) {
+type GetFormatVersionRow struct {
+	ID                       string
+	TemplateID               string
+	Version                  int32
+	Status                   string
+	RiskMethod               string
+	HighlightRpnAbove        *int16
+	HighlightSeverityAtLeast *int16
+	CreatedAt                time.Time
+	PublishedAt              *time.Time
+	ApRules                  []byte
+	ChangedByPersonID        *string
+	DocumentTypeKey          *string
+}
+
+// GetFormatVersion membaca satu versi beserta jenis dokumen template-nya, yang
+// menentukan jenis kolom apa yang boleh ditambahkan (D-239).
+func (q *Queries) GetFormatVersion(ctx context.Context, id string) (GetFormatVersionRow, error) {
 	row := q.db.QueryRow(ctx, getFormatVersion, id)
-	var i FormatTemplateVersion
+	var i GetFormatVersionRow
 	err := row.Scan(
 		&i.ID,
 		&i.TemplateID,
@@ -289,6 +309,7 @@ func (q *Queries) GetFormatVersion(ctx context.Context, id string) (FormatTempla
 		&i.PublishedAt,
 		&i.ApRules,
 		&i.ChangedByPersonID,
+		&i.DocumentTypeKey,
 	)
 	return i, err
 }

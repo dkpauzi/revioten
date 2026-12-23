@@ -623,7 +623,7 @@ func getVersion(ctx context.Context, q *db.Queries, id string) (FormatVersion, e
 		return FormatVersion{}, fmt.Errorf("membaca versi format template: %w", err)
 	}
 	v := FormatVersion{
-		ID: row.ID, TemplateID: row.TemplateID, Version: int(row.Version), Status: row.Status, RiskMethod: row.RiskMethod,
+		ID: row.ID, TemplateID: row.TemplateID, DocumentTypeKey: derefText(row.DocumentTypeKey), Version: int(row.Version), Status: row.Status, RiskMethod: row.RiskMethod,
 		HighlightRPNAbove: deref(row.HighlightRpnAbove), HighlightSeverityAtLeast: deref(row.HighlightSeverityAtLeast),
 		Fields: []Field{}, Ratings: []Rating{}, Symbols: []Symbol{}, CreatedAt: row.CreatedAt.UTC(), PublishedAt: utcTime(row.PublishedAt), ChangedByPersonID: derefText(row.ChangedByPersonID),
 	}

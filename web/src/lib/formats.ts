@@ -180,7 +180,8 @@ export function formatIntroText(typeKey: string | undefined): string {
 // fieldKinds memberi jenis field yang ditawarkan di "Add a header field or
 // column" (Tahap C, D-238): sesuai area, metode risiko, dan jenis dokumennya.
 // PFD tidak punya simbol karakteristik (K-5). Process Flow (D-122) dan nomor
-// karakteristik (D-222) milik CP. Server tetap memeriksa area dan metode risiko.
+// karakteristik (D-222) milik CP. Server menolak yang lain dengan aturan yang
+// sama (D-239): cleanNewField di internal/template/template.go.
 export function fieldKinds(typeKey: string | undefined, area: FormatField['area'], risk: FormatVersion['risk_method']): FormatField['kind'][] {
 	const typed: FormatField['kind'][] = ['text', 'date', 'select'];
 	if (area === 'header') {

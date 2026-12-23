@@ -40,9 +40,14 @@ FROM format_template_versions
 ORDER BY template_id, version;
 
 -- name: GetFormatVersion :one
-SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id
-FROM format_template_versions
-WHERE id = $1;
+-- GetFormatVersion membaca satu versi beserta jenis dokumen template-nya, yang
+-- menentukan jenis kolom apa yang boleh ditambahkan (D-239).
+SELECT v.id, v.template_id, v.version, v.status, v.risk_method, v.highlight_rpn_above, v.highlight_severity_at_least,
+    v.created_at, v.published_at, v.ap_rules, v.changed_by_person_id, d.key AS document_type_key
+FROM format_template_versions v
+JOIN format_templates t ON t.id = v.template_id
+JOIN document_types d ON d.id = t.document_type_id
+WHERE v.id = $1;
 
 -- name: LockFormatVersion :exec
 -- LockFormatVersion mengunci baris versi sampai transaksi selesai, supaya dua
