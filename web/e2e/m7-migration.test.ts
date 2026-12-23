@@ -16,6 +16,8 @@ async function logInAs(page: Page, login: string, password: string) {
 }
 
 test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di dasbor', async ({ page }) => {
+	// Test ini mengikuti satu dokumen lama lewat enam kali login (Tahap D1), jadi batas waktunya dilonggarkan.
+	test.slow();
 	// Admin menyalakan mode migrasi dan membuat dua petugas migrasi.
 	await logIn(page);
 	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
