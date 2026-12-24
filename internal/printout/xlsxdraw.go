@@ -42,6 +42,19 @@ type drawer struct {
 	// row memberi baris jangkar (mulai 1) untuk posisi y, dan jarak atas baris itu.
 	row func(y float64) (int, float64)
 	n   int // nomor urut nama shape
+	// font: pengali ukuran huruf shape, untuk lembar yang dikecilkan saat
+	// dicetak; 0 berarti tidak diubah.
+	font float64
+}
+
+// pt memberi ukuran huruf di lembar untuk ukuran size di kertas, dibulatkan
+// ke setengah point: Excel menolak berkas dengan pecahan yang lebih kecil dari
+// seperseratus point.
+func (d *drawer) pt(size float64) float64 {
+	if d.font > 0 {
+		size *= d.font
+	}
+	return math.Round(size*2) / 2
 }
 
 // place memberi nama shape beserta jangkarnya, dalam EMU:
@@ -80,6 +93,8 @@ var (
 	plainLook = shapeLook{fill: white, line: outline, color: "000000"}
 	// Kotak tujuan NG: kuning, tulisan merah, garis lebih tebal (D-241).
 	ngLook = shapeLook{fill: solid(colorNGBox), line: excelize.LineOptions{Width: 1.5, Fill: black}, color: strings.ToUpper(colorNG)}
+	// Segitiga tanda revisi: garis merah, isi putih.
+	markLook = shapeLook{fill: white, line: excelize.LineOptions{Width: 1, Fill: solid(colorMark)}, color: "000000"}
 )
 
 // excelShapes: jenis shape Excel untuk setiap simbol alur.
@@ -104,7 +119,7 @@ func (d *drawer) draw(typ string, x, y, w, h float64, lines []string, size float
 	s := &excelize.Shape{Cell: "A1", Type: typ, Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))), Fill: look.fill, Line: look.line,
 		Format: excelize.GraphicOptions{Name: d.place("c-", x, y, w, h)}}
 	for _, l := range lines {
-		s.Paragraph = append(s.Paragraph, excelize.RichTextRun{Text: l, Font: &excelize.Font{Bold: look.bold, Size: size, Color: look.color, Family: formFont}})
+		s.Paragraph = append(s.Paragraph, excelize.RichTextRun{Text: l, Font: &excelize.Font{Bold: look.bold, Size: d.pt(size), Color: look.color, Family: formFont}})
 	}
 	return d.f.AddShape(d.name, s)
 }
@@ -133,9 +148,18 @@ func (d *drawer) line(x1, y1, x2, y2 float64, arrow bool) error {
 	return d.f.AddShape(d.name, s)
 }
 
-// text menulis nama tanpa garis tepi, rata kiri (legenda).
-func (d *drawer) text(x, y, w, h float64, label string, size float64) error {
-	return d.write("t-", x, y, w, h, label, size, "000000", false)
+// mark menggambar segitiga tanda revisi bertulisan label.
+func (d *drawer) mark(x, y, w, h float64, label string, size float64) error {
+	return d.draw("triangle", x, y, w, h, []string{label}, size, markLook)
+}
+
+// text menulis nama hitam tanpa garis tepi (legenda), rata tengah bila center.
+func (d *drawer) text(x, y, w, h float64, label string, size float64, bold, center bool) error {
+	prefix := "t-"
+	if center {
+		prefix = "tc-"
+	}
+	return d.write(prefix, x, y, w, h, label, size, "000000", bold)
 }
 
 // label menulis label garis alur (NG, OK, Yes, No) tanpa garis tepi, di
@@ -149,7 +173,7 @@ func (d *drawer) write(prefix string, x, y, w, h float64, label string, size flo
 	s := &excelize.Shape{Cell: "A1", Type: "rect", Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))),
 		Line:      excelize.LineOptions{Width: 0},
 		Format:    excelize.GraphicOptions{Name: d.place(prefix, x, y, w, h)},
-		Paragraph: []excelize.RichTextRun{{Text: label, Font: &excelize.Font{Bold: bold, Size: size, Color: strings.ToUpper(color), Family: formFont}}}}
+		Paragraph: []excelize.RichTextRun{{Text: label, Font: &excelize.Font{Bold: bold, Size: d.pt(size), Color: strings.ToUpper(color), Family: formFont}}}}
 	return d.f.AddShape(d.name, s)
 }
 

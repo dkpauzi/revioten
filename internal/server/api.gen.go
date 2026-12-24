@@ -1661,6 +1661,27 @@ func (e PositionKey) Valid() bool {
 	}
 }
 
+// Defines values for PreviewPageRowsCellsMark.
+const (
+	PreviewPageRowsCellsMarkBelow  PreviewPageRowsCellsMark = "below"
+	PreviewPageRowsCellsMarkBeside PreviewPageRowsCellsMark = "beside"
+	PreviewPageRowsCellsMarkEmpty  PreviewPageRowsCellsMark = ""
+)
+
+// Valid indicates whether the value is a known member of the PreviewPageRowsCellsMark enum.
+func (e PreviewPageRowsCellsMark) Valid() bool {
+	switch e {
+	case PreviewPageRowsCellsMarkBelow:
+		return true
+	case PreviewPageRowsCellsMarkBeside:
+		return true
+	case PreviewPageRowsCellsMarkEmpty:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PreviewWarningKind.
 const (
 	PreviewWarningKindFlowNarrow      PreviewWarningKind = "flow_narrow"
@@ -4917,9 +4938,14 @@ type OutboxEntryStatus string
 
 // PagePreview Page plan shared by the preview, the PDF, and the Excel file (C3). Sizes are in millimetres.
 type PagePreview struct {
-	Columns []struct {
+	// BoldHeads Column titles print in bold (PFMEA).
+	BoldHeads bool `json:"bold_heads"`
+	Columns   []struct {
 		Group string `json:"group"`
 		Label string `json:"label"`
+
+		// Vertical The title is written downwards, one letter per line.
+		Vertical bool `json:"vertical"`
 	} `json:"columns"`
 	ColumnsMm []float32 `json:"columns_mm"`
 
@@ -4950,8 +4976,11 @@ type PagePreview struct {
 		Top    float32 `json:"top"`
 	} `json:"margins_mm"`
 
-	// MarkMm Width of the revision mark column; 0 when it does not print.
-	MarkMm   float32       `json:"mark_mm"`
+	// MarkSvg The triangle of the revision being printed (R-REV-09, D-241): beside is drawn before the text of a cell, below under it. A cell says which one it needs in mark.
+	MarkSvg struct {
+		Below  string `json:"below"`
+		Beside string `json:"beside"`
+	} `json:"mark_svg"`
 	Number   string        `json:"number"`
 	Pages    []PreviewPage `json:"pages"`
 	PaperHMm float32       `json:"paper_h_mm"`
@@ -5403,20 +5432,25 @@ type PreviewPage struct {
 		Cells []struct {
 			Flow     bool    `json:"flow"`
 			HeightMm float32 `json:"height_mm"`
-			Merged   bool    `json:"merged"`
-			Rowspan  int     `json:"rowspan"`
+
+			// Mark Where the revision triangle of a changed cell goes; empty for a cell that did not change.
+			Mark    PreviewPageRowsCellsMark `json:"mark"`
+			Merged  bool                     `json:"merged"`
+			Rowspan int                      `json:"rowspan"`
 
 			// Skip Covered by a merged cell above it.
 			Skip bool   `json:"skip"`
 			Text string `json:"text"`
 		} `json:"cells"`
 		HeightMm float32 `json:"height_mm"`
-		Mark     string  `json:"mark"`
 
 		// Section Title of a section row (one PCB, D-155); empty for a content row.
 		Section string `json:"section"`
 	} `json:"rows"`
 }
+
+// PreviewPageRowsCellsMark Where the revision triangle of a changed cell goes; empty for a cell that did not change.
+type PreviewPageRowsCellsMark string
 
 // PreviewWarning One check of the process flow (D-227): jump_unknown (Jump to names a step that is not in the PFD), jump_self (a step jumps to itself), jump_not_decision (a jump on a symbol other than Decision), flow_narrow (the Process Flow column is narrower than 41 mm).
 type PreviewWarning struct {

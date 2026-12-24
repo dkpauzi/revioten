@@ -81,7 +81,6 @@ type Plan struct {
 	TheadMM        float64   // judul kolom (grup dan label)
 	GroupRowMM     float64   // tinggi baris judul grup; 0 bila tidak ada
 	LabelRowMM     float64   // tinggi baris label kolom
-	MarkMM         float64   // lebar kolom tanda revisi; 0 bila tidak dicetak
 	AvailableMM    float64   // ruang baris per halaman
 	ColumnsMM      []float64 // lebar setiap kolom isi
 	RowsMM         []float64 // tinggi setiap baris Sheet.Rows
@@ -97,10 +96,20 @@ type Plan struct {
 }
 
 // Ukuran huruf ke milimeter: 1 pt = 0,3528 mm. Lebar rata-rata huruf Arial
-// kira-kira setengah ukurannya; tinggi baris 1,3 kali ukurannya.
+// Narrow kira-kira 0,42 ukurannya dan Arial setengahnya, jadi 0,52 cukup untuk
+// keduanya; tinggi baris 1,3 kali ukurannya.
 const ptMM = 0.3528
 
-func charMM(font float64) float64 { return font * ptMM * 0.6 }
+// pageNoMM: ruang nomor halaman di atas bingkai lembar isi (D-241). footMM:
+// ruang kaki halaman di bawahnya.
+const (
+	pageNoMM = 4.0
+	footMM   = 6.0
+)
+
+func roundMM(v float64) float64 { return math.Round(v*10) / 10 }
+
+func charMM(font float64) float64 { return font * ptMM * 0.52 }
 func lineMM(font float64) float64 { return font * ptMM * 1.3 }
 
 // cellPadMM: jarak teks ke garis sel, atas ditambah bawah.
@@ -412,14 +421,8 @@ func BuildPlan(sh Sheet) Plan {
 	for _, c := range sh.Columns {
 		total += c.Width
 	}
-	if l.RevisionMarks {
-		total += 0.35
-	}
 	if total == 0 {
 		total = 1
-	}
-	if l.RevisionMarks {
-		p.MarkMM = 0.35 / total * p.ContentW
 	}
 	for _, c := range sh.Columns {
 		p.ColumnsMM = append(p.ColumnsMM, c.Width/total*p.ContentW)
@@ -427,29 +430,19 @@ func BuildPlan(sh Sheet) Plan {
 
 	// Kepala form menurut jenis dokumen (head.go).
 	p.HeadMM = headMM(sh)
-	const footMM = 6
 	if isDiagram(sh) {
 		p.LegendMM = diagLegendMM
 		p.DiagramW = p.ContentW
-		p.DiagramH = h - l.MarginsMM.Top - l.MarginsMM.Bottom - p.HeadMM - p.LegendMM - footMM
+		p.DiagramH = h - l.MarginsMM.Top - l.MarginsMM.Bottom - pageNoMM - p.HeadMM - p.LegendMM - footMM
 		p.Diagram = DiagramLayout(diagramSteps(sh), p.DiagramW, p.DiagramH)
 		p.Pages = make([]PlanPage, len(p.Diagram))
 		p.Warnings = jumpWarnings(sh.Ops, sectionsOf(sh), sh.Steps)
 		return p
 	}
 	// Judul kolom: baris grup (bila ada) dan baris label.
-	labels := make([]string, len(sh.Columns))
-	hasGroups := false
-	for i, c := range sh.Columns {
-		labels[i] = c.Label
-		hasGroups = hasGroups || c.Group != ""
-	}
-	p.LabelRowMM = math.Round(heightOf(labels, p.ColumnsMM, font*1.1)*10) / 10
-	if hasGroups {
-		p.GroupRowMM = math.Round((lineMM(font)+cellPadMM)*10) / 10
-	}
+	p.GroupRowMM, p.LabelRowMM = headRowsMM(sh.Columns, p.ColumnsMM, font)
 	p.TheadMM = p.LabelRowMM + p.GroupRowMM
-	p.AvailableMM = h - l.MarginsMM.Top - l.MarginsMM.Bottom - p.HeadMM - p.TheadMM - footMM
+	p.AvailableMM = h - l.MarginsMM.Top - l.MarginsMM.Bottom - pageNoMM - p.HeadMM - p.TheadMM - footMM
 
 	ops := make([]string, len(sh.Rows))
 	starts := map[int]bool{}
@@ -462,7 +455,7 @@ func BuildPlan(sh Sheet) Plan {
 		if i < len(sh.Ops) {
 			ops[i] = sh.Ops[i]
 		}
-		height := heightOf(r.Cells, p.ColumnsMM, font)
+		height := rowMM(r, p.ColumnsMM, font)
 		if r.Cells == nil {
 			height = lineMM(font) + cellPadMM // baris judul bagian per PCB
 		}

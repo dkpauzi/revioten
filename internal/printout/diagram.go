@@ -28,6 +28,7 @@ type DiagramStep struct {
 	NG        string
 	Jump      string
 	JumpLabel string
+	Mark      string // tulisan di segitiga tanda revisi, misalnya 02; "" bila tidak berubah
 }
 
 // Label menulis isi kotak: "nomor. nama", seperti PFD referensi.
@@ -89,7 +90,7 @@ const (
 	diagNGH       = 8.0
 	diagNGGap     = 8.0 // panjang panah dari simbol ke kotak NG, berisi label NG
 	diagFontMM    = 2.5 // tinggi huruf isi kotak (sekitar 7 pt)
-	diagLegendMM  = 26.0
+	diagLegendMM  = 19.5
 	// Lompatan (D-227): jalur pertama di kanan ujung belah ketupat, jalur
 	// berikutnya bergeser diagLaneStep; konektor lompatan di diagJumpConn
 	// dari pusat alur.
@@ -367,6 +368,10 @@ func diagramNode(b *strings.Builder, n DiagramNode, colLeft float64) {
 		textLines(b, nodeLines(n), n.X, n.Y, diagFontMM)
 	}
 	b.WriteString(`</g>`)
+	if s.Mark != "" {
+		x, y := diagramMark(n)
+		b.WriteString(markSVG(s.Mark, fmt.Sprintf(`x="%.2f" y="%.2f" width="%.2f" height="%.2f" data-mark="%s"`, x, y, diagMarkWMM, diagMarkHMM, html.EscapeString(s.Op))))
+	}
 }
 
 // DiagramSVG menggambar satu halaman diagram selebar width dan setinggi height.
@@ -403,41 +408,61 @@ func DiagramSVG(page DiagramPage, width, height float64) string {
 	return b.String()
 }
 
-// legendItems: simbol dan nama di legenda, urutan SH-TR-020-02.
+// legendItems: simbol dan nama di legenda, dalam satu baris. Nama dipecah di
+// tanda |.
 var legendItems = []struct{ symbol, ng, label string }{
-	{"process", "", "PROCESS"}, {"alternate_process", "", "ALTERNATE PROCESS"}, {"decision", "", "DECISION"},
+	{"process", "", "PROCESS"}, {"alternate_process", "", "ALTERNATE|PROCESS"}, {"decision", "", "DECISION"},
 	{"connector", "", "CONNECTOR"}, {"merge", "", "MERGE"}, {"document", "", "DOCUMENT"},
-	{"", "rework", "REWORK"}, {"", "scrap", "SCRAP"}, {"", "ncp", "NCP"},
+	{"", "scrap", "SCRAP"}, {"", "ncp", "NCP"}, {"", "rework", "REWORK"},
 }
 
-// DiagramLegendSVG menggambar kotak legenda selebar width: dua baris simbol
-// dengan namanya.
+// Legenda (mm): tulisan "Legend" di kiri, lalu satu tempat per simbol dengan
+// namanya di bawahnya.
+const (
+	legendLeft  = 20.0
+	legendY     = 6.2 // pusat simbol
+	legendBoxW  = 12.0
+	legendBoxH  = 6.0
+	legendTextY = 11.0 // baris pertama nama
+	legendLine  = 2.5
+)
+
+// legendSize memberi ukuran satu simbol di legenda.
+func legendSize(symbol string) (float64, float64) {
+	switch symbol {
+	case "decision":
+		return legendBoxW, legendBoxH + 1.2
+	case "connector":
+		return legendBoxH, legendBoxH
+	case "merge":
+		return 6.8, legendBoxH
+	}
+	return legendBoxW, legendBoxH
+}
+
+// legendX memberi pusat simbol ke-i di legenda selebar width.
+func legendX(i int, width float64) float64 {
+	return legendLeft + (width-legendLeft)/float64(len(legendItems))*(float64(i)+0.5)
+}
+
+// DiagramLegendSVG menggambar legenda selebar width, di antara dua garis.
 func DiagramLegendSVG(width float64) string {
 	var b strings.Builder
 	h := diagLegendMM - 2
 	fmt.Fprintf(&b, `<svg class="legend" xmlns="http://www.w3.org/2000/svg" width="%.2fmm" height="%.2fmm" viewBox="0 0 %.2f %.2f">`, width, h, width, h)
-	fmt.Fprintf(&b, `<rect x="0.2" y="0.2" width="%.2f" height="%.2f" fill="none" %s/>`, width-0.4, h-0.4, blackLine)
-	b.WriteString(`<text x="2" y="3.6" font-size="2.8" font-weight="bold">Legend</text>`)
-	per := 5
-	slot := (width - 4) / float64(per)
+	fmt.Fprintf(&b, `<path d="M0 0.3H%[1]vM0 %[2]vH%[1]v" fill="none" stroke="#000" stroke-width="0.35"/>`, width, h-0.3)
+	fmt.Fprintf(&b, `<text x="3" y="%.2f" font-size="3.4" font-weight="bold">Legend</text>`, h/2+1)
 	for i, it := range legendItems {
-		row, col := i/per, i%per
-		cx := 2 + slot*float64(col) + 6.5
-		cy := 8.5 + float64(row)*9
+		x := legendX(i, width)
 		if it.ng != "" {
-			ngBox(&b, cx-6, cy-2.5, 12, 5, it.ng, 1.9)
-			// Nama sudah tertulis di dalam kotak; label di samping tetap ditulis.
+			ngBox(&b, x-legendBoxW/2, legendY-legendBoxH/2, legendBoxW, legendBoxH, it.ng, 2.3)
 		} else {
-			w, sh := 12.0, 5.0
-			if it.symbol == "decision" {
-				w, sh = 12, 6
-			}
-			if it.symbol == "connector" {
-				w, sh = 5, 5
-			}
-			symbolShape(&b, it.symbol, cx, cy, w, sh)
+			w, sh := legendSize(it.symbol)
+			symbolShape(&b, it.symbol, x, legendY, w, sh)
 		}
-		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="1.9" dominant-baseline="central">%s</text>`, cx+7, cy, html.EscapeString(it.label))
+		for j, l := range strings.Split(it.label, "|") {
+			fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="2.2" text-anchor="middle" dominant-baseline="central">%s</text>`, x, legendTextY+float64(j)*legendLine, html.EscapeString(l))
+		}
 	}
 	b.WriteString(`</svg>`)
 	return b.String()
@@ -460,7 +485,13 @@ func diagramSteps(sh Sheet) []DiagramStep {
 		if g.start < len(sh.Processes) {
 			name = sh.Processes[g.start]
 		}
-		out = append(out, DiagramStep{Op: g.op, Name: name, Symbol: symbol, NG: step.NG, Jump: step.Jump, JumpLabel: step.JumpLabel})
+		mark := ""
+		for _, r := range sh.Rows[g.start:min(g.end+1, len(sh.Rows))] {
+			if r.changed() {
+				mark = sh.MarkLabel
+			}
+		}
+		out = append(out, DiagramStep{Op: g.op, Name: name, Symbol: symbol, NG: step.NG, Jump: step.Jump, JumpLabel: step.JumpLabel, Mark: mark})
 	}
 	return out
 }

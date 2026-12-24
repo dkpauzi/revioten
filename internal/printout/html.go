@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"html/template"
+	"strings"
 
 	"rsc.io/qr"
 )
@@ -24,10 +25,20 @@ func QRPNG(url string) ([]byte, error) {
 }
 
 var page = template.Must(template.New("page").Funcs(template.FuncMap{
-	"pct":  func(w, total float64) float64 { return w / total * 100 },
-	"mod4": func(i int) int { return i % 4 },
 	"mod3": func(i int) int { return i % 3 },
 	"b64":  func(b []byte) string { return base64.StdEncoding.EncodeToString(b) },
+	// down menulis satu huruf per baris; add dan inc untuk hitungan kecil.
+	"down": func(s string) template.HTML {
+		var out []string
+		for _, r := range s {
+			out = append(out, template.HTMLEscapeString(string(r)))
+		}
+		return template.HTML(strings.Join(out, "<br>"))
+	},
+	"add":      func(a, b float64) float64 { return a + b },
+	"headcell": func(c Column, mm float64) headCell { return headCell{c, mm} },
+	"inc":      func(i int) int { return i + 1 },
+	"mark":     func(label, place string) template.HTML { return template.HTML(cellMarkSVG(label, place)) },
 	"short": func(s string) string {
 		if len(s) > 16 {
 			return s[:16]
@@ -40,18 +51,19 @@ var page = template.Must(template.New("page").Funcs(template.FuncMap{
 @page { size: {{.Layout.Paper}} {{.Layout.Orientation}}; margin: {{.Layout.MarginsMM.Top}}mm {{.Layout.MarginsMM.Right}}mm {{.Layout.MarginsMM.Bottom}}mm {{.Layout.MarginsMM.Left}}mm; }
 @page cover { size: A4 portrait; margin: {{.Layout.MarginsMM.Top}}mm {{.Layout.MarginsMM.Right}}mm {{.Layout.MarginsMM.Bottom}}mm {{.Layout.MarginsMM.Left}}mm; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: {{.Layout.FontSize}}pt; color: #000; }
+body { margin: 0; font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, Helvetica, sans-serif; font-size: {{.Layout.FontSize}}pt; color: #000; }
 h1 { font-size: {{.Layout.FontSize}}pt; font-size: 1.8em; margin: 0 0 2mm; }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 th, td { border: 0.5pt solid #000; padding: 1pt 2pt; vertical-align: top; overflow-wrap: anywhere; white-space: pre-wrap; }
-th { background: #d9d9d9; text-align: center; vertical-align: middle; }
+th { text-align: center; vertical-align: middle; font-weight: normal; }
+.boldheads thead th { font-weight: bold; }
+.sheet thead tr:last-child th, .sheet thead th[rowspan] { border-bottom: 1.4pt solid #000; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 .head td.l { font-weight: bold; width: 14%; }
 .slots td { text-align: center; }
 .slots .sign { height: 12mm; font-style: italic; vertical-align: middle; }
 .section td { font-weight: bold; background: #f2f2f2; }
-.mark { text-align: center; font-weight: bold; }
 .cover { page: cover; position: relative; overflow: hidden; break-after: page; }
 .cover .cv { min-height: {{.CoverMM}}mm; padding-bottom: 5mm; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -69,7 +81,10 @@ tr { break-inside: avoid; }
 .sheet th { padding: 0; }
 .sheet th .h { overflow: hidden; padding: 1pt 2pt; display: flex; align-items: center; justify-content: center; }
 .sheet td.flowcell { border-top: none; border-bottom: none; }
-.sheet td.merged { font-weight: bold; }
+.sheet th .v { line-height: 1.15; }
+.pageno { height: {{.PageNoMM}}mm; text-align: right; font-size: 7pt; line-height: 3.4mm; }
+.frame { position: relative; }
+.frame::after { content: ""; position: absolute; inset: 0; border: 2pt solid #000; pointer-events: none; }
 .flowbox { position: absolute; }
 .flowbox svg { display: block; }
 {{.CSS}}
@@ -79,6 +94,8 @@ tr { break-inside: avoid; }
 <section class="cover">{{.Cover}}{{template "marks" .}}</section>
 {{end}}
 {{range $pi, $pg := .Pages}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">
+<div class="pageno">Page {{inc $pi}} of {{len $.Pages}}</div>
+<div class="frame"{{if $pg.Diagram}} style="height:{{$.FrameMM}}mm"{{end}}>
 <div class="headbox" style="height:{{$.Plan.HeadMM}}mm">
 {{if $.Head}}{{$.Head}}{{else}}
 <div class="top"><h1>{{$.Title}}</h1><b>{{$.Number}} {{$.RevisionLabel}}</b></div>
@@ -88,36 +105,47 @@ tr { break-inside: avoid; }
 {{if $pg.Diagram}}<div class="legendbox" style="height:{{$.Plan.LegendMM}}mm">{{$.Legend}}</div>
 <div class="diagrambox">{{$pg.Diagram}}</div>
 {{else}}<div class="tw">
-<table>
-  <colgroup>{{if $.Layout.RevisionMarks}}<col style="width:{{$.Plan.MarkMM}}mm">{{end}}{{range $.Plan.ColumnsMM}}<col style="width:{{.}}mm">{{end}}</colgroup>
+<table{{if $.BoldHeads}} class="boldheads"{{end}}>
+  <colgroup>{{range $.Plan.ColumnsMM}}<col style="width:{{.}}mm">{{end}}</colgroup>
   <thead>
-    {{if $.Groups}}<tr>{{if $.Layout.RevisionMarks}}<th><div class="h" style="height:{{$.Plan.GroupRowMM}}mm"></div></th>{{end}}{{range $.Groups}}<th colspan="{{.Span}}"><div class="h" style="height:{{$.Plan.GroupRowMM}}mm">{{.Title}}</div></th>{{end}}</tr>{{end}}
-    <tr>{{if $.Layout.RevisionMarks}}<th><div class="h" style="height:{{$.Plan.LabelRowMM}}mm">Rev</div></th>{{end}}{{range $.Columns}}<th><div class="h" style="height:{{$.Plan.LabelRowMM}}mm">{{.Label}}</div></th>{{end}}</tr>
+    {{if $.Groups}}<tr>{{range $.Groups}}{{if .Title}}<th colspan="{{.Span}}"><div class="h" style="height:{{$.Plan.GroupRowMM}}mm">{{.Title}}</div></th>{{else}}<th rowspan="2">{{template "label" headcell (index $.Columns .First) $.Plan.TheadMM}}</th>{{end}}{{end}}</tr>
+    <tr>{{range $.Columns}}{{if .Group}}<th>{{template "label" headcell . $.Plan.LabelRowMM}}</th>{{end}}{{end}}</tr>
+    {{else}}<tr>{{range $.Columns}}<th>{{template "label" headcell . $.Plan.LabelRowMM}}</th>{{end}}</tr>{{end}}
   </thead>
   <tbody>
-  {{range $pg.Rows}}{{if .Section}}<tr class="section" style="height:{{.HeightMM}}mm"><td colspan="{{$.ColumnCount}}"><div class="c">{{.Section}}</div></td></tr>{{else}}<tr style="height:{{.HeightMM}}mm">{{if $.Layout.RevisionMarks}}<td class="mark"><div class="c">{{.Mark}}</div></td>{{end}}{{range .Cells}}{{if not .Skip}}<td{{if gt .Rowspan 1}} rowspan="{{.Rowspan}}"{{end}}{{if .Flow}} class="flowcell"{{else if .Merged}} class="merged"{{end}}><div class="c" style="max-height:{{.HeightMM}}mm">{{.Text}}</div></td>{{end}}{{end}}</tr>{{end}}{{end}}
+  {{range $pg.Rows}}{{if .Section}}<tr class="section" style="height:{{.HeightMM}}mm"><td colspan="{{$.ColumnCount}}"><div class="c">{{.Section}}</div></td></tr>{{else}}<tr style="height:{{.HeightMM}}mm">{{range .Cells}}{{if not .Skip}}<td{{if gt .Rowspan 1}} rowspan="{{.Rowspan}}"{{end}}{{if .Flow}} class="flowcell"{{end}}><div class="c" style="max-height:{{.HeightMM}}mm">{{if eq .Mark "beside"}}{{mark $.MarkLabel .Mark}}{{end}}{{.Text}}{{if eq .Mark "below"}}{{mark $.MarkLabel .Mark}}{{end}}</div></td>{{end}}{{end}}</tr>{{end}}{{end}}
   </tbody>
 </table>
 {{if $pg.Flow}}<div class="flowbox" style="left:{{$.FlowLeftMM}}mm;top:{{$.Plan.TheadMM}}mm">{{$pg.Flow}}</div>{{end}}
 </div>{{end}}
+</div>
 {{template "marks" $}}</section>
 {{end}}
 </body></html>
+{{define "label"}}<div class="h" style="height:{{.HeightMM}}mm">{{if .Vertical}}<span class="v">{{down .Label}}</span>{{else}}{{.Label}}{{end}}</div>{{end}}
 {{define "marks"}}{{if .Watermark}}<div class="wm">{{.Watermark}}</div>{{end}}
 <div class="foot"><span>{{.Number}} {{.RevisionLabel}} · <span class="status">{{.Status}}</span>{{if .ReleaseNote}} · {{.ReleaseNote}}{{end}}</span><span>SHA-256 {{short .ContentHash}}</span></div>
 {{end}}`))
 
-// group adalah satu judul grup kolom dengan lebarnya.
-type group struct {
-	Title string
-	Span  int
+// headCell adalah satu judul kolom dengan tinggi kotaknya.
+type headCell struct {
+	Column
+	HeightMM float64
 }
+
+// Span memberi jumlah kolom satu grup judul.
+func (g headGroup) Span() int { return g.Last - g.First + 1 }
+
+// boldHeads: judul kolom PFMEA tebal, seperti form asli.
+func boldHeads(sh Sheet) bool { return sh.Snapshot.DocumentType == "pfmea" }
 
 type htmlView struct {
 	Sheet
-	TotalWidth  float64
 	ColumnCount int
-	Groups      []group
+	Groups      []headGroup
+	BoldHeads   bool
+	PageNoMM    float64
+	FrameMM     float64 // tinggi bingkai halaman diagram PFD; tabel setinggi isinya
 	Plan        planView
 	Pages       []htmlPage
 	FlowLeftMM  float64
@@ -144,6 +172,7 @@ type PageCell struct {
 	Skip     bool
 	Merged   bool
 	Flow     bool
+	Mark     string // letak segitiga tanda revisi: beside, below, atau "" tanpa tanda
 	HeightMM float64
 }
 
@@ -152,7 +181,6 @@ type htmlRow = PageRow
 // PageRow adalah satu baris halaman.
 type PageRow struct {
 	Section  string
-	Mark     string
 	HeightMM float64
 	Cells    []htmlCell
 }
@@ -195,7 +223,7 @@ func pagesOf(sh Sheet, plan Plan) []htmlPage {
 		}
 		for i, r := range pg.Rows {
 			row := sh.Rows[r]
-			hr := htmlRow{Section: row.Section, Mark: row.Mark, HeightMM: plan.RowsMM[r]}
+			hr := htmlRow{Section: row.Section, HeightMM: plan.RowsMM[r]}
 			if row.Cells == nil {
 				hr.Section = row.Section + " "
 			}
@@ -204,6 +232,7 @@ func pagesOf(sh Sheet, plan Plan) []htmlPage {
 				if c == sh.FlowColumn {
 					cell.Flow, cell.Text = true, ""
 				}
+				mark := row.marked(c)
 				if c == sh.OpColumn || c == sh.ProcessColumn {
 					cell.Merged = true
 					if i > 0 && same(i-1, i, c) {
@@ -212,8 +241,12 @@ func pagesOf(sh Sheet, plan Plan) []htmlPage {
 						for j := i + 1; j < len(pg.Rows) && same(i, j, c); j++ {
 							cell.Rowspan++
 							cell.HeightMM += plan.RowsMM[pg.Rows[j]]
+							mark = mark || sh.Rows[pg.Rows[j]].marked(c)
 						}
 					}
+				}
+				if mark && !cell.Skip && !cell.Flow {
+					cell.Mark = markPlace(plan.ColumnsMM[c])
 				}
 				hr.Cells = append(hr.Cells, cell)
 			}
@@ -229,31 +262,10 @@ func pagesOf(sh Sheet, plan Plan) []htmlPage {
 
 // HTML menulis model cetak sebagai halaman HTML siap cetak.
 func HTML(sh Sheet) ([]byte, error) {
-	v := htmlView{Sheet: sh, ColumnCount: len(sh.Columns)}
-	if sh.Layout.RevisionMarks {
-		v.TotalWidth = 0.35
-		v.ColumnCount++
-	}
-	hasGroups := false
-	for _, c := range sh.Columns {
-		v.TotalWidth += c.Width
-		hasGroups = hasGroups || c.Group != ""
-	}
-	if hasGroups {
-		for i := 0; i < len(sh.Columns); {
-			j := i
-			for j+1 < len(sh.Columns) && sh.Columns[j+1].Group == sh.Columns[i].Group {
-				j++
-			}
-			v.Groups = append(v.Groups, group{Title: sh.Columns[i].Group, Span: j - i + 1})
-			i = j + 1
-		}
-	}
-	if v.TotalWidth == 0 {
-		v.TotalWidth = 1
-	}
+	v := htmlView{Sheet: sh, ColumnCount: len(sh.Columns), Groups: headGroups(sh.Columns), BoldHeads: boldHeads(sh), PageNoMM: pageNoMM}
 	plan := BuildPlan(sh)
 	v.Plan = planView{Plan: plan, ContentH: plan.PaperH - sh.Layout.MarginsMM.Top - sh.Layout.MarginsMM.Bottom}
+	v.FrameMM = v.Plan.ContentH - pageNoMM - footMM + 1
 	v.Pages = pagesOf(sh, plan)
 	// Setengah milimeter lebih pendek dari area isi A4 tegak, supaya pembulatan
 	// browser tidak menambah halaman kosong.
@@ -263,7 +275,6 @@ func HTML(sh Sheet) ([]byte, error) {
 	if len(plan.Diagram) > 0 {
 		v.Legend = template.HTML(DiagramLegendSVG(plan.DiagramW))
 	}
-	v.FlowLeftMM = plan.MarkMM
 	for i := 0; i < sh.FlowColumn && i < len(plan.ColumnsMM); i++ {
 		v.FlowLeftMM += plan.ColumnsMM[i]
 	}

@@ -1,7 +1,6 @@
 package printout
 
 import (
-	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -72,16 +71,17 @@ type Pair struct {
 
 // Column adalah satu kolom tabel cetak.
 type Column struct {
-	Label string
-	Group string  // judul grup di atas kolom; "" tanpa grup
-	Width float64 // lebar relatif
+	Label    string
+	Group    string  // judul grup di atas kolom; "" tanpa grup
+	Width    float64 // lebar relatif
+	Vertical bool    // judul ditulis ke bawah, satu huruf per baris (kolom nilai PFMEA)
 }
 
 // Row adalah satu baris tabel cetak. Section berisi judul bagian per PCB
 // (D-155) untuk baris pemisah; baris pemisah tidak punya sel.
 type Row struct {
 	Section string
-	Mark    string // tanda revisi, misalnya ▲1 (R-REV-09)
+	Marks   []bool // isian yang berubah sejak revisi terbit sebelumnya (R-REV-09); nil tanpa tanda
 	Cells   []string
 }
 
@@ -101,12 +101,14 @@ type Sheet struct {
 	// di PFD); -1 bila format tidak punya. OpColumn dan ProcessColumn: kolom
 	// nomor langkah dan proses yang digabung per langkah; -1 bila tidak ada.
 	FlowColumn, OpColumn, ProcessColumn int
+	// MarkLabel: tulisan di segitiga tanda revisi, misalnya 02 (D-241).
+	MarkLabel string
 }
 
 // Build membentuk model cetak dari bahan cetakan.
 func Build(in Input) Sheet {
 	s := in.Snapshot
-	sh := Sheet{Input: in, Title: titles[s.DocumentType], Number: s.Number}
+	sh := Sheet{Input: in, Title: titles[s.DocumentType], Number: s.Number, MarkLabel: strings.TrimPrefix(in.RevisionLabel, "-")}
 	// Tabel riwayat menulis revisi tanpa tanda hubung, seperti cover TR-020.
 	// Tanda itu hanya pemisah di belakang nomor dokumen (R-REV-01).
 	sh.History = make([]HistoryRow, len(in.History))
@@ -141,15 +143,9 @@ func Build(in Input) Sheet {
 			fields = append(fields, f)
 		}
 	}
+	sh.Columns = printColumns(in, fields)
 	sh.FlowColumn, sh.OpColumn, sh.ProcessColumn = -1, -1, -1
 	for i, f := range fields {
-		label := f.Label
-		// Nomor karakteristik tercetak "No" seperti SC-TR-020-04; label di format
-		// berbeda karena label dalam satu versi harus unik (D-222).
-		if f.Kind == template.KindProductCharNo || f.Kind == template.KindProcessCharNo {
-			label = "No"
-		}
-		sh.Columns = append(sh.Columns, Column{Label: label, Group: f.Group, Width: in.Layout.Width(f.Key, f.ID, defaultWidth(f))})
 		switch {
 		case f.Kind == template.KindProcessFlow:
 			sh.FlowColumn = i
@@ -168,7 +164,7 @@ func Build(in Input) Sheet {
 		}
 	}
 
-	changed := marks(in)
+	changed := marks(in, fields)
 	charNo := charNumbers(in.Format, s.Rows)
 	sections := map[string]string{}
 	for _, sec := range s.Sections {
@@ -184,7 +180,7 @@ func Build(in Input) Sheet {
 		}
 		sh.Ops = append(sh.Ops, r.OperationNumber)
 		sh.Processes = append(sh.Processes, r.ProcessName)
-		row := Row{Mark: changed[r.ID], Cells: make([]string, 0, len(fields))}
+		row := Row{Marks: changed[r.ID], Cells: make([]string, 0, len(fields))}
 		for _, f := range fields {
 			text := cellText(in.Format, f, r.Content[f.ID], r.Content, r, s)
 			switch f.Kind {
@@ -248,7 +244,7 @@ func defaultWidth(f template.Field) float64 {
 	// Process Flow: cukup untuk kotak NG di kiri dan lompatan di kanan,
 	// sekitar 41 mm di A3 landscape dengan Control Plan v1 (D-227, D-241).
 	if f.Kind == template.KindProcessFlow {
-		return 2.35
+		return 2.3
 	}
 	if f.Key == "flow_symbol" {
 		return 1.3
@@ -264,33 +260,6 @@ func defaultWidth(f template.Field) float64 {
 		return 0.8
 	}
 	return 1.4
-}
-
-// marks memberi tanda revisi untuk baris yang baru atau berubah sejak revisi
-// terbit sebelumnya (R-REV-09, D-121). Hanya tanda revisi yang dicetak.
-func marks(in Input) map[string]string {
-	out := map[string]string{}
-	if !in.Layout.RevisionMarks || in.Previous == nil {
-		return out
-	}
-	before := map[string]document.SnapshotRow{}
-	for _, r := range in.Previous.Rows {
-		before[r.ID] = r
-	}
-	label := "▲" + strconv.Itoa(in.Snapshot.Revision)
-	for _, r := range in.Snapshot.Rows {
-		o, ok := before[r.ID]
-		if !ok || !sameJSON(o.Content, r.Content) || o.ProcessID != r.ProcessID || o.OperationNumber != r.OperationNumber {
-			out[r.ID] = label
-		}
-	}
-	return out
-}
-
-func sameJSON(a, b any) bool {
-	x, _ := json.Marshal(a)
-	y, _ := json.Marshal(b)
-	return string(x) == string(y)
 }
 
 // cellText menulis isi satu sel untuk cetakan. Kolom terisi otomatis diambil

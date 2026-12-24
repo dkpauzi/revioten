@@ -9,6 +9,7 @@ package printout
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -66,7 +67,7 @@ func writeDiagram(f *excelize.File, name string, sh Sheet, st styles) error {
 			}
 		}
 		top := row
-		d := &drawer{f: f, name: name, page: true, row: func(float64) (int, float64) { return top, 0 }}
+		d := &drawer{f: f, name: name, page: true, row: func(float64) (int, float64) { return top, 0 }, font: pxPerMM * 25.4 / 96}
 		mm := func(v float64) float64 { return v * pxPerMM }
 		if err := diagramLegendXLSX(d, mm, plan.DiagramW); err != nil {
 			return err
@@ -77,7 +78,22 @@ func writeDiagram(f *excelize.File, name string, sh Sheet, st styles) error {
 		}
 		row = top + blockRows
 	}
-	return pageSetup(f, name, sh, titleRows, gridCols, row-1, diagramZoom(sh.Layout, headPt+float64(blockRows)*gridRowPt))
+	// Bingkai lembar: tepi kepala berulang dan setiap blok halaman.
+	if err := edges(f, name, 1, 1, gridCols, head-1, "left", "right", "top"); err != nil {
+		return err
+	}
+	above, _ := f.NewStyle(&excelize.Style{Border: []excelize.Border{{Type: "top", Color: "000000", Style: thin}}})
+	below, _ := f.NewStyle(&excelize.Style{Border: []excelize.Border{{Type: "bottom", Color: "000000", Style: thin}}})
+	for p := range plan.Diagram {
+		top := head + p*blockRows
+		line := top + int(plan.LegendMM*pxPerMM/gridRowPx) - 1 // baris terakhir legenda
+		_ = f.SetCellStyle(name, cell(1, top), cell(gridCols, top), above)
+		_ = f.SetCellStyle(name, cell(1, line), cell(gridCols, line), below)
+		if err := edges(f, name, 1, top, gridCols, top+blockRows-1, "left", "right", "bottom"); err != nil {
+			return err
+		}
+	}
+	return pageSetup(f, name, sh, titleRows, gridCols, row-1, len(plan.Diagram), diagramZoom(sh.Layout, headPt+float64(blockRows)*gridRowPt))
 }
 
 // diagramZoom memberi skala cetak (persen) supaya satu halaman diagram setinggi
@@ -101,35 +117,32 @@ func diagramZoom(l Layout, pagePt float64) uint {
 	return uint(math.Max(10, math.Floor(100*math.Min(wide, high))))
 }
 
-// diagramLegendXLSX menggambar legenda di atas setiap halaman.
+// diagramLegendXLSX menggambar legenda di atas setiap halaman, dengan ukuran
+// yang sama dengan DiagramLegendSVG. Garis di atas dan di bawahnya adalah garis
+// sel (writeDiagram), karena lebar kolom Excel ikut skala layar dan garis shape
+// tidak selalu sampai ke tepi lembar.
 func diagramLegendXLSX(d *drawer, mm func(float64) float64, width float64) error {
-	if err := d.text(mm(1), mm(0.5), mm(20), mm(4), "Legend", 7); err != nil {
+	h := diagLegendMM - 2
+	if err := d.text(mm(3), mm(h/2-2.2), mm(14), mm(4), "Legend", 9.5, true, false); err != nil {
 		return err
 	}
-	per := 5
-	slot := (width - 4) / float64(per)
+	slot := (width - legendLeft) / float64(len(legendItems))
 	for i, it := range legendItems {
-		row, col := i/per, i%per
-		cx := 2 + slot*float64(col) + 6.5
-		cy := 8.5 + float64(row)*9
+		x := legendX(i, width)
 		var err error
 		if it.ng != "" {
-			err = d.ngBox(mm(cx-6), mm(cy-2.5), mm(12), mm(5), it.ng, 5)
+			err = d.ngBox(mm(x-legendBoxW/2), mm(legendY-legendBoxH/2), mm(legendBoxW), mm(legendBoxH), it.ng, 6.5)
 		} else {
-			w, h := 12.0, 5.0
-			if it.symbol == "decision" {
-				h = 6
-			}
-			if it.symbol == "connector" {
-				w, h = 5, 5
-			}
-			err = d.shape(excelShape(it.symbol), mm(cx-w/2), mm(cy-h/2), mm(w), mm(h), nil, 5)
+			w, sh := legendSize(it.symbol)
+			err = d.shape(excelShape(it.symbol), mm(x-w/2), mm(legendY-sh/2), mm(w), mm(sh), nil, 5)
 		}
 		if err != nil {
 			return err
 		}
-		if err := d.text(mm(cx+6.5), mm(cy-2), mm(slot-13), mm(4), it.label, 5.5); err != nil {
-			return err
+		for j, l := range strings.Split(it.label, "|") {
+			if err := d.text(mm(x-slot/2), mm(legendTextY+float64(j)*legendLine-1.4), mm(slot), mm(2.8), l, 6.2, false, true); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -207,7 +220,14 @@ func diagramNodeXLSX(d *drawer, mm func(float64) float64, y func(float64) float6
 	if s.Symbol == "merge" || s.Symbol == "connector" {
 		lines = []string{s.Op}
 	}
-	return d.draw(excelShape(s.Symbol), mm(n.X-n.W/2), y(n.Y-n.H/2), mm(n.W), mm(n.H), lines, diagFontPt, plainLook)
+	if err := d.draw(excelShape(s.Symbol), mm(n.X-n.W/2), y(n.Y-n.H/2), mm(n.W), mm(n.H), lines, diagFontPt, plainLook); err != nil {
+		return err
+	}
+	if s.Mark == "" {
+		return nil
+	}
+	mx, my := diagramMark(n)
+	return d.mark(mm(mx), y(my), mm(diagMarkWMM), mm(diagMarkHMM), s.Mark, markPt(diagMarkWMM))
 }
 
 func boolPtr(b bool) *bool        { return &b }

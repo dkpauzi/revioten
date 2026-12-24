@@ -92,6 +92,7 @@ test('C2: pratinjau CP per halaman, Process Flow dari PFD, dan konektor A, B di 
 
 	// Halaman 1: alur mulai di langkah 1 dan berlanjut lewat konektor A.
 	const first = pages.nth(0);
+	await expect(first.getByText(`Page 1 of ${total}`, { exact: true })).toBeVisible();
 	await expect(first.locator('[data-step="1"]')).toHaveCount(1);
 	await expect(first.locator('[data-step="2"]')).toHaveCount(1);
 	await expect(first.locator('circle[data-connector="A"]')).toHaveCount(1);

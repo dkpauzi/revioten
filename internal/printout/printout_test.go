@@ -26,6 +26,9 @@ func sample(t *testing.T, cover bool) Sheet {
 		{ID: "pr", Area: template.AreaRow, Kind: template.KindProcess, Label: "Process Name / Operation Description", Group: "PROCESS"},
 		{ID: "pc", Area: template.AreaRow, Kind: template.KindText, Key: "product_characteristic", Label: "Product Characteristics", Group: "CHARACTERISTICS"},
 		{ID: "me", Area: template.AreaRow, Kind: template.KindSelect, Key: "control_method", Label: "Method", Options: []template.Option{{Key: "spi", Label: "SPI 100%"}}},
+		{ID: "eq", Area: template.AreaRow, Kind: template.KindText, Label: "Equipment"},
+		{ID: "fr", Area: template.AreaRow, Kind: template.KindText, Label: "Frequency"},
+		{ID: "pi", Area: template.AreaRow, Kind: template.KindText, Label: "PIC"},
 		{ID: "hd", Area: template.AreaRow, Kind: template.KindText, Label: "Hidden", Hidden: true},
 	}}
 	prev := document.Snapshot{Number: "SC-AB-001", Revision: 0, Rows: []document.SnapshotRow{
@@ -53,16 +56,16 @@ func sample(t *testing.T, cover bool) Sheet {
 
 func TestBuild(t *testing.T) {
 	sh := sample(t, true)
-	if sh.Title != "CONTROL PLAN" || len(sh.Columns) != 4 || len(sh.Rows) != 2 {
+	if sh.Title != "CONTROL PLAN" || len(sh.Columns) != 7 || len(sh.Rows) != 2 {
 		t.Fatalf("model: %s, %d kolom, %d baris", sh.Title, len(sh.Columns), len(sh.Rows))
 	}
 	// Kolom otomatis dari atribut baris, select memakai labelnya, tersembunyi tidak ikut.
 	if got := sh.Rows[0].Cells; got[0] != "10" || got[1] != "SMT Printing" || got[3] != "SPI 100%" {
 		t.Errorf("isi baris: %v", got)
 	}
-	// Hanya baris yang berubah sejak revisi 0 diberi tanda ▲1 (R-REV-09).
-	if sh.Rows[0].Mark != "▲1" || sh.Rows[1].Mark != "" {
-		t.Errorf("tanda revisi: %q %q", sh.Rows[0].Mark, sh.Rows[1].Mark)
+	// Hanya sel yang berubah sejak revisi 0 diberi segitiga 01 (R-REV-09, D-241).
+	if marked(sh, 0) != "Method" || marked(sh, 1) != "" || sh.MarkLabel != "01" {
+		t.Errorf("tanda revisi %q: %q %q", sh.MarkLabel, marked(sh, 0), marked(sh, 1))
 	}
 	// Slot dengan lebih dari satu kandidat dibiarkan kosong untuk ditulis tangan.
 	if sh.Slots[0].Name() != "Ani" || sh.Slots[1].Name() != "" {
@@ -96,7 +99,7 @@ func TestXLSX(t *testing.T) {
 		t.Errorf("tata letak halaman: %+v, %v", pl, err)
 	}
 	hf, _ := f.GetHeaderFooter("CP")
-	if !strings.Contains(hf.OddHeader, "UNCONTROLLED COPY") || !strings.Contains(hf.OddFooter, "SC-AB-001 -01 · DRAFT") || !strings.Contains(hf.OddFooter, "Page &P of &N") {
+	if !strings.Contains(hf.OddHeader, "UNCONTROLLED COPY") || !strings.Contains(hf.OddFooter, "SC-AB-001 -01 · DRAFT") || !strings.Contains(hf.OddHeader, "Page &P of 1") {
 		t.Errorf("header/footer: %+v", hf)
 	}
 	names := f.GetDefinedName()
@@ -114,7 +117,7 @@ func TestXLSX(t *testing.T) {
 	for _, r := range rows {
 		joined += strings.Join(r, "|") + "\n"
 	}
-	for _, want := range []string{"CONTROL PLAN", "Refer approval sheet", "▲1", "SPI 100%", "Product Characteristics", "CHARACTERISTICS"} {
+	for _, want := range []string{"CONTROL PLAN", "Refer approval sheet", "SPI 100%", "Product Characteristics", "CHARACTERISTICS"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("sheet isi tanpa %q", want)
 		}
@@ -137,7 +140,7 @@ func TestHTMLAndPDF(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(html)
-	for _, want := range []string{"size: A3 landscape", "UNCONTROLLED COPY", "<thead>", "Refer approval sheet", "▲1", "CUSTOMER APPROVAL", "Description of Change"} {
+	for _, want := range []string{"size: A3 landscape", "UNCONTROLLED COPY", "<thead>", "Refer approval sheet", `<svg class="rv"`, "CUSTOMER APPROVAL", "Description of Change"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("HTML tanpa %q", want)
 		}

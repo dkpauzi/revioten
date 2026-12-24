@@ -121,7 +121,7 @@ func TestDiagramSVG(t *testing.T) {
 		t.Errorf("label NG %d, ingin 10", got)
 	}
 	legend := DiagramLegendSVG(190)
-	for _, label := range []string{"PROCESS", "ALTERNATE PROCESS", "DECISION", "CONNECTOR", "MERGE", "DOCUMENT", "REWORK", "SCRAP", "NCP"} {
+	for _, label := range []string{"PROCESS", "ALTERNATE", "DECISION", "CONNECTOR", "MERGE", "DOCUMENT", "REWORK", "SCRAP", "NCP"} {
 		if !strings.Contains(legend, ">"+label+"<") {
 			t.Errorf("legenda tanpa %s", label)
 		}
@@ -145,7 +145,7 @@ func TestDiagramShapes(t *testing.T) {
 		switch text[1] {
 		case "SCRAP", "NCP", "REWORK":
 			// Nama di legenda tidak berwarna.
-			if strings.Contains(sp, `name="t-`) {
+			if strings.Contains(sp, `name="tc-`) {
 				continue
 			}
 			if !strings.Contains(sp, `<a:srgbClr val="FFFF00">`) {
@@ -210,7 +210,7 @@ func TestDiagramXLSX(t *testing.T) {
 		t.Fatal(err)
 	}
 	drawing := drawingXML(t, body)
-	for _, want := range []string{"flowChartPredefinedProcess", "flowChartDecision", "flowChartProcess", "1. Part Receiving", "SCRAP", "NCP", `<a:tailEnd type="triangle"`, "ALTERNATE PROCESS"} {
+	for _, want := range []string{"flowChartPredefinedProcess", "flowChartDecision", "flowChartProcess", "1. Part Receiving", "SCRAP", "NCP", `<a:tailEnd type="triangle"`, "ALTERNATE"} {
 		if !strings.Contains(drawing, want) {
 			t.Errorf("drawing PFD tidak memuat %s", want)
 		}

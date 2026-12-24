@@ -693,19 +693,22 @@ func (s *Service) pfdSteps(ctx context.Context, d document.Document) map[string]
 // PageView adalah rencana halaman yang siap ditampilkan pratinjau (C3): isi
 // sel setiap halaman, sel gabungan, dan SVG alur, sama dengan PDF.
 type PageView struct {
-	Plan       Plan
-	Title      string
-	Number     string
-	Revision   string
-	Header     []Pair
-	Columns    []Column
-	Marks      bool
-	FlowColumn int
-	FlowLeftMM float64
-	FontSize   float64
-	MarginsMM  Margins
-	Pages      []htmlPage
-	Legend     string // legenda diagram PFD; "" untuk tabel
+	Plan     Plan
+	Title    string
+	Number   string
+	Revision string
+	Header   []Pair
+	Columns  []Column
+	// MarkSVG: segitiga tanda revisi untuk sel bertanda, menurut letaknya
+	// (PageCell.Mark); BoldHeads: judul kolom tebal.
+	MarkBesideSVG, MarkBelowSVG string
+	BoldHeads                   bool
+	FlowColumn                  int
+	FlowLeftMM                  float64
+	FontSize                    float64
+	MarginsMM                   Margins
+	Pages                       []htmlPage
+	Legend                      string // legenda diagram PFD; "" untuk tabel
 	// HeadHTML: kepala lembar bentuk TR-020 beserta gayanya (head.go); ""
 	// untuk kepala umum.
 	HeadHTML string
@@ -755,7 +758,8 @@ func (s *Service) Preview(ctx context.Context, actor access.Actor, id string, re
 	sh := Build(in)
 	plan := BuildPlan(sh)
 	v := PageView{Plan: plan, Title: sh.Title, Number: sh.Number, Revision: sh.RevisionLabel, Header: sh.Header, Columns: sh.Columns,
-		Marks: sh.Layout.RevisionMarks, FlowColumn: sh.FlowColumn, FlowLeftMM: plan.MarkMM, FontSize: sh.Layout.FontSize,
+		MarkBesideSVG: cellMarkSVG(sh.MarkLabel, MarkBeside), MarkBelowSVG: cellMarkSVG(sh.MarkLabel, MarkBelow), BoldHeads: boldHeads(sh),
+		FlowColumn: sh.FlowColumn, FontSize: sh.Layout.FontSize,
 		MarginsMM: sh.Layout.MarginsMM, Pages: pagesOf(sh, plan)}
 	if len(plan.Diagram) > 0 {
 		v.Legend = DiagramLegendSVG(plan.DiagramW)

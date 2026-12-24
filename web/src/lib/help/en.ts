@@ -368,7 +368,7 @@ export const helpEn: HelpContent = {
 			id: 'printing',
 			title: 'Print and release',
 			who: 'PPAP Engineer, Project Leader',
-			intro: 'Prints come from the same content as the screen, in Excel or PDF, A3 or A4 as the layout says. Approval is a wet signature on paper, or a digital signature (see Digital signature).',
+			intro: 'Prints come from the same content as the screen, in Excel or PDF, on A3 or A4. Covers and PFD pages are A4 portrait; PFMEA and Control Plan pages are A3 landscape unless the layout says otherwise. Approval is a wet signature on paper, or a digital signature (see Digital signature).',
 			steps: [
 				'Open the document and press {printTitle} in the toolbar. Choose the revision and the {printPurpose}, then press {printExcel} or {printPdf}.',
 				'For the paper approval, print {printPurpose_signature}. The release date is filled in, and the cover carries the approval slots of the route.',
@@ -381,7 +381,7 @@ export const helpEn: HelpContent = {
 				'The two No columns of a Control Plan count themselves: the No before Product Characteristics numbers the rows whose product characteristic is filled in, and the No before Process Characteristics the rows whose process characteristic is filled in, 1, 2, 3 within each process. A characteristic written as -- prints --.',
 				'Part Name comes from the part numbers of the document (Master data, then Models). Process or Line, Core Team, Remark, Process Responsibility, and Key Date are header fields of the document.',
 				'The admin changes the company name and the logo under {navGroupAdmin}, then {navSettings}: {companyTitle}. A logo change asks {companyLogoRevise}: with {companyLogoReviseYes}, each customer gets a logo change under {navChanges}. Released revisions always print with the logo they were released with.',
-				'The Process Flow column of a Control Plan needs at least 41 mm: NG boxes on the left, jumps on the right. The default layout gives about 41 mm on A3 landscape; a narrower column is listed in {flowCheckTitle}. The layout is not frozen in a revision, so a reprint of a released revision uses the layout of today.', 'In a Control Plan, the first row of a step never ends a page: it moves to the next page, and the row above it grows so the page stays full. At the top of the next page, the step symbol sits below the connector letter.', 'Drafts always print with UNCONTROLLED COPY.', 'Rows changed in the printed revision carry a triangle with the revision number.', 'PDF needs Chrome or Edge on the server computer; Excel always works.'],
+				'The Process Flow column of a Control Plan needs at least 41 mm: NG boxes on the left, jumps on the right. The default layout gives about 41 mm on A3 landscape; a narrower column is listed in {flowCheckTitle}. The layout is not frozen in a revision, so a reprint of a released revision uses the layout of today.', 'In a Control Plan, the first row of a step never ends a page: it moves to the next page, and the row above it grows so the page stays full. At the top of the next page, the step symbol sits below the connector letter.', 'Drafts always print with UNCONTROLLED COPY.', 'A red triangle with the revision number marks every cell that changed since the previous released revision. In a PFD the triangle sits beside the step that changed. A new row has one triangle, in its first filled cell.', 'PDF needs Chrome or Edge on the server computer; Excel always works.'],
 			image: 'printing',
 			imageAlt: 'The Print section of a document with the purpose and the Excel and PDF buttons.'
 		},

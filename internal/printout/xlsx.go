@@ -5,14 +5,12 @@ package printout
 // halaman, area cetak, muat satu halaman lebar, dan header berisi watermark
 // (M6.4) serta footer berisi nomor, revisi, status, halaman, dan hash (M6.9).
 // Excel tidak menghitung tinggi baris dengan teks terbungkus untuk berkas
-// buatan program, jadi tingginya diperkirakan dari panjang teks.
+// buatan program, jadi tingginya diambil dari rencana halaman (plan.go).
 
 import (
 	"bytes"
 	"fmt"
 	"math"
-	"strings"
-	"unicode/utf8"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -24,7 +22,7 @@ var paperSize = map[string]int{"A3": 8, "A4": 9}
 func XLSX(sh Sheet) ([]byte, error) {
 	f := excelize.NewFile()
 	defer f.Close()
-	st, err := newStyles(f, sh.Layout.FontSize)
+	st, err := newStyles(f, sh.Layout.FontSize, boldHeads(sh))
 	if err != nil {
 		return nil, err
 	}
@@ -73,9 +71,9 @@ func sheetName(sh Sheet) string {
 	return "Document"
 }
 
-type styles struct{ title, label, value, head, cell, mark, section, small, flow int }
+type styles struct{ title, label, value, head, headDown, cell, section, small, flow int }
 
-func newStyles(f *excelize.File, size float64) (styles, error) {
+func newStyles(f *excelize.File, size float64, boldHead bool) (styles, error) {
 	border := []excelize.Border{
 		{Type: "left", Color: "000000", Style: 1}, {Type: "right", Color: "000000", Style: 1},
 		{Type: "top", Color: "000000", Style: 1}, {Type: "bottom", Color: "000000", Style: 1},
@@ -96,17 +94,20 @@ func newStyles(f *excelize.File, size float64) (styles, error) {
 				err = fmt.Errorf("membuat gaya Excel: %v", r)
 			}
 		}()
-		out.title = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size + 6, Bold: true}})
-		out.label = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size, Bold: true}, Border: border, Alignment: wrap})
-		out.value = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size}, Border: border, Alignment: wrap})
-		out.head = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size, Bold: true}, Border: border,
-			Alignment: &excelize.Alignment{WrapText: true, Vertical: "center", Horizontal: "center"}, Fill: excelize.Fill{Type: "pattern", Color: []string{"D9D9D9"}, Pattern: 1}})
-		out.cell = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size}, Border: border, Alignment: wrap})
-		out.mark = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size, Bold: true}, Border: border, Alignment: &excelize.Alignment{Horizontal: "center", Vertical: "top"}})
-		out.section = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size + 1, Bold: true}, Border: border, Fill: excelize.Fill{Type: "pattern", Color: []string{"F2F2F2"}, Pattern: 1}})
+		out.title = mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size + 6, Bold: true}})
+		out.label = mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size, Bold: true}, Border: border, Alignment: wrap})
+		out.value = mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size}, Border: border, Alignment: wrap})
+		// Judul kolom putih seperti form asli; headDown ditulis ke bawah.
+		head := func(rotation int) int {
+			return mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size, Bold: boldHead}, Border: border,
+				Alignment: &excelize.Alignment{WrapText: true, Vertical: "center", Horizontal: "center", TextRotation: rotation}})
+		}
+		out.head, out.headDown = head(0), head(255)
+		out.cell = mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size}, Border: border, Alignment: wrap})
+		out.section = mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size + 1, Bold: true}, Border: border, Fill: excelize.Fill{Type: "pattern", Color: []string{"F2F2F2"}, Pattern: 1}})
 		// Kolom Process Flow: hanya garis kiri dan kanan, seperti CP referensi.
 		out.flow = mk(&excelize.Style{Border: border[:2]})
-		out.small = mk(&excelize.Style{Font: &excelize.Font{Family: "Arial", Size: size - 1, Italic: true}, Border: border, Alignment: &excelize.Alignment{Horizontal: "center", Vertical: "center", WrapText: true}})
+		out.small = mk(&excelize.Style{Font: &excelize.Font{Family: formFont, Size: size - 1, Italic: true}, Border: border, Alignment: &excelize.Alignment{Horizontal: "center", Vertical: "center", WrapText: true}})
 	}()
 	return out, err
 }
@@ -116,45 +117,24 @@ func cell(col, row int) string {
 	return name
 }
 
-// widthsChars mengubah lebar relatif menjadi lebar Excel (jumlah karakter),
-// kira-kira selebar halaman yang bisa dipakai.
-func widthsChars(sh Sheet, extra float64) []float64 {
-	pageW, _ := sh.Layout.PageMM()
-	usable := pageW - sh.Layout.MarginsMM.Left - sh.Layout.MarginsMM.Right
-	total := extra
+// widthsChars mengubah lebar relatif menjadi lebar kolom Excel (jumlah
+// karakter), sehingga lembar selebar area cetak kertas pada skala 100%. Dengan
+// begitu tulisan di Excel tercetak sebesar tulisan di PDF.
+func widthsChars(sh Sheet) []float64 {
+	usable := paperWidthMM(sh.Layout) - sh.Layout.MarginsMM.Left - sh.Layout.MarginsMM.Right
+	total := 0.0
 	for _, c := range sh.Columns {
 		total += c.Width
 	}
 	if total == 0 {
 		total = 1
 	}
-	// Satu karakter huruf 8 pt kira-kira 1,6 mm.
-	perUnit := usable / 1.6 * (8 / sh.Layout.FontSize) / total
-	out := make([]float64, 0, len(sh.Columns)+1)
-	if extra > 0 {
-		out = append(out, math.Max(3, extra*perUnit))
-	}
+	out := make([]float64, 0, len(sh.Columns))
 	for _, c := range sh.Columns {
-		out = append(out, math.Max(3, c.Width*perUnit))
+		px := math.Floor(c.Width / total * usable * 96 / 25.4)
+		out = append(out, math.Max(1, (px*256/7-18)/256+0.01)) // kebalikan excelColPx
 	}
 	return out
-}
-
-// rowHeight memperkirakan tinggi baris (pt) dari panjang teks terpanjang.
-func rowHeight(values []string, widths []float64, size float64) float64 {
-	lines := 1
-	for i, v := range values {
-		if i >= len(widths) {
-			break
-		}
-		perLine := int(math.Max(1, widths[i]*1.15))
-		n := 0
-		for _, part := range strings.Split(v, "\n") {
-			n += int(math.Max(1, math.Ceil(float64(utf8.RuneCountInString(part))/float64(perLine))))
-		}
-		lines = max(lines, n)
-	}
-	return math.Min(409, float64(lines)*size*1.35+3)
 }
 
 // marginExtraMM: margin atas dan bawah Excel ditambah sebesar ini, untuk
@@ -163,8 +143,10 @@ const marginExtraMM = 6
 
 // pageSetup mengatur kertas, margin, area cetak, judul berulang, watermark, dan
 // kaki halaman. zoom 0 berarti lembar dikecilkan sampai muat selebar kertas;
-// selain itu skala tetap dalam persen, dan lembar diletakkan di tengah.
-func pageSetup(f *excelize.File, name string, sh Sheet, titleRows string, lastCol, lastRow int, zoom uint) error {
+// selain itu skala tetap dalam persen, dan lembar diletakkan di tengah. pages
+// adalah jumlah halaman lembar isi, untuk "Page 1 of 3" di kanan atas (D-241);
+// 0 untuk cover, yang tidak bernomor halaman.
+func pageSetup(f *excelize.File, name string, sh Sheet, titleRows string, lastCol, lastRow, pages int, zoom uint) error {
 	size := paperSize[sh.Layout.Paper]
 	orient := sh.Layout.Orientation
 	one, zero := 1, 0
@@ -181,8 +163,14 @@ func pageSetup(f *excelize.File, name string, sh Sheet, titleRows string, lastCo
 	}
 	inch := func(mm float64) *float64 { v := mm / 25.4; return &v }
 	m := sh.Layout.MarginsMM
+	// Nomor halaman tepat di atas bingkai; watermark lebih tinggi, jadi mulai
+	// lebih atas.
+	headerMM := m.Top + marginExtraMM - 4
+	if sh.Watermark != "" {
+		headerMM = m.Top + marginExtraMM - 7.5
+	}
 	if err := f.SetPageMargins(name, &excelize.PageLayoutMarginsOptions{Top: inch(m.Top + marginExtraMM), Right: inch(m.Right), Bottom: inch(m.Bottom + marginExtraMM), Left: inch(m.Left),
-		Header: inch(4), Footer: inch(4), Horizontally: &center}); err != nil {
+		Header: inch(math.Max(3, headerMM)), Footer: inch(4), Horizontally: &center}); err != nil {
 		return err
 	}
 	area := fmt.Sprintf("'%s'!$A$1:$%s$%d", name, colName(lastCol), lastRow)
@@ -198,10 +186,19 @@ func pageSetup(f *excelize.File, name string, sh Sheet, titleRows string, lastCo
 	if len(hash) > 12 {
 		hash = hash[:12]
 	}
-	footer := fmt.Sprintf("&L&\"Arial\"&8%s %s · %s&C&\"Arial\"&8Page &P of &N&R&\"Arial\"&8SHA-256 %s", sh.Number, sh.RevisionLabel, sh.Status, hash)
+	footer := fmt.Sprintf("&L&\"Arial\"&8%s %s · %s&R&\"Arial\"&8SHA-256 %s", sh.Number, sh.RevisionLabel, sh.Status, hash)
 	header := ""
 	if sh.Watermark != "" {
 		header = "&C&\"Arial,Bold\"&16&KC00000" + sh.Watermark
+	}
+	if pages > 0 {
+		// Jumlah halaman ditulis dari rencana, karena &N ikut menghitung cover
+		// bila seluruh berkas dicetak.
+		header += fmt.Sprintf("&R&\"%s\"&7Page &P of %d", formFont, pages)
+		first := uint(1)
+		if err := f.SetPageLayout(name, &excelize.PageLayoutOptions{FirstPageNumber: &first}); err != nil {
+			return err
+		}
 	}
 	return f.SetHeaderFooter(name, &excelize.HeaderFooterOptions{OddHeader: header, OddFooter: footer})
 }
@@ -211,15 +208,13 @@ func colName(c int) string {
 	return name
 }
 
-// writeData menulis sheet isi: judul, header, blok tanda tangan, lalu tabel.
+// writeData menulis sheet isi: kepala form, judul kolom, lalu tabel.
 func writeData(f *excelize.File, name string, sh Sheet, st styles) error {
-	markCol := 0.0
-	if sh.Layout.RevisionMarks {
-		markCol = 0.35
-	}
-	widths := widthsChars(sh, markCol)
+	widths := widthsChars(sh)
 	cols := len(widths)
+	sheetPt := 0.0
 	for i, w := range widths {
+		sheetPt += excelColPx(w) * 0.75
 		if err := f.SetColWidth(name, colName(i+1), colName(i+1), w); err != nil {
 			return err
 		}
@@ -228,100 +223,99 @@ func writeData(f *excelize.File, name string, sh Sheet, st styles) error {
 	if !ok {
 		row = writeHead(f, name, sh, st, cols, 0)
 	}
-	// Judul tabel: baris grup (bila ada) dan baris label, berulang di setiap halaman.
-	first := row
-	offset := 0
-	if sh.Layout.RevisionMarks {
-		offset = 1
-	}
-	hasGroups := false
-	for _, c := range sh.Columns {
-		hasGroups = hasGroups || c.Group != ""
-	}
-	if hasGroups {
-		for i := 0; i < len(sh.Columns); {
-			j := i
-			for j+1 < len(sh.Columns) && sh.Columns[j+1].Group == sh.Columns[i].Group {
-				j++
-			}
-			_ = f.MergeCell(name, cell(i+1+offset, row), cell(j+1+offset, row))
-			_ = f.SetCellValue(name, cell(i+1+offset, row), sh.Columns[i].Group)
-			_ = f.SetCellStyle(name, cell(i+1+offset, row), cell(j+1+offset, row), st.head)
-			i = j + 1
-		}
-		if offset == 1 {
-			_ = f.SetCellStyle(name, cell(1, row), cell(1, row), st.head)
-		}
-		row++
-	}
-	labels := []string{}
-	if offset == 1 {
-		labels = append(labels, "Rev")
-	}
-	for _, c := range sh.Columns {
-		labels = append(labels, c.Label)
-	}
-	for i, l := range labels {
-		_ = f.SetCellValue(name, cell(i+1, row), l)
-	}
-	_ = f.SetCellStyle(name, cell(1, row), cell(cols, row), st.head)
-	_ = f.SetRowHeight(name, row, rowHeight(labels, widths, sh.Layout.FontSize))
+	// Rencana halaman yang sama dengan PDF dan pratinjau (C3).
+	plan := BuildPlan(sh)
+	paperToSheet := sheetPt / (plan.ContentW * mmPt) // point lembar per point kertas
+	row = writeColumnHeads(f, name, sh, st, row, plan, paperToSheet)
 	// Judul berulang di setiap halaman: kepala form dan judul kolom, seperti
 	// CP Tokairika (baris 2 sampai 16), supaya setiap halaman punya ruang yang sama.
-	_ = first
-	titleRows := fmt.Sprintf("$1:$%d", row)
+	head := row - 1
 	headPt := 0.0
-	for r := 1; r <= row; r++ {
+	for r := 1; r <= head; r++ {
 		h, err := f.GetRowHeight(name, r)
 		if err != nil {
 			return err
 		}
 		headPt += h
 	}
-	// Rencana halaman yang sama dengan PDF dan pratinjau (C3).
-	plan := BuildPlan(sh)
-	x := xlsxLayout{plan: plan, rowPt: planRows(sh, plan, widths, headPt), offset: offset}
+	x := xlsxLayout{plan: plan, rowPt: planRows(sh, plan, widths, headPt), pxPerMM: paperToSheet * 96 / 25.4}
 	if sh.FlowColumn >= 0 {
-		x.flowPx = excelColPx(widths[sh.FlowColumn+offset])
+		x.flowPx = excelColPx(widths[sh.FlowColumn])
 	}
-	row++
 	for ri, r := range sh.Rows {
 		x.excelRow = append(x.excelRow, row)
+		_ = f.SetRowHeight(name, row, x.rowPt[ri])
 		if r.Section != "" || r.Cells == nil {
 			_ = f.MergeCell(name, cell(1, row), cell(cols, row))
 			_ = f.SetCellValue(name, cell(1, row), r.Section)
 			_ = f.SetCellStyle(name, cell(1, row), cell(cols, row), st.section)
-			_ = f.SetRowHeight(name, row, x.rowPt[ri])
 			row++
 			continue
 		}
-		values := []string{}
-		if offset == 1 {
-			values = append(values, r.Mark)
-		}
-		values = append(values, r.Cells...)
-		// Kolom alur dikosongkan: alurnya digambar sebagai shape.
-		if sh.FlowColumn >= 0 {
-			values[sh.FlowColumn+offset] = ""
-		}
-		for i, v := range values {
+		_ = f.SetCellStyle(name, cell(1, row), cell(cols, row), st.cell)
+		for i, v := range r.Cells {
+			// Kolom alur dikosongkan: alurnya digambar sebagai shape.
+			if i == sh.FlowColumn {
+				_ = f.SetCellStyle(name, cell(i+1, row), cell(i+1, row), st.flow)
+				continue
+			}
 			_ = f.SetCellValue(name, cell(i+1, row), v)
 		}
-		_ = f.SetCellStyle(name, cell(1, row), cell(cols, row), st.cell)
-		if sh.FlowColumn >= 0 {
-			fc := sh.FlowColumn + 1 + offset
-			_ = f.SetCellStyle(name, cell(fc, row), cell(fc, row), st.flow)
-		}
-		if offset == 1 {
-			_ = f.SetCellStyle(name, cell(1, row), cell(1, row), st.mark)
-		}
-		_ = f.SetRowHeight(name, row, x.rowPt[ri])
 		row++
 	}
 	if err := writeFlowXLSX(f, name, sh, x); err != nil {
 		return err
 	}
-	return pageSetup(f, name, sh, titleRows, cols, row-1, 0)
+	// Bingkai tebal di sekeliling setiap halaman dan di bawah judul kolom.
+	if err := frame(f, name, 1, 1, cols, head); err != nil {
+		return err
+	}
+	for _, pg := range plan.Pages {
+		if len(pg.Rows) == 0 {
+			continue
+		}
+		if err := edges(f, name, 1, x.excelRow[pg.Rows[0]], cols, x.excelRow[pg.Rows[len(pg.Rows)-1]], "left", "right", "bottom"); err != nil {
+			return err
+		}
+	}
+	return pageSetup(f, name, sh, fmt.Sprintf("$1:$%d", head), cols, row-1, len(plan.Pages), 0)
+}
+
+// writeColumnHeads menulis judul kolom mulai baris row: judul grup di baris
+// pertama, dan kolom tanpa grup setinggi dua baris (D-241). Hasilnya baris
+// pertama sesudah judul.
+func writeColumnHeads(f *excelize.File, name string, sh Sheet, st styles, row int, plan Plan, paperToSheet float64) int {
+	height := func(r int, mm float64) { _ = f.SetRowHeight(name, r, math.Min(409, mm*mmPt*paperToSheet)) }
+	put := func(c1, c2, r1, r2 int, text string, style int) {
+		if c1 != c2 || r1 != r2 {
+			_ = f.MergeCell(name, cell(c1, r1), cell(c2, r2))
+		}
+		_ = f.SetCellValue(name, cell(c1, r1), text)
+		_ = f.SetCellStyle(name, cell(c1, r1), cell(c2, r2), style)
+	}
+	groups := headGroups(sh.Columns)
+	label := row
+	if groups != nil {
+		height(row, plan.GroupRowMM)
+		label = row + 1
+		for _, g := range groups {
+			if g.Title != "" {
+				put(g.First+1, g.Last+1, row, row, g.Title, st.head)
+			}
+		}
+	}
+	height(label, plan.LabelRowMM)
+	for i, c := range sh.Columns {
+		style, top := st.head, label
+		if c.Vertical {
+			style = st.headDown
+		}
+		if groups != nil && c.Group == "" {
+			top = row
+		}
+		put(i+1, i+1, top, label, c.Label, style)
+	}
+	return label + 1
 }
 
 // writeHead menulis kepala form (judul, isian header, blok tanda tangan)

@@ -16,18 +16,18 @@
 	let scale = $derived(areaWidth > 0 ? Math.min(1, areaWidth / (plan.paper_w_mm * pxPerMm)) : 1);
 	let contentH = $derived(plan.paper_h_mm - plan.margins_mm.top - plan.margins_mm.bottom);
 
-	// Judul grup kolom: kolom berurutan dengan judul grup yang sama.
+	// Judul grup kolom: kolom berurutan dengan judul grup yang sama. Kolom
+	// tanpa grup setinggi dua baris judul (D-241).
 	let groups = $derived.by(() => {
-		const out: { label: string; span: number }[] = [];
-		for (const c of plan.columns) {
+		const out: { label: string; span: number; first: number }[] = [];
+		plan.columns.forEach((c, i) => {
 			const last = out[out.length - 1];
 			if (last && c.group && last.label === c.group) last.span++;
-			else out.push({ label: c.group, span: 1 });
-		}
+			else out.push({ label: c.group, span: 1, first: i });
+		});
 		return out;
 	});
 	let hasGroups = $derived(plan.columns.some((c) => c.group));
-	let marks = $derived(plan.mark_mm > 0);
 	// Isian header tiga pasang per baris, seperti cetakan.
 	let headerRows = $derived.by(() => {
 		const out: { label: string; value: string }[][] = [];
@@ -38,6 +38,12 @@
 		return out;
 	});
 </script>
+
+{#snippet title(c: PagePreview['columns'][number], mm: number)}
+	<div class="h" style="height: {mm}mm">
+		{#if c.vertical}<span class="v" aria-label={c.label}>{#each [...c.label] as letter, i (i)}{#if i > 0}<br />{/if}{letter}{/each}</span>{:else}{c.label}{/if}
+	</div>
+{/snippet}
 
 <div class="preview" bind:clientWidth={areaWidth}>
 	<p class="hint">{t('previewHint')}</p>
@@ -50,6 +56,9 @@
 				style="width: {plan.paper_w_mm}mm; height: {plan.paper_h_mm}mm; padding: {plan.margins_mm.top}mm {plan.margins_mm.right}mm {plan.margins_mm.bottom}mm {plan.margins_mm.left}mm; font-size: {plan.font_size}pt; transform: scale({scale})"
 			>
 				<div class="sheet" style="height: {contentH}mm">
+					<p class="page-no">Page {p + 1} of {plan.pages.length}</p>
+					<!-- Diagram PFD dibingkai sampai bawah halaman, seperti FrameMM di html.go; tabel setinggi isinya. -->
+					<div class="frame" style:height={page.diagram_svg ? `${contentH - 9}mm` : undefined}>
 					<div class="headbox" style="height: {plan.head_mm}mm">
 						{#if plan.head_html}
 							<!-- Kepala bentuk TR-020 dari server (head.go): isinya di-escape html/template. -->
@@ -73,37 +82,37 @@
 						<div class="diagrambox" data-testid="process-flow">{@html page.diagram_svg}</div>
 					{:else}
 					<div class="tw">
-						<table class="form">
+						<table class="form" class:boldheads={plan.bold_heads}>
 							<colgroup>
-								{#if marks}<col style="width: {plan.mark_mm}mm" />{/if}
 								{#each plan.columns_mm as w, i (i)}<col style="width: {w}mm" />{/each}
 							</colgroup>
 							<thead>
 								<!-- Tinggi judul kolom dikunci seperti rencana, supaya alur tepat di barisnya. -->
 								{#if hasGroups}
 									<tr>
-										{#if marks}<th><div class="h" style="height: {plan.group_row_mm}mm"></div></th>{/if}
-										{#each groups as g, i (i)}<th colspan={g.span}><div class="h" style="height: {plan.group_row_mm}mm">{g.label}</div></th>{/each}
+										{#each groups as g, i (i)}
+											{#if g.label}<th colspan={g.span}><div class="h" style="height: {plan.group_row_mm}mm">{g.label}</div></th>
+											{:else}<th rowspan="2">{@render title(plan.columns[g.first], plan.group_row_mm + plan.label_row_mm)}</th>{/if}
+										{/each}
 									</tr>
 								{/if}
 								<tr>
-									{#if marks}<th><div class="h" style="height: {plan.label_row_mm}mm">Rev</div></th>{/if}
-									{#each plan.columns as c, i (i)}<th><div class="h" style="height: {plan.label_row_mm}mm">{c.label}</div></th>{/each}
+									{#each plan.columns as c, i (i)}{#if !hasGroups || c.group}<th>{@render title(c, plan.label_row_mm)}</th>{/if}{/each}
 								</tr>
 							</thead>
 							<tbody>
 								{#each page.rows as row, r (r)}
 									{#if row.section}
 										<tr class="section" style="height: {row.height_mm}mm">
-											<td colspan={plan.columns.length + (marks ? 1 : 0)}><div class="c">{row.section.trim()}</div></td>
+											<td colspan={plan.columns.length}><div class="c">{row.section.trim()}</div></td>
 										</tr>
 									{:else}
 										<tr style="height: {row.height_mm}mm">
-											{#if marks}<td class="mark"><div class="c">{row.mark}</div></td>{/if}
 											{#each row.cells as cell, c (c)}
 												{#if !cell.skip}
-													<td rowspan={cell.rowspan > 1 ? cell.rowspan : undefined} class:flowcell={cell.flow} class:merged={cell.merged}>
-														<div class="c" style="max-height: {cell.height_mm}mm">{cell.text}</div>
+													<!-- Segitiga tanda revisi (R-REV-09, D-241): SVG dari server (marks.go). -->
+													<td rowspan={cell.rowspan > 1 ? cell.rowspan : undefined} class:flowcell={cell.flow}>
+														<div class="c" style="max-height: {cell.height_mm}mm">{#if cell.mark === 'beside'}{@html plan.mark_svg.beside}{/if}{cell.text}{#if cell.mark === 'below'}{@html plan.mark_svg.below}{/if}</div>
 													</td>
 												{/if}
 											{/each}
@@ -120,10 +129,10 @@
 						{/if}
 					</div>
 					{/if}
+					</div>
 				</div>
 				<p class="page-foot">
 					<span>{plan.number} {plan.revision}</span>
-					<span>{t('previewPage', { page: String(p + 1), total: String(plan.pages.length) })}</span>
 				</p>
 			</div>
 		</div>
@@ -146,7 +155,7 @@
 		box-sizing: border-box;
 		background: #ffffff;
 		color: #000000;
-		font-family: Arial, Helvetica, sans-serif;
+		font-family: 'Arial Narrow', 'Liberation Sans Narrow', Arial, Helvetica, sans-serif;
 		line-height: 1.25;
 		box-shadow: 0 2px 10px rgba(16, 24, 40, 0.12);
 		transform-origin: top left;
@@ -155,6 +164,28 @@
 	.sheet {
 		position: relative;
 		overflow: hidden;
+	}
+
+	/* Nomor halaman setinggi pageNoMM (plan.go), di atas bingkai. */
+	.page-no {
+		height: 4mm;
+		margin: 0;
+		text-align: right;
+		font-size: 7pt;
+		line-height: 3.4mm;
+	}
+
+	/* Bingkai tebal di sekeliling kepala dan isi, digambar di atas garis sel. */
+	.frame {
+		position: relative;
+	}
+
+	.frame::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: 2pt solid #000000;
+		pointer-events: none;
 	}
 
 	.headbox {
@@ -206,11 +237,24 @@
 	}
 
 	th {
-		background: #d9d9d9;
 		text-align: center;
 		vertical-align: middle;
-		font-weight: 700;
+		font-weight: 400;
 		padding: 0;
+	}
+
+	.boldheads th {
+		font-weight: 700;
+	}
+
+	.form thead tr:last-child th,
+	.form thead th[rowspan] {
+		border-bottom: 1.4pt solid #000000;
+	}
+
+	/* Judul sempit (SEV, OCC, DET, RPN) ditulis satu huruf per baris. */
+	.v {
+		line-height: 1.15;
 	}
 
 	th .h {
@@ -224,15 +268,8 @@
 
 	td .c {
 		box-sizing: border-box;
-	}
-
-	td .c {
 		overflow: hidden;
 		padding: 1pt 2pt;
-	}
-
-	td.merged {
-		font-weight: 700;
 	}
 
 	tbody tr + tr td {

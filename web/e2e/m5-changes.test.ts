@@ -5,7 +5,7 @@
 // menerbitkan form set AIAG 4th; dokumen hanya memakai form set yang terbit.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { asMaster, createWorkAccount, ensureProjectGroup, logIn, logInFirstTime, logOut, openFromMenu, openTool, tinyPNG } from './helpers.ts';
+import { asMaster, createWorkAccount, ensureProjectGroup, logIn, logInFirstTime, logOut, openFromMenu, openTool, tinyPNG, tool } from './helpers.ts';
 
 // setupSet membuat customer CH dengan model C-1 dan satu set dokumen PFD,
 // PFMEA, dan CP. Dipanggil sebagai akun penyusun. Hasilnya nomor ketiganya.
@@ -241,6 +241,27 @@ test('M5.4 dan M5.6: perubahan kedua membuka revisi 1, lalu revisi 0 dibandingka
 	await page.getByLabel(en.diffTo, { exact: true }).selectOption('draft');
 	await page.getByRole('button', { name: en.diffCompare }).click();
 	await expect(page.locator('table.diff [data-diff="added"]')).toHaveCount(1);
+
+	// D-241: baris baru yang berisi mendapat satu segitiga merah bernomor
+	// revisi di pratinjau, tanpa kolom Rev. Baris kosong tidak ditandai.
+	await page.evaluate(async (id) => {
+		const doc = await (await fetch(`/api/v1/documents/${id}`)).json();
+		const format = await (await fetch(`/api/v1/format-template-versions/${doc.format_version_id}`)).json();
+		const text = format.fields.find((f: { area: string; kind: string; hidden: boolean }) => f.area === 'row' && f.kind === 'text' && !f.hidden);
+		await fetch(`/api/v1/documents/${id}/rows`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ content: { [text.id]: 'Label check' } })
+		});
+	}, cpId);
+	await page.reload();
+	await tool(page, en.previewOpen).click();
+	const paper = page.getByRole('group', { name: /^Page \d+ of \d+$/ });
+	await expect(paper.first()).toBeVisible();
+	const marks = paper.locator('svg.rv, svg.rn');
+	await expect(marks).toHaveCount(1);
+	await expect(marks).toContainText('01');
+	await expect(paper.first().getByRole('columnheader', { name: 'Rev', exact: true })).toHaveCount(0);
 });
 
 test('M5.7: pemohon menyimpan daftar periksa dampak dengan alasan', async ({ page }) => {

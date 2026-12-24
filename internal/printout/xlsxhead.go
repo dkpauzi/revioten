@@ -24,7 +24,6 @@ type headWriter struct {
 	scale  float64  // skala muat-lebar Excel
 	styles map[string]int
 	size   float64
-	font   string
 }
 
 // logicalCols membagi kolom lembar selebar widths (piksel) menjadi kolom
@@ -49,6 +48,9 @@ func logicalCols(widths []float64, pcts []float64) [][2]int {
 	out[len(pcts)-1][1] = len(widths)
 	return out
 }
+
+// headFontRel: huruf kepala lembar dibagi huruf isinya, seperti .fh di head.go.
+const headFontRel = 1.08
 
 // Tebal garis sel Excel.
 const (
@@ -80,7 +82,7 @@ func (h *headWriter) styled(c cellStyle) int {
 	if id, ok := h.styles[key]; ok {
 		return id
 	}
-	font := &excelize.Font{Family: h.font, Size: math.Max(5, h.size*c.rel), Bold: c.bold, Italic: c.italic, Color: c.color}
+	font := &excelize.Font{Family: formFont, Size: math.Max(5, h.size*c.rel), Bold: c.bold, Italic: c.italic, Color: c.color}
 	if c.underline {
 		font.Underline = "single"
 	}
@@ -110,9 +112,14 @@ func (h *headWriter) style(rel float64, bold, border bool, align, valign string,
 	return h.styled(c)
 }
 
-// frame memberi garis tebal di tepi luar kolom c1 sampai c2, baris r1 sampai
-// r2, tanpa mengubah gaya lain sel itu.
+// frame memberi garis tebal di keempat tepi luar kolom c1 sampai c2, baris r1
+// sampai r2.
 func frame(f *excelize.File, name string, c1, r1, c2, r2 int) error {
+	return edges(f, name, c1, r1, c2, r2, "left", "right", "top", "bottom")
+}
+
+// edges memberi garis tebal di tepi luar sides, tanpa mengubah gaya lain sel itu.
+func edges(f *excelize.File, name string, c1, r1, c2, r2 int, sides ...string) error {
 	made := map[string]int{}
 	edge := func(col, row int, sides ...string) error {
 		id, err := f.GetCellStyle(name, cell(col, row))
@@ -143,23 +150,16 @@ func frame(f *excelize.File, name string, c1, r1, c2, r2 int) error {
 	}
 	for r := r1; r <= r2; r++ {
 		for c := c1; c <= c2; c++ {
-			var sides []string
-			if c == c1 {
-				sides = append(sides, "left")
+			var at []string
+			for _, side := range sides {
+				if side == "left" && c == c1 || side == "right" && c == c2 || side == "top" && r == r1 || side == "bottom" && r == r2 {
+					at = append(at, side)
+				}
 			}
-			if c == c2 {
-				sides = append(sides, "right")
-			}
-			if r == r1 {
-				sides = append(sides, "top")
-			}
-			if r == r2 {
-				sides = append(sides, "bottom")
-			}
-			if len(sides) == 0 {
+			if len(at) == 0 {
 				continue
 			}
-			if err := edge(c, r, sides...); err != nil {
+			if err := edge(c, r, at...); err != nil {
 				return err
 			}
 		}
@@ -213,7 +213,7 @@ func newHeadWriter(f *excelize.File, name string, sh Sheet, widths []float64, pc
 	if size <= 0 {
 		size = 8
 	}
-	return &headWriter{f: f, name: name, cols: logicalCols(px, pcts), scale: scale, styles: map[string]int{}, size: size, font: "Arial"}
+	return &headWriter{f: f, name: name, cols: logicalCols(px, pcts), scale: scale, styles: map[string]int{}, size: size}
 }
 
 // paperWidthMM memberi lebar kertas layout dalam milimeter.
@@ -226,9 +226,16 @@ func paperWidthMM(l Layout) float64 {
 // baris 1. Hasilnya baris pertama sesudah kepala; ok false untuk jenis lain.
 func writeFormHead(f *excelize.File, name string, sh Sheet, widths []float64) (int, bool) {
 	hd := formHead(sh)
+	// Ukuran huruf di kertas sama dengan kepala PDF, juga bila lembarnya
+	// dikecilkan saat dicetak.
+	writer := func(pcts ...float64) *headWriter {
+		h := newHeadWriter(f, name, sh, widths, pcts)
+		h.size *= headFontRel / h.scale
+		return h
+	}
 	switch sh.Snapshot.DocumentType {
 	case "cp":
-		h := newHeadWriter(f, name, sh, widths, []float64{11, 20, 33, 10, 14, 6, 6})
+		h := writer(11, 20, 33, 10, 14, 6, 6)
 		th := h.style(1, true, true, "center", "center", true)
 		l := h.style(1, true, true, "left", "center", false)
 		v := h.style(1, false, true, "left", "center", true)
@@ -273,12 +280,13 @@ func writeFormHead(f *excelize.File, name string, sh Sheet, widths []float64) (i
 		h.put(2, 2, r, r+1, "Remark : "+hd.Remark, h.style(1, false, true, "left", "top", true))
 		h.put(0, 0, r+1, r+1, "Rev. Description", l)
 		h.put(1, 1, r+1, r+1, hd.Revision, v)
-		return r + 3, true
+		return r + 2, true
 	case "pfmea":
-		h := newHeadWriter(f, name, sh, widths, []float64{12, 22, 16, 20, 12, 18})
+		h := writer(12, 22, 16, 20, 12, 18)
 		l := h.style(1, false, false, "left", "center", false)
-		h.put(0, 1, 1, 1, hd.Customer, h.style(2.2, true, false, "left", "top", true))
-		h.put(2, 4, 1, 1, "POTENTIAL\nPROCESS FAILURE MODE AND EFFECTS ANALYSIS\n( PROCESS FMEA )", h.style(1.3, true, false, "center", "center", true))
+		filled := h.styled(cellStyle{rel: 1, align: "left", valign: "center", bottom: thin})
+		h.put(0, 1, 1, 1, hd.Customer, h.styled(cellStyle{rel: 2, bold: true, color: "44546A", align: "left", valign: "top", wrap: true}))
+		h.put(2, 4, 1, 1, "POTENTIAL\nPROCESS FAILURE MODE AND EFFECTS ANALYSIS\n( PROCESS FMEA )", h.style(1.5, true, false, "center", "center", true))
 		h.height(1, 16)
 		rows := [][]string{
 			{"Part Name", hd.PartNames, "Process Responsibility", hd.Responsibility, "FMEA NO.", sh.Number},
@@ -289,28 +297,38 @@ func writeFormHead(f *excelize.File, name string, sh Sheet, widths []float64) (i
 			r := 2 + i
 			h.height(r, 5)
 			for c, text := range row {
-				h.put(c, c, r, r, text, l)
+				style := l
+				if c%2 == 1 && row[c-1] != "" {
+					style = filled
+				}
+				h.put(c, c, r, r, text, style)
 			}
 		}
 		for i, row := range [][2]string{{"Process", hd.ProcessLine}, {"Core Team", ": " + hd.CoreTeam}, {"Remark", ": " + hd.Remark}} {
 			r := 5 + i
 			h.height(r, 5)
 			h.put(0, 0, r, r, row[0], l)
-			h.put(1, 5, r, r, row[1], l)
+			h.put(1, 5, r, r, row[1], filled)
 		}
+		h.height(8, 2)
 		return 9, true
 	case "pfd":
-		h := newHeadWriter(f, name, sh, widths, []float64{18, 57, 10, 15})
-		h.put(0, 2, 1, 1, "Process Flow Chart for "+hd.Models+" Unit", h.style(2, true, false, "center", "center", false))
-		h.put(3, 3, 1, 1, "DOC. NO "+sh.Number, h.style(1, false, false, "right", "top", false))
-		h.height(1, 12)
+		h := writer(13.5, 38.5, 21, 9, 18)
+		h.size = 9 / h.scale
+		boxed := cellStyle{rel: 8.5 / 9, align: "center", valign: "center"}.boxed()
+		h.put(3, 3, 1, 1, "DOC. NO", h.styled(boxed))
+		h.put(4, 4, 1, 1, sh.Number, h.styled(boxed))
+		h.put(0, 4, 2, 2, "Process Flow Chart for "+hd.Models+" Unit", h.style(17.0/9, true, false, "center", "center", false))
+		h.height(1, 4.9)
+		h.height(2, pfdTitleMM-4.9)
 		for i, row := range [][2]string{{"CUSTOMER", hd.Customer}, {"MODEL", hd.Models}, {"PART NAME", hd.PartNames}, {"PART NUMBER", hd.PartNumbers}, {"PROCESS LINE", hd.ProcessLine}} {
-			r := 2 + i
-			h.height(r, 5)
-			h.put(0, 0, r, r, row[0], h.style(1, true, false, "left", "center", false))
-			h.put(1, 3, r, r, row[1], h.style(1, false, false, "left", "center", false))
+			r := 3 + i
+			h.height(r, pfdRowMM)
+			h.put(0, 0, r, r, row[0], h.style(1, true, true, "left", "center", false))
+			h.put(1, 1, r, r, row[1], h.style(1, false, true, "left", "center", false))
 		}
-		return 8, true
+		h.height(8, 3.6)
+		return 9, true
 	}
 	return 0, false
 }
@@ -340,7 +358,6 @@ func writeCover(f *excelize.File, name string, sh Sheet) error {
 	cover := sh
 	cover.Layout.Orientation, cover.Layout.Paper, cover.Layout.FontSize = "portrait", "A4", 10
 	h := newHeadWriter(f, name, cover, widths, pcts)
-	h.font = formFont
 	view := newHeadView(sh)
 	hd := view.FormHead
 	const last = coverCols - 1
@@ -448,7 +465,7 @@ func writeCover(f *excelize.File, name string, sh Sheet) error {
 	if err := frame(f, name, 1, 1, coverCols, r); err != nil {
 		return err
 	}
-	if err := pageSetup(f, name, cover, "", coverCols, r, 0); err != nil {
+	if err := pageSetup(f, name, cover, "", coverCols, r, 0, 0); err != nil {
 		return err
 	}
 	// Selalu satu halaman, juga bila printer memakai kertas Letter.

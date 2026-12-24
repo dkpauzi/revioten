@@ -206,17 +206,19 @@ func (a *apiServer) GetPagePreview(ctx context.Context, req GetPagePreviewReques
 	}
 	out := PagePreview{Title: v.Title, Number: v.Number, Revision: v.Revision, PaperWMm: float32(v.Plan.PaperW), PaperHMm: float32(v.Plan.PaperH),
 		FontSize: float32(v.FontSize), HeadMm: float32(v.Plan.HeadMM), GroupRowMm: float32(v.Plan.GroupRowMM), LabelRowMm: float32(v.Plan.LabelRowMM),
-		MarkMm: float32(v.Plan.MarkMM), FlowColumn: v.FlowColumn, FlowLeftMm: float32(v.FlowLeftMM),
+		BoldHeads: v.BoldHeads, FlowColumn: v.FlowColumn, FlowLeftMm: float32(v.FlowLeftMM),
 		ColumnsMm: make([]float32, 0, len(v.Plan.ColumnsMM)), Header: []struct {
 			Label string `json:"label"`
 			Value string `json:"value"`
 		}{}, Columns: []struct {
-			Group string `json:"group"`
-			Label string `json:"label"`
+			Group    string `json:"group"`
+			Label    string `json:"label"`
+			Vertical bool   `json:"vertical"`
 		}{}, Pages: make([]PreviewPage, 0, len(v.Pages)), Warnings: make([]PreviewWarning, 0, len(v.Plan.Warnings))}
 	for _, w := range v.Plan.Warnings {
 		out.Warnings = append(out.Warnings, PreviewWarning{Kind: PreviewWarningKind(w.Kind), Operation: w.Operation, Target: w.Target, WidthMm: float32(w.WidthMM)})
 	}
+	out.MarkSvg.Beside, out.MarkSvg.Below = v.MarkBesideSVG, v.MarkBelowSVG
 	if v.HeadHTML != "" {
 		head := v.HeadHTML
 		out.HeadHtml = &head
@@ -237,9 +239,10 @@ func (a *apiServer) GetPagePreview(ctx context.Context, req GetPagePreviewReques
 	}
 	for _, c := range v.Columns {
 		out.Columns = append(out.Columns, struct {
-			Group string `json:"group"`
-			Label string `json:"label"`
-		}{c.Group, c.Label})
+			Group    string `json:"group"`
+			Label    string `json:"label"`
+			Vertical bool   `json:"vertical"`
+		}{c.Group, c.Label, c.Vertical})
 	}
 	for _, p := range v.Pages {
 		page := PreviewPage{FlowSvg: string(p.Flow)}
@@ -250,26 +253,27 @@ func (a *apiServer) GetPagePreview(ctx context.Context, req GetPagePreviewReques
 		for _, r := range p.Rows {
 			row := struct {
 				Cells []struct {
-					Flow     bool    `json:"flow"`
-					HeightMm float32 `json:"height_mm"`
-					Merged   bool    `json:"merged"`
-					Rowspan  int     `json:"rowspan"`
-					Skip     bool    `json:"skip"`
-					Text     string  `json:"text"`
+					Flow     bool                     `json:"flow"`
+					HeightMm float32                  `json:"height_mm"`
+					Mark     PreviewPageRowsCellsMark `json:"mark"`
+					Merged   bool                     `json:"merged"`
+					Rowspan  int                      `json:"rowspan"`
+					Skip     bool                     `json:"skip"`
+					Text     string                   `json:"text"`
 				} `json:"cells"`
 				HeightMm float32 `json:"height_mm"`
-				Mark     string  `json:"mark"`
 				Section  string  `json:"section"`
-			}{HeightMm: float32(r.HeightMM), Mark: r.Mark, Section: r.Section}
+			}{HeightMm: float32(r.HeightMM), Section: r.Section}
 			for _, c := range r.Cells {
 				row.Cells = append(row.Cells, struct {
-					Flow     bool    `json:"flow"`
-					HeightMm float32 `json:"height_mm"`
-					Merged   bool    `json:"merged"`
-					Rowspan  int     `json:"rowspan"`
-					Skip     bool    `json:"skip"`
-					Text     string  `json:"text"`
-				}{c.Flow, float32(c.HeightMM), c.Merged, c.Rowspan, c.Skip, c.Text})
+					Flow     bool                     `json:"flow"`
+					HeightMm float32                  `json:"height_mm"`
+					Mark     PreviewPageRowsCellsMark `json:"mark"`
+					Merged   bool                     `json:"merged"`
+					Rowspan  int                      `json:"rowspan"`
+					Skip     bool                     `json:"skip"`
+					Text     string                   `json:"text"`
+				}{c.Flow, float32(c.HeightMM), PreviewPageRowsCellsMark(c.Mark), c.Merged, c.Rowspan, c.Skip, c.Text})
 			}
 			page.Rows = append(page.Rows, row)
 		}

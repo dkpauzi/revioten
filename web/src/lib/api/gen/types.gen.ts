@@ -528,9 +528,16 @@ export type PagePreview = {
     group_row_mm: number;
     label_row_mm: number;
     /**
-     * Width of the revision mark column; 0 when it does not print.
+     * Column titles print in bold (PFMEA).
      */
-    mark_mm: number;
+    bold_heads: boolean;
+    /**
+     * The triangle of the revision being printed (R-REV-09, D-241): beside is drawn before the text of a cell, below under it. A cell says which one it needs in mark.
+     */
+    mark_svg: {
+        beside: string;
+        below: string;
+    };
     columns_mm: Array<number>;
     /**
      * Index of the column where the process flow is drawn; -1 when the form has none.
@@ -544,6 +551,10 @@ export type PagePreview = {
     columns: Array<{
         label: string;
         group: string;
+        /**
+         * The title is written downwards, one letter per line.
+         */
+        vertical: boolean;
     }>;
     pages: Array<PreviewPage>;
     /**
@@ -590,7 +601,6 @@ export type PreviewPage = {
          * Title of a section row (one PCB, D-155); empty for a content row.
          */
         section: string;
-        mark: string;
         cells: Array<{
             text: string;
             rowspan: number;
@@ -600,6 +610,10 @@ export type PreviewPage = {
             skip: boolean;
             merged: boolean;
             flow: boolean;
+            /**
+             * Where the revision triangle of a changed cell goes; empty for a cell that did not change.
+             */
+            mark: '' | 'beside' | 'below';
             height_mm: number;
         }>;
     }>;

@@ -27,8 +27,8 @@ type xlsxLayout struct {
 	plan     Plan
 	rowPt    []float64 // tinggi baris Excel (pt) setiap baris Sheet.Rows
 	excelRow []int     // nomor baris Excel setiap baris Sheet.Rows
-	offset   int       // 1 bila kolom tanda revisi dicetak
 	flowPx   float64   // lebar kolom alur (piksel)
+	pxPerMM  float64   // piksel lembar per milimeter kertas
 }
 
 // planRows menghitung tinggi baris Excel dari rencana halaman. Excel
@@ -78,12 +78,15 @@ func writeFlowXLSX(f *excelize.File, name string, sh Sheet, x xlsxLayout) error 
 			for c, hc := range hr.Cells {
 				if hc.Rowspan > 1 && !hc.Skip {
 					top := x.excelRow[pg.Rows[i]]
-					col := c + 1 + x.offset
+					col := c + 1
 					if err := f.MergeCell(name, cell(col, top), cell(col, top+hc.Rowspan-1)); err != nil {
 						return err
 					}
 				}
 			}
+		}
+		if err := markShapes(f, name, sh, x, pg, pages[p]); err != nil {
+			return err
 		}
 		if sh.FlowColumn < 0 {
 			continue
@@ -93,6 +96,57 @@ func writeFlowXLSX(f *excelize.File, name string, sh Sheet, x xlsxLayout) error 
 		}
 	}
 	return nil
+}
+
+// markShapes menempel segitiga tanda revisi di sel yang berubah (R-REV-09,
+// D-241): di kiri atas sel, atau di bawah tulisannya di kolom sempit.
+func markShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPage, content PageContent) error {
+	for i, row := range content.Rows {
+		for c, hc := range row.Cells {
+			if hc.Mark == "" {
+				continue
+			}
+			top := x.excelRow[pg.Rows[i]]
+			mm := func(v float64) float64 { return v * x.pxPerMM }
+			d := &drawer{f: f, name: name, col: c, n: 10000*(c+1) + top, font: x.pxPerMM * 25.4 / 96, row: func(float64) (int, float64) { return top, 0 }}
+			left, y, w, h := 0.6, 0.6, markWMM, markHMM
+			if hc.Mark == MarkBeside {
+				// Tulisan digeser ke kanan segitiga.
+				if err := indentCell(f, name, cell(c+1, top), int(math.Ceil(mm(markWMM+markGapMM)/indentPx))); err != nil {
+					return err
+				}
+			} else {
+				y, w, h = float64(linesOf(hc.Text, x.plan.ColumnsMM[c], sh.Layout.FontSize))*lineMM(sh.Layout.FontSize)+2*markLowGap, markLowWMM, markLowHMM
+			}
+			if err := d.mark(mm(left), mm(y), mm(w), mm(h), sh.MarkLabel, markPt(w)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// indentPx: lebar satu tingkat indentasi Excel di layar 100%.
+const indentPx = 9
+
+// indentCell menggeser tulisan satu sel ke kanan, tanpa mengubah gaya lainnya.
+func indentCell(f *excelize.File, name, at string, indent int) error {
+	id, err := f.GetCellStyle(name, at)
+	if err != nil {
+		return err
+	}
+	s, err := f.GetStyle(id)
+	if err != nil {
+		return err
+	}
+	if s.Alignment == nil {
+		s.Alignment = &excelize.Alignment{}
+	}
+	s.Alignment.Horizontal, s.Alignment.Indent = "left", indent
+	if id, err = f.NewStyle(s); err != nil {
+		return err
+	}
+	return f.SetCellStyle(name, at, at, id)
 }
 
 // px: point ke piksel layar Excel (96 dpi).
@@ -112,7 +166,7 @@ func flowShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPa
 	}
 	height := y
 	// Setiap shape diikat ke kolom alur dan ke baris tempat ia mulai.
-	d := &drawer{f: f, name: name, col: sh.FlowColumn + x.offset, row: func(y float64) (int, float64) {
+	d := &drawer{f: f, name: name, col: sh.FlowColumn, font: scale, row: func(y float64) (int, float64) {
 		i := len(tops) - 1
 		for i > 0 && tops[i] > y {
 			i--

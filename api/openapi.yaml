@@ -6019,7 +6019,7 @@ components:
     PagePreview:
       type: object
       description: Page plan shared by the preview, the PDF, and the Excel file (C3). Sizes are in millimetres.
-      required: [title, number, revision, paper_w_mm, paper_h_mm, margins_mm, font_size, head_mm, group_row_mm, label_row_mm, mark_mm, columns_mm, flow_column, flow_left_mm, header, columns, pages, warnings]
+      required: [title, number, revision, paper_w_mm, paper_h_mm, margins_mm, font_size, head_mm, group_row_mm, label_row_mm, columns_mm, flow_column, flow_left_mm, bold_heads, mark_svg, header, columns, pages, warnings]
       properties:
         title:
           type: string
@@ -6051,9 +6051,18 @@ components:
           type: number
         label_row_mm:
           type: number
-        mark_mm:
-          type: number
-          description: Width of the revision mark column; 0 when it does not print.
+        bold_heads:
+          type: boolean
+          description: Column titles print in bold (PFMEA).
+        mark_svg:
+          type: object
+          description: "The triangle of the revision being printed (R-REV-09, D-241): beside is drawn before the text of a cell, below under it. A cell says which one it needs in mark."
+          required: [beside, below]
+          properties:
+            beside:
+              type: string
+            below:
+              type: string
         columns_mm:
           type: array
           items:
@@ -6077,12 +6086,15 @@ components:
           type: array
           items:
             type: object
-            required: [label, group]
+            required: [label, group, vertical]
             properties:
               label:
                 type: string
               group:
                 type: string
+              vertical:
+                type: boolean
+                description: The title is written downwards, one letter per line.
         pages:
           type: array
           items:
@@ -6126,20 +6138,18 @@ components:
           type: array
           items:
             type: object
-            required: [height_mm, section, mark, cells]
+            required: [height_mm, section, cells]
             properties:
               height_mm:
                 type: number
               section:
                 type: string
                 description: Title of a section row (one PCB, D-155); empty for a content row.
-              mark:
-                type: string
               cells:
                 type: array
                 items:
                   type: object
-                  required: [text, rowspan, skip, merged, flow, height_mm]
+                  required: [text, rowspan, skip, merged, flow, mark, height_mm]
                   properties:
                     text:
                       type: string
@@ -6152,6 +6162,10 @@ components:
                       type: boolean
                     flow:
                       type: boolean
+                    mark:
+                      type: string
+                      enum: ["", beside, below]
+                      description: Where the revision triangle of a changed cell goes; empty for a cell that did not change.
                     height_mm:
                       type: number
         flow_svg:
