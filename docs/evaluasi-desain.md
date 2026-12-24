@@ -178,6 +178,9 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-160 | Tanda Ready for check CP tidak hilang saat PFD satu set berubah, padahal kolom Process Flow CP diambil dari PFD | Ambigu | D-232, D-211, D-212, ASUMSI E-160 | Tidak | Terbuka |
 | E-161 | Izin meng-commit data asli bersyarat repo private, padahal repo sekarang public | Kontradiksi | D-29, D-152, D-154, D-158, R-SEC-08 | Tidak | Terbuka (sebagian diputuskan: D-234, D-235, D-236) |
 | E-162 | Server menerima kolom Symbol, Process Flow, dan nomor karakteristik untuk semua jenis dokumen, padahal layar hanya menawarkannya untuk jenis yang memakainya | Celah | D-122, D-222, D-238, R-TPL-01, R-DOC-09 | Tidak | Diputuskan (D-239) |
+| E-163 | Pembuatan PDF menunggu browser tertutup, padahal Edge tidak selalu menutup dirinya sesudah menulis berkas | Sulit dibangun | R-PRT-03, D-172, E-108 | Tidak | Dibereskan (perbaikan bug) |
+| E-164 | Shape alur di Excel diletakkan menurut jarak dari atas lembar, padahal Excel mengubah tinggi baris dan kertas saat mencetak | Sulit dibangun | D-122, D-211, D-219 | Tidak | Dibereskan (perbaikan bug) |
+| E-165 | Isi PDF dicetak lebih kecil dari ukuran rencana halaman, karena ada bagian cover yang lebih lebar dari kertas | Celah | D-211, D-220 | Tidak | Dibereskan (perbaikan bug) |
 
 ## Keputusan 4 November 2026
 
@@ -2845,6 +2848,44 @@ Salin blok ini untuk setiap temuan baru.
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-239)
 - **Keputusan pemilik:** 24 Desember 2026, (b): "Ya, buat". Dibangun hari itu juga di `cleanNewField` (`internal/template/template.go`), dengan test `TestFieldKindsPerDocumentType`.
+
+### E-163 · Pembuatan PDF menunggu browser tertutup
+
+- **Tanggal dan milestone:** 24 Desember 2026, perbaikan cetak sesi 1 (laporan pemilik: "ketika export pdf, selalu gagal").
+- **Jenis:** Sulit dibangun
+- **Rujukan:** R-PRT-03 dan D-172 (PDF lewat Chrome atau Edge yang terpasang), E-108, `PDF` di `internal/printout/pdf.go`.
+- **Temuan:**
+  - Server menjalankan Edge atau Chrome tanpa jendela, lalu menunggu programnya selesai. Di komputer pemilik, Edge 159 menulis PDF yang lengkap dalam 2 sampai 3 detik, tetapi programnya tidak menutup diri atau keluar dengan kode 1. Server lalu menganggapnya gagal.
+  - Setiap kegagalan meninggalkan satu folder `revioten-print-*` di folder sementara Windows, karena browser masih memegang berkasnya.
+- **Perbaikan:** hasil dinilai dari berkasnya. Server menunggu PDF lengkap (dibuka `%PDF`, ditutup `%%EOF`), lalu menutup browser yang ia nyalakan beserta anak prosesnya, dan menghapus folder sementaranya. Dijaga `TestPDFWaitsForTheFile` dan `TestPDFReportsFailure`.
+- **Menghambat milestone?** Tidak.
+- **Status:** Dibereskan 24 Desember 2026. Tidak mengubah keputusan apa pun.
+
+### E-164 · Shape alur di Excel meleset dan PFD terbelah saat dicetak
+
+- **Tanggal dan milestone:** 24 Desember 2026, perbaikan cetak sesi 1 (laporan pemilik: hasil export Excel tidak sesuai harapan).
+- **Jenis:** Sulit dibangun
+- **Rujukan:** D-122, D-211, D-219, `internal/printout/xlsxdraw.go`, `xlsxdiagram.go`.
+- **Temuan:**
+  - Shape diletakkan menurut jaraknya dari atas lembar. Excel membulatkan tinggi setiap baris menurut skala layar, jadi selisihnya menumpuk. Di halaman berikutnya, konektor dan legenda bisa muncul di halaman yang salah.
+  - Excel mengganti kertas A4 dengan Letter bila printernya memakai Letter (pilihan bawaan "Allow A4/Letter paper resizing"). Letter 18 mm lebih pendek, jadi satu halaman diagram PFD terbelah menjadi dua.
+  - Pilihan "muat sekian halaman tinggi" bukan jalan keluar, karena Excel lalu mengabaikan pemisah halaman manual.
+- **Perbaikan:** shape CP diikat ke baris langkahnya, dan diagram PFD menjadi satu grup per halaman yang diikat ke baris pertama halaman itu. Skala cetak PFD tetap, dan dihitung supaya muat di A4 maupun Letter. Dijaga `TestExcelShapesFollowRows` dan `TestExcelDiagramFits`.
+- **Akibat yang terlihat:** PFD di Excel dicetak sedikit lebih kecil daripada di PDF, dan menyisakan ruang di bawah halaman A4.
+- **Menghambat milestone?** Tidak.
+- **Status:** Dibereskan 24 Desember 2026. Tidak mengubah keputusan apa pun.
+
+### E-165 · Isi PDF dicetak lebih kecil dari ukuran rencana halaman
+
+- **Tanggal dan milestone:** 24 Desember 2026, perbaikan cetak sesi 1.
+- **Jenis:** Celah
+- **Rujukan:** D-211 (satu rencana halaman untuk pratinjau, PDF, dan Excel), D-220, `internal/printout/head.go`, `html.go`.
+- **Temuan:**
+  - Browser mengecilkan seluruh dokumen bila satu bagian saja lebih lebar dari kertasnya. Isian cover 18 mm lebih lebar dari area cetak, dan tulisan DRAFT yang miring juga melewati tepinya.
+  - Akibatnya semua halaman PDF, termasuk tabel PFMEA dan CP, dicetak sekitar 9% lebih kecil daripada ukuran di rencana halaman.
+- **Perbaikan:** lebar isian cover mengikuti isinya, dan bagian cover yang keluar dari tepi dipotong. `TestHTMLAndPDF` membaca skala isi dari berkas PDF-nya.
+- **Menghambat milestone?** Tidak.
+- **Status:** Dibereskan 24 Desember 2026. Tidak mengubah keputusan apa pun.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

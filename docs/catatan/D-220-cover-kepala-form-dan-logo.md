@@ -50,6 +50,7 @@ Cover dan kepala lembar cetakan dibuat sama dengan dokumen Tokairika, dengan leb
 - **Satu HTML untuk dua tempat.** Kepala dibuat sekali di server. PDF memakainya, dan pratinjau menerimanya sebagai `head_html`, jadi tampilan layar dan kertas tidak bisa berbeda. html/template tetap meng-escape isinya.
 - **Kolom logis.** Kepala form punya tujuh kolom (CP), sedangkan lembar CP punya enam belas kolom data. Kolom logis dipetakan menurut lebar relatif, lalu sel digabung.
 - **Halaman bernama di CSS.** `@page cover { size: A4 portrait }` membuat cover tegak walau lembar isinya A3 mendatar.
+  - **Koreksi 24 Desember 2026:** aturan ini tertulis di catatan, tetapi belum ada di kode, jadi cover PDF PFMEA dan CP masih A3 mendatar. Dibangun di `perbaikan-cetak-1-pdf-dan-halaman.md`.
 
 ## 6. Asumsi
 

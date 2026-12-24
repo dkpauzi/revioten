@@ -38,6 +38,7 @@ var page = template.Must(template.New("page").Funcs(template.FuncMap{
 <html><head><meta charset="utf-8"><title>{{.Number}} {{.RevisionLabel}}</title>
 <style>
 @page { size: {{.Layout.Paper}} {{.Layout.Orientation}}; margin: {{.Layout.MarginsMM.Top}}mm {{.Layout.MarginsMM.Right}}mm {{.Layout.MarginsMM.Bottom}}mm {{.Layout.MarginsMM.Left}}mm; }
+@page cover { size: A4 portrait; margin: {{.Layout.MarginsMM.Top}}mm {{.Layout.MarginsMM.Right}}mm {{.Layout.MarginsMM.Bottom}}mm {{.Layout.MarginsMM.Left}}mm; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: {{.Layout.FontSize}}pt; color: #000; }
 h1 { font-size: {{.Layout.FontSize}}pt; font-size: 1.8em; margin: 0 0 2mm; }
@@ -51,10 +52,10 @@ tr { break-inside: avoid; }
 .slots .sign { height: 12mm; font-style: italic; vertical-align: middle; }
 .section td { font-weight: bold; background: #f2f2f2; }
 .mark { text-align: center; font-weight: bold; }
-.cover { break-after: page; }
+.cover { page: cover; position: relative; overflow: hidden; break-after: page; min-height: {{.CoverMM}}mm; padding-bottom: 6mm; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; }
-.wm { position: fixed; top: 42%; left: 0; right: 0; text-align: center; font-size: 64pt; font-weight: bold; color: rgba(192, 0, 0, 0.14); transform: rotate(-18deg); pointer-events: none; }
-.foot { position: fixed; bottom: -7mm; left: 0; right: 0; font-size: 7pt; display: flex; justify-content: space-between; }
+.wm { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-size: 64pt; font-weight: bold; color: rgba(192, 0, 0, 0.14); transform: rotate(-18deg); pointer-events: none; }
+.foot { position: absolute; bottom: 0; left: 0; right: 0; font-size: 7pt; display: flex; justify-content: space-between; }
 .status { font-weight: bold; }
 .customer { margin-top: 4mm; font-weight: bold; text-align: center; }
 .approval { height: 22mm; }
@@ -73,10 +74,8 @@ tr { break-inside: avoid; }
 {{.CSS}}
 .legendbox svg, .diagrambox svg { display: block; }
 </style></head><body>
-{{if .Watermark}}<div class="wm">{{.Watermark}}</div>{{end}}
-<div class="foot"><span>{{.Number}} {{.RevisionLabel}} · <span class="status">{{.Status}}</span>{{if .ReleaseNote}} · {{.ReleaseNote}}{{end}}</span><span>SHA-256 {{short .ContentHash}}</span></div>
 {{if .Layout.Cover}}
-<section class="cover">{{.Cover}}</section>
+<section class="cover">{{.Cover}}{{template "marks" .}}</section>
 {{end}}
 {{range $pi, $pg := .Pages}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">
 <div class="headbox" style="height:{{$.Plan.HeadMM}}mm">
@@ -100,9 +99,12 @@ tr { break-inside: avoid; }
 </table>
 {{if $pg.Flow}}<div class="flowbox" style="left:{{$.FlowLeftMM}}mm;top:{{$.Plan.TheadMM}}mm">{{$pg.Flow}}</div>{{end}}
 </div>{{end}}
-</section>
+{{template "marks" $}}</section>
 {{end}}
-</body></html>`))
+</body></html>
+{{define "marks"}}{{if .Watermark}}<div class="wm">{{.Watermark}}</div>{{end}}
+<div class="foot"><span>{{.Number}} {{.RevisionLabel}} · <span class="status">{{.Status}}</span>{{if .ReleaseNote}} · {{.ReleaseNote}}{{end}}</span><span>SHA-256 {{short .ContentHash}}</span></div>
+{{end}}`))
 
 // group adalah satu judul grup kolom dengan lebarnya.
 type group struct {
@@ -121,6 +123,7 @@ type htmlView struct {
 	Legend      template.HTML // legenda diagram PFD
 	Head        template.HTML // kepala lembar bentuk TR-020; kosong untuk kepala umum
 	Cover       template.HTML
+	CoverMM     float64 // tinggi area isi cover A4 tegak
 	CSS         template.CSS
 }
 
@@ -251,6 +254,10 @@ func HTML(sh Sheet) ([]byte, error) {
 	plan := BuildPlan(sh)
 	v.Plan = planView{Plan: plan, ContentH: plan.PaperH - sh.Layout.MarginsMM.Top - sh.Layout.MarginsMM.Bottom}
 	v.Pages = pagesOf(sh, plan)
+	// Setengah milimeter lebih pendek dari area isi A4 tegak, supaya pembulatan
+	// browser tidak menambah halaman kosong.
+	_, coverH := paperMM(Layout{Paper: "A4", Orientation: "portrait"})
+	v.CoverMM = coverH - sh.Layout.MarginsMM.Top - sh.Layout.MarginsMM.Bottom - 0.5
 	v.Head, v.Cover, v.CSS = HeadHTML(sh), CoverHTML(sh), template.CSS(headCSS)
 	if len(plan.Diagram) > 0 {
 		v.Legend = template.HTML(DiagramLegendSVG(plan.DiagramW))

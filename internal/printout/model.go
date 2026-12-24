@@ -107,6 +107,13 @@ type Sheet struct {
 func Build(in Input) Sheet {
 	s := in.Snapshot
 	sh := Sheet{Input: in, Title: titles[s.DocumentType], Number: s.Number}
+	// Tabel riwayat menulis revisi tanpa tanda hubung, seperti cover TR-020.
+	// Tanda itu hanya pemisah di belakang nomor dokumen (R-REV-01).
+	sh.History = make([]HistoryRow, len(in.History))
+	for i, h := range in.History {
+		h.Revision = strings.TrimPrefix(h.Revision, "-")
+		sh.History[i] = h
+	}
 	if sh.Title == "" {
 		sh.Title = strings.ToUpper(s.DocumentType)
 	}

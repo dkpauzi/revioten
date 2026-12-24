@@ -2,7 +2,11 @@ package printout
 
 import (
 	"bytes"
+	"compress/zlib"
+	"io"
+	"math"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -63,6 +67,11 @@ func TestBuild(t *testing.T) {
 	// Slot dengan lebih dari satu kandidat dibiarkan kosong untuk ditulis tangan.
 	if sh.Slots[0].Name() != "Ani" || sh.Slots[1].Name() != "" {
 		t.Errorf("nama slot: %q %q", sh.Slots[0].Name(), sh.Slots[1].Name())
+	}
+	// Tabel riwayat menulis revisi tanpa tanda hubung, seperti kepala lembar dan
+	// cover TR-020 ("00", bukan "-00").
+	if sh.History[0].Revision != "00" || sh.History[1].Revision != "01" {
+		t.Errorf("revisi di riwayat: %q %q", sh.History[0].Revision, sh.History[1].Revision)
 	}
 	if _, err := ParseLayout([]byte(`{"paper":"A5"}`)); err == nil {
 		t.Error("kertas A5 diterima")
@@ -133,6 +142,16 @@ func TestHTMLAndPDF(t *testing.T) {
 			t.Errorf("HTML tanpa %q", want)
 		}
 	}
+	// Cover A4 tegak, juga bila lembar isinya A3 mendatar (D-220).
+	if !strings.Contains(s, "@page cover { size: A4 portrait;") || !strings.Contains(s, "page: cover;") {
+		t.Error("cover tidak memakai halaman A4 tegak")
+	}
+	// Kaki halaman dan watermark ada di setiap lembar. Dengan position: fixed,
+	// kaki halaman jatuh di atas kepala form mulai halaman kedua.
+	sections := strings.Count(s, "<section ")
+	if strings.Contains(s, "position: fixed") || strings.Count(s, `class="foot"`) != sections || strings.Count(s, `class="wm"`) != sections {
+		t.Errorf("kaki halaman %d dan watermark %d untuk %d lembar", strings.Count(s, `class="foot"`), strings.Count(s, `class="wm"`), sections)
+	}
 	browser, err := FindBrowser("")
 	if err != nil {
 		t.Skip("tidak ada browser untuk PDF:", err)
@@ -147,12 +166,55 @@ func TestHTMLAndPDF(t *testing.T) {
 	if !bytes.HasPrefix(pdf, []byte("%PDF")) {
 		t.Fatal("bukan PDF")
 	}
-	// A3 landscape kira-kira 1191 x 842 pt.
-	box := regexp.MustCompile(`/MediaBox\s*\[\s*0 0 (\d+)`).FindSubmatch(pdf)
-	if box == nil || (string(box[1]) != "1190" && string(box[1]) != "1191") {
-		t.Errorf("ukuran halaman: %q", box)
+	// Satu cover A4 tegak (595 x 842 pt) dan satu lembar isi A3 mendatar
+	// (1191 x 842 pt).
+	sizes := map[string]int{}
+	for _, box := range regexp.MustCompile(`/MediaBox\s*\[\s*0 0 (\d+)[\d.]* (\d+)`).FindAllSubmatch(pdf, -1) {
+		switch w := string(box[1]); w {
+		case "594", "595", "596":
+			sizes["A4 tegak"]++
+		case "1190", "1191":
+			sizes["A3 mendatar"]++
+		default:
+			sizes[w]++
+		}
+	}
+	if len(sizes) != 2 || sizes["A4 tegak"] != 1 || sizes["A3 mendatar"] != 1 {
+		t.Errorf("ukuran halaman: %v", sizes)
+	}
+	// Isi dicetak seukuran aslinya: satu piksel CSS menjadi 3,125 titik (300 dpi).
+	// Angka yang lebih kecil berarti ada isi yang lebih lebar dari kertasnya,
+	// dan browser mengecilkan seluruh dokumen (E-165).
+	scales := contentScales(pdf)
+	if len(scales) != 2 {
+		t.Errorf("skala isi terbaca untuk %d halaman, ingin 2", len(scales))
+	}
+	for _, scale := range scales {
+		if math.Abs(scale-3.125) > 0.01 {
+			t.Errorf("isi PDF berskala %.4f, ingin 3,125", scale)
+		}
 	}
 	if _, err := QRPNG("http://127.0.0.1:8080/verify?id=x"); err != nil {
 		t.Errorf("QR: %v", err)
 	}
+}
+
+// contentScales membaca skala isi setiap halaman PDF buatan browser: matriks
+// kedua di awal isi halaman.
+func contentScales(pdf []byte) []float64 {
+	page := regexp.MustCompile(`(?s)^\s*\.2[34]\d* 0 0 -\.2[34]\d* 0 [\d.]+ cm\s.*?\n([\d.]+) 0 0 [\d.]+ [\d.-]+ [\d.-]+ cm`)
+	var out []float64
+	for _, at := range regexp.MustCompile(`stream\r?\n`).FindAllIndex(pdf, -1) {
+		r, err := zlib.NewReader(bytes.NewReader(pdf[at[1]:]))
+		if err != nil {
+			continue
+		}
+		head := make([]byte, 2000)
+		n, _ := io.ReadFull(r, head)
+		if m := page.FindSubmatch(head[:n]); m != nil {
+			v, _ := strconv.ParseFloat(string(m[1]), 64)
+			out = append(out, v)
+		}
+	}
+	return out
 }

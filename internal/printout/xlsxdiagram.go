@@ -14,11 +14,14 @@ import (
 )
 
 const (
-	gridCols   = 40   // jumlah kolom kisi
-	gridColW   = 3.0  // lebar kolom (karakter)
-	gridRowPt  = 15.0 // tinggi baris kisi (point)
-	gridRowPx  = gridRowPt * 96 / 72
-	diagFontPt = 7.0
+	gridCols = 40  // jumlah kolom kisi
+	gridColW = 3.0 // lebar kolom (karakter)
+	// Lebar kolom kisi terbesar di layar berskala 100% sampai 200%: 15,75 pt di
+	// 100%, 16,2 di 125%, dan 16,5 di 150%, ditambah sedikit ruang.
+	gridColMaxPt = 16.8
+	gridRowPt    = 15.0 // tinggi baris kisi (point)
+	gridRowPx    = gridRowPt * 96 / 72
+	diagFontPt   = 7.0
 )
 
 // writeDiagram menulis sheet PFD sebagai diagram.
@@ -42,10 +45,18 @@ func writeDiagram(f *excelize.File, name string, sh Sheet, st styles) error {
 	titleRows := fmt.Sprintf("$1:$%d", head-1)
 	plan := BuildPlan(sh)
 
-	// Skala: Excel mengecilkan lembar supaya muat selebar kertas.
+	// Diagram memenuhi lebar kisi: plan.ContentW milimeter sama dengan 40 kolom.
 	sheetPt := excelColPx(gridColW) * gridCols * 0.75
-	scale := math.Min(1, plan.ContentW*mmPt/sheetPt)
-	pxPerMM := mmPt / (0.75 * scale)
+	pxPerMM := sheetPt / 0.75 / plan.ContentW
+	headPt := 0.0
+	for r := 1; r < head; r++ {
+		h, err := f.GetRowHeight(name, r)
+		if err != nil {
+			return err
+		}
+		headPt += h
+	}
+	blockRows := int(math.Ceil((plan.LegendMM + plan.DiagramH) * pxPerMM / gridRowPx))
 
 	row := head
 	for p, page := range plan.Diagram {
@@ -55,12 +66,7 @@ func writeDiagram(f *excelize.File, name string, sh Sheet, st styles) error {
 			}
 		}
 		top := row
-		tops, err := rowTops(f, name, top)
-		if err != nil {
-			return err
-		}
-		topY := tops[top]
-		d := &drawer{f: f, name: name, abs: func(x, y float64) (float64, float64) { return x, topY + y }}
+		d := &drawer{f: f, name: name, page: true, row: func(float64) (int, float64) { return top, 0 }}
 		mm := func(v float64) float64 { return v * pxPerMM }
 		if err := diagramLegendXLSX(d, mm, plan.DiagramW); err != nil {
 			return err
@@ -69,9 +75,30 @@ func writeDiagram(f *excelize.File, name string, sh Sheet, st styles) error {
 		if err := diagramPageXLSX(d, mm, off, page, plan.DiagramW, plan.DiagramH); err != nil {
 			return err
 		}
-		row = top + int(math.Ceil((off+mm(plan.DiagramH))/gridRowPx))
+		row = top + blockRows
 	}
-	return pageSetup(f, name, sh, titleRows, gridCols, row)
+	return pageSetup(f, name, sh, titleRows, gridCols, row-1, diagramZoom(sh.Layout, headPt+float64(blockRows)*gridRowPt))
+}
+
+// diagramZoom memberi skala cetak (persen) supaya satu halaman diagram setinggi
+// pagePt point lembar muat di kertas. Skalanya tetap, karena "muat satu halaman
+// lebar" membelah halaman bila kertasnya lebih pendek, dan "muat sekian halaman
+// tinggi" membuat Excel mengabaikan pemisah halaman manual (E-164).
+func diagramZoom(l Layout, pagePt float64) uint {
+	w, h := paperMM(l)
+	// Excel mengganti A4 (210 x 297 mm) dengan Letter (215,9 x 279,4 mm) bila
+	// printernya memakai Letter, jadi dihitung untuk sisi yang terpendek.
+	if l.Paper == "A4" {
+		if l.Orientation == "landscape" {
+			w = math.Min(w, 279.4)
+		} else {
+			h = math.Min(h, 279.4)
+		}
+	}
+	m := l.MarginsMM
+	wide := (w - m.Left - m.Right) * mmPt / (gridCols * gridColMaxPt)
+	high := (h - m.Top - m.Bottom - 2*marginExtraMM) * mmPt / pagePt
+	return uint(math.Max(10, math.Floor(100*math.Min(wide, high))))
 }
 
 // diagramLegendXLSX menggambar legenda di atas setiap halaman.

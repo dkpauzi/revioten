@@ -90,5 +90,5 @@ Perintah backup sekarang memakai database pengembangan (`compose.yaml`). Backup 
 | Admin lupa password atau terkunci | | `go run ./cmd/revioten reset-admin-password -login admin.nama` |
 | Dokumen "tidak ada" padahal ada | Akun tidak punya hak untuk customer itu (row-level security) | Periksa peran dan jabatan orangnya |
 | Unggahan selalu ditolak | Pemindai antivirus mati | Nyalakan lagi, atau kosongkan `CLAMAV_ADDR` dengan sadar |
-| PDF gagal dibuat | Chrome atau Edge tidak ditemukan | Isi `PDF_BROWSER`, atau cetak Excel |
+| PDF gagal dibuat | Chrome atau Edge tidak ditemukan, atau browser tidak menulis PDF dalam 60 detik | Baca pesan "browser" di log server. Isi `PDF_BROWSER` dengan browser lain, atau cetak Excel |
 | Halaman terasa lambat | Data jauh lebih besar dari data uji, atau ada query per baris (N+1) | Jalankan uji performa (bagian 6), lalu `REVIOTEN_TRACE_SQL=1` untuk melihat query-nya (`docs/panduan/membangun-manual.md` bagian 8.11) |

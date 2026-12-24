@@ -289,7 +289,7 @@ const headCSS = `
 .cv-logo { height: 14mm; }
 .cv-no { text-align: right; }
 .cv-title { text-align: center; font-size: 20pt; margin: 10mm 0 8mm; }
-.cv-fields { border-collapse: collapse; margin: 0 0 6mm 18mm; font-size: 13pt; }
+.cv-fields { border-collapse: collapse; width: auto; table-layout: auto; margin: 0 0 6mm 18mm; font-size: 13pt; }
 .cv-fields td { border: none; padding: 1.5mm 2mm; }
 .cv-l { font-weight: bold; width: 48mm; }
 .cv-c { font-weight: bold; width: 6mm; text-align: center; }

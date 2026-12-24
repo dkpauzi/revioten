@@ -295,5 +295,5 @@ func writeCover(f *excelize.File, name string, sh Sheet, st styles) error {
 		r++
 	}
 	h.put(0, last, r, r, hd.Customer, title)
-	return pageSetup(f, name, cover, "", len(widths), r)
+	return pageSetup(f, name, cover, "", len(widths), r, 0)
 }

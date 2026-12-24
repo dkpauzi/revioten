@@ -15,30 +15,46 @@ import (
 	"io"
 	"math"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/xuri/excelize/v2"
 )
 
-// drawer menggambar shape di satu sheet. abs mengubah posisi lokal menjadi
-// posisi mutlak di lembar, dalam piksel Excel. Posisi dan ukuran ditulis di
-// nama shape (lihat place), lalu fixDrawings mengganti jangkar sel buatan
-// excelize dengan jangkar mutlak. Dengan begitu bentuk tidak memanjang walau
-// excelize dan Excel menghitung lebar kolom dan tinggi baris berbeda.
+// drawer menggambar shape di satu sheet, dengan posisi lokal dalam piksel
+// Excel. Shape diikat ke selnya, bukan ke jarak dari atas lembar: Excel
+// membulatkan tinggi setiap baris menurut skala layar dan saat mencetak, jadi
+// jarak dari atas lembar makin meleset makin ke bawah (E-164).
+//
+//   - Alur CP: setiap shape diikat ke baris tempat ia mulai, supaya tetap
+//     sejajar dengan langkahnya.
+//   - Diagram PFD (page): semua shape satu halaman menjadi satu grup yang
+//     diikat ke baris pertama halaman itu, supaya letaknya satu sama lain tetap.
+//
+// Jangkar dan ukuran ditulis di nama shape (lihat place), lalu fixDrawingXML
+// mengganti jangkar buatan excelize. Ukurannya tetap, jadi bentuk tidak
+// memanjang walau lebar kolom dan tinggi baris di Excel berbeda.
 type drawer struct {
 	f    *excelize.File
 	name string
-	abs  func(x, y float64) (float64, float64)
-	n    int // nomor urut nama shape
+	page bool // shape digabung menjadi satu grup per halaman
+	col  int  // kolom jangkar, mulai 0
+	// row memberi baris jangkar (mulai 1) untuk posisi y, dan jarak atas baris itu.
+	row func(y float64) (int, float64)
+	n   int // nomor urut nama shape
 }
 
-// place memberi nama shape beserta posisi mutlaknya dalam EMU:
-// awalan+nomor@x,y,lebar,tinggi.
+// place memberi nama shape beserta jangkarnya, dalam EMU:
+// awalan+nomor@jenis,baris,kolom,x,y,lebar,tinggi. Jenis: cell atau page.
 func (d *drawer) place(prefix string, x, y, w, h float64) string {
-	ax, ay := d.abs(x, y)
+	row, top := d.row(y)
 	d.n++
-	emu := func(v float64) int { return int(math.Round(v * 9525)) }
-	return fmt.Sprintf("%s%d@%d,%d,%d,%d", prefix, d.n, emu(ax), emu(ay), emu(math.Max(1, w)), emu(math.Max(1, h)))
+	kind := "cell"
+	if d.page {
+		kind = "page"
+	}
+	emu := func(v float64) int { return int(math.Round(math.Max(0, v) * 9525)) }
+	return fmt.Sprintf("%s%d@%s,%d,%d,%d,%d,%d,%d", prefix, d.n, kind, row-1, d.col, emu(x), emu(y-top), emu(w), emu(h))
 }
 
 var (
@@ -81,15 +97,14 @@ func (d *drawer) line(x1, y1, x2, y2 float64, arrow bool) error {
 	left, top := math.Min(x1, x2), math.Min(y1, y2)
 	w, h := math.Abs(x2-x1), math.Abs(y2-y1)
 	// Garis mendatar atau tegak: tebal nol di arah lainnya.
-	name := d.place(prefix, left, top, w, h)
 	if w < 1 {
-		name = name[:strings.LastIndex(name, "@")] + "@" + zeroSize(name, 2)
+		w = 0
 	}
 	if h < 1 {
-		name = name[:strings.LastIndex(name, "@")] + "@" + zeroSize(name, 3)
+		h = 0
 	}
 	s := &excelize.Shape{Cell: "A1", Type: "line", Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))), Line: outline,
-		Format: excelize.GraphicOptions{Name: name}}
+		Format: excelize.GraphicOptions{Name: d.place(prefix, left, top, w, h)}}
 	return d.f.AddShape(d.name, s)
 }
 
@@ -100,14 +115,6 @@ func (d *drawer) text(x, y, w, h float64, label string, size float64) error {
 		Format:    excelize.GraphicOptions{Name: d.place("t-", x, y, w, h)},
 		Paragraph: []excelize.RichTextRun{{Text: label, Font: &excelize.Font{Size: size, Color: "000000", Family: "Arial"}}}}
 	return d.f.AddShape(d.name, s)
-}
-
-// zeroSize menulis ulang angka posisi di nama shape dengan ukuran ke-i
-// (2 lebar, 3 tinggi) menjadi nol.
-func zeroSize(name string, i int) string {
-	parts := strings.Split(name[strings.LastIndex(name, "@")+1:], ",")
-	parts[i] = "0"
-	return strings.Join(parts, ",")
 }
 
 // ngBox menggambar kotak tujuan NG: predefined process untuk SCRAP dan NCP,
@@ -122,7 +129,9 @@ func (d *drawer) ngBox(x, y, w, h float64, ng string, size float64) error {
 
 var (
 	anchorRe   = regexp.MustCompile(`(?s)<xdr:twoCellAnchor[^>]*>\s*<xdr:from>.*?</xdr:to>(.*?)</xdr:twoCellAnchor>`)
-	placeRe    = regexp.MustCompile(`name="[^"]*@(\d+),(\d+),(\d+),(\d+)"`)
+	placeRe    = regexp.MustCompile(`name="[^"]*@(cell|page),(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)"`)
+	xfrmRe     = regexp.MustCompile(`(?s)<a:xfrm>.*?</a:xfrm>`)
+	clientRe   = regexp.MustCompile(`(?s)<xdr:clientData.*`)
 	spRe       = regexp.MustCompile(`(?s)<xdr:sp\b.*?</xdr:sp>`)
 	nameRe     = regexp.MustCompile(`<xdr:cNvPr [^>]*name="([^"]*)"`)
 	lnCloseRe  = regexp.MustCompile(`</a:ln>`)
@@ -132,18 +141,82 @@ var (
 	noLineRe   = regexp.MustCompile(`<a:ln( [^>]*)?>.*?</a:ln>|<a:ln( [^>]*)?/>`)
 )
 
-// fixDrawingXML melengkapi XML drawing: kepala panah, teks rata tengah, dan
-// label tanpa garis tepi.
+// shapeBox adalah posisi dan ukuran shape dalam EMU, dari sudut sel jangkarnya.
+type shapeBox struct{ x, y, w, h int }
+
+// boxOf membaca empat angka terakhir nama shape (lihat place).
+func boxOf(p []string) shapeBox {
+	n := func(s string) int { v, _ := strconv.Atoi(s); return v }
+	return shapeBox{n(p[0]), n(p[1]), n(p[2]), n(p[3])}
+}
+
+// cellAnchor mengikat isi (shape atau grup, dengan clientData-nya) ke satu sel
+// dengan ukuran tetap. Baris dan kolom mulai 0.
+func cellAnchor(col, row string, b shapeBox, content string) string {
+	return fmt.Sprintf(`<xdr:oneCellAnchor><xdr:from><xdr:col>%s</xdr:col><xdr:colOff>%d</xdr:colOff><xdr:row>%s</xdr:row><xdr:rowOff>%d</xdr:rowOff></xdr:from><xdr:ext cx="%d" cy="%d"/>%s</xdr:oneCellAnchor>`,
+		col, b.x, row, b.y, b.w, b.h, content)
+}
+
+// pageGroup mengumpulkan shape satu halaman diagram PFD menjadi satu grup.
+type pageGroup struct {
+	shapes                   strings.Builder
+	left, top, right, bottom int
+}
+
+func pageMark(row string) string { return "[[halaman " + row + "]]" }
+
+// add menambah satu shape. Di dalam grup, letaknya ditulis di xfrm-nya sendiri.
+func (g *pageGroup) add(b shapeBox, content string) {
+	if g.shapes.Len() == 0 {
+		g.left, g.top = b.x, b.y
+	}
+	g.left, g.top = min(g.left, b.x), min(g.top, b.y)
+	g.right, g.bottom = max(g.right, b.x+b.w), max(g.bottom, b.y+b.h)
+	xfrm := fmt.Sprintf(`<a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>`, b.x, b.y, b.w, b.h)
+	g.shapes.WriteString(xfrmRe.ReplaceAllString(clientRe.ReplaceAllString(content, ""), xfrm))
+}
+
+// anchor menulis grup yang diikat ke baris row (mulai 0) di kolom pertama.
+func (g *pageGroup) anchor(row string) string {
+	b := shapeBox{g.left, g.top, g.right - g.left, g.bottom - g.top}
+	frame := fmt.Sprintf(`<a:off x="%[1]d" y="%[2]d"/><a:ext cx="%[3]d" cy="%[4]d"/><a:chOff x="%[1]d" y="%[2]d"/><a:chExt cx="%[3]d" cy="%[4]d"/>`, b.x, b.y, b.w, b.h)
+	return cellAnchor("0", row, b, `<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="`+groupID+row+`" name="Diagram `+row+`"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr><xdr:grpSpPr><a:xfrm>`+
+		frame+`</a:xfrm></xdr:grpSpPr>`+g.shapes.String()+`</xdr:grpSp><xdr:clientData/>`)
+}
+
+// groupID adalah awalan ID grup, supaya tidak sama dengan ID shape excelize,
+// yang dihitung mulai 1.
+const groupID = "10000"
+
+// fixDrawingXML melengkapi XML drawing: jangkar sel, kepala panah, teks rata
+// tengah, dan label tanpa garis tepi.
 func fixDrawingXML(x string) string {
-	// Jangkar mutlak untuk shape yang posisinya tertulis di namanya.
+	pages := map[string]*pageGroup{}
 	x = anchorRe.ReplaceAllStringFunc(x, func(a string) string {
 		m := anchorRe.FindStringSubmatch(a)
 		p := placeRe.FindStringSubmatch(m[1])
 		if p == nil {
 			return a
 		}
-		return `<xdr:absoluteAnchor><xdr:pos x="` + p[1] + `" y="` + p[2] + `"/><xdr:ext cx="` + p[3] + `" cy="` + p[4] + `"/>` + m[1] + `</xdr:absoluteAnchor>`
+		row, box := p[2], boxOf(p[4:])
+		if p[1] == "cell" {
+			return cellAnchor(p[3], row, box, m[1])
+		}
+		// Tempat grup ditandai di shape pertamanya, lalu diisi di bawah.
+		g, found := pages[row]
+		if !found {
+			g = &pageGroup{}
+			pages[row] = g
+		}
+		g.add(box, m[1])
+		if found {
+			return ""
+		}
+		return pageMark(row)
 	})
+	for row, g := range pages {
+		x = strings.Replace(x, pageMark(row), g.anchor(row), 1)
+	}
 	return spRe.ReplaceAllStringFunc(x, func(sp string) string {
 		m := nameRe.FindStringSubmatch(sp)
 		if m == nil {

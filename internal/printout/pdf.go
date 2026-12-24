@@ -6,13 +6,16 @@ package printout
 // ada browser, PDF tidak tersedia dan Excel tetap bisa dipakai (opsi D).
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"time"
 )
 
@@ -54,49 +57,129 @@ func FindBrowser(configured string) (string, error) {
 	return "", ErrNoBrowser
 }
 
+// pdfTimeout adalah batas waktu browser menulis satu PDF.
+const pdfTimeout = 60 * time.Second
+
 // PDF mencetak HTML ke PDF dengan browser di lokasi browser.
+//
+// Yang ditunggu adalah berkas PDF yang lengkap, bukan browsernya keluar. Edge
+// menulis PDF dalam beberapa detik, tetapi prosesnya bisa tetap hidup jauh
+// sesudah itu, atau keluar dengan kode gagal walau PDF-nya sudah jadi (E-163).
+// Sesudah berkasnya lengkap, browser dihentikan dan folder sementaranya dihapus.
 func PDF(ctx context.Context, browser string, html []byte) ([]byte, error) {
 	dir, err := os.MkdirTemp("", "revioten-print-")
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(dir)
+	defer removeDir(dir)
 	in := filepath.Join(dir, "page.html")
 	out := filepath.Join(dir, "page.pdf")
 	if err := os.WriteFile(in, html, 0o600); err != nil {
 		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, pdfTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, browser,
 		"--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
 		"--no-pdf-header-footer", "--user-data-dir="+filepath.Join(dir, "profile"),
 		"--print-to-pdf="+out, "file:///"+filepath.ToSlash(in))
-	if output, err := cmd.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("browser gagal membuat PDF: %w (%s)", err, truncateOutput(output))
+	var output bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &output, &output
+	// Saat ctx selesai (cancel di bawah, batas waktu, atau pengguna pergi),
+	// browser dihentikan beserta proses anaknya. WaitDelay membatasi tunggu bila
+	// masih ada proses yang memegang keluarannya.
+	cmd.Cancel = func() error { return killTree(cmd.Process) }
+	cmd.WaitDelay = 2 * time.Second
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("menjalankan browser: %w", err)
 	}
-	// Di Windows, proses yang dijalankan bisa keluar lebih dulu sementara
-	// proses anaknya masih mencetak. Tunggu sampai berkas ada dan ukurannya
-	// tidak berubah lagi.
-	last := int64(-1)
+	var exitErr error // dibaca hanya sesudah exited ditutup
+	exited := make(chan struct{})
+	go func() {
+		exitErr = cmd.Wait()
+		close(exited)
+	}()
+
+	data, ok := waitPDF(ctx, out, exited, func() bool { return exitErr != nil })
+	timedOut := ctx.Err()
+	cancel()
+	<-exited
+	switch {
+	case ok:
+		return data, nil
+	case timedOut != nil:
+		return nil, fmt.Errorf("browser tidak menulis PDF dalam %s: %w (%s)", pdfTimeout, timedOut, truncateOutput(output.Bytes()))
+	}
+	return nil, fmt.Errorf("browser gagal membuat PDF: %w (%s)", exitErr, truncateOutput(output.Bytes()))
+}
+
+// waitPDF menunggu berkas PDF di path lengkap. ok false bila ctx selesai lebih
+// dulu, atau bila browser keluar dengan kode gagal (failed) tanpa menulis PDF.
+func waitPDF(ctx context.Context, path string, exited <-chan struct{}, failed func() bool) (data []byte, ok bool) {
 	for {
-		if st, err := os.Stat(out); err == nil && st.Size() > 0 {
-			if st.Size() == last {
-				break
-			}
-			last = st.Size()
+		if data, ok := readPDF(path); ok {
+			return data, true
 		}
 		select {
+		case <-exited:
+			if failed() {
+				return readPDF(path) // bisa saja selesai tepat sebelum keluar
+			}
+			// Di Windows, proses yang dijalankan bisa keluar lebih dulu sementara
+			// proses anaknya masih mencetak. Tetap tunggu berkasnya.
+			exited = nil
 		case <-ctx.Done():
-			return nil, fmt.Errorf("browser tidak menulis PDF dalam 60 detik: %w", ctx.Err())
-		case <-time.After(300 * time.Millisecond):
+			return nil, false
+		case <-time.After(100 * time.Millisecond):
 		}
 	}
-	data, err := os.ReadFile(out)
-	if err != nil {
-		return nil, fmt.Errorf("membaca PDF: %w", err)
+}
+
+// readPDF membaca berkas PDF yang sudah lengkap: PDF selalu diakhiri %%EOF,
+// jadi berkas yang masih ditulis belum punya penanda itu di ujungnya.
+func readPDF(path string) ([]byte, bool) {
+	data, err := os.ReadFile(path)
+	if err != nil || !bytes.HasPrefix(data, []byte("%PDF")) || !bytes.HasSuffix(bytes.TrimSpace(data), []byte("%%EOF")) {
+		return nil, false
 	}
-	return data, nil
+	return data, true
+}
+
+// killTree menghentikan browser beserta proses anaknya. Di Windows, mematikan
+// proses induk saja bisa meninggalkan proses anaknya.
+func killTree(p *os.Process) error {
+	if runtime.GOOS == "windows" {
+		if err := exec.Command("taskkill", "/PID", strconv.Itoa(p.Pid), "/T", "/F").Run(); err == nil {
+			return nil
+		}
+	}
+	return p.Kill()
+}
+
+// removeDir menghapus folder sementara, yang memuat isi dokumen. Windows masih
+// mengunci berkas sebentar sesudah browser berhenti. Bila dua detik belum cukup,
+// penghapusannya dilanjutkan di latar belakang supaya cetakan tidak menunggu.
+func removeDir(dir string) {
+	if tryRemove(dir, 2*time.Second) {
+		return
+	}
+	go func() {
+		if !tryRemove(dir, time.Minute) {
+			slog.Warn("folder cetak sementara tidak terhapus", "folder", dir)
+		}
+	}()
+}
+
+// tryRemove mencoba menghapus folder sampai berhasil atau limit lewat.
+func tryRemove(dir string, limit time.Duration) bool {
+	for end := time.Now().Add(limit); ; time.Sleep(100 * time.Millisecond) {
+		if os.RemoveAll(dir) == nil {
+			return true
+		}
+		if time.Now().After(end) {
+			return false
+		}
+	}
 }
 
 func truncateOutput(b []byte) string {

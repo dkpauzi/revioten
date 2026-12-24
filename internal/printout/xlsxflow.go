@@ -19,9 +19,6 @@ import (
 // memakai hitungan excelize (lihat xlsxdraw.go).
 func excelColPx(width float64) float64 { return math.Floor((math.Floor(256*width) + 18) / 256 * 7) }
 
-// excelRowPx: tinggi baris Excel (point) dalam piksel layar.
-func excelRowPx(pt float64) float64 { return math.Round(pt * 96 / 72) }
-
 // mmPt: milimeter ke point.
 const mmPt = 72 / 25.4
 
@@ -32,8 +29,6 @@ type xlsxLayout struct {
 	excelRow []int     // nomor baris Excel setiap baris Sheet.Rows
 	offset   int       // 1 bila kolom tanda revisi dicetak
 	flowPx   float64   // lebar kolom alur (piksel)
-	flowLeft float64   // jarak kolom alur dari kiri lembar (piksel)
-	rowY     []float64 // jarak atas setiap baris Excel dari atas lembar (piksel); indeks = nomor baris
 }
 
 // planRows menghitung tinggi baris Excel dari rencana halaman. Excel
@@ -103,10 +98,9 @@ func writeFlowXLSX(f *excelize.File, name string, sh Sheet, x xlsxLayout) error 
 // px: point ke piksel layar Excel (96 dpi).
 func px(pt float64) float64 { return pt * 96 / 72 }
 
-// flowShapes menggambar alur satu halaman. Excel memakai jarak vertikal
-// hanya di dalam sel jangkarnya, jadi setiap shape dijangkarkan di baris
-// tempat ia berada, dengan jarak di dalam baris itu. Bentuknya sama dengan
-// FlowSVG: kotak NG di kiri, garis siku berpanah, OK hanya di belah ketupat.
+// flowShapes menggambar alur satu halaman. Setiap shape dijangkarkan di baris
+// tempat ia berada, dengan jarak di dalam baris itu (xlsxdraw.go). Bentuknya
+// sama dengan FlowSVG: kotak NG di kiri, garis siku berpanah, OK hanya di belah ketupat.
 func flowShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPage) error {
 	scale := x.flowPx / (x.plan.ColumnsMM[sh.FlowColumn] * 96 / 25.4) // piksel lembar per piksel kertas
 	mm := func(v float64) float64 { return v * 96 / 25.4 * scale }
@@ -117,8 +111,14 @@ func flowShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPa
 		y += px(x.rowPt[r])
 	}
 	height := y
-	pageTop := x.rowY[x.excelRow[pg.Rows[0]]]
-	d := &drawer{f: f, name: name, abs: func(xx, yy float64) (float64, float64) { return x.flowLeft + xx, pageTop + yy }}
+	// Setiap shape diikat ke kolom alur dan ke baris tempat ia mulai.
+	d := &drawer{f: f, name: name, col: sh.FlowColumn + x.offset, row: func(y float64) (int, float64) {
+		i := len(tops) - 1
+		for i > 0 && tops[i] > y {
+			i--
+		}
+		return x.excelRow[pg.Rows[i]], tops[i]
+	}}
 	widthMM := x.plan.ColumnsMM[sh.FlowColumn]
 	cx := mm(flowX(widthMM))
 	ys := make([]float64, len(pg.Nodes))

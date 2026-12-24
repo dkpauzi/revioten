@@ -157,20 +157,32 @@ func rowHeight(values []string, widths []float64, size float64) float64 {
 	return math.Min(409, float64(lines)*size*1.35+3)
 }
 
-func pageSetup(f *excelize.File, name string, sh Sheet, titleRows string, lastCol, lastRow int) error {
+// marginExtraMM: margin atas dan bawah Excel ditambah sebesar ini, untuk
+// watermark dan kaki halaman.
+const marginExtraMM = 6
+
+// pageSetup mengatur kertas, margin, area cetak, judul berulang, watermark, dan
+// kaki halaman. zoom 0 berarti lembar dikecilkan sampai muat selebar kertas;
+// selain itu skala tetap dalam persen, dan lembar diletakkan di tengah.
+func pageSetup(f *excelize.File, name string, sh Sheet, titleRows string, lastCol, lastRow int, zoom uint) error {
 	size := paperSize[sh.Layout.Paper]
 	orient := sh.Layout.Orientation
 	one, zero := 1, 0
-	if err := f.SetPageLayout(name, &excelize.PageLayoutOptions{Size: &size, Orientation: &orient, FitToWidth: &one, FitToHeight: &zero}); err != nil {
+	layout := excelize.PageLayoutOptions{Size: &size, Orientation: &orient, FitToWidth: &one, FitToHeight: &zero}
+	fit, center := zoom == 0, zoom != 0
+	if zoom != 0 {
+		layout = excelize.PageLayoutOptions{Size: &size, Orientation: &orient, AdjustTo: &zoom}
+	}
+	if err := f.SetPageLayout(name, &layout); err != nil {
 		return err
 	}
-	fit := true
 	if err := f.SetSheetProps(name, &excelize.SheetPropsOptions{FitToPage: &fit}); err != nil {
 		return err
 	}
 	inch := func(mm float64) *float64 { v := mm / 25.4; return &v }
 	m := sh.Layout.MarginsMM
-	if err := f.SetPageMargins(name, &excelize.PageLayoutMarginsOptions{Top: inch(m.Top + 6), Right: inch(m.Right), Bottom: inch(m.Bottom + 6), Left: inch(m.Left), Header: inch(4), Footer: inch(4)}); err != nil {
+	if err := f.SetPageMargins(name, &excelize.PageLayoutMarginsOptions{Top: inch(m.Top + marginExtraMM), Right: inch(m.Right), Bottom: inch(m.Bottom + marginExtraMM), Left: inch(m.Left),
+		Header: inch(4), Footer: inch(4), Horizontally: &center}); err != nil {
 		return err
 	}
 	area := fmt.Sprintf("'%s'!$A$1:$%s$%d", name, colName(lastCol), lastRow)
@@ -306,35 +318,10 @@ func writeData(f *excelize.File, name string, sh Sheet, st styles) error {
 		_ = f.SetRowHeight(name, row, x.rowPt[ri])
 		row++
 	}
-	// Posisi mutlak shape alur dalam piksel Excel (xlsxdraw.go).
-	tops, err := rowTops(f, name, row)
-	if err != nil {
-		return err
-	}
-	x.rowY = tops
-	for i := 0; i < sh.FlowColumn+offset; i++ {
-		x.flowLeft += excelColPx(widths[i])
-	}
 	if err := writeFlowXLSX(f, name, sh, x); err != nil {
 		return err
 	}
-	return pageSetup(f, name, sh, titleRows, cols, row-1)
-}
-
-// rowTops memberi jarak atas baris 1 sampai last dari atas lembar, dalam
-// piksel Excel; indeks slice adalah nomor baris.
-func rowTops(f *excelize.File, name string, last int) ([]float64, error) {
-	tops := make([]float64, last+1)
-	y := 0.0
-	for r := 1; r <= last; r++ {
-		tops[r] = y
-		h, err := f.GetRowHeight(name, r)
-		if err != nil {
-			return nil, err
-		}
-		y += excelRowPx(h)
-	}
-	return tops, nil
+	return pageSetup(f, name, sh, titleRows, cols, row-1, 0)
 }
 
 // writeHead menulis kepala form (judul, isian header, blok tanda tangan)
