@@ -27,6 +27,7 @@
 | Dokumen kontrol | Pemegang hak E-7 sampai E-9: peran PPAP Engineer atau PPAP Engineer Supervisor, nanti bisa ditambah DCC | D-60, D-68, D-199 |
 | Admin | Akun admin terpisah yang hanya memegang hak admin, saat ini dipegang PPAP Staff dan ditautkan ke pemegangnya | R-SEC-10, R-SEC-13, D-72, D-74 |
 | Viewer | QA, QC, internal audit, DCC, tim WI, dan ECN & SAP Coordinator: akun tanpa peran kerja (hak L-1 sampai L-3). Approver (NPI Manager, QA QC Manager, Advisor, Factory Manager) memegang peran Manager sejak D-199 | D-41, D-70, D-199 |
+| Pemohon perubahan | Pemegang hak E-3 tanpa L-4: membaca dokumen terbit, mengajukan perubahan, dan melacak permintaannya sendiri | D-244 |
 | Petugas migrasi | Pemegang hak E-10: peran PPAP Engineer atau PPAP Engineer Supervisor, untuk saat ini | R-MIG-06, D-69, D-199 |
 | Penjadwal | Proses waktu di dalam sistem, untuk pengingat | R-NUM-04 |
 | Microsoft Excel | Sistem lain di komputer pengguna | R-MIG-02, R-PRT-01 |
@@ -87,7 +88,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 
 | ID | Use case | Aktor utama | Aktor lain | Ringkasan | Rujukan | Milestone | Status |
 |---|---|---|---|---|---|---|---|
-| UC-40 | Ajukan permintaan perubahan | Penyusun | | Sumber, jenis, alasan, rujukan, lampiran, dan dokumen terdampak. | R-CHG-01, R-CHG-02 | M5.1, M5.2 | MVP |
+| UC-40 | Ajukan permintaan perubahan | Penyusun | Pemohon perubahan (D-244) | Sumber, jenis, alasan, rujukan, lampiran, dan dokumen terdampak. Pemohon perubahan hanya memilih dokumen terbit, wajib melampirkan bukti, dan melacak permintaannya sendiri per tahap. | R-CHG-01, R-CHG-02, D-244 | M5.1, M5.2 | MVP |
 | UC-41 | Verifikasi permintaan perubahan | Verifikator | | Terima atau tolak dengan catatan wajib. Pemohon tidak boleh memverifikasi; verifikator tercatat. | R-CHG-02, D-51 | M5.3 | MVP |
 | UC-42 | Isi daftar periksa dampak | Penyusun | | Dokumen terkait yang terdampak, termasuk WI, beserta keputusan dan alasannya. | R-CHG-05 | M5.7 | Usulan |
 | UC-43 | Kerjakan draft revisi | Penyusun | | Setiap dokumen terdampak mendapat draft; revisi yang berlaku tidak berubah. | R-CHG-03 | M5.4 | MVP |

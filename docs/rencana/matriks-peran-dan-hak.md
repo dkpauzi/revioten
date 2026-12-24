@@ -26,6 +26,7 @@ Yang sudah ada hari ini: katalog hak, layar Roles dengan centang (M8.1), dan "Aj
 | **PPAP Engineer Supervisor** | APQP/PPAP Controller | Semua hak PPAP Engineer, ditambah Verifikator dan Penyetuju form |
 | **Project Leader** | Project Engineer (Leader) dan Project Leader (Supervisor), cakupan Project Group sendiri (D-54, D-71) | Penyusun dan Verifikator bercakupan Project Group |
 | **Manager** | Penanda tangan: NPI Manager, QA QC Manager, GM/Advisor | Viewer (D-70) |
+| **Pemohon perubahan** | **Baru (D-244, 24 Desember 2026).** Orang yang hanya membaca dokumen terbit, mengajukan perubahan, dan melacak permintaannya sendiri | Belum ada |
 | **Viewer** | Internal audit, QA, QC, produksi | Viewer |
 | **Admin** | Akun admin terpisah (D-72) | Admin, tidak berubah |
 
@@ -35,37 +36,38 @@ Engineer dan Supervisor Project Leader **berhak sama**. Bedanya hanya di kolom t
 
 ✓ = diberikan bawaan · — = tidak · **(PG)** = hanya customer di Project Group sendiri · 🔒 = terkunci (tidak bisa diubah di layar)
 
-| Kode | Hak | PPAP Engineer | PPAP Eng. Supervisor | Project Leader | Manager | Viewer | Admin |
-|---|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| **L-1** | Lihat dokumen terbit dan halaman verifikasi | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 |
-| **L-2** | Lihat register nomor, riwayat, diff, dasbor, review berkala | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 |
-| **L-3** | Ekspor dokumen terbit ke Excel dan PDF | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 |
-| **L-4** | Lihat draft dan permintaan perubahan yang berjalan | ✓ | ✓ | ✓ (PG) | ✓ | — | — |
-| **L-5** | Lihat laporan kinerja PPAP Engineer | ✓ | ✓ | — | ✓ | — | — |
-| **E-1** | Daftarkan nomor dokumen | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **E-2** | Buat, rakit, dan edit draft | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **E-3** | **Ajukan permintaan perubahan** | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **E-4** | Draft revisi, yokoten, perubahan surut SQAM | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **E-5** | Cetak untuk tanda tangan / kirim ke tanda tangan digital | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **E-6** | Master proses dan process template | ✓ | ✓ | — | — | — | — |
-| **E-7** | Catat rilis | ✓ | ✓ | — | — | — | — |
-| **E-8** | Ubah status nomor, impor nomor lama | ✓ | ✓ | — | — | — | — |
-| **E-9** | Salinan terkendali | ✓ | ✓ | — | — | — | — |
-| **E-10** | Migrasikan dokumen lama | ✓ | ✓ | — | — | — | — |
-| **V-1** | Verifikasi permintaan perubahan | — | ✓ | ✓ (PG) | — | — | — |
-| **V-2** | Beri tanda dicek PFMEA–CP | ✓ | ✓ | — | — | — | — |
-| **V-3** | Setujui form set dan tabel AP | — | ✓ | — | — | — | — |
-| **V-4** | **Baru (D-231, 22 Desember 2026).** Verifikasi dokumen lama terhadap hardcopy atau kembalikan dengan catatan | ✓ | ✓ | ✓ (PG) | — | — | — |
-| **S-1** | **Baru.** Tanda tangan digital pada slot rute approval | ✓ | ✓ | ✓ (PG) | ✓ | — | — |
-| **G-1** | **Baru.** Beri catatan di tampilan genba (tidak mengubah dokumen) | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| **A-1** | Kelola akun, peran, dan isi peran | — | — | — | — | — | ✓🔒 |
-| **A-2** | Kelola master data | — | — | — | — | — | ✓🔒 |
-| **A-3** | Kelola pengaturan sistem | — | — | — | — | — | ✓🔒 |
-| **A-4** | Lihat audit log | — | — | — | — | — | ✓🔒 |
+| Kode | Hak | PPAP Engineer | PPAP Eng. Supervisor | Project Leader | Manager | Pemohon perubahan | Viewer | Admin |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **L-1** | Lihat dokumen terbit dan halaman verifikasi | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 |
+| **L-2** | Lihat register nomor, riwayat, diff, dasbor, review berkala | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 |
+| **L-3** | Ekspor dokumen terbit ke Excel dan PDF | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 | ✓🔒 |
+| **L-4** | Lihat draft dan permintaan perubahan yang berjalan | ✓ | ✓ | ✓ (PG) | ✓ | — | — | — |
+| **L-5** | Lihat laporan kinerja PPAP Engineer | ✓ | ✓ | — | ✓ | — | — | — |
+| **E-1** | Daftarkan nomor dokumen | ✓ | ✓ | ✓ (PG) | — | — | — | — |
+| **E-2** | Buat, rakit, dan edit draft | ✓ | ✓ | ✓ (PG) | — | — | — | — |
+| **E-3** | **Ajukan permintaan perubahan.** Sejak D-244 hanya itu; tanpa L-4 hanya permintaan sendiri | ✓ | ✓ | ✓ (PG) | — | ✓ | — | — |
+| **E-4** | Draft revisi, yokoten, perubahan surut SQAM, dan sejak D-244 perubahan logo serta review berkala | ✓ | ✓ | ✓ (PG) | — | — | — | — |
+| **E-5** | Cetak untuk tanda tangan / kirim ke tanda tangan digital | ✓ | ✓ | ✓ (PG) | — | — | — | — |
+| **E-6** | Master proses dan process template | ✓ | ✓ | — | — | — | — | — |
+| **E-7** | Catat rilis | ✓ | ✓ | — | — | — | — | — |
+| **E-8** | Ubah status nomor, impor nomor lama | ✓ | ✓ | — | — | — | — | — |
+| **E-9** | Salinan terkendali | ✓ | ✓ | — | — | — | — | — |
+| **E-10** | Migrasikan dokumen lama | ✓ | ✓ | — | — | — | — | — |
+| **V-1** | Verifikasi permintaan perubahan | — | ✓ | ✓ (PG) | — | — | — | — |
+| **V-2** | Beri tanda dicek PFMEA–CP | ✓ | ✓ | — | — | — | — | — |
+| **V-3** | Setujui form set dan tabel AP | — | ✓ | — | — | — | — | — |
+| **V-4** | **Baru (D-231, 22 Desember 2026).** Verifikasi dokumen lama terhadap hardcopy atau kembalikan dengan catatan | ✓ | ✓ | ✓ (PG) | — | — | — | — |
+| **S-1** | **Baru.** Tanda tangan digital pada slot rute approval | ✓ | ✓ | ✓ (PG) | ✓ | — | — | — |
+| **G-1** | **Baru.** Beri catatan di tampilan genba (tidak mengubah dokumen) | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| **A-1** | Kelola akun, peran, dan isi peran | — | — | — | — | — | — | ✓🔒 |
+| **A-2** | Kelola master data | — | — | — | — | — | — | ✓🔒 |
+| **A-3** | Kelola pengaturan sistem | — | — | — | — | — | — | ✓🔒 |
+| **A-4** | Lihat audit log | — | — | — | — | — | — | ✓🔒 |
 
 Catatan matriks:
 - **S-1** hanya membuka tombol tanda tangan. **Slot mana** yang boleh ditandatangani seseorang tetap ditentukan jabatannya di rute approval (R-APR-07, R-APR-08): Prepared, Checked, NPI Manager, QA QC Manager, GM.
-- **E-3** bisa dicentang untuk Manager atau Viewer bila suatu saat mereka boleh mengajukan perubahan; tidak perlu kode baru.
+- **E-3** bisa dicentang untuk Manager atau Viewer bila suatu saat mereka boleh mengajukan perubahan; tidak perlu kode baru. Akun yang memegang E-3 tanpa L-4 otomatis mendapat aturan pemohon: permintaan sendiri saja, dokumen terbit saja, dan lampiran wajib (D-244).
+- **G-1** tidak tercentang di peran Pemohon perubahan, tetapi tetap dimiliki: setiap akun kerja otomatis memegang hak peran Viewer.
 - **G-1** baru berguna setelah tampilan genba (D-137, langkah L) dibangun; sampai 20 November 2026 tampilan genba belum ada.
 - **Engineer di kolom tanda tangan** dipilih saat dokumen diajukan untuk tanda tangan, dari akun berperan PPAP Engineer atau Project Leader (D-203, fase 3).
 

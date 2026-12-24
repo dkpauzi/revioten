@@ -188,6 +188,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-170 | Diagram PFD di layar (Svelte Flow dan ELK) mengacak urutan langkah bila ada lompatan mundur | Sulit dibangun | brief bagian 7, M4.10, D-219, D-227 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
 | E-171 | Ketikan terakhir di tabel bisa kembali ke isi lama di layar, bila baris ditambah sebelum selnya selesai disimpan | Sulit dibangun | R-DOC-07, M4.2, M4.3 | Tidak | Dibereskan (perbaikan bug) |
 | E-172 | Baris kosong di PFMEA dan Control Plan ikut tercetak dan ikut dirilis tanpa peringatan | Celah | R-DOC-01, D-243, M4.2 | Tidak | Terbuka |
+| E-173 | Dokumen pendukung wajib menurut R-CHG-02, tetapi formulir perubahan PPAP Engineer menerima permintaan tanpa lampiran | Kontradiksi | R-CHG-02, D-244, M5.1, M5.2 | Tidak | Terbuka |
+| E-174 | Di kode, SQAM, yokoten, logo, dan review berkala memakai hak E-3, sedangkan matriks hak menaruhnya di E-4 | Kontradiksi | R-SEC-10, D-199, D-244 | Tidak | Diputuskan (D-244) |
 
 ## Keputusan 4 November 2026
 
@@ -2979,6 +2981,29 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (b).
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
+
+### E-173 · Lampiran tidak wajib di formulir perubahan PPAP Engineer
+
+- **Tanggal dan milestone:** 24 Desember 2026, perbaikan sesi 5 (akun pemohon perubahan).
+- **Jenis:** Kontradiksi
+- **Rujukan:** R-CHG-02, D-244, M5.1, M5.2, `internal/change/request.go`.
+- **Temuan:** R-CHG-02 mewajibkan dokumen pendukung untuk setiap permintaan. Di Documents → **Changes**, permintaan dikirim dulu dan lampirannya ditambah sesudahnya, jadi permintaan tanpa lampiran bisa dikirim dan bisa diterima verifikator. Di formulir pemohon (D-244) lampiran sudah wajib.
+- **Opsi:**
+  - **(a)** Dibiarkan. PPAP Engineer melampirkan bila perlu, dan verifikator menolak bila buktinya kurang.
+  - **(b)** Verifikator tidak bisa menerima permintaan tanpa lampiran. Pengirimannya tetap boleh.
+  - **(c)** Formulir PPAP Engineer juga menolak pengiriman tanpa lampiran, sama dengan formulir pemohon.
+- **Rekomendasi Claude Code (usulan):** (b). Aturannya ditegakkan sebelum draft dikerjakan, dan cara kerja PPAP Engineer hampir tidak berubah.
+- **Menghambat milestone?** Tidak. Kode ditandai `ASUMSI E-173` dan memakai opsi (a).
+- **Status:** Terbuka.
+
+### E-174 · Hak E-3 di kode lebih luas daripada di matriks hak
+
+- **Tanggal dan milestone:** 24 Desember 2026, saat menyiapkan rencana sesi 5.
+- **Jenis:** Kontradiksi
+- **Rujukan:** R-SEC-10, D-199, D-196, `docs/uml/U3-peta-pengguna.md` bagian 3.
+- **Temuan:** matriks hak menaruh yokoten dan perubahan surut SQAM di E-4, tetapi kode memeriksanya dengan E-3, begitu juga perubahan logo (D-223) dan review berkala (D-196). Selama setiap peran memegang keduanya, bedanya tidak terlihat. Peran yang hanya boleh mengajukan perubahan akan ikut mendapat semuanya.
+- **Menghambat milestone?** Ya, untuk sesi 5.
+- **Status:** Diputuskan (D-244, 24 Desember 2026): keempatnya memakai E-4, dan peran yang memegang E-3 ikut mendapat E-4 (migrasi 00064).
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

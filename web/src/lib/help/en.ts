@@ -82,7 +82,7 @@ export const helpEn: HelpContent = {
 			imageAlt: 'The Accounts page with the box of the temporary password above the form.',
 			tips: [
 				'{rolePpapEngineer}: composes, prints, records releases, manages master data, templates, and numbers, and enters legacy documents. {rolePpapEngineerSupervisor}: the same, and also verifies changes and publishes form sets and AP tables.',
-				'{roleProjectLeader}: composes, prints, verifies changes, and checks legacy documents for the customers of the own project group; the scope is chosen automatically. {roleManager}: signs and views the performance report. An account without a role can view and add genba notes.',
+				'{roleProjectLeader}: composes, prints, verifies changes, and checks legacy documents for the customers of the own project group; the scope is chosen automatically. {roleManager}: signs and views the performance report. [[Change requester]]: reads released documents, requests a change, and follows its own requests. An account without a role can view and add genba notes.',
 				'The admin decides what each role holds under {navRoles}, and can add a role there.',
 				'A {roleProjectLeader} is limited to the own project group by default. For a Project Leader who helps another group, choose {scopeAll}: the person can then also sign and verify for that group.',
 				'The temporary password is shown only once. If it is lost, reset the password of the account.',
@@ -351,6 +351,27 @@ export const helpEn: HelpContent = {
 			imageAlt: 'The Changes page with the list of changes and the form for a new change.'
 		},
 		{
+			id: 'requests',
+			title: 'Requesting a change and following it',
+			who: 'Change requester, and everyone who may request a change',
+			intro: 'An account that only requests changes sees a short menu: {navHome}, {navReleasedDocuments}, and {requestsTitle}. It reads the released PFD, PFMEA, and Control Plan, requests a change, and follows its own requests.',
+			steps: [
+				'Open {navReleasedDocuments}, choose the customer, and press the number of the document that must change.',
+				'Press {requestNew}. The form opens with that document already ticked. You can also start from the card on {navHome}.',
+				'Choose {changeTrigger} and {changeType}, and tick any other affected document. Only released documents are listed.',
+				'Choose one or more files in {requestFiles}, write the {changeReason}, and press {requestSend}. The request gets a number such as [[CHG-0001]].',
+				'Open {requestsTitle} to see how far each request is. Press the number to see the time line, the note of the verifier, and the progress of each document.'
+			],
+			tips: [
+				'The stages are {stageSubmitted}, {stageDraft}, {stageSigning}, and {stageReleased}, or {stageRejected} with the note of the verifier. The system works them out; nobody types them.',
+				'A request with several documents shows the stage of the document that is furthest behind.',
+				'Until a request is verified you can still add files or remove a document. At least one file and one document stay.',
+				'You see only your own requests. Drafts are never shown; the released revision stays in force until the new one is released.'
+			],
+			image: 'requests',
+			imageAlt: 'One change request with its time line and the progress of each document.'
+		},
+		{
 			id: 'yokoten',
 			title: 'Yokoten',
 			who: 'PPAP Engineer, Project Leader',
@@ -554,7 +575,7 @@ export const helpEn: HelpContent = {
 				'Give the role to people under {navAccounts}. The change applies at once to every account that holds the role.'
 			],
 			tips: [
-				'Request a change is the right E-3: untick it to take it from a role, or tick it to give it to another role.',
+				'Request a change is the right E-3: untick it to take it from a role, or tick it to give it to another role. An account with E-3 but without L-4 sees only its own requests.',
 				'S-1 (digital signature) and G-1 (genba notes) can already be set; their screens come later.',
 				'Roles are never deleted, so the audit log stays readable. The old roles from before D-199 are inactive.',
 				'The Admin and Viewer roles are fixed, and admin rights (A-1 to A-4) cannot be given to a work role.',

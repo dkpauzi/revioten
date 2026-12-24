@@ -82,7 +82,7 @@ export const helpId: HelpContent = {
 			imageAlt: 'Halaman Accounts dengan kotak kata sandi sementara di atas formulir.',
 			tips: [
 				'{rolePpapEngineer}: menyusun, mencetak, mencatat rilis, mengelola template dan nomor, dan memasukkan dokumen lama. {rolePpapEngineerSupervisor}: sama, ditambah memverifikasi perubahan dan menerbitkan form set serta tabel AP.',
-				'{roleProjectLeader}: menyusun, mencetak, memverifikasi perubahan, dan memeriksa dokumen lama untuk customer di Project Group sendiri; cakupannya terpilih otomatis. {roleManager}: menandatangani dan melihat laporan kinerja. Akun tanpa peran bisa melihat dan memberi catatan genba.',
+				'{roleProjectLeader}: menyusun, mencetak, memverifikasi perubahan, dan memeriksa dokumen lama untuk customer di Project Group sendiri; cakupannya terpilih otomatis. {roleManager}: menandatangani dan melihat laporan kinerja. [[Pemohon perubahan]]: membaca dokumen terbit, mengajukan perubahan, dan melacak permintaannya sendiri. Akun tanpa peran bisa melihat dan memberi catatan genba.',
 				'Admin menentukan isi setiap peran di {navRoles}, dan bisa menambah peran di sana.',
 				'{roleProjectLeader} bawaannya dibatasi ke Project Group sendiri. Untuk Project Leader yang membantu Project Group lain, pilih {scopeAll}: orang itu lalu juga bisa menandatangani dan memverifikasi untuk Project Group itu.',
 				'Kata sandi sementara hanya tampil satu kali. Bila hilang, atur ulang kata sandi akun itu.',
@@ -351,6 +351,27 @@ export const helpId: HelpContent = {
 			imageAlt: 'Halaman Perubahan dengan daftar perubahan dan formulir perubahan baru.'
 		},
 		{
+			id: 'requests',
+			title: 'Mengajukan perubahan dan melacaknya',
+			who: 'Pemohon perubahan, dan semua orang yang boleh mengajukan perubahan',
+			intro: 'Akun yang hanya mengajukan perubahan melihat menu yang ringkas: {navHome}, {navReleasedDocuments}, dan {requestsTitle}. Akun itu membaca PFD, PFMEA, dan Control Plan yang sudah terbit, mengajukan perubahan, dan melacak permintaannya sendiri.',
+			steps: [
+				'Buka {navReleasedDocuments}, pilih customer, lalu tekan nomor dokumen yang perlu diubah.',
+				'Tekan {requestNew}. Formulirnya terbuka dengan dokumen itu sudah tercentang. Anda juga bisa mulai dari kartu di {navHome}.',
+				'Pilih {changeTrigger} dan {changeType}, lalu centang dokumen lain yang ikut terdampak. Hanya dokumen terbit yang tampil.',
+				'Pilih satu atau beberapa berkas di {requestFiles}, tulis {changeReason}, lalu tekan {requestSend}. Permintaan mendapat nomor seperti [[CHG-0001]].',
+				'Buka {requestsTitle} untuk melihat sudah sampai mana setiap permintaan. Tekan nomornya untuk melihat garis waktu, catatan verifikator, dan tahap setiap dokumen.'
+			],
+			tips: [
+				'Tahapnya {stageSubmitted}, {stageDraft}, {stageSigning}, dan {stageReleased}, atau {stageRejected} beserta catatan verifikator. Sistem yang menghitungnya; tidak ada yang mengisinya.',
+				'Permintaan dengan beberapa dokumen menampilkan tahap dokumen yang paling tertinggal.',
+				'Selama belum diverifikasi, Anda masih bisa menambah berkas atau melepas dokumen. Paling sedikit satu berkas dan satu dokumen tetap ada.',
+				'Anda hanya melihat permintaan Anda sendiri. Draft tidak pernah tampil; revisi yang terbit tetap berlaku sampai revisi barunya terbit.'
+			],
+			image: 'requests',
+			imageAlt: 'Satu permintaan perubahan dengan garis waktu dan tahap setiap dokumen.'
+		},
+		{
 			id: 'yokoten',
 			title: 'Yokoten',
 			who: 'PPAP Engineer, Project Leader',
@@ -554,7 +575,7 @@ export const helpId: HelpContent = {
 				'Berikan peran ke orang lewat {navAccounts}. Perubahan langsung berlaku untuk semua akun yang memegang peran itu.'
 			],
 			tips: [
-				'Ajukan perubahan adalah hak E-3: hilangkan centangnya untuk mencabut dari satu peran, atau centang untuk memberikannya ke peran lain.',
+				'Ajukan perubahan adalah hak E-3: hilangkan centangnya untuk mencabut dari satu peran, atau centang untuk memberikannya ke peran lain. Akun dengan E-3 tanpa L-4 hanya melihat permintaannya sendiri.',
 				'S-1 (tanda tangan digital) dan G-1 (catatan genba) sudah bisa diatur; layarnya menyusul.',
 				'Peran tidak pernah dihapus, supaya audit log tetap terbaca. Peran lama sebelum D-199 nonaktif.',
 				'Peran Admin dan Viewer tetap, dan hak admin (A-1 sampai A-4) tidak bisa diberikan ke peran kerja.',

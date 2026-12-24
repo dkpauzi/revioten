@@ -1,6 +1,6 @@
 # U1 · Glosarium
 
-- Paket UML: draft 0.26, 30 November 2026 (draft 0.16: 15 November 2026) (draft 0.14: 4 November 2026) (draft 0.13 dan 0.12: 3 November 2026; draft 0.11, 0.10, 0.9, 0.8, dan 0.7: 31, 31, 30, 30, dan 27 Oktober 2026). Draft 0.12 menambah istilah dari desain UI 2 November 2026 dan temuan register nomor 3 November 2026, bertanda UX-xx (`usulan-desain-ui.md`). Draft 0.13 mencatat simbol Revision yang dipasang sistem (migrasi 00013). Draft 0.14 menambah kolom terisi otomatis dan aturan cetak tanda revisi (D-121 sampai D-123). Draft 0.15 (8 November 2026) menambah nama kelompok menu (D-127), cakupan poin yang sudah diputuskan, dan varian poin (D-129). Draft 0.16 menambah istilah migrasi, dasbor, API integrasi, web ECR, email notifikasi, dan row-level security.
+- Paket UML: draft 0.29, 24 Desember 2026; draft ini menambah Pemohon perubahan dan Tahap permintaan (D-244). Sebelumnya draft 0.26, 30 November 2026 (draft 0.16: 15 November 2026) (draft 0.14: 4 November 2026) (draft 0.13 dan 0.12: 3 November 2026; draft 0.11, 0.10, 0.9, 0.8, dan 0.7: 31, 31, 30, 30, dan 27 Oktober 2026). Draft 0.12 menambah istilah dari desain UI 2 November 2026 dan temuan register nomor 3 November 2026, bertanda UX-xx (`usulan-desain-ui.md`). Draft 0.13 mencatat simbol Revision yang dipasang sistem (migrasi 00013). Draft 0.14 menambah kolom terisi otomatis dan aturan cetak tanda revisi (D-121 sampai D-123). Draft 0.15 (8 November 2026) menambah nama kelompok menu (D-127), cakupan poin yang sudah diputuskan, dan varian poin (D-129). Draft 0.16 menambah istilah migrasi, dasbor, API integrasi, web ECR, email notifikasi, dan row-level security.
 
 - Sumber: brief desain v1.22, termasuk temuan dari dokumen TR-020 (brief bagian 21). Nama jabatan mengikuti bagan organisasi NPI (update 22 Januari 2026). Nama orang tidak dicantumkan. Setiap istilah merujuk ke ID di brief (R-UML-01).
 - Bahasa: penjelasan dalam bahasa Indonesia. Nama jabatan, nama standar, dan tahap tanda tangan memakai istilah yang sama dengan brief (R-UML-05, usulan).
@@ -87,7 +87,8 @@
 | Istilah | Istilah layar (Inggris) | Arti | Sebutan lain | Rujukan | Cek WI |
 |---|---|---|---|---|---|
 | Perubahan | Change | Satu entitas untuk semua sumber perubahan. Berisi sumber, jenis, alasan, rujukan, lampiran, dokumen terdampak, dan daftar periksa dampak. | Change | R-CHG-01 | Tidak perlu |
-| Permintaan perubahan | Revision request | Perubahan yang diajukan manual oleh Penyusun (PPAP Engineer, PPAP Staff, Project Leader, atau Project Engineer) dengan dokumen pendukung. | Revision request | R-CHG-02 | Belum |
+| Permintaan perubahan | Revision request, Request a change (D-244) | Perubahan yang diajukan manual oleh Penyusun (PPAP Engineer, PPAP Staff, Project Leader, atau Project Engineer) atau Pemohon perubahan (D-244) dengan dokumen pendukung. | Revision request | R-CHG-02 | Belum |
+| Tahap permintaan | Progress | Sudah sampai mana satu permintaan, dihitung sistem per dokumen (D-244): Menunggu verifikasi, Ditolak, Draft dikerjakan, Tanda tangan, Terbit. | Status permintaan | D-244 | Tidak perlu |
 | Sumber perubahan | Change source | Asal perubahan: permintaan manual, yokoten, propagasi template, atau perubahan surut SQAM. | | R-CHG-01 | Belum |
 | Pemicu perubahan | Change source (E-36) | Pemicu yang dipakai sekarang: PP (pre-production), customer claim, ECR, dan temuan audit. (usulan) | | R-CHG-06 | Belum |
 | ECR | ECR | Engineering Change Request: permintaan perubahan yang diajukan ke customer. Salah satu pemicu perubahan. | | R-CHG-06 | Belum |
@@ -189,6 +190,7 @@ Peran adalah hak akses di aplikasi, berbeda dari jabatan. Pemetaan jabatan ke pe
 | Level akses | Access level | Buat / Edit, Verifikasi, Lihat, dan Admin. | | R-SEC-10, D-66 | Tidak perlu |
 | Hak akses | Permission | Satu aksi di sistem, misalnya mencatat rilis. Peran adalah kumpulan hak yang isinya diatur admin. | Permission | R-SEC-10, D-66 | Tidak perlu |
 | Penyusun | Author | Peran PPAP Engineer, PPAP Staff, Project Leader, dan Project Engineer: menyusun dokumen, mendaftarkan nomor, mengajukan perubahan, dan mencetak untuk tanda tangan. Project Leader dan Project Engineer hanya untuk customer di Project Group sendiri. | Author | R-SEC-09, D-63, D-67, D-71, D-78 | Tidak perlu |
+| Pemohon perubahan | Change requester | Peran yang hanya membaca dokumen terbit, mengajukan permintaan perubahan, dan melacak permintaannya sendiri. Namanya usulan Claude Code yang disetujui bersama rencana D-244. | Requester | D-244, R-CHG-02 | Belum |
 | Pengelola template | Template maintainer | Peran PPAP Engineer: mengelola master proses dan process template. | | D-64, D-78 | Tidak perlu |
 | Pemeriksa PFMEA–CP | PFMEA–CP checker | Peran PPAP Engineer untuk saat ini: memberi tanda dicek di perbandingan PFMEA dan CP. | | D-65, R-DOC-06, D-78 | Tidak perlu |
 | Verifikator | Verifier | Peran Project Engineer, Project Leader, dan APQP/PPAP Controller: memverifikasi permintaan perubahan. | Verifier | R-SEC-09, D-51, D-54, D-78 | Tidak perlu |

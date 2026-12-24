@@ -52,6 +52,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	test.setTimeout(8 * 60 * 1000);
 	const control = { login: 'dok.kontrol', password: 'rilis selalu dengan scan' };
 	const engineer = { login: 'ppap.engineer', name: 'Contoh PPAP Engineer', password: 'kopi pagi di pabrik' };
+	const requester = { login: 'pemohon', name: 'Contoh Pemohon Produksi', password: 'satu alasan satu bukti' };
 
 	await page.goto('/login');
 	await shot(page, 'login');
@@ -79,7 +80,8 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	// Akun lain untuk gambar berikutnya: dokumen kontrol, Project Leader GR1, dan
 	// dua Manager penanda tangan (D-198). ID orangnya dipakai PPAP Engineer.
 	const controlTemporary = await createWorkAccount(page, 'Contoh Dokumen Kontrol', control.login, ['ppap_engineer']);
-	const signers = await page.evaluate(async () => {
+	const requesterTemporary = await createWorkAccount(page, requester.name, requester.login, ['change_requester']);
+	const signers = await page.evaluate(async (engineerLogin) => {
 		const out: Record<string, string> = {};
 		for (const [name, login, role] of [
 			['Contoh Project Leader GR1', 'pl.gr1', 'project_leader'],
@@ -93,8 +95,10 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 			}).then((r) => r.json());
 			out[login] = created.account.person.id;
 		}
+		const accounts = await fetch('/api/v1/accounts').then((r) => r.json());
+		out[engineerLogin] = accounts.items.find((a: { login: string }) => a.login === engineerLogin).person.id;
 		return out;
-	});
+	}, engineer.login);
 	// Pengaman tetap di admin: mode migrasi (D-209).
 	await page.evaluate(() =>
 		fetch('/api/v1/system-settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ migration_mode: true }) })
@@ -164,7 +168,8 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 		for (const [login, key] of [
 			['pl.gr1', 'project_leader'],
 			['npi.manager', 'npi_manager'],
-			['qa.manager', 'qa_qc_manager']
+			['qa.manager', 'qa_qc_manager'],
+			['ppap.engineer', 'apqp_ppap_controller'] // memverifikasi permintaan pemohon (D-244)
 		]) {
 			const position = positions.items.find((x: { key: string }) => x.key === key);
 			await json(`/api/v1/positions/${position.id}/holders`, 'POST', {
@@ -422,6 +427,41 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toBeVisible();
 	await baseline.getByLabel(en.legacyReturnNote, { exact: true }).fill('Contoh: baris 2 di hardcopy belum diketik.');
 	await shot(page, 'legacy-check', baseline.getByRole('heading', { name: en.migrationVerify }));
+
+	// Pemohon perubahan (D-244): permintaan dari dokumen terbit, diterima
+	// APQP/PPAP Controller, lalu garis waktunya dipotret.
+	await logOut(page);
+	await logInFirstTime(page, requester.login, requesterTemporary, requester.password);
+	await page.goto('/documents/released');
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
+	await page.getByRole('link', { name: 'SH-LM-001', exact: true }).click();
+	await page.getByRole('link', { name: en.requestNew }).click();
+	await page.getByLabel(en.changeTrigger, { exact: true }).selectOption({ label: 'Customer claim' });
+	await page.getByLabel(en.changeType, { exact: true }).selectOption({ index: 1 });
+	await page.getByLabel(en.changeReason, { exact: true }).fill('Contoh: tambah pemeriksaan posisi marking');
+	await page.getByLabel(en.requestFiles).setInputFiles({ name: 'contoh-laporan-8D.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 contoh') });
+	await page.getByRole('button', { name: en.requestSend }).click();
+	await expect(page).toHaveURL(/\/changes\/view\?id=/);
+	const requestURL = page.url();
+	await logOut(page);
+	await logInAs(page, engineer.login, engineer.password);
+	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
+	const verified = await page.evaluate(
+		(id) =>
+			fetch(`/api/v1/changes/${id}/verification`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ decision: 'accept', note: 'Contoh: setuju, berlaku untuk semua lot.' })
+			}).then((r) => r.status),
+		new URL(requestURL).searchParams.get('id')
+	);
+	expect(verified).toBe(200);
+	await logOut(page);
+	await logInAs(page, requester.login, requester.password);
+	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
+	await page.goto(requestURL);
+	await expect(page.getByTestId('stage-timeline').locator('[aria-current="step"]')).toContainText(en.stageDraft);
+	await shot(page, 'requests');
 
 	// Admin: audit log.
 	await logOut(page);
