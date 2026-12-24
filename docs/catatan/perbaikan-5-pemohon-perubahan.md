@@ -76,7 +76,7 @@ Pemilik memutuskan E-173 dengan "Wajib saat verifikasi".
 - **Hasilnya:** permintaan dari layar tetap boleh dikirim tanpa lampiran. Verifikator tidak bisa menerimanya sebelum ada paling sedikit satu dokumen pendukung. Menolak tetap bisa.
 - **Di server:** `checkEvidence` di `internal/change/verify.go` membaca lampiran sesudah baris perubahannya terkunci. Lampiran yang dilepas orang lain pada saat yang sama jadi tidak ikut terhitung.
 - **Di layar:** tombol **Accept** tidak aktif, dan alasannya tertulis di atasnya. Formulir perubahan memberi tahu pemohon sejak awal.
-- **Asumsi:** hanya permintaan dari layar. Yokoten, propagasi template, SQAM, perubahan logo, dan usulan dari aplikasi lain tidak ikut, karena sudah merujuk sumbernya sendiri. Permintaan dari review berkala diajukan di layar, jadi ikut.
+- **Cakupan (dikonfirmasi pemilik):** hanya permintaan dari layar. Yokoten, propagasi template, SQAM, perubahan logo, dan usulan dari aplikasi lain tidak ikut, karena sudah merujuk sumbernya sendiri. Permintaan dari review berkala diajukan di layar, jadi ikut.
 - **Permintaan lama** yang masih menunggu verifikasi dan belum punya lampiran juga ikut aturan ini.
 - **Konsep:** pemeriksaan di layar hanya untuk kenyamanan. Yang menjaga aturannya server, di dalam transaksi yang sama dengan perubahan statusnya. Bila diperiksa sebelum transaksi, ada celah waktu di antara "diperiksa" dan "disimpan".
 

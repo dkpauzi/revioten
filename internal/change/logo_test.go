@@ -108,6 +108,13 @@ func TestLogoChangeAsRevision(t *testing.T) {
 		t.Error("customer CD belum mengajukan, tetapi tidak menunggu")
 	}
 
+	// Diterima tanpa lampiran, karena sudah merujuk logonya sendiri (D-245).
+	controller := doctest.NewActor(t, e.Pool, "apqp.controller", "work", doctest.All(access.RoleVerifier))
+	hold(t, e.Pool, controller, "apqp_ppap_controller", "")
+	if got, err := s.Verify(ctx, controller, ch.ID, true, "New logo"); err != nil || got.Status != StatusAccepted || len(got.Attachments) != 0 {
+		t.Errorf("menerima perubahan logo tanpa lampiran: %+v, %v", got, err)
+	}
+
 	// Jawaban "tidak": penggantian berikutnya tidak menunggu perubahan.
 	if _, err := logos.SetLogo(ctx, e.Admin, pngLogo(t, 40), false); err != nil {
 		t.Fatal(err)

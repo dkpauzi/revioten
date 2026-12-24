@@ -112,10 +112,10 @@ func (s *RequestService) Verify(ctx context.Context, actor access.Actor, id stri
 // (R-CHG-02, D-245). Lampirannya dibaca sesudah baris perubahan terkunci oleh
 // VerifyChange, jadi lampiran yang dilepas bersamaan tidak ikut terhitung.
 //
-// ASUMSI E-173: hanya permintaan yang diajukan di layar. Yokoten merujuk
-// perubahan sumbernya, propagasi merujuk versi template-nya, SQAM dan logo
-// merujuk revisi atau gambarnya, dan usulan dari aplikasi lain tidak punya
-// cara mengirim berkas.
+// Hanya permintaan yang diajukan di layar (D-245). Yokoten merujuk perubahan
+// sumbernya, propagasi merujuk versi template-nya, SQAM dan logo merujuk
+// revisi atau gambarnya, dan usulan dari aplikasi lain tidak punya cara
+// mengirim berkas.
 func checkEvidence(ctx context.Context, q *db.Queries, c Change) error {
 	if c.Mechanism != MechanismManual {
 		return nil

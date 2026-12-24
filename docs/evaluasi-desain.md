@@ -2995,7 +2995,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (b). Aturannya ditegakkan sebelum draft dikerjakan, dan cara kerja PPAP Engineer hampir tidak berubah.
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-245, 24 Desember 2026): opsi (b). Dibangun di `checkEvidence`, `internal/change/verify.go`.
-- **Asumsi yang belum dikonfirmasi (`ASUMSI E-173`):** aturannya hanya untuk permintaan yang diajukan di layar. Yokoten, propagasi template, SQAM, perubahan logo, dan usulan dari aplikasi lain tetap bisa diterima tanpa lampiran, karena masing-masing sudah merujuk sumbernya sendiri. Permintaan dari review berkala diajukan di layar, jadi ikut aturan ini.
+- **Cakupan (dikonfirmasi pemilik, 24 Desember 2026, "Ya, tetap boleh"):** aturannya hanya untuk permintaan yang diajukan di layar. Yokoten, propagasi template, SQAM, perubahan logo, dan usulan dari aplikasi lain tetap bisa diterima tanpa lampiran, karena masing-masing sudah merujuk sumbernya sendiri. Permintaan dari review berkala diajukan di layar, jadi ikut aturan ini.
 
 ### E-174 · Hak E-3 di kode lebih luas daripada di matriks hak
 
