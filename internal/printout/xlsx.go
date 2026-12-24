@@ -42,7 +42,7 @@ func XLSX(sh Sheet) ([]byte, error) {
 			return nil, err
 		}
 		f.SetActiveSheet(0)
-		if err := writeCover(f, "Cover", sh, st); err != nil {
+		if err := writeCover(f, "Cover", sh); err != nil {
 			return nil, err
 		}
 	}

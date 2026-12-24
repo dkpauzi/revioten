@@ -52,7 +52,8 @@ tr { break-inside: avoid; }
 .slots .sign { height: 12mm; font-style: italic; vertical-align: middle; }
 .section td { font-weight: bold; background: #f2f2f2; }
 .mark { text-align: center; font-weight: bold; }
-.cover { page: cover; position: relative; overflow: hidden; break-after: page; min-height: {{.CoverMM}}mm; padding-bottom: 6mm; }
+.cover { page: cover; position: relative; overflow: hidden; break-after: page; }
+.cover .cv { min-height: {{.CoverMM}}mm; padding-bottom: 5mm; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; }
 .wm { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-size: 64pt; font-weight: bold; color: rgba(192, 0, 0, 0.14); transform: rotate(-18deg); pointer-events: none; }
 .foot { position: absolute; bottom: 0; left: 0; right: 0; font-size: 7pt; display: flex; justify-content: space-between; }

@@ -11,10 +11,11 @@ package printout
 //     Revision, FMEA NO., Prepared by, Core Team, dan Remark.
 //   - PFD (SH-TR-020-02): DOC. NO, judul "Process Flow Chart for <model>
 //     Unit", lalu CUSTOMER, MODEL, PART NAME, PART NUMBER, PROCESS LINE.
-//   - Cover ketiganya: logo, "<jenis> No :", judul, isian customer sampai
-//     Process or Line, Document Revision History, INHOUSE APPROVAL (Prepared
-//     by, Checked by, Approved by dengan nama dan jabatan), CUSTOMER APPROVAL,
-//     dan nama customer.
+//   - Cover ketiganya, selalu A4 tegak (D-241): bingkai yang memenuhi halaman,
+//     logo, "<jenis> No :" di kotak kanan atas, judul, isian customer sampai
+//     Process or Line, Document Revision History, pita INHOUSE APPROVAL
+//     (Prepared by, Checked by, Approved by dengan nama dan jabatan), pita
+//     CUSTOMER APPROVAL, dan nama customer.
 //
 // HTML kepala dipakai PDF dan pratinjau (head_html), jadi keduanya sama.
 // Excel menulis susunan yang sama dengan sel gabungan (xlsxhead.go).
@@ -25,7 +26,39 @@ import (
 	"html/template"
 	"math"
 	"strings"
+	"time"
 )
+
+// formFont: huruf form asli. Server atau komputer tanpa huruf ini memakai
+// Arial, yang lebih lebar.
+const formFont = "Arial Narrow"
+
+// coverHistoryRows: tabel riwayat di cover paling sedikit sepanjang ini.
+const coverHistoryRows = 10
+
+// formDate menulis tanggal seperti di form, "23-Oct-26". Teks yang bukan
+// tanggal, misalnya dari tabel riwayat dokumen lama, dibiarkan.
+func formDate(s string) string {
+	d, err := time.Parse(time.DateOnly, s)
+	if err != nil {
+		return s
+	}
+	return d.Format("02-Jan-06")
+}
+
+// coverHistory memberi baris tabel riwayat di cover: tanggal bentuk form, dan
+// baris kosong yang tetap bernomor sampai coverHistoryRows.
+func coverHistory(sh Sheet) []HistoryRow {
+	var out []HistoryRow
+	for _, h := range sh.History {
+		h.Date = formDate(h.Date)
+		out = append(out, h)
+	}
+	for len(out) < coverHistoryRows {
+		out = append(out, HistoryRow{No: len(out) + 1})
+	}
+	return out
+}
 
 // FormHead adalah isian kepala lembar dan cover.
 type FormHead struct {
@@ -162,7 +195,7 @@ func pngURL(b []byte) template.URL {
 }
 
 func newHeadView(sh Sheet) headView {
-	v := headView{FormHead: formHead(sh), Number: sh.Number, Logo: pngURL(sh.Logo), Cover: sh.Slots, History: sh.History,
+	v := headView{FormHead: formHead(sh), Number: sh.Number, Logo: pngURL(sh.Logo), Cover: sh.Slots, History: coverHistory(sh),
 		QR: pngURL(sh.QRPNG), VerifyURL: sh.VerifyURL, Release: sh.ReleaseNote}
 	t := coverTitles[sh.Snapshot.DocumentType]
 	v.Title, v.CoverNo = t[0], t[1]
@@ -215,32 +248,28 @@ var headTemplates = template.Must(template.New("heads").Funcs(template.FuncMap{"
 <tr style="height:5mm"><td class="l">PART NUMBER</td><td colspan="3">{{.PartNumbers}}</td></tr>
 <tr style="height:5mm"><td class="l">PROCESS LINE</td><td colspan="3">{{.ProcessLine}}</td></tr>
 </table>{{end}}
-{{define "cover"}}<div class="cv">
-<div class="cv-top">{{if .Logo}}<img class="cv-logo" src="{{.Logo}}" alt="logo">{{else}}<span></span>{{end}}<div class="cv-no"><b>{{.CoverNo}}</b> <b>{{.Number}}</b>{{if .QR}}<br><img alt="QR" src="{{.QR}}" style="width:22mm"><br><small>{{.VerifyURL}}</small>{{end}}</div></div>
+{{define "cover"}}<div class="cv"><div class="cv-frame">
+<div class="cv-top">{{if .Logo}}<img class="cv-logo" src="{{.Logo}}" alt="logo">{{end}}<div class="cv-no"><span>{{.CoverNo}}</span><span>{{.Number}}</span></div></div>
 <h1 class="cv-title">{{.Title}}</h1>
-<table class="cv-fields">
+<div class="cv-id"><table class="cv-fields">
 <tr><td class="cv-l">Customer</td><td class="cv-c">:</td><td>{{.Customer}}</td></tr>
 <tr><td class="cv-l">Model Name</td><td class="cv-c">:</td><td>{{.Models}}</td></tr>
 <tr><td class="cv-l">Part Name</td><td class="cv-c">:</td><td>{{.PartNames}}</td></tr>
 <tr><td class="cv-l">Part Number</td><td class="cv-c">:</td><td>{{.PartNumbers}}</td></tr>
 <tr><td class="cv-l">Process or Line</td><td class="cv-c">:</td><td>{{.ProcessLine}}</td></tr>
-</table>
+</table>{{if .QR}}<div class="cv-qr"><img alt="QR" src="{{.QR}}">{{.VerifyURL}}</div>{{end}}</div>
 <p class="cv-h">Document Revision History</p>
-<table class="cv-grid"><colgroup><col style="width:6%"><col style="width:14%"><col style="width:10%"><col></colgroup>
+<table class="cv-grid"><colgroup><col style="width:5%"><col style="width:15%"><col style="width:10%"><col></colgroup>
 <tr><th>No</th><th>Date</th><th>Revision</th><th>Description of Change</th></tr>
-{{range .History}}<tr><td class="c">{{.No}}</td><td class="c">{{.Date}}</td><td class="c">{{.Revision}}</td><td class="desc">{{.Description}}</td></tr>{{end}}
+{{range .History}}<tr><td class="cv-n">{{.No}}</td><td>{{.Date}}</td><td>{{.Revision}}</td><td class="cv-desc">{{.Description}}</td></tr>{{end}}
 </table>
-{{if .Cover}}<p class="cv-h">INHOUSE APPROVAL</p>
-<table class="cv-grid cv-sign">
-<tr>{{range .Cover}}<th>{{.Stage | stage}}</th>{{end}}</tr>
-<tr class="cv-space">{{range .Cover}}<td class="c">{{.Signed}}</td>{{end}}</tr>
-<tr>{{range .Cover}}<td class="c">{{.Name}}</td>{{end}}</tr>
-<tr>{{range .Cover}}<th>{{.Title}}</th>{{end}}</tr>
-</table>{{end}}
-<table class="cv-grid cv-cust"><tr><th>CUSTOMER APPROVAL</th></tr><tr><td class="cv-box"></td></tr></table>
-{{if .Release}}<p class="cv-release">{{.Release}}</p>{{end}}
+<p class="cv-band cv-in"><u>INHOUSE APPROVAL</u></p>
+<div class="cv-sign">{{range .Cover}}<div><b>{{.Stage | stage}}</b><i>{{.Signed}}</i><span>{{.Name}}</span><b>{{.Title}}</b></div>{{end}}</div>
+<p class="cv-band">CUSTOMER APPROVAL</p>
+<div class="cv-box"></div>
 <p class="cv-customer">{{.Customer}}</p>
-</div>{{end}}
+{{if .Release}}<p class="cv-release">{{.Release}}</p>{{end}}
+</div></div>{{end}}
 `))
 
 // HeadHTML menulis kepala lembar satu cetakan. Jenis lain memakai kepala
@@ -284,24 +313,33 @@ const headCSS = `
 .fh .cust { font-weight: bold; font-size: 2.2em; vertical-align: top; white-space: normal; }
 .fh .ftitle3 { text-align: center; font-weight: bold; font-size: 1.3em; white-space: normal; }
 .fh .docno { text-align: right; vertical-align: top; }
-.cv { font-size: 10pt; }
-.cv-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.cv-logo { height: 14mm; }
-.cv-no { text-align: right; }
-.cv-title { text-align: center; font-size: 20pt; margin: 10mm 0 8mm; }
-.cv-fields { border-collapse: collapse; width: auto; table-layout: auto; margin: 0 0 6mm 18mm; font-size: 13pt; }
-.cv-fields td { border: none; padding: 1.5mm 2mm; }
-.cv-l { font-weight: bold; width: 48mm; }
-.cv-c { font-weight: bold; width: 6mm; text-align: center; }
-.cv-h { text-align: center; font-weight: bold; font-size: 11pt; margin: 4mm 0 1mm; }
-.cv-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.cv-grid td, .cv-grid th { border: 0.5pt solid #000; padding: 1mm 2mm; background: none; }
-.cv-grid th { text-align: center; font-weight: bold; }
-.cv-grid .c { text-align: center; }
-.cv-grid .desc { white-space: pre-wrap; }
-.cv-sign .cv-space td { height: 18mm; font-style: italic; }
-.cv-cust { margin-top: 6mm; }
-.cv-box { height: 36mm; }
-.cv-release { text-align: center; font-size: 8pt; margin: 2mm 0 0; }
-.cv-customer { text-align: center; font-weight: bold; font-size: 11pt; margin-top: 4mm; }
+.cv { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif; font-size: 10pt; display: flex; }
+.cv p { margin: 0; }
+.cv-frame { flex: 1; min-width: 0; border: 1.6pt solid #000; display: flex; flex-direction: column; }
+.cv-top { position: relative; flex: none; height: 14mm; margin: 0 0.6mm; border-bottom: 1.8pt solid #000; }
+.cv-logo { position: absolute; left: 2mm; top: 1.6mm; height: 10.4mm; }
+.cv-no { position: absolute; right: -0.6mm; top: 0; min-width: 44mm; height: 5mm; display: flex; gap: 2.5mm; padding: 0 2mm 0 2.5mm; border-left: 1.2pt solid #000; border-bottom: 1.2pt solid #000; font-style: italic; font-weight: bold; line-height: 4.4mm; white-space: nowrap; }
+.cv-title { font-size: 20pt; line-height: 1.2; text-align: center; text-decoration: underline; text-underline-offset: 1mm; margin: 5mm 0 5.5mm; }
+.cv-id { position: relative; }
+.cv-fields { width: 73%; margin: 0 0 0 13.5%; border-collapse: collapse; table-layout: fixed; font-size: 14pt; font-weight: bold; line-height: 1; }
+.cv-fields td { border: none; border-bottom: 1.1pt solid #000; height: 6.4mm; padding: 0 1mm; vertical-align: middle; }
+.cv-fields .cv-l { width: 47mm; }
+.cv-fields .cv-c { width: 6mm; }
+.cv-qr { position: absolute; right: 1.5mm; top: 0; width: 22mm; text-align: center; font-size: 4.5pt; line-height: 1.1; overflow-wrap: anywhere; }
+.cv-qr img { display: block; width: 20mm; margin: 0 auto; }
+.cv .cv-h { margin: 8mm 0 1mm; text-align: center; font-size: 10.5pt; font-style: italic; font-weight: bold; }
+.cv-grid { width: 92%; margin: 0 auto; border-collapse: collapse; table-layout: fixed; border: 1.4pt solid #000; line-height: 1.2; }
+.cv-grid td, .cv-grid th { border: 0.9pt solid #000; border-left-width: 1.2pt; border-right-width: 1.2pt; height: 6.4mm; padding: 0.4mm 1mm; background: none; text-align: center; vertical-align: middle; font-weight: normal; }
+.cv-grid td.cv-desc { text-align: left; white-space: pre-wrap; }
+.cv .cv-band { flex: none; background: #d9d9d9; text-align: center; font-weight: bold; font-size: 13pt; line-height: 6.6mm; height: 6.6mm; }
+.cv .cv-in { margin-top: 7mm; }
+.cv-sign { flex: none; display: flex; width: 94%; min-height: 42mm; margin: 0 auto 6mm; text-align: center; }
+.cv-sign > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.cv-sign b { font-size: 12pt; line-height: 6.4mm; }
+.cv-sign i { height: 19mm; display: flex; align-items: flex-end; padding-bottom: 1mm; font-size: 8pt; }
+.cv-sign span { width: 80%; min-height: 5.6mm; border-bottom: 0.9pt solid #000; line-height: 5.6mm; }
+.cv-sign b:last-child { margin-top: 4mm; line-height: 1.2; }
+.cv-box { flex: 1 0 20mm; }
+.cv .cv-customer { width: 92%; margin: 0 auto; border-top: 1.2pt solid #000; text-align: center; font-style: italic; font-weight: bold; line-height: 6mm; }
+.cv .cv-release { text-align: center; font-size: 7.5pt; line-height: 4mm; }
 `
