@@ -5,6 +5,7 @@
 	// dilaporkan; tidak ada nomor yang diperbaiki atau dinomori ulang.
 	// Sejak I4 juga dari berkas Excel (beberapa customer, status per baris),
 	// dan nomor boleh memuat revisi, misalnya SC-KT-001-05.
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { getNumberSettings, importDocumentNumbers, importDocumentNumbersFile, listCustomers } from '#lib/api/client.ts';
 	import type { Customer, NumberImportReport, NumberImportRequest } from '#lib/api/gen/index.ts';
@@ -122,7 +123,7 @@
 
 <h1>{t('numberImportTitle')}</h1>
 <p>{t('numberImportIntro')}</p>
-<p><a href="/numbers">{t('numberImportBack')}</a></p>
+<p><a class="back" href="/numbers">{t('numberImportBack')}</a></p>
 
 {#if !canImport}
 	<p>{t('numberImportNoPermission')}</p>
@@ -133,7 +134,7 @@
 {:else}
 	<h2>{t('numberImportFileTitle')}</h2>
 	<ol class="steps">
-		<li><a href="/api/v1/document-number-imports/template" download>{t('numberImportFileTemplate')}</a> · {t('numberImportFileTemplateHint')}</li>
+		<li><a class="button" href="/api/v1/document-number-imports/template" download><Icon name="download" />{t('numberImportFileTemplate')}</a> {t('numberImportFileTemplateHint')}</li>
 		<li>{t('numberImportFileFillHint')}</li>
 		<li>{t('numberImportFileUploadHint')}</li>
 	</ol>

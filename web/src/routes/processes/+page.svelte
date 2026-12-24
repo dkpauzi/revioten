@@ -2,6 +2,7 @@
 	// Halaman master proses (M1.5, UC-04): ID tetap, nama tampilan, dan alias
 	// (D-06, R-DOC-04). Semua akun bisa melihat; menambah dan mengubah hanya
 	// untuk pemegang E-6, yaitu Pengelola template milik PPAP Engineer (D-64).
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { createProcess, listProcesses, updateProcess } from '#lib/api/client.ts';
 	import type { ApiFailure } from '#lib/api/client.ts';
@@ -85,7 +86,7 @@
 
 <h1>{t('processesTitle')}</h1>
 <p>{t('processesIntro')}</p>
-{#if canEdit}<p><a href="/processes/import">{t('processesImportLink')}</a></p>{/if}
+{#if canEdit}<p><a class="button" href="/processes/import"><Icon name="upload" />{t('processesImportLink')}</a></p>{/if}
 
 {#if loadError}
 	<p class="error" role="alert">{loadError}</p>

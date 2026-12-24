@@ -3,6 +3,7 @@
 	// dan CP. Nomor dialokasikan server di dalam transaksi (R-NUM-03); layar
 	// hanya mengirim permintaan beserta Idempotency-Key (M2.2). Menu dan tombol
 	// mengikuti hak akun; server tetap memeriksa setiap operasi.
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import {
 		getNextDocumentNumber,
@@ -110,7 +111,7 @@
 <p>{t('numbersIntro')}</p>
 {#if canManage}
 	<!-- Impor nomor lama untuk dokumen kontrol (E-8, M2.5). -->
-	<p><a href="/numbers/import">{t('numberImportLink')}</a></p>
+	<p><a class="button" href="/numbers/import"><Icon name="upload" />{t('numberImportLink')}</a></p>
 {/if}
 
 {#if loadError}

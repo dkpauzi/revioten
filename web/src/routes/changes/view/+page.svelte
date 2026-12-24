@@ -191,7 +191,7 @@
 {:else if !change}
 	<p>{t('formatLoading')}</p>
 {:else}
-	<p>{#if requester}<a href="/requests">{t('requestBack')}</a>{:else}<a href="/changes">{t('changeBack')}</a>{/if}</p>
+	<p>{#if requester}<a class="back" href="/requests">{t('requestBack')}</a>{:else}<a class="back" href="/changes">{t('changeBack')}</a>{/if}</p>
 	<h1 class="mono">{change.ref}</h1>
 	<StageTimeline {change} />
 	<dl class="facts">

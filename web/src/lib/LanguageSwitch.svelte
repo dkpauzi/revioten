@@ -23,7 +23,7 @@
 <style>
 	.switch {
 		display: inline-flex;
-		border: 1px solid var(--border-strong);
+		border: 1px solid var(--accent-line);
 		border-radius: var(--radius);
 		overflow: hidden;
 	}
@@ -34,7 +34,7 @@
 		border: 0;
 		border-radius: 0;
 		background: var(--surface);
-		color: var(--text-3);
+		color: var(--accent-ink);
 		font-size: 13px;
 		font-weight: 600;
 	}

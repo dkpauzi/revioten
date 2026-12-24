@@ -88,7 +88,7 @@
 	}
 </script>
 
-<p><a href="/format-templates">{t('formatBack')}</a></p>
+<p><a class="back" href="/format-templates">{t('formatBack')}</a></p>
 <h1>{t('formatCreateTitle')}</h1>
 
 {#if !canEdit}

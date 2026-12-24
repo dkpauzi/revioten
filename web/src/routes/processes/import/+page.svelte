@@ -5,6 +5,7 @@
 	// menyimpan, Import menyimpan proses baru. Proses yang sudah ada dilewati,
 	// dan alias yang belum dimilikinya hanya dilaporkan. Server tetap memeriksa
 	// haknya.
+	import Icon from '#lib/Icon.svelte';
 	import { importProcesses } from '#lib/api/client.ts';
 	import type { ProcessImport, ProcessImportRow } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
@@ -60,13 +61,13 @@
 
 <h1>{t('processImportTitle')}</h1>
 <p>{t('processImportIntro')}</p>
-<p><a href="/processes">{t('processImportBack')}</a></p>
+<p><a class="back" href="/processes">{t('processImportBack')}</a></p>
 
 {#if !canImport}
 	<p>{t('processImportNoPermission')}</p>
 {:else}
 	<ol class="steps">
-		<li><a href="/api/v1/process-imports/template" download>{t('processImportTemplate')}</a> · {t('processImportTemplateHint')}</li>
+		<li><a class="button" href="/api/v1/process-imports/template" download><Icon name="download" />{t('processImportTemplate')}</a> {t('processImportTemplateHint')}</li>
 		<li>{t('processImportFillHint')}</li>
 		<li>{t('processImportUploadHint')}</li>
 	</ol>

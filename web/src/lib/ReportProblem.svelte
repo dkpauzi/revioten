@@ -3,6 +3,7 @@
 	// yang login bisa melaporkan masalah. Alamat halaman dan request ID error
 	// terakhir ikut terkirim, supaya admin menemukannya di Web health.
 	import { page } from '$app/state';
+	import Icon from '#lib/Icon.svelte';
 	import { reportProblem } from '#lib/api/client.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -36,7 +37,7 @@
 	}
 </script>
 
-<button type="button" class="link" onclick={open}>{t('reportProblem')}</button>
+<button type="button" onclick={open}><Icon name="flag" />{t('reportProblem')}</button>
 {#if message}<p class="visually-hidden" role="status">{message}</p>{/if}
 
 <dialog bind:this={dialog} aria-labelledby="report-h">

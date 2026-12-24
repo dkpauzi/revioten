@@ -225,7 +225,7 @@
 									</td>
 									<td>{r.remark ?? ''}</td>
 									{#if canEdit}
-										<td><button type="button" class="link" onclick={() => edit(r)} aria-label={t('subEditFor', { revision: String(r.revision) })}>{t('subEdit')}</button></td>
+										<td><button type="button" onclick={() => edit(r)} aria-label={t('subEditFor', { revision: String(r.revision) })}>{t('subEdit')}</button></td>
 									{/if}
 								</tr>
 							{/each}

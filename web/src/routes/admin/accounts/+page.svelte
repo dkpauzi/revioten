@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Halaman pengelolaan akun (M1.2, hak A-1). Server memeriksa hak setiap
 	// operasi; halaman ini hanya menawarkan aksi yang masuk akal.
+	import Icon from '#lib/Icon.svelte';
 	import { onMount, tick } from 'svelte';
 	import {
 		createAccount,
@@ -208,7 +209,7 @@
 </script>
 
 <h1>{t('accountsTitle')}</h1>
-<p><a href="/admin/accounts/import">{t('accountsImportLink')}</a></p>
+<p><a class="button" href="/admin/accounts/import"><Icon name="upload" />{t('accountsImportLink')}</a></p>
 
 {#if temporary}
 	<div class="notice" bind:this={notice}>

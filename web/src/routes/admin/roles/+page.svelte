@@ -219,13 +219,12 @@
 					{#each shown as role (role.id)}
 						<td class="cell actions">
 							{#if !fixedRole(role)}
-								<button type="button" class="link" disabled={busy} onclick={() => startRename(role)} aria-label={t('rolesRenameFor', { role: roleLabel(role) })}>
+								<button type="button" disabled={busy} onclick={() => startRename(role)} aria-label={t('rolesRenameFor', { role: roleLabel(role) })}>
 									{t('rolesRename')}
 								</button>
 								{#if role.active}
 									<button
 										type="button"
-										class="link"
 										disabled={busy || role.holders > 0}
 										title={role.holders > 0 ? t('rolesHeldCannotDeactivate') : undefined}
 										onclick={() => setActive(role, false)}
@@ -234,7 +233,7 @@
 										{t('rolesDeactivate')}
 									</button>
 								{:else}
-									<button type="button" class="link" disabled={busy} onclick={() => setActive(role, true)} aria-label={t('rolesActivateFor', { role: roleLabel(role) })}>
+									<button type="button" disabled={busy} onclick={() => setActive(role, true)} aria-label={t('rolesActivateFor', { role: roleLabel(role) })}>
 										{t('rolesActivate')}
 									</button>
 								{/if}
@@ -301,8 +300,8 @@
 	}
 
 	.actions button {
-		display: block;
-		margin: 0 auto;
+		display: flex;
+		margin: 0 auto 6px;
 	}
 
 	.mono {

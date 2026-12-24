@@ -108,7 +108,7 @@
 {#if actions.length > 0}
 	<div class="actions" data-count={actions.length} data-testid="home-cards">
 		{#each actions as a (a.title)}
-			<a class="action" href={a.href}>
+			<a class="action card-link" href={a.href}>
 				<span class="action-icon" data-tone={a.tone} aria-hidden="true">
 					<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 						{#if a.icon === 'plus'}<path d="M12 5v14M5 12h14" />
@@ -283,12 +283,9 @@
 		background: var(--surface);
 		border: 1.5px solid var(--border);
 		border-radius: var(--radius-lg);
-		color: inherit;
-		text-decoration: none;
 	}
 
 	.action:hover {
-		border-color: var(--accent);
 		box-shadow: 0 6px 20px rgba(67, 56, 202, 0.1);
 	}
 
@@ -426,8 +423,8 @@
 
 	.badge.kind[data-kind='confirm_review'],
 	.badge.kind[data-kind='release'] {
-		background: var(--accent-weak);
-		color: var(--accent-ink);
+		background: var(--info-weak);
+		color: var(--info);
 	}
 
 	.guide {
@@ -443,7 +440,7 @@
 	}
 
 	.guide .icon {
-		color: var(--accent);
+		color: var(--text-3);
 		display: inline-flex;
 	}
 

@@ -10,6 +10,7 @@
 	//
 	// Sejak M3.4 (R-TPL-05) versi berjalan dari draft ke terbit. Versi terbit
 	// hanya bisa dibaca; perubahan berikutnya masuk ke versi baru.
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import {
 		addSubprocess,
@@ -316,7 +317,7 @@
 
 <h1>{t('processTemplateTitle')}</h1>
 <p>{t('processTemplateIntro')}</p>
-{#if canEdit}<p><a href="/process-templates/import">{t('processTemplateImportLink')}</a></p>{/if}
+{#if canEdit}<p><a class="button" href="/process-templates/import"><Icon name="upload" />{t('processTemplateImportLink')}</a></p>{/if}
 
 {#if loadError}
 	<p class="error" role="alert">{loadError}</p>

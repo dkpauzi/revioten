@@ -136,7 +136,7 @@
 </script>
 
 {#if yokotenId}
-	<p><a href="/yokoten">{t('yokotenBack')}</a></p>
+	<p><a class="back" href="/yokoten">{t('yokotenBack')}</a></p>
 	{#if board}
 		<h1 class="mono">{board.ref}</h1>
 		<dl class="facts">
@@ -202,7 +202,7 @@
 		<p class="error" role="alert">{failure}</p>
 	{/if}
 {:else if changeId}
-	<p><a href="/changes/view?id={changeId}">{t('changeBack')}</a></p>
+	<p><a class="back" href="/changes/view?id={changeId}">{t('changeBack')}</a></p>
 	<h1>{t('yokotenNew')}</h1>
 	{#if source}
 		<p class="hint">{t('yokotenNewHint', { ref: source.ref })}</p>

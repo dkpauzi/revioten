@@ -214,3 +214,40 @@ export async function fitsPhone(page: Page): Promise<void> {
 		await page.setViewportSize(before);
 	}
 }
+
+// wrongShapes mengembalikan bagian halaman yang melanggar aturan bentuk D-246:
+// ungu berarti bisa ditekan, dan yang bisa ditekan berkotak atau bergaris bawah.
+// Menu atas, tab, dan pilihan bersebelahan dikecualikan: bentuknya sudah
+// menandai bahwa bagian itu bisa ditekan, dan nama halaman aktifnya memang
+// tidak bertanda.
+export async function wrongShapes(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const group = 'nav, .brand, .segmented, [role="tablist"], [role="group"][aria-label="Language"]';
+		const seen = (e: Element) => {
+			const box = e.getBoundingClientRect();
+			return box.width > 1 && box.height > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.visually-hidden');
+		};
+		const clear = (color: string) => color === 'transparent' || /, 0\)$/.test(color);
+		const name = (e: Element) => `${e.tagName.toLowerCase()} "${(e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+		const purple = ['rgb(67, 56, 202)', 'rgb(55, 48, 163)', 'rgb(89, 37, 220)'];
+		const wrong: string[] = [];
+
+		for (const e of document.querySelectorAll('a[href], button, summary')) {
+			if (!seen(e) || e.closest(group)) continue;
+			const style = getComputedStyle(e);
+			const framed = parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor);
+			const underlined = style.textDecorationLine.includes('underline');
+			// Tombol ikon tanpa teks (mata di kolom kata sandi) cukup berwarna ungu.
+			const icon = (e.textContent ?? '').trim() === '' && purple.includes(style.color);
+			if (!framed && !underlined && !icon) wrong.push(`${name(e)} tidak berkotak dan tidak bergaris bawah`);
+		}
+
+		// Teks ungu di luar sesuatu yang bisa ditekan.
+		for (const e of document.querySelectorAll('header *, main *')) {
+			if (!seen(e) || e.closest('a, button, summary, label, svg')) continue;
+			const ownText = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
+			if (ownText && purple.includes(getComputedStyle(e).color)) wrong.push(`${name(e)} ungu tetapi tidak bisa ditekan`);
+		}
+		return [...new Set(wrong)];
+	});
+}

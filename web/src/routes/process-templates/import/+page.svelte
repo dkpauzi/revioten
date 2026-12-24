@@ -5,6 +5,7 @@
 	// akan menerima poin tanpa menyimpan, Import menyimpan poin baru ke versi
 	// draft. Versi terbit tidak pernah diubah, dan penerbitan tetap di halaman
 	// Process templates. Server tetap memeriksa haknya.
+	import Icon from '#lib/Icon.svelte';
 	import { importProcessContent } from '#lib/api/client.ts';
 	import type { ProcessContentImport, ProcessContentImportRow, ProcessContentImportVersion } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
@@ -83,13 +84,13 @@
 
 <h1>{t('contentImportTitle')}</h1>
 <p>{t('contentImportIntro')}</p>
-<p><a href="/process-templates">{t('contentImportBack')}</a></p>
+<p><a class="back" href="/process-templates">{t('contentImportBack')}</a></p>
 
 {#if !canImport}
 	<p>{t('contentImportNoPermission')}</p>
 {:else}
 	<ol class="steps">
-		<li><a href="/api/v1/process-template-imports/template" download>{t('contentImportTemplate')}</a> · {t('contentImportTemplateHint')}</li>
+		<li><a class="button" href="/api/v1/process-template-imports/template" download><Icon name="download" />{t('contentImportTemplate')}</a> {t('contentImportTemplateHint')}</li>
 		<li>{t('contentImportFillHint')}</li>
 		<li>{t('contentImportUploadHint')}</li>
 	</ol>

@@ -6,6 +6,7 @@
 	// benar. Data yang sudah ada dilewati, jadi berkas yang sama bisa dipakai
 	// lagi sesudah database direset. Server tetap memeriksa haknya. Judul
 	// kolom tabel adalah judul kolom berkas Excel, jadi tidak diterjemahkan.
+	import Icon from '#lib/Icon.svelte';
 	import { importMasterData } from '#lib/api/client.ts';
 	import type { MasterDataImport, MasterDataImportRow } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
@@ -65,13 +66,13 @@
 
 <h1>{t('masterImportTitle')}</h1>
 <p>{t('masterImportIntro')}</p>
-<p><a href="/customers">{t('masterImportBack')}</a></p>
+<p><a class="back" href="/customers">{t('masterImportBack')}</a></p>
 
 {#if !canImport}
 	<p>{t('masterImportNoPermission')}</p>
 {:else}
 	<ol class="steps">
-		<li><a href="/api/v1/master-data/import-template" download>{t('masterImportTemplate')}</a> · {t('masterImportTemplateHint')}</li>
+		<li><a class="button" href="/api/v1/master-data/import-template" download><Icon name="download" />{t('masterImportTemplate')}</a> {t('masterImportTemplateHint')}</li>
 		<li>{t('masterImportFillHint')}</li>
 		<li>{t('masterImportUploadHint')}</li>
 	</ol>

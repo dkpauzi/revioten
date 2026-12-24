@@ -4,6 +4,10 @@
  * permukaan netral yang tenang, satu aksen indigo untuk aksi dan pilihan,
  * dan warna status yang selalu disertai kata.
  *
+ * Bentuk (D-246): ungu berarti bisa ditekan. Aksi utama ungu penuh, aksi lain
+ * kotak bergaris ungu, tautan ungu bergaris bawah, dan label status tidak
+ * pernah ungu. web/e2e/shapes.test.ts memeriksanya di setiap halaman.
+ *
  * File ini global: diimpor sekali di src/routes/+layout.svelte dan berlaku di
  * semua halaman. Gaya di dalam komponen (<style> di file .svelte) hanya untuk
  * susunan khusus halaman itu, bukan untuk warna, huruf, tabel, atau tombol.
@@ -30,6 +34,8 @@
 	--accent-ink: #3730a3;
 	--accent-weak: #eef0ff;
 	--accent-ring: #e0e3ff;
+	/* Garis tepi tombol: kontras 3,19 terhadap putih (WCAG 1.4.11 meminta 3). */
+	--accent-line: #8489dc;
 
 	/* Status. Pasangan *-weak dipakai sebagai latar label status. */
 	--success: #067647;
@@ -41,8 +47,8 @@
 	--danger-ring: #fee4e2;
 	--info: #175cd3;
 	--info-weak: #eff8ff;
-	--purple: #5925dc;
-	--purple-weak: #f4f3ff;
+	--teal: #0e7090;
+	--teal-weak: #ecfdff;
 
 	/* Huruf */
 	--font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -100,14 +106,53 @@ p {
 	margin: 0 0 0.75rem;
 }
 
-/* Tautan */
+/* Tautan: selalu bergaris bawah (D-246), supaya tidak perlu ditebak dari
+   warnanya saja. Menu, tab, dan kartu punya bentuk sendiri dan mematikan garis
+   bawahnya di komponen masing-masing. */
 a {
-	color: var(--accent-ink);
-	text-decoration: none;
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
 }
 
 a:hover {
-	text-decoration: underline;
+	text-decoration-thickness: 2px;
+}
+
+/* Tautan kembali ke halaman asal. Panahnya hiasan, tidak ikut dibacakan. */
+a.back::before {
+	content: '←';
+	content: '←' / '';
+	/* inline-block: garis bawah tautan tidak ikut ke panahnya. */
+	display: inline-block;
+	margin-right: 6px;
+}
+
+/* Kartu yang membuka halaman (Beranda, dasbor admin): garis ungu dan panah,
+   supaya berbeda dari kartu yang hanya berisi angka. */
+a.card-link:any-link {
+	position: relative;
+	padding-right: 44px;
+	border-color: var(--accent-line);
+	color: inherit;
+	text-decoration: none;
+}
+
+a.card-link::after {
+	content: '→';
+	content: '→' / '';
+	position: absolute;
+	top: 14px;
+	right: 16px;
+	color: var(--accent);
+	font-size: 18px;
+	line-height: 1.2;
+}
+
+a.card-link:hover {
+	border-color: var(--accent);
+	background: var(--accent-weak);
 }
 
 :focus-visible {
@@ -116,26 +161,34 @@ a:hover {
 }
 
 /* Tombol. Tombol kirim di dalam formulir adalah aksi utama area itu (satu
-   aksi utama per area); tombol lain bergaya biasa. */
-button {
+   aksi utama per area); tombol lain berkotak dengan garis ungu. a.button adalah
+   tautan yang bekerja sebagai aksi, misalnya unduhan Excel (D-202), dan
+   ::file-selector-button tombol pilih berkas milik browser. */
+button,
+a.button,
+input::file-selector-button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
 	min-height: var(--control-height);
 	padding: 0 16px;
-	border: 1px solid var(--border-strong);
+	border: 1px solid var(--accent-line);
 	border-radius: var(--radius);
 	background: var(--surface);
-	color: var(--text-2);
+	color: var(--accent-ink);
 	font: inherit;
 	font-weight: 500;
+	text-decoration: none;
 	white-space: nowrap;
 	cursor: pointer;
 }
 
-button:hover {
-	background: var(--surface-2);
+button:hover,
+a.button:hover,
+input::file-selector-button:hover {
+	border-color: var(--accent);
+	background: var(--accent-weak);
 }
 
 form button:not([type='button']),
@@ -150,30 +203,14 @@ button.primary:hover {
 	background: var(--accent-ink);
 }
 
-button:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
-
-/* Tautan yang tampil sebagai tombol, misalnya unduhan Excel (D-202). */
-a.button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	min-height: var(--control-height);
-	padding: 0 16px;
-	border: 1px solid var(--border-strong);
-	border-radius: var(--radius);
-	background: var(--surface);
-	color: var(--text-2);
-	font-weight: 500;
-	text-decoration: none;
-	white-space: nowrap;
-}
-
-a.button:hover {
+/* Tombol yang belum bisa ditekan: abu-abu, bukan ungu pudar. */
+button:disabled,
+button.primary:disabled,
+form button:not([type='button']):disabled {
+	border-color: var(--border-strong);
 	background: var(--surface-2);
+	color: var(--muted);
+	cursor: not-allowed;
 }
 
 a.button.primary {
@@ -186,6 +223,11 @@ a.button.primary:hover {
 	background: var(--accent-ink);
 }
 
+/* Tombol di daftar langkah, misalnya Unduh template di halaman import. */
+li > a.button {
+	margin: 0 6px 6px 0;
+}
+
 /* Tombol yang tampil sebagai tautan di dalam kalimat. */
 button.link {
 	display: inline;
@@ -193,14 +235,15 @@ button.link {
 	padding: 0;
 	border: none;
 	background: none;
-	color: var(--accent-ink);
+	color: var(--accent);
 	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 /* Pilihan bersebelahan, misalnya Week · Month · Year (D-202). */
 .segmented {
 	display: inline-flex;
-	border: 1px solid var(--border-strong);
+	border: 1px solid var(--accent-line);
 	border-radius: var(--radius);
 	overflow: hidden;
 }
@@ -208,7 +251,7 @@ button.link {
 .segmented button {
 	border: none;
 	border-radius: 0;
-	border-left: 1px solid var(--border-strong);
+	border-left: 1px solid var(--accent-line);
 }
 
 .segmented button:first-child {
@@ -231,7 +274,8 @@ button.link {
 }
 
 /* Tombol kecil di dalam tabel, misalnya Edit atau Void pada satu baris. */
-td button {
+td button,
+td a.button {
 	min-height: 32px;
 	padding: 0 10px;
 	font-size: 13px;
@@ -276,6 +320,18 @@ input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
 	border-color: var(--danger);
+}
+
+/* Kotak pilih berkas: tombol browser di dalamnya bergaya tombol kecil. */
+input[type='file'] {
+	padding: 3px 12px 3px 4px;
+}
+
+input::file-selector-button {
+	min-height: 32px;
+	margin-right: 12px;
+	padding: 0 12px;
+	font-size: 13px;
 }
 
 input:read-only:not([type='checkbox'], [type='radio']) {
@@ -493,8 +549,8 @@ kbd {
 
 .badge[data-stage='draft'],
 .badge[data-status='in_use'] {
-	background: var(--purple-weak);
-	color: var(--purple);
+	background: var(--teal-weak);
+	color: var(--teal);
 }
 
 .badge[data-status='released'],
@@ -533,8 +589,8 @@ kbd {
 }
 
 .badge[data-status='skipped'] {
-	background: #f9f5ff;
-	color: var(--purple);
+	background: #f2f4f7;
+	color: var(--text-3);
 }
 
 /* Isi halaman: lebar terbatas di layar besar, jarak 16px di layar HP. */
@@ -627,6 +683,7 @@ kbd {
    ditekan jari, berapa pun lebar layarnya. */
 @media (pointer: coarse) {
 	button,
+	a.button,
 	input:not([type='checkbox'], [type='radio']),
 	select {
 		min-height: 44px;

@@ -2,6 +2,7 @@
 	// Halaman Documents (M4.1): dokumen draft satu customer, dan membuat
 	// dokumen baru dari nomor Reserved. Melihat butuh L-4, membuat butuh E-2;
 	// server tetap memeriksa setiap operasi.
+	import Icon from '#lib/Icon.svelte';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import {
@@ -165,7 +166,7 @@
 							</td>
 							<td>{formatDateTime(d.updated_at)}</td>
 							{#if canPrint}
-								<td><a class="button" href="/documents/view?id={d.id}&tool=print" aria-label="{t('printTitle')} {d.number}">{t('printTitle')}</a></td>
+								<td><a class="button" href="/documents/view?id={d.id}&tool=print" aria-label="{t('printTitle')} {d.number}"><Icon name="print" size={16} />{t('printTitle')}</a></td>
 							{/if}
 						</tr>
 					{/each}

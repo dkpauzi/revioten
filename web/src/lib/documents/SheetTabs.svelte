@@ -58,8 +58,13 @@
 		border: 1px solid transparent;
 		border-top: none;
 		border-radius: 0 0 var(--radius) var(--radius);
-		color: var(--text-2);
+		color: var(--accent-ink);
+		text-decoration: none;
 		white-space: nowrap;
+	}
+
+	.sheet-tabs a:hover {
+		background: var(--accent-weak);
 	}
 
 	.sheet-tabs a[aria-current='page'] {

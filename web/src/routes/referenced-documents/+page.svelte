@@ -249,7 +249,7 @@
 								<td>{d.revision ?? ''}{d.revision_date ? ` · ${d.revision_date}` : ''}</td>
 								<td>
 									{#each d.links as l (l.id)}
-										<span class="link">{l.process.name} · {scopeText(l.scope)}</span>
+										<span class="process-link">{l.process.name} · {scopeText(l.scope)}</span>
 									{/each}
 								</td>
 							{/if}
@@ -338,7 +338,7 @@
 		color: var(--text-3);
 	}
 
-	.link {
+	.process-link {
 		display: block;
 	}
 

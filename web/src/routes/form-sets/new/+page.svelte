@@ -48,7 +48,7 @@
 	}
 </script>
 
-<p><a href="/form-sets">{t('formSetsBack')}</a></p>
+<p><a class="back" href="/form-sets">{t('formSetsBack')}</a></p>
 <h1>{t('formSetCreateTitle')}</h1>
 
 {#if !canEdit}

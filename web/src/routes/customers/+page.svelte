@@ -2,6 +2,7 @@
 	// Halaman Customers (M0.5, diperluas di M1.4): Project Group, customer
 	// beserta alokasinya (D-54), status aktif (E-09), dan riwayat kode (E-11).
 	// Semua akun bisa melihat; mengubah hanya untuk pemegang E-11 (E-10).
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import {
 		changeCustomerCode,
@@ -184,7 +185,7 @@
 </script>
 
 <h1>{t('customersTitle')}</h1>
-{#if can('E-11')}<p><a href="/customers/import">{t('customersImportLink')}</a></p>{/if}
+{#if can('E-11')}<p><a class="button" href="/customers/import"><Icon name="upload" />{t('customersImportLink')}</a></p>{/if}
 
 {#if loadError}
 	<p class="error" role="alert">{loadError}</p>

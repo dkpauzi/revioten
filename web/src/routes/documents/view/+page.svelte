@@ -4,6 +4,7 @@
 	// laci samping, lembar dokumen, dan tab sheet di bawah (Cover, PFD, PFMEA,
 	// CP, Check). Kolom terisi otomatis (nomor operasi, proses) diambil dari
 	// atribut baris (D-122, D-123); kolom yang dihitung tidak diketik.
+	import Icon, { type IconName } from '#lib/Icon.svelte';
 	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -391,6 +392,9 @@
 	let setRole = $derived<'pfd' | 'follows_pfd' | undefined>(
 		doc?.document_type.key === 'pfd' ? 'pfd' : pfdMember ? 'follows_pfd' : undefined
 	);
+	// Kelompok Template di toolbar hanya tampil bila ada tombolnya: PFD yang
+	// sudah berisi baris tidak dirakit dan tidak disalin (D-214, R-CMP-05).
+	let hasTemplateTools = $derived((canEdit && (setRole !== 'pfd' || doc?.rows.length === 0)) || hasLinkedRows);
 	// Jumlah langkah PFD, dibaca hanya untuk dokumen kosong (langkah berikutnya).
 	let pfdSteps = $state<number | undefined>(undefined);
 	$effect(() => {
@@ -514,9 +518,9 @@
 	<!-- Dokumen lama yang belum diverifikasi kembali ke menu migrasi, dengan customer yang sama (Tahap D2). -->
 	<p class="back">
 		{#if openBaseline(doc) && can('E-10')}
-			<a href="/migration?customer={encodeURIComponent(doc.customer_id)}">{t('legacyBack')}</a>
+			<a class="back" href="/migration?customer={encodeURIComponent(doc.customer_id)}">{t('legacyBack')}</a>
 		{:else}
-			<a href="/documents">{t('documentBack')}</a>
+			<a class="back" href="/documents">{t('documentBack')}</a>
 		{/if}
 	</p>
 	<!-- Kepala workbook (D-145): nomor, model, form set, status, dan satu langkah berikutnya. -->
@@ -525,7 +529,7 @@
 			<h1 class="mono">{doc.number}</h1>
 			<p class="wb-sub">
 				<span>{doc.models.map((m) => m.name).join(', ')} · {doc.document_type.name}</span>
-				<span class="badge form-set">{doc.form_set_name}</span>
+				<span class="badge">{doc.form_set_name}</span>
 				<span class="badge" data-status={doc.status}>
 					{t(doc.status !== 'released' ? 'versionStatusDraft' : doc.released_migrated ? 'documentStatusReleasedMigrated' : 'documentStatusReleased')}
 				</span>
@@ -550,33 +554,33 @@
 	<!-- Tombol toolbar yang membuka laci: teks pendek seperti pita Excel; nama lengkapnya
 	     (judul panel) menjadi nama untuk pembaca layar dan tooltip. Nama lengkap ditulis sebagai
 	     teks tersembunyi, bukan aria-label, supaya tidak tertukar dengan label field di panel. -->
-	{#snippet drawerButton(id: DrawerId, short: MessageKey)}
-		<button type="button" title={t(drawerTitle[id])} aria-pressed={drawer === id} onclick={() => toggle(id)}><span aria-hidden="true">{t(short)}</span><span class="visually-hidden">{t(drawerTitle[id])}</span></button>
+	{#snippet drawerButton(id: DrawerId, short: MessageKey, icon: IconName)}
+		<button type="button" title={t(drawerTitle[id])} aria-pressed={drawer === id} onclick={() => toggle(id)}><Icon name={icon} /><span aria-hidden="true">{t(short)}</span><span class="visually-hidden">{t(drawerTitle[id])}</span></button>
 	{/snippet}
 	<!-- Toolbar berkelompok (D-145): setiap tombol membuka panel di laci samping atau langsung bekerja. -->
 	<div class="wb-toolbar" role="toolbar" aria-label={t('wbToolbar')}>
 		{#if canEdit && sheet !== 'cover'}
 			<div class="wb-group" role="group" aria-labelledby="wb-rows">
 				<div class="wb-buttons">
-					<button type="button" onclick={addRow}>{t('documentRowAdd')}</button>
-					{@render drawerButton('paste', 'wbShortPaste')}
-					{@render drawerButton('order', 'wbShortOrder')}
-					{#if hasRelevant && doc.rows.length > 0}<button type="button" title={t('refFill')} onclick={fillReferences}><span aria-hidden="true">{t('wbShortFill')}</span><span class="visually-hidden">{t('refFill')}</span></button>{/if}
+					<button type="button" onclick={addRow}><Icon name="add" />{t('documentRowAdd')}</button>
+					{@render drawerButton('paste', 'wbShortPaste', 'paste')}
+					{@render drawerButton('order', 'wbShortOrder', 'order')}
+					{#if hasRelevant && doc.rows.length > 0}<button type="button" title={t('refFill')} onclick={fillReferences}><Icon name="fill" /><span aria-hidden="true">{t('wbShortFill')}</span><span class="visually-hidden">{t('refFill')}</span></button>{/if}
 				</div>
 				<span class="wb-label" id="wb-rows">{t('wbGroupRows')}</span>
 			</div>
 		{/if}
-		{#if canEdit || hasLinkedRows}
+		{#if hasTemplateTools}
 			<div class="wb-group" role="group" aria-labelledby="wb-template">
 				<div class="wb-buttons">
 					<!-- PFD diisi langsung tanpa template; PFMEA dan CP satu set dengan PFD dirakit per langkah PFD (C4, D-211). -->
-					{#if canEdit && setRole === 'follows_pfd'}{@render drawerButton('pfd', 'wbShortPfd')}{/if}
-					{#if canEdit && setRole !== 'pfd'}{@render drawerButton('compose', 'wbShortCompose')}{/if}
+					{#if canEdit && setRole === 'follows_pfd'}{@render drawerButton('pfd', 'wbShortPfd', 'flow')}{/if}
+					{#if canEdit && setRole !== 'pfd'}{@render drawerButton('compose', 'wbShortCompose', 'compose')}{/if}
 					<!-- Menyalin hanya untuk dokumen yang masih kosong (R-CMP-05). -->
-					{#if canEdit && doc.rows.length === 0}{@render drawerButton('copy', 'wbShortCopy')}{/if}
+					{#if canEdit && doc.rows.length === 0}{@render drawerButton('copy', 'wbShortCopy', 'copy')}{/if}
 					{#if hasLinkedRows}
-						{@render drawerButton('compare', 'wbShortCompare')}
-						{@render drawerButton('templates', 'wbShortTemplates')}
+						{@render drawerButton('compare', 'wbShortCompare', 'compare')}
+						{@render drawerButton('templates', 'wbShortTemplates', 'template')}
 					{/if}
 				</div>
 				<span class="wb-label" id="wb-template">{t('wbGroupTemplate')}</span>
@@ -585,33 +589,33 @@
 		<div class="wb-group" role="group" aria-labelledby="wb-review">
 			<div class="wb-buttons">
 				{#if isPfd && sheet !== 'cover'}
-					<button type="button" aria-pressed={showDiagram} title={showDiagram ? t('diagramClose') : t('diagramOpen')} onclick={() => (showDiagram = !showDiagram)}><span aria-hidden="true">{t('wbShortDiagram')}</span><span class="visually-hidden">{showDiagram ? t('diagramClose') : t('diagramOpen')}</span></button>
+					<button type="button" aria-pressed={showDiagram} title={showDiagram ? t('diagramClose') : t('diagramOpen')} onclick={() => (showDiagram = !showDiagram)}><Icon name="diagram" /><span aria-hidden="true">{t('wbShortDiagram')}</span><span class="visually-hidden">{showDiagram ? t('diagramClose') : t('diagramOpen')}</span></button>
 				{/if}
 				{#if sheet !== 'cover'}
-					<button type="button" aria-pressed={previewing} title={t('previewOpen')} onclick={togglePreview}><span aria-hidden="true">{t('wbShortPreview')}</span><span class="visually-hidden">{t('previewOpen')}</span></button>
+					<button type="button" aria-pressed={previewing} title={t('previewOpen')} onclick={togglePreview}><Icon name="preview" /><span aria-hidden="true">{t('wbShortPreview')}</span><span class="visually-hidden">{t('previewOpen')}</span></button>
 				{/if}
-				{@render drawerButton('revisions', 'wbShortRevisions')}
+				{@render drawerButton('revisions', 'wbShortRevisions', 'history')}
 			</div>
 			<span class="wb-label" id="wb-review">{t('wbGroupReview')}</span>
 		</div>
 		<div class="wb-group" role="group" aria-labelledby="wb-output">
 			<div class="wb-buttons">
-				{@render drawerButton('print', 'wbShortPrint')}
+				{@render drawerButton('print', 'wbShortPrint', 'print')}
 				<!-- Draft dokumen lama terbit lewat verifikasi, bukan tanda tangan (K-2). -->
 				{#if (doc.status === 'draft' || doc.signing) && !openBaseline(doc)}
-					{@render drawerButton('signature', 'wbShortSign')}
+					{@render drawerButton('signature', 'wbShortSign', 'sign')}
 				{/if}
-				{@render drawerButton('submission', 'wbShortSubmission')}
+				{@render drawerButton('submission', 'wbShortSubmission', 'send')}
 			</div>
 			<span class="wb-label" id="wb-output">{t('wbGroupOutput')}</span>
 		</div>
 		{#if doc.origin === 'migrated' || linkable}
 			<div class="wb-group" role="group" aria-labelledby="wb-legacy">
 				<div class="wb-buttons">
-					{#if doc.baseline}{@render drawerButton('migration', 'wbShortBaseline')}{/if}
-					{#if doc.origin === 'migrated'}{@render drawerButton('excel', 'wbShortExcel')}{/if}
+					{#if doc.baseline}{@render drawerButton('migration', 'wbShortBaseline', 'archive')}{/if}
+					{#if doc.origin === 'migrated'}{@render drawerButton('excel', 'wbShortExcel', 'sheet')}{/if}
 					<!-- Penautan (M7.4): hanya bila ada baris berproses yang belum tertaut. -->
-					{#if linkable}{@render drawerButton('link', 'wbShortLink')}{/if}
+					{#if linkable}{@render drawerButton('link', 'wbShortLink', 'link')}{/if}
 				</div>
 				<span class="wb-label" id="wb-legacy">{t('wbGroupLegacy')}</span>
 			</div>
@@ -864,18 +868,13 @@
 		color: var(--text-3);
 	}
 
-	.form-set {
-		background: var(--accent-weak);
-		color: var(--accent-ink);
-	}
-
 	/* Kotak langkah berikutnya: satu aksi utama (D-145). */
 	.next {
 		max-width: 420px;
 		padding: 14px 18px;
-		border: 1px solid var(--accent-ring);
+		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-lg);
-		background: var(--accent-weak);
+		background: var(--surface);
 	}
 
 	.next h2 {
@@ -887,7 +886,8 @@
 		margin: 0 0 10px;
 	}
 
-	/* Toolbar berkelompok seperti pita Excel: tombol di atas, nama kelompok di bawah. */
+	/* Toolbar berkelompok seperti pita Excel: tombol di atas, nama kelompok di
+	   bawah. Setiap tombol berkotak dan berikon (D-246). */
 	.wb-toolbar {
 		/* Teks tersembunyi di tombol ikut tergulir di dalam toolbar, tidak
 		   melebarkan halaman di HP (D-128). */
@@ -918,26 +918,23 @@
 	.wb-buttons {
 		display: flex;
 		flex-wrap: nowrap;
-		gap: 2px;
+		gap: 6px;
 	}
 
 	.wb-buttons button {
-		white-space: nowrap;
+		flex-direction: column;
+		gap: 3px;
+		min-height: 54px;
+		padding: 6px 9px;
+		font-size: 14px;
+		line-height: 1.2;
 	}
 
-	.wb-buttons button {
-		border: none;
-		background: none;
-		box-shadow: none;
-		color: var(--ink);
-		font-weight: 500;
-		padding: 6px 10px;
-	}
-
-	.wb-buttons button:hover,
+	/* Panel tombol ini sedang terbuka. */
 	.wb-buttons button[aria-pressed='true'] {
+		border-color: var(--accent);
 		background: var(--accent-weak);
-		color: var(--accent-ink);
+		box-shadow: inset 0 -3px 0 var(--accent);
 	}
 
 	.wb-label {

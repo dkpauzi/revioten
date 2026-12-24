@@ -39,25 +39,25 @@
 
 {#if report}
 	<div class="cards">
-		<a class="card stat" class:warn={report.signatures_waiting > 0} href="/admin/health?tab=signatures">
+		<a class="card stat card-link" class:warn={report.signatures_waiting > 0} href="/admin/health?tab=signatures">
 			<span class="label">{t('adminSignaturesWaiting')}</span>
 			<strong>{report.signatures_waiting}</strong>
 		</a>
-		<a class="card stat" class:bad={report.errors_24h > 0} href="/admin/health?tab=errors">
+		<a class="card stat card-link" class:bad={report.errors_24h > 0} href="/admin/health?tab=errors">
 			<span class="label">{t('adminErrors')}</span>
 			<strong>{report.errors_24h}</strong>
 			<small>{t('adminErrorsCount', { day: String(report.errors_24h), week: String(report.errors_7d) })}</small>
 		</a>
-		<a class="card stat" class:warn={report.problems_open > 0} href="/admin/health?tab=problems">
+		<a class="card stat card-link" class:warn={report.problems_open > 0} href="/admin/health?tab=problems">
 			<span class="label">{t('adminProblemsOpen')}</span>
 			<strong>{report.problems_open}</strong>
 		</a>
-		<a class="card stat" class:bad={report.email_failed > 0} href="/admin/notifications">
+		<a class="card stat card-link" class:bad={report.email_failed > 0} href="/admin/notifications">
 			<span class="label">{t('adminEmail')}</span>
 			<strong>{report.email_failed}</strong>
 			<small>{t('adminEmailCount', { failed: String(report.email_failed), pending: String(report.email_pending) })}</small>
 		</a>
-		<a class="card stat" class:warn={report.accounts_locked > 0} href="/admin/accounts">
+		<a class="card stat card-link" class:warn={report.accounts_locked > 0} href="/admin/accounts">
 			<span class="label">{t('adminAccounts')}</span>
 			<strong>{report.accounts_locked}</strong>
 			<small>{t('adminAccountsCount', { locked: String(report.accounts_locked), disabled: String(report.accounts_disabled), failed: String(report.failed_logins_24h) })}</small>
@@ -68,7 +68,7 @@
 				{#if !report.backup_configured}{t('adminBackupNotConfigured')}{:else if !report.backup_found || !report.backup_at}{t('adminBackupNone')}{:else}{formatDateTime(report.backup_at)}{/if}
 			</strong>
 		</div>
-		<a class="card stat" class:bad={!report.audit_valid} href="/admin/audit">
+		<a class="card stat card-link" class:bad={!report.audit_valid} href="/admin/audit">
 			<span class="label">{t('adminAudit')}</span>
 			<strong class="small">{report.audit_valid ? t('adminAuditValid', { entries: String(report.audit_entries) }) : t('adminAuditBroken')}</strong>
 		</a>
@@ -162,12 +162,6 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		background: var(--surface);
-		color: inherit;
-		text-decoration: none;
-	}
-
-	a.stat:hover {
-		border-color: var(--border-strong);
 	}
 
 	.stat strong {

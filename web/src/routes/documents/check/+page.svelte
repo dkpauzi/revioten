@@ -90,13 +90,13 @@
 {#if loadError}
 	<h1>{t('checkTitle')}</h1>
 	<p class="error" role="alert">{loadError}</p>
-	<p><a href="{viewPath}?id={currentId}">{t('checkBack')}</a></p>
+	<p><a class="back" href="{viewPath}?id={currentId}">{t('checkBack')}</a></p>
 {:else if !comparison || !formats}
 	<p>{t('formatLoading')}</p>
 {:else}
 	{@const pfmeaFields = shownFields(formats.pfmea)}
 	{@const cpFields = shownFields(formats.cp)}
-	<p><a href={released ? '/documents/released' : '/documents'}>{t(released ? 'releasedBack' : 'documentBack')}</a></p>
+	<p><a class="back" href={released ? '/documents/released' : '/documents'}>{t(released ? 'releasedBack' : 'documentBack')}</a></p>
 	<h1>{t('checkTitle')}</h1>
 	<p class="hint">{t(released ? 'releasedCheckHint' : 'checkHint')}</p>
 

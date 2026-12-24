@@ -56,6 +56,12 @@ test('D-243: jumlah baris PFD, dan tombol tambah baris di bawah tabel', async ({
 	await box.fill('30');
 	await box.press('Enter');
 	await expect(page.getByRole('status')).toHaveText(en.documentRowCountAdded.replace('{count}', '30'));
+
+	// PFD yang sudah berisi baris tidak punya tombol template, jadi judul
+	// kelompoknya juga tidak tampil di toolbar (D-246).
+	const toolbar = page.getByRole('toolbar', { name: en.wbToolbar });
+	await expect(toolbar.getByRole('group', { name: en.wbGroupRows })).toBeVisible();
+	await expect(toolbar.getByRole('group', { name: en.wbGroupTemplate })).toHaveCount(0);
 	await expect(rows).toHaveCount(30);
 	await expect(rows.first()).toBeInViewport();
 

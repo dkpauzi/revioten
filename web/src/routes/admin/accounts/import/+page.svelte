@@ -5,6 +5,7 @@
 	// dilewati, jadi berkas yang sama bisa dipakai lagi sesudah database
 	// direset. Preview bisa kapan saja; Import hanya saat Migration mode
 	// menyala, dan server tetap memeriksanya.
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { getSystemSettings, importAccounts, listRoles } from '#lib/api/client.ts';
 	import type { AccountImport, AccountImportRow, Role } from '#lib/api/gen/index.ts';
@@ -74,7 +75,7 @@
 
 <h1>{t('accountImportTitle')}</h1>
 <p>{t('accountImportIntro')}</p>
-<p><a href="/admin/accounts">{t('accountImportBack')}</a></p>
+<p><a class="back" href="/admin/accounts">{t('accountImportBack')}</a></p>
 
 {#if !canImport}
 	<p>{t('accountImportNoPermission')}</p>
@@ -85,7 +86,7 @@
 		<p class="hint" data-migration="off">{t('accountImportMigrationOff')}</p>
 	{/if}
 	<ol class="steps">
-		<li><a href="/api/v1/accounts/import-template" download>{t('accountImportTemplate')}</a> · {t('accountImportTemplateHint')}</li>
+		<li><a class="button" href="/api/v1/accounts/import-template" download><Icon name="download" />{t('accountImportTemplate')}</a> {t('accountImportTemplateHint')}</li>
 		<li>{t('accountImportFillHint')}</li>
 		<li>{t('accountImportUploadHint')}</li>
 	</ol>

@@ -53,7 +53,7 @@
 	}
 </script>
 
-<p><a href="/documents/released">{t('releasedBack')}</a></p>
+<p><a class="back" href="/documents/released">{t('releasedBack')}</a></p>
 {#if loadError}
 	<h1>{t('releasedTitle')}</h1>
 	<p class="error" role="alert">{loadError}</p>
@@ -126,13 +126,19 @@
 		border: 1px solid transparent;
 		border-bottom: none;
 		border-radius: var(--radius) var(--radius) 0 0;
-		color: var(--text-2);
+		color: var(--accent-ink);
+		text-decoration: none;
+	}
+
+	.sheets a:hover {
+		background: var(--accent-weak);
 	}
 
 	.sheets a[aria-current='page'] {
 		background: var(--surface);
 		border-color: var(--border);
-		color: var(--accent-ink);
+		box-shadow: inset 0 3px 0 var(--accent);
+		color: var(--ink);
 		font-weight: 600;
 	}
 

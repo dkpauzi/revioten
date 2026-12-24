@@ -85,12 +85,12 @@
 		padding: 0;
 		border: none;
 		background: transparent;
-		color: var(--text-2);
+		color: var(--accent-ink);
 		box-shadow: none;
 	}
 
 	.eye:hover {
-		color: var(--text);
+		color: var(--accent);
 		background: transparent;
 	}
 </style>
