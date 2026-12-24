@@ -1,105 +1,73 @@
 <script lang="ts">
-	// Diagram PFD (M4.10): terbentuk otomatis dari baris dokumen PFD. Simpul
-	// dan panah disusun diagramOf, lalu letaknya dihitung ELK (layered, dari
-	// atas ke bawah). Diagram hanya dibaca: isinya diubah di tabel workbook,
-	// dan diagram digambar ulang setiap baris berubah.
-	import { Background, Controls, MarkerType, SvelteFlow, type Edge, type Node } from '@xyflow/svelte';
-	import '@xyflow/svelte/dist/style.css';
-	import ELK from 'elkjs/lib/elk.bundled.js';
-	import type { DocumentRow, FormatVersion } from '#lib/api/gen/index.ts';
+	// Diagram PFD di layar (M4.10, D-242): gambarnya sama dengan cetakan, karena
+	// diambil dari rencana halaman di server (internal/printout/diagram.go).
+	// Diagram hanya dibaca: isinya diubah di tabel workbook, dan gambarnya
+	// diminta ulang setiap baris berubah.
+	import { getPagePreview } from '#lib/api/client.ts';
+	import type { DocumentRow } from '#lib/api/gen/index.ts';
 	import { t } from '#lib/i18n/index.ts';
-	import { diagramOf } from '#lib/pfdDiagram.ts';
-	import PfdNode from './PfdNode.svelte';
 
-	let { rows, format }: { rows: DocumentRow[]; format: FormatVersion } = $props();
+	let { documentId, rows, saves }: { documentId: string; rows: DocumentRow[]; saves: number } = $props();
 
-	const elk = new ELK();
-	const nodeTypes = { pfd: PfdNode };
-	// Ukuran simpul untuk ELK; sama dengan ukuran di PfdNode.svelte.
-	const size = (symbol: string) =>
-		symbol === 'ng' ? { width: 110, height: 36 } : symbol === 'connector' ? { width: 56, height: 56 } : { width: 180, height: 64 };
+	let legend = $state('');
+	let pages = $state<string[] | null>(null);
+	let failed = $state(false);
 
-	let nodes = $state.raw<Node[]>([]);
-	let edges = $state.raw<Edge[]>([]);
-	let failure = $state('');
-
-	// Diagram disusun ulang setiap baris atau format berubah.
 	$effect(() => {
-		const d = diagramOf(rows, format);
+		// Gambar diminta ulang bila barisnya dimuat ulang (ditambah, dihapus,
+		// dipindah) atau satu sel disimpan.
+		void rows;
+		void saves;
 		let current = true;
-		elk
-			.layout({
-				id: 'pfd',
-				layoutOptions: {
-					'elk.algorithm': 'layered',
-					'elk.direction': 'DOWN',
-					'elk.spacing.nodeNode': '40',
-					'elk.layered.spacing.nodeNodeBetweenLayers': '40'
-				},
-				children: d.nodes.map((n) => ({ id: n.id, ...size(n.symbol) })),
-				edges: d.edges.map((e) => ({ id: e.id, sources: [e.source], targets: [e.target] }))
-			})
-			.then((layout) => {
-				if (!current) {
-					return; // baris sudah berubah lagi; hasil ini usang
-				}
-				const at = new Map((layout.children ?? []).map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0 }]));
-				nodes = d.nodes.map((n) => ({ id: n.id, type: 'pfd', position: at.get(n.id) ?? { x: 0, y: 0 }, data: n }));
-				edges = d.edges.map((e) => ({
-					id: e.id,
-					source: e.source,
-					target: e.target,
-					sourceHandle: e.ng ? 'ng' : undefined,
-					label: e.label,
-					animated: false,
-					style: e.ng ? 'stroke-dasharray: 4 3; stroke: var(--danger);' : undefined,
-					markerEnd: { type: MarkerType.ArrowClosed }
-				}));
-				failure = '';
-			})
-			.catch(() => {
-				if (current) {
-					failure = t('diagramFailed');
-				}
-			});
+		getPagePreview(documentId).then((result) => {
+			if (!current) {
+				return; // baris sudah berubah lagi; gambar ini usang
+			}
+			failed = !result.ok;
+			if (result.ok) {
+				legend = result.data.legend_svg ?? '';
+				pages = result.data.pages.map((p) => p.diagram_svg ?? '').filter((svg) => svg.includes('data-step='));
+			}
+		});
 		return () => {
 			current = false;
 		};
 	});
 </script>
 
-{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-{#if rows.length === 0}
+{#if failed}<p class="error" role="alert">{t('diagramFailed')}</p>{/if}
+{#if pages === null}
+	{#if !failed}<p>{t('formatLoading')}</p>{/if}
+{:else if pages.length === 0}
 	<p>{t('diagramEmpty')}</p>
 {:else}
-	<div class="diagram" data-testid="pfd-diagram">
-		<SvelteFlow
-			bind:nodes
-			bind:edges
-			{nodeTypes}
-			fitView
-			nodesDraggable={false}
-			nodesConnectable={false}
-			elementsSelectable={false}
-			minZoom={0.2}
-		>
-			<Controls showLock={false} />
-			<Background />
-		</SvelteFlow>
+	<!-- SVG dari server: tulisan di dalamnya sudah di-escape (diagram.go). -->
+	<div class="diagram" role="group" aria-label={t('diagramTitle')} data-testid="pfd-diagram">
+		{@html legend}
+		{#each pages as svg, i (i)}<div class="page">{@html svg}</div>{/each}
 	</div>
 {/if}
 
 <style>
+	/* Kertas putih seperti cetakan. Di layar sempit gambarnya digulir ke
+	   samping, supaya tulisannya tetap terbaca. */
 	.diagram {
-		height: 560px;
+		overflow-x: auto;
+		padding: 12px;
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		background: var(--surface);
+		background: #ffffff;
+		color: #000000;
+		font-family: 'Arial Narrow', 'Liberation Sans Narrow', Arial, Helvetica, sans-serif;
 	}
 
-	@media (max-width: 639px) {
-		.diagram {
-			height: 420px;
-		}
+	.diagram :global(svg) {
+		display: block;
+	}
+
+	.page + .page {
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px dashed var(--border);
 	}
 </style>

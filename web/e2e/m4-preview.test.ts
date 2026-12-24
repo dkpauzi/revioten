@@ -5,7 +5,7 @@
 // yang membuat akun penyusun.dokumen.e2e.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { asMaster, ensureProjectGroup, openTool, tool } from './helpers.ts';
+import { asMaster, ensureProjectGroup, fitsPhone, openTool, tool } from './helpers.ts';
 
 // Alur PFD SH-TR-020-02: nomor langkah, nama, simbol, dan arah NG.
 const flow: [string, string, string, string][] = [
@@ -194,4 +194,15 @@ test('D-227: lompatan di Process Flow CP dan PFD, huruf konektor tidak ganda, pe
 	await tool(page, en.previewOpen).click();
 	await expect(pages.first()).toBeVisible();
 	await expect(page.locator('[data-testid="process-flow"] [data-jump-label="No"]').first()).toBeAttached();
+	const printed = await page.locator('[data-testid="process-flow"] svg').evaluateAll((all) => all.map((svg) => svg.outerHTML));
+
+	// D-242: diagram di layar adalah gambar yang sama dengan cetakan, dengan
+	// kotak NG kuning bertulisan merah.
+	await tool(page, en.previewOpen).click();
+	await tool(page, en.diagramOpen).click();
+	const diagram = page.getByTestId('pfd-diagram');
+	await expect(diagram.locator('g[data-step]')).toHaveCount(flow.length);
+	expect(await diagram.locator('svg.diagram').evaluateAll((all) => all.map((svg) => svg.outerHTML))).toEqual(printed);
+	await expect(diagram.locator('.page [data-ng-box="scrap"]').first()).toHaveAttribute('fill', '#ffff00');
+	await fitsPhone(page);
 });

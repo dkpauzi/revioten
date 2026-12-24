@@ -16,6 +16,7 @@
 	import CopyPanel from '#lib/documents/CopyPanel.svelte';
 	import OrderPanel from '#lib/documents/OrderPanel.svelte';
 	import PastePanel from '#lib/documents/PastePanel.svelte';
+	import PfdDiagram from '#lib/documents/PfdDiagram.svelte';
 	import RevisionsPanel from '#lib/documents/RevisionsPanel.svelte';
 	import SignaturePanel from '#lib/documents/SignaturePanel.svelte';
 	import SubmissionPanel from '#lib/documents/SubmissionPanel.svelte';
@@ -123,6 +124,9 @@
 	let compareRound = $state(0);
 	// showDiagram: diagram PFD sedang ditampilkan (M4.10). Hanya untuk dokumen PFD.
 	let showDiagram = $state(false);
+	// saves: banyak sel yang sudah disimpan. Menyimpan sel tidak memuat ulang
+	// dokumen (saveCell), jadi lewat angka ini diagram tahu isinya berubah.
+	let saves = $state(0);
 	// Tombol banding hanya untuk dokumen yang punya baris tertaut ke template.
 	let hasLinkedRows = $derived(doc?.rows.some((r) => r.template_point_id) ?? false);
 
@@ -262,6 +266,7 @@
 			return null;
 		}
 		message = t('documentRowSaved');
+		saves++;
 		return result.data.rows.find((r) => r.id === rowId) ?? null;
 	}
 
@@ -645,12 +650,7 @@
 			{#if isPfd && showDiagram}
 				<h3>{t('diagramTitle')}</h3>
 				<p class="hint">{t('diagramHint')}</p>
-				<!-- Dimuat hanya saat dibuka: Svelte Flow dan ELK cukup besar (M4.10). -->
-				{#await import('#lib/documents/PfdDiagram.svelte')}
-					<p>{t('formatLoading')}</p>
-				{:then diagram}
-					<diagram.default rows={shown?.rows ?? doc.rows} {format} />
-				{/await}
+				<PfdDiagram documentId={doc.id} rows={doc.rows} {saves} />
 			{/if}
 		</section>
 	{/if}

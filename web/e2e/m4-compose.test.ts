@@ -283,10 +283,19 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 	await tool(page, en.documentRowAdd).click();
 	await expect(rows).toHaveCount(1);
 	await tool(page, en.diagramOpen).click();
-	const diagram = page.getByTestId('pfd-diagram');
-	await expect(diagram.locator('.svelte-flow__node')).toHaveCount(1);
+	// Gambarnya sama dengan cetakan (D-242): baris tanpa nomor belum digambar.
+	await expect(page.getByText(en.diagramEmpty)).toBeVisible();
+	const steps = page.getByTestId('pfd-diagram').locator('g[data-step]');
+	const number = async (row: number, value: string) => {
+		await cell(row, '_operation').click();
+		await page.keyboard.type(value);
+		await page.keyboard.press('Enter');
+		await expect(cell(row, '_operation')).toHaveText(value);
+	};
+	await number(0, '10');
+	await expect(steps).toHaveCount(1);
 	await tool(page, en.documentRowAdd).click();
 	await expect(rows).toHaveCount(2);
-	await expect(diagram.locator('.svelte-flow__node')).toHaveCount(2);
-	await expect(diagram.locator('.svelte-flow__edge')).toHaveCount(1);
+	await number(1, '20');
+	await expect(steps).toHaveCount(2);
 });
