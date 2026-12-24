@@ -1164,9 +1164,10 @@ Sebelum `git add -A`, lihat dulu `git status` dan pastikan `.env` tidak ikut.
 - Setiap request diberi request ID (`internal/server/requestid.go`).
 - `apierror.go` mengubah error domain menjadi satu bentuk JSON: `code`, `message`, `request_id`. Error tak terduga menjadi 500 dengan pesan umum; detail teknisnya hanya ditulis ke log server dan tabel `error_reports` (D-205), tidak pernah ke pengguna.
 
-### 8.10 Tampilan, menu, dan dua bahasa (D-127, D-128)
+### 8.10 Tampilan, menu, dan dua bahasa (D-127, D-128, D-246)
 
-- Menu atas disusun di `web/src/lib/menu.ts`, menurut kelompok dan hak. Halaman baru ditambahkan di sana.
+- Menu atas disusun di `web/src/lib/menu.ts`, menurut kelompok, bagian, dan hak. Halaman baru ditambahkan di sana beserta satu baris keterangannya (`hint`). Halaman yang jarang dipakai, misalnya import, tidak masuk menu; beri tombol di halaman asalnya.
+- Bentuk tombol diatur sekali di `web/src/app.css`: ungu berarti bisa ditekan. Aksi utama ungu penuh, aksi lain kotak putih bergaris ungu, tautan ungu bergaris bawah. Label status dan ikon hiasan tidak pernah ungu. `web/e2e/shapes.test.ts` membuka setiap halaman dan gagal bila ada yang melanggar.
 - Di bawah 1024px menu dilipat ke tombol Menu. `web/e2e/responsive.test.ts` memeriksa halaman tidak bergeser ke samping di lebar HP.
 - Fungsi `t('kunci')` mengambil teks dari katalog bahasa yang dipilih pengguna.
 

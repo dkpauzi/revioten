@@ -110,10 +110,10 @@ Urutan yang disarankan:
 
 | Urutan | Berkas | Login | Menu |
 |---|---|---|---|
-| 1 | Akun | Admin, dengan **Migration mode** menyala (Admin → Settings) | Admin → **Import accounts** |
-| 2 | Customer dan model | PPAP Engineer | Master data → **Import customers and models** |
-| 3 | Proses | PPAP Engineer | Template library → **Import processes** |
-| 4 | Isi process template | PPAP Engineer | Template library → **Import process template content** |
+| 1 | Akun | Admin, dengan **Migration mode** menyala (Admin → Settings) | Admin → Accounts → **Import accounts from Excel** |
+| 2 | Customer dan model | PPAP Engineer | Master data → Customers → **Import customers and models from Excel** |
+| 3 | Proses | PPAP Engineer | Template library → Processes → **Import processes from Excel** |
+| 4 | Isi process template | PPAP Engineer | Template library → Process templates → **Import points from Excel** |
 | 5 | Nomor lama | PPAP Engineer | Documents → Numbers → **Import legacy numbers**, bagian **From an Excel file** |
 
 Akun hasil import memakai password sementara `password123` dan wajib diganti saat login pertama. Sesudah import isi process template, terbitkan versinya di Process templates. Form set tetap diterbitkan lewat layar (Format templates oleh PPAP Engineer, Form sets oleh PPAP Engineer Supervisor). Sejak D-228, PFMEA v2, Control Plan v2, dan set AIAG-VDA langsung tampil sesudah reset.

@@ -21,7 +21,7 @@ export const helpId: HelpContent = {
 				'Isi {loginName} dan {loginPassword}, lalu tekan {loginSubmit}. Tekan ikon mata ({loginShow}) di kotak kata sandi untuk memeriksa ketikan Anda.',
 				'Saat login pertama, halaman {passwordTitle} terbuka sendiri. Isi {passwordCurrent} dengan kata sandi sementara.',
 				'Isi {passwordNew} dan {passwordConfirm} dengan kata sandi Anda sendiri, minimal 8 karakter, lalu tekan {passwordSave}.',
-				'Untuk mengganti kata sandi di lain waktu, tekan {navAccount} di bilah atas.',
+				'Untuk mengganti kata sandi di lain waktu, tekan nama Anda di bilah atas, lalu {navAccount}.',
 				'Bila sudah selesai, tekan {logout}.'
 			],
 			image: 'login',
@@ -38,7 +38,8 @@ export const helpId: HelpContent = {
 			who: 'Semua pengguna',
 			intro: 'Bilah atas sama di setiap halaman. Menu hanya menampilkan halaman yang boleh dibuka akun Anda.',
 			steps: [
-				'Menu punya kelompok: {navHome}, {navGroupDocuments}, {navGroupTemplates}, {navGroupMaster}, dan, untuk admin, {navGroupAdmin}. Tekan satu kelompok untuk melihat halamannya.',
+				'Kelompok menu mengikuti pekerjaan: {navGroupDocuments} untuk menyusun dan membaca dokumen, {navGroupChanges} dari permintaan sampai tanda tangan, {navGroupReports} untuk angka, {navGroupTemplates}, {navGroupMaster}, dan, untuk admin, {navGroupAdmin}. Tekan satu kelompok untuk melihat halamannya beserta keterangan pendeknya. Kelompok yang hanya berisi satu halaman untuk akun Anda langsung menampilkan nama halaman itu.',
+				'Ungu berarti bisa ditekan. Tombol berbingkai ungu, atau ungu penuh untuk aksi utama. Teks ungu bergaris bawah membuka halaman lain. Teks hitam atau abu-abu, dan label bertitik seperti Draft atau Terbit, tidak bisa ditekan.',
 				'Di HP atau tablet menu dilipat. Tekan {navMenu} untuk membukanya.',
 				'Tekan [[EN]] atau [[ID]] di bilah atas untuk mengganti bahasa layar.',
 				'Setelah Anda menyimpan sesuatu, pesan muncul di halaman dan sebagai pop-up di pojok kanan atas. Hijau berarti berhasil; merah berarti gagal. Klik pop-up untuk menutupnya.',
@@ -88,7 +89,7 @@ export const helpId: HelpContent = {
 				'Kata sandi sementara hanya tampil satu kali. Bila hilang, atur ulang kata sandi akun itu.',
 				'Akun admin tidak memegang peran kerja. Pemegangnya memakai akun kerja terpisah untuk pekerjaan sehari-hari.',
 				'Akun tidak pernah dihapus, hanya dinonaktifkan.',
-				'Untuk membuat banyak akun sekaligus, misalnya sesudah database direset, buka {navAccountImport}, tekan {accountImportTemplate}, isi berkas Excel-nya, pilih berkas itu, lalu tekan {accountImportPreview}. {accountImportPreview} bisa kapan saja; sebelum {accountImportRun}, nyalakan Migration mode di {navSettings}. Login yang sudah ada dilewati. Setiap akun hasil import mendapat password sementara password123, wajib menggantinya saat login pertama, dan password itu kedaluwarsa 7 hari.'
+				'Untuk membuat banyak akun sekaligus, misalnya sesudah database direset, buka {navAccounts} dan tekan {accountsImportLink}. Tekan {accountImportTemplate}, isi berkas Excel-nya, pilih berkas itu, lalu tekan {accountImportPreview}. {accountImportPreview} bisa kapan saja; sebelum {accountImportRun}, nyalakan Migration mode di {navSettings}. Login yang sudah ada dilewati. Setiap akun hasil import mendapat password sementara password123, wajib menggantinya saat login pertama, dan password itu kedaluwarsa 7 hari.'
 			]
 		},
 		{
@@ -110,7 +111,7 @@ export const helpId: HelpContent = {
 			tips: [
 				'Kode customer menjadi bagian dari setiap nomor dokumen, misalnya SC-AB-001.',
 				'Customer tidak pernah dihapus. Pakai {customerEdit} untuk menonaktifkannya, atau {customerChangeCode} untuk mengganti kodenya; kode lama tetap tercatat.',
-				'Untuk menambah banyak customer dan model sekaligus, misalnya sesudah database direset, buka {navMasterImport}, tekan {masterImportTemplate}, isi sheet Customers dan Models, pilih berkasnya, tekan {masterImportPreview}, lalu {masterImportRun}. Data yang sudah ada dilewati.'
+				'Untuk menambah banyak customer dan model sekaligus, misalnya sesudah database direset, buka {navCustomers} dan tekan {customersImportLink}. Tekan {masterImportTemplate}, isi sheet Customers dan Models, pilih berkasnya, tekan {masterImportPreview}, lalu {masterImportRun}. Data yang sudah ada dilewati.'
 			]
 		},
 		{
@@ -182,7 +183,7 @@ export const helpId: HelpContent = {
 				'Tekan {processEdit} pada satu proses untuk mengganti nama atau aliasnya.'
 			],
 			tips: [
-				'Untuk banyak proses sekaligus, misalnya sesudah database direset, buka {navProcessImport}: tekan {processImportTemplate}, isi satu proses per baris dengan alias dipisah titik koma, pilih berkasnya, tekan {processImportPreview}, lalu {processImportRun}. Proses yang sudah ada dilewati; alias yang belum dimilikinya hanya dilaporkan.'
+				'Untuk banyak proses sekaligus, misalnya sesudah database direset, buka {navProcesses} dan tekan {processesImportLink}. Tekan {processImportTemplate}, isi satu proses per baris dengan alias dipisah titik koma, pilih berkasnya, tekan {processImportPreview}, lalu {processImportRun}. Proses yang sudah ada dilewati; alias yang belum dimilikinya hanya dilaporkan.'
 			],
 			image: 'processes',
 			imageAlt: 'Halaman Processes dengan daftar proses dan aliasnya.'
@@ -208,7 +209,7 @@ export const helpId: HelpContent = {
 				'Teks yang paling spesifik menang: model, lalu group model, lalu customer, lalu umum.',
 				'Cakupan poin tidak bisa diubah kemudian. Bila salah, sembunyikan poinnya dan tambahkan poin baru.',
 				'Sub-proses dan poin disembunyikan, tidak pernah dihapus.',
-				'Untuk banyak poin sekaligus, buka {navContentImport}: tekan {contentImportTemplate}, isi satu poin per baris di sheet PFMEA dan Control Plan, pilih berkasnya, tekan {contentImportPreview}, lalu {contentImportRun}. Poin masuk ke versi draft; periksa di sini lalu terbitkan versinya. Poin yang sudah ada dilewati.'
+				'Untuk banyak poin sekaligus, buka {navProcessTemplates} dan tekan {processTemplateImportLink}. Tekan {contentImportTemplate}, isi satu poin per baris di sheet PFMEA dan Control Plan, pilih berkasnya, tekan {contentImportPreview}, lalu {contentImportRun}. Poin masuk ke versi draft; periksa di sini lalu terbitkan versinya. Poin yang sudah ada dilewati.'
 			]
 		},
 		{
@@ -318,7 +319,7 @@ export const helpId: HelpContent = {
 			steps: [
 				'Buka {navGroupDocuments}, lalu {navNumbers}.',
 				'Pada baris nomornya, tekan {numberVoid} atau {numberObsolete}, isi alasannya, dan tekan {numberStatusConfirm}.',
-				'Untuk memasukkan nomor lama, buka {navGroupDocuments}, lalu {numberImportLink}.',
+				'Untuk memasukkan nomor lama, buka {navGroupDocuments}, lalu {navNumbers}, dan tekan {numberImportLink}.',
 				'Pilih customer dan {numberImportStatus}, lalu tempel nomornya di {numberImportText}: sampai tiga kolom (PFD, PFMEA, CP), satu set per baris. Dengan {numberImportOneSet}, satu nomor di satu baris juga mendaftarkan dua nomor lainnya.',
 				'Tekan {numberImportPreview} dan baca laporannya: baris mana yang akan diimpor, mana yang ditolak dan alasannya.',
 				'Bila laporannya sudah benar, tekan {numberImportRun}.'
@@ -336,7 +337,7 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer dan Project Leader mengajukan; PPAP Engineer Supervisor dan Project Leader memverifikasi',
 			intro: 'Setiap revisi PFD, PFMEA, atau CP berangkat dari satu perubahan: pemicunya, jenis perubahan, alasannya, dan dokumen yang terdampak.',
 			steps: [
-				'Buka {navGroupDocuments}, lalu {navChanges}, dan pilih customer.',
+				'Buka {navGroupChanges}, lalu {navChanges}, dan pilih customer.',
 				'Isi {changeTrigger} (misalnya Customer claim), {changeType}, dan bila perlu {changeFourM} serta {changeReference}.',
 				'Tulis {changeReason}, centang setiap dokumen terdampak di {changeDocuments}, lalu tekan {changeSubmit}.',
 				'Perubahan mendapat nomor seperti [[CHG-0001]]. Buka perubahan itu untuk menambah atau melepas dokumen terdampak selama masih diajukan.',
@@ -414,7 +415,7 @@ export const helpId: HelpContent = {
 			steps: [
 				'Buka draft dan tekan {sigTitle} di toolbar. Pilih penanda tangan setiap slot: {sigPreparedHint} Untuk slot Engineer, {sigCheckedHint} Slot yang dipegang satu orang sudah terisi.',
 				'Ketik password Anda lalu tekan {sigSend}. Draft terkunci dan penanda tangan pertama mendapat email dan tugas di Home.',
-				'Setiap penanda tangan membuka {navGroupDocuments}, lalu {navSignatures}, menekan {sigOpenSign}, membaca dokumennya, mengetik password, lalu menekan {signButton}. {signReject} butuh alasan dan membuka draft lagi.',
+				'Setiap penanda tangan membuka {navGroupChanges}, lalu {navSignatures}, menekan {sigOpenSign}, membaca dokumennya, mengetik password, lalu menekan {signButton}. {signReject} butuh alasan dan membuka draft lagi.',
 				'Pengirim bisa menekan {sigWithdraw} selama tanda tangan belum lengkap.',
 				'Bila semua slot sudah ditandatangani, PPAP Engineer lain membuka dokumen dan mencatat rilis di {revisions}. Scan tidak perlu.'
 			],
@@ -489,11 +490,11 @@ export const helpId: HelpContent = {
 			intro: 'Sesudah database direset, data dikembalikan dari berkas Excel dengan urutan tetap, karena setiap import membutuhkan data dari import sebelumnya. Setiap import melewati data yang sudah ada, jadi berkas boleh diunggah lagi dengan aman.',
 			steps: [
 				'Orang yang menjalankan server membuat akun admin pertama dengan perintah [[create-admin]] (lihat panduan reset docs/panduan/reset-database.md), lalu login dengannya.',
-				'Admin: nyalakan {settingsMigration} di {navGroupAdmin}, lalu {navSettings}. Lalu buka {navAccountImport}, unggah berkas akun, tekan {accountImportPreview}, lalu {accountImportRun}. Setiap akun mendapat password sementara yang wajib diganti saat login pertama.',
-				'PPAP Engineer: buka {navGroupMaster}, lalu {navMasterImport}, dan impor customer dan model.',
-				'Buka {navGroupTemplates}, lalu {navProcessImport}, dan impor nama proses beserta aliasnya.',
-				'Buka {navContentImport} dan impor poin PFMEA dan Control Plan. Lalu buka {navProcessTemplates}, periksa poin setiap proses, dan tekan {versionPublish} pada draft-nya.',
-				'Buka {navGroupDocuments}, lalu {numberImportLink}, dan impor nomor lama di bagian {numberImportFileTitle}.',
+				'Admin: nyalakan {settingsMigration} di {navGroupAdmin}, lalu {navSettings}. Lalu buka {navAccounts}, tekan {accountsImportLink}, unggah berkas akun, tekan {accountImportPreview}, lalu {accountImportRun}. Setiap akun mendapat password sementara yang wajib diganti saat login pertama.',
+				'PPAP Engineer: buka {navGroupMaster}, lalu {navCustomers}, tekan {customersImportLink}, dan impor customer dan model.',
+				'Buka {navGroupTemplates}, lalu {navProcesses}, tekan {processesImportLink}, dan impor nama proses beserta aliasnya.',
+				'Buka {navProcessTemplates}, tekan {processTemplateImportLink}, dan impor poin PFMEA dan Control Plan. Lalu kembali ke {navProcessTemplates}, periksa poin setiap proses, dan tekan {versionPublish} pada draft-nya.',
+				'Buka {navGroupDocuments}, lalu {navNumbers}, tekan {numberImportLink}, dan impor nomor lama di bagian {numberImportFileTitle}.',
 				'Lanjutkan di {navLegacy}: {legacyReadyTitle} menunjukkan yang masih kurang, misalnya form set yang belum diterbitkan di {navFormSets}.'
 			],
 			tips: [
@@ -508,7 +509,7 @@ export const helpId: HelpContent = {
 			who: 'Semua orang',
 			intro: 'Dasbor menghitung baris yang mengikuti template, dokumen per status, target yokoten, waktu revisi, dan usaha migrasi. Semua angka berasal dari data pada saat itu.',
 			steps: [
-				'Buka {navGroupDocuments}, lalu {navDashboard}.',
+				'Buka {navGroupReports}, lalu {navDashboard}.',
 				'Pilih customer, atau biarkan {dashboardAllCustomers}.',
 				'Baca {dashboardRows}: bagian baris yang tertaut ke poin template.',
 				'Baca {dashboardRevision} dan {dashboardMigration} untuk angka waktu.'
@@ -538,7 +539,7 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer mencatat, verifikator mengonfirmasi; semua orang melihat peringatannya',
 			intro: 'Set PFD, PFMEA, dan Control Plan yang 3 tahun tidak direvisi harus direview. Peringatannya muncul di {navHome}, di dasbor, di halaman dokumen, di {navPeriodicReviews}, dan sebagai email ke penyusun customer itu: kuning 90 hari sebelum jatuh tempo, merah sesudahnya.',
 			steps: [
-				'Buka {navGroupDocuments}, lalu {navPeriodicReviews}. Kartu menghitung set yang lewat jatuh tempo, segera jatuh tempo, jatuh tempo dalam setahun, dan sudah direview tahun ini.',
+				'Buka {navGroupChanges}, lalu {navPeriodicReviews}. Kartu menghitung set yang lewat jatuh tempo, segera jatuh tempo, jatuh tempo dalam setahun, dan sudah direview tahun ini.',
 				'Pilih {reviewTabDue}, {reviewTabYear}, atau {reviewTabAll}. Saring menurut customer atau engineer, dan centang {reviewShowEol} untuk melihat model end of life. {reviewDownload} menyimpan daftarnya.',
 				'Tekan {reviewStart} pada satu set. Pilih {reviewChangesNeeded} lalu tekan {reviewOpenChange}: permintaan perubahan terbuka dengan pemicu Periodic review dan dokumen set itu.',
 				'Atau pilih {reviewNoChange}, isi {reviewDate}, {reviewParticipants}, setiap butir daftar periksa, dan {reviewConclusion}, lalu tekan {reviewSave}. Orang kedua yang memegang hak V-1, misalnya {rolePpapEngineerSupervisor}, menekan {reviewConfirm} di {reviewWaitingTitle}; jam lalu mulai lagi.'
@@ -553,7 +554,7 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer, supervisor, dan manager',
 			intro: 'Angka mingguan, bulanan, atau tahunan pekerjaan PPAP, dihitung dari perubahan, cetakan, scan bertanda tangan, dan rilis yang tercatat. Satu minggu dari Jumat sampai Kamis, jadi laporan hari Jumat memuat minggu yang baru selesai.',
 			steps: [
-				'Buka {navGroupDocuments}, lalu {navPerformance}.',
+				'Buka {navGroupReports}, lalu {navPerformance}.',
 				'Pilih {performanceWeek}, {performanceMonth}, atau {performanceYear}. Tombol panah berpindah satu periode; pilih engineer atau customer untuk mempersempit. Tombol unduh menyimpan laporan sebagai Excel.',
 				'Baca {performanceReceived}, {performanceReleased}, dan {performanceApprovedToReleased}, masing-masing dibandingkan dengan periode sebelumnya.',
 				'Baca {performanceWhere}: {performanceStageEdit}, {performanceStageWaiting}, {performanceStagePrint}, dan {performanceStageRelease}; lalu pemicu, tren, yokoten, dan {performancePeopleTitle}.'

@@ -190,6 +190,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-172 | Baris kosong di PFMEA dan Control Plan ikut tercetak dan ikut dirilis tanpa peringatan | Celah | R-DOC-01, D-243, M4.2 | Tidak | Terbuka |
 | E-173 | Dokumen pendukung wajib menurut R-CHG-02, tetapi formulir perubahan PPAP Engineer menerima permintaan tanpa lampiran | Kontradiksi | R-CHG-02, D-244, M5.1, M5.2 | Tidak | Diputuskan (D-245) |
 | E-174 | Di kode, SQAM, yokoten, logo, dan review berkala memakai hak E-3, sedangkan matriks hak menaruhnya di E-4 | Kontradiksi | R-SEC-10, D-199, D-244 | Tidak | Diputuskan (D-244) |
+| E-175 | Tombol, tautan, label status, dan teks biasa memakai bentuk dan warna yang sama | Ambigu | D-127, D-142, D-221 | Tidak | Diputuskan (D-246) |
+| E-176 | Kelompok menu tidak mengikuti pekerjaan, dan kelompok Dokumen berisi sampai 11 halaman | Ambigu | D-127, D-205, D-215 | Tidak | Diputuskan (D-246) |
 
 ## Keputusan 4 November 2026
 
@@ -3005,6 +3007,30 @@ Salin blok ini untuk setiap temuan baru.
 - **Temuan:** matriks hak menaruh yokoten dan perubahan surut SQAM di E-4, tetapi kode memeriksanya dengan E-3, begitu juga perubahan logo (D-223) dan review berkala (D-196). Selama setiap peran memegang keduanya, bedanya tidak terlihat. Peran yang hanya boleh mengajukan perubahan akan ikut mendapat semuanya.
 - **Menghambat milestone?** Ya, untuk sesi 5.
 - **Status:** Diputuskan (D-244, 24 Desember 2026): keempatnya memakai E-4, dan peran yang memegang E-3 ikut mendapat E-4 (migrasi 00064).
+
+### E-175 · Tombol sulit dibedakan dari teks biasa
+
+- **Tanggal dan milestone:** 24 Desember 2026, pemeriksaan tombol atas permintaan pemilik.
+- **Jenis:** Ambigu
+- **Rujukan:** D-127 (design system), D-221 (keadaan interaktif), `web/src/app.css`, `docs/rencana/mockup-tombol-dan-menu.html`.
+- **Temuan:** D-127 menetapkan satu warna ungu "untuk aksi dan pilihan", tetapi tidak menetapkan bentuknya. Akibatnya beberapa tombol tampil tanpa kotak (toolbar dokumen, bilah atas, Ganti nama di Peran), beberapa tautan tampil tanpa garis bawah, dan beberapa hal yang tidak bisa ditekan ikut berwarna ungu (label status, ikon).
+- **Opsi:** satu aturan bentuk untuk semua halaman, atau memperbaiki halaman satu per satu.
+- **Menghambat milestone?** Tidak.
+- **Status:** Diputuskan (D-246, 24 Desember 2026): ungu berarti bisa ditekan, dan tombol selalu berkotak. `web/e2e/shapes.test.ts` memeriksanya di setiap halaman.
+
+### E-176 · Kelompok menu tidak mengikuti pekerjaan
+
+- **Tanggal dan milestone:** 24 Desember 2026, pemeriksaan menu atas permintaan pemilik.
+- **Jenis:** Ambigu
+- **Rujukan:** D-127, D-205, D-215, `web/src/lib/menu.ts`.
+- **Temuan:** kelompok Dokumen menampung semua yang dibangun sejak Tahap 4: nomor, dokumen, perubahan, yokoten, tanda tangan, review, dasbor, dan laporan. Halaman Dokumen juga bernama sama dengan kelompoknya. Halaman import, yang dipakai sekali saat menyiapkan data, berdiri sejajar dengan halaman yang dipakai setiap hari.
+- **Opsi:**
+  - **(a)** Susunan A: kelompok Dokumen dipecah menjadi Dokumen, Perubahan, dan Laporan.
+  - **(b)** Susunan B: nama kelompok tetap, dan isi menu Dokumen hanya diberi judul bagian. Perubahannya lebih kecil, tetapi menu Dokumen tetap paling panjang (10 halaman).
+  - Di kedua susunan, Pustaka template, Master data, dan Admin mendapat judul bagian, setiap halaman mendapat keterangan pendek, dan halaman import keluar dari menu.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Diputuskan (D-246, 24 Desember 2026): opsi (a), "Susunan A".
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

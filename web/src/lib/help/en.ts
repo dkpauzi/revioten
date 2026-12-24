@@ -21,7 +21,7 @@ export const helpEn: HelpContent = {
 				'Fill in {loginName} and {loginPassword}, then press {loginSubmit}. Press the eye icon ({loginShow}) in the password box to check what you typed.',
 				'At the first login the {passwordTitle} page opens by itself. Fill in {passwordCurrent} with the temporary password.',
 				'Fill in {passwordNew} and {passwordConfirm} with your own password of at least 8 characters, then press {passwordSave}.',
-				'To change your password later, press {navAccount} in the top bar.',
+				'To change your password later, press your name in the top bar, then {navAccount}.',
 				'When you are done, press {logout}.'
 			],
 			image: 'login',
@@ -38,7 +38,8 @@ export const helpEn: HelpContent = {
 			who: 'Everyone',
 			intro: 'The top bar is the same on every page. The menu only shows what your account may open.',
 			steps: [
-				'The menu has groups: {navHome}, {navGroupDocuments}, {navGroupTemplates}, {navGroupMaster}, and, for the admin, {navGroupAdmin}. Press a group to see its pages.',
+				'The menu has groups that follow the work: {navGroupDocuments} to prepare and read documents, {navGroupChanges} from the request to the signature, {navGroupReports} for figures, {navGroupTemplates}, {navGroupMaster}, and, for the admin, {navGroupAdmin}. Press a group to see its pages, each with a short explanation. A group with only one page for your account shows the name of that page instead.',
+				'Purple means you can press it. Buttons have a purple frame, or are solid purple for the main action. Underlined purple text opens another page. Text in black or gray, and the labels with a dot such as Draft or Released, cannot be pressed.',
 				'On a phone or tablet the menu is folded. Press {navMenu} to open it.',
 				'Press [[EN]] or [[ID]] in the top bar to change the language of the screen.',
 				'After you save something, a message appears in the page and as a pop-up in the top right corner. Green means it worked; red means it did not. Click a pop-up to close it.',
@@ -88,7 +89,7 @@ export const helpEn: HelpContent = {
 				'The temporary password is shown only once. If it is lost, reset the password of the account.',
 				'An admin account holds no work role. The person who holds it uses a separate work account for daily work.',
 				'An account is never deleted, only disabled.',
-				'To create many accounts at once, for example after the database was reset, open {navAccountImport}, press {accountImportTemplate}, fill in the Excel file, choose it, and press {accountImportPreview}. {accountImportPreview} works at any time; before {accountImportRun}, switch on Migration mode in {navSettings}. Logins that already exist are skipped. Every imported account gets the temporary password password123, must change it at the first log-in, and the password expires after 7 days.'
+				'To create many accounts at once, for example after the database was reset, open {navAccounts} and press {accountsImportLink}. Press {accountImportTemplate}, fill in the Excel file, choose it, and press {accountImportPreview}. {accountImportPreview} works at any time; before {accountImportRun}, switch on Migration mode in {navSettings}. Logins that already exist are skipped. Every imported account gets the temporary password password123, must change it at the first log-in, and the password expires after 7 days.'
 			]
 		},
 		{
@@ -110,7 +111,7 @@ export const helpEn: HelpContent = {
 			tips: [
 				'The customer code becomes part of every document number, for example SC-AB-001.',
 				'A customer is never deleted. Use {customerEdit} to make it inactive, or {customerChangeCode} to change its code; the old code stays on record.',
-				'To add many customers and models at once, for example after the database was reset, open {navMasterImport}, press {masterImportTemplate}, fill in the Customers and Models sheets, choose the file, press {masterImportPreview}, and then {masterImportRun}. Data that already exists is skipped.'
+				'To add many customers and models at once, for example after the database was reset, open {navCustomers} and press {customersImportLink}. Press {masterImportTemplate}, fill in the Customers and Models sheets, choose the file, press {masterImportPreview}, and then {masterImportRun}. Data that already exists is skipped.'
 			]
 		},
 		{
@@ -182,7 +183,7 @@ export const helpEn: HelpContent = {
 				'Press {processEdit} on a process to change its name or aliases.'
 			],
 			tips: [
-				'For many processes at once, for example after the database was reset, open {navProcessImport}: press {processImportTemplate}, fill one process per row with its aliases separated by semicolons, choose the file, press {processImportPreview}, and then {processImportRun}. Processes that already exist are skipped; aliases they do not have yet are only reported.'
+				'For many processes at once, for example after the database was reset, open {navProcesses} and press {processesImportLink}. Press {processImportTemplate}, fill one process per row with its aliases separated by semicolons, choose the file, press {processImportPreview}, and then {processImportRun}. Processes that already exist are skipped; aliases they do not have yet are only reported.'
 			],
 			image: 'processes',
 			imageAlt: 'The Processes page with the list of processes and their aliases.'
@@ -208,7 +209,7 @@ export const helpEn: HelpContent = {
 				'The most specific text wins: model, then model group, then customer, then general.',
 				'The scope of a point cannot be changed later. If it is wrong, hide the point and add a new one.',
 				'Sub-processes and points are hidden, never deleted.',
-				'For many points at once, open {navContentImport}: press {contentImportTemplate}, fill one point per row on the PFMEA and Control Plan sheets, choose the file, press {contentImportPreview}, and then {contentImportRun}. The points go to the draft version; check them here and publish the version. Points that already exist are skipped.'
+				'For many points at once, open {navProcessTemplates} and press {processTemplateImportLink}. Press {contentImportTemplate}, fill one point per row on the PFMEA and Control Plan sheets, choose the file, press {contentImportPreview}, and then {contentImportRun}. The points go to the draft version; check them here and publish the version. Points that already exist are skipped.'
 			]
 		},
 		{
@@ -318,7 +319,7 @@ export const helpEn: HelpContent = {
 			steps: [
 				'Open {navGroupDocuments}, then {navNumbers}.',
 				'On the row of the number, press {numberVoid} or {numberObsolete}, give the reason, and press {numberStatusConfirm}.',
-				'To bring in old numbers, open {navGroupDocuments}, then {numberImportLink}.',
+				'To bring in old numbers, open {navGroupDocuments}, then {navNumbers}, and press {numberImportLink}.',
 				'Choose the customer and the {numberImportStatus}, then paste the numbers under {numberImportText}: up to three columns (PFD, PFMEA, CP), one set per line. With {numberImportOneSet}, one number on a line also registers the other two.',
 				'Press {numberImportPreview} and read the report: which lines will be imported, which are refused and why.',
 				'When the report is right, press {numberImportRun}.'
@@ -336,7 +337,7 @@ export const helpEn: HelpContent = {
 			who: 'PPAP Engineer and Project Leader request; PPAP Engineer Supervisor and Project Leader verify',
 			intro: 'Every revision of a PFD, PFMEA, or CP starts from a change: what triggered it, the type of change, the reason, and the documents it affects.',
 			steps: [
-				'Open {navGroupDocuments}, then {navChanges}, and choose the customer.',
+				'Open {navGroupChanges}, then {navChanges}, and choose the customer.',
 				'Fill in {changeTrigger} (for example Customer claim), {changeType}, and, when it applies, {changeFourM} and {changeReference}.',
 				'Write the {changeReason}, tick every affected document under {changeDocuments}, and press {changeSubmit}.',
 				'The change gets a number such as [[CHG-0001]]. Open it to add or remove affected documents while it is still submitted.',
@@ -414,7 +415,7 @@ export const helpEn: HelpContent = {
 			steps: [
 				'Open the draft and press {sigTitle} in the toolbar. Choose who signs each slot: {sigPreparedHint} For the Engineer slot, {sigCheckedHint} Slots held by one person are filled in already.',
 				'Type your password and press {sigSend}. The draft is locked and the first signer gets an email and a task on Home.',
-				'Each signer opens {navGroupDocuments}, then {navSignatures}, presses {sigOpenSign}, reads the document, types the password, and presses {signButton}. {signReject} needs a reason and opens the draft again.',
+				'Each signer opens {navGroupChanges}, then {navSignatures}, presses {sigOpenSign}, reads the document, types the password, and presses {signButton}. {signReject} needs a reason and opens the draft again.',
 				'The sender can press {sigWithdraw} while signatures are still missing.',
 				'When every slot is signed, another PPAP Engineer opens the document and records the release under {revisions}. No scan is needed.'
 			],
@@ -489,11 +490,11 @@ export const helpEn: HelpContent = {
 			intro: 'After the database is reset, the data comes back from Excel files in a fixed order, because each import needs what the one before it brought in. Every import skips what already exists, so a file can be uploaded again safely.',
 			steps: [
 				'The person who runs the server makes the first admin account with the command [[create-admin]] (see the reset guide docs/panduan/reset-database.md) and logs in with it.',
-				'Admin: switch on {settingsMigration} under {navGroupAdmin}, then {navSettings}. Then open {navAccountImport}, upload the accounts file, press {accountImportPreview}, and then {accountImportRun}. Every account gets a temporary password that must be changed at the first log-in.',
-				'PPAP Engineer: open {navGroupMaster}, then {navMasterImport}, and import the customers and models.',
-				'Open {navGroupTemplates}, then {navProcessImport}, and import the process names and aliases.',
-				'Open {navContentImport} and import the PFMEA and Control Plan points. Then open {navProcessTemplates}, check the points of each process, and press {versionPublish} on its draft.',
-				'Open {navGroupDocuments}, then {numberImportLink}, and import the legacy numbers under {numberImportFileTitle}.',
+				'Admin: switch on {settingsMigration} under {navGroupAdmin}, then {navSettings}. Then open {navAccounts}, press {accountsImportLink}, upload the accounts file, press {accountImportPreview}, and then {accountImportRun}. Every account gets a temporary password that must be changed at the first log-in.',
+				'PPAP Engineer: open {navGroupMaster}, then {navCustomers}, press {customersImportLink}, and import the customers and models.',
+				'Open {navGroupTemplates}, then {navProcesses}, press {processesImportLink}, and import the process names and aliases.',
+				'Open {navProcessTemplates}, press {processTemplateImportLink}, and import the PFMEA and Control Plan points. Then go back to {navProcessTemplates}, check the points of each process, and press {versionPublish} on its draft.',
+				'Open {navGroupDocuments}, then {navNumbers}, press {numberImportLink}, and import the legacy numbers under {numberImportFileTitle}.',
 				'Continue with {navLegacy}: {legacyReadyTitle} shows what is still missing, for example a form set that is not published yet in {navFormSets}.'
 			],
 			tips: [
@@ -508,7 +509,7 @@ export const helpEn: HelpContent = {
 			who: 'Everyone',
 			intro: 'The dashboard counts rows that follow a template, documents by status, yokoten targets, revision time, and migration effort. Every number comes from the data at that moment.',
 			steps: [
-				'Open {navGroupDocuments}, then {navDashboard}.',
+				'Open {navGroupReports}, then {navDashboard}.',
 				'Choose a customer, or leave {dashboardAllCustomers}.',
 				'Read {dashboardRows}: the share of rows that are linked to a template point.',
 				'Read {dashboardRevision} and {dashboardMigration} for the time numbers.'
@@ -538,7 +539,7 @@ export const helpEn: HelpContent = {
 			who: 'PPAP Engineer records, a verifier confirms; everyone sees the warnings',
 			intro: 'A PFD, PFMEA, and Control Plan set with no revision for 3 years must be reviewed. The warning appears on {navHome}, on the dashboard, on the document page, in {navPeriodicReviews}, and as an email to the authors of the customer: yellow 90 days before the due date, red after it.',
 			steps: [
-				'Open {navGroupDocuments}, then {navPeriodicReviews}. The cards count the sets that are overdue, due soon, due within a year, and reviewed this year.',
+				'Open {navGroupChanges}, then {navPeriodicReviews}. The cards count the sets that are overdue, due soon, due within a year, and reviewed this year.',
 				'Choose {reviewTabDue}, {reviewTabYear}, or {reviewTabAll}. Filter by customer or engineer, and tick {reviewShowEol} to see models that are end of life. {reviewDownload} saves the list.',
 				'Press {reviewStart} on a set. Choose {reviewChangesNeeded} and press {reviewOpenChange}: the change request opens with the trigger Periodic review and the documents of the set.',
 				'Or choose {reviewNoChange}, fill in {reviewDate}, {reviewParticipants}, every checklist item, and {reviewConclusion}, then press {reviewSave}. Another person with the right V-1, for example the {rolePpapEngineerSupervisor}, presses {reviewConfirm} under {reviewWaitingTitle}; the clock then starts again.'
@@ -553,7 +554,7 @@ export const helpEn: HelpContent = {
 			who: 'PPAP Engineer, supervisor, and manager',
 			intro: 'The weekly, monthly, or yearly numbers of the PPAP work, counted from the recorded changes, prints, signed scans, and releases. A week runs from Friday to Thursday, so the Friday report covers the week that just ended.',
 			steps: [
-				'Open {navGroupDocuments}, then {navPerformance}.',
+				'Open {navGroupReports}, then {navPerformance}.',
 				'Choose {performanceWeek}, {performanceMonth}, or {performanceYear}. The arrows move one period; choose an engineer or a customer to narrow it. The download button saves the report as Excel.',
 				'Read {performanceReceived}, {performanceReleased}, and {performanceApprovedToReleased}, each compared with the period before.',
 				'Read {performanceWhere}: {performanceStageEdit}, {performanceStageWaiting}, {performanceStagePrint}, and {performanceStageRelease}; then the triggers, the trend, yokoten, and {performancePeopleTitle}.'
