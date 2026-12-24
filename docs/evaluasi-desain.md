@@ -188,7 +188,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-170 | Diagram PFD di layar (Svelte Flow dan ELK) mengacak urutan langkah bila ada lompatan mundur | Sulit dibangun | brief bagian 7, M4.10, D-219, D-227 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
 | E-171 | Ketikan terakhir di tabel bisa kembali ke isi lama di layar, bila baris ditambah sebelum selnya selesai disimpan | Sulit dibangun | R-DOC-07, M4.2, M4.3 | Tidak | Dibereskan (perbaikan bug) |
 | E-172 | Baris kosong di PFMEA dan Control Plan ikut tercetak dan ikut dirilis tanpa peringatan | Celah | R-DOC-01, D-243, M4.2 | Tidak | Terbuka |
-| E-173 | Dokumen pendukung wajib menurut R-CHG-02, tetapi formulir perubahan PPAP Engineer menerima permintaan tanpa lampiran | Kontradiksi | R-CHG-02, D-244, M5.1, M5.2 | Tidak | Terbuka |
+| E-173 | Dokumen pendukung wajib menurut R-CHG-02, tetapi formulir perubahan PPAP Engineer menerima permintaan tanpa lampiran | Kontradiksi | R-CHG-02, D-244, M5.1, M5.2 | Tidak | Diputuskan (D-245) |
 | E-174 | Di kode, SQAM, yokoten, logo, dan review berkala memakai hak E-3, sedangkan matriks hak menaruhnya di E-4 | Kontradiksi | R-SEC-10, D-199, D-244 | Tidak | Diputuskan (D-244) |
 
 ## Keputusan 4 November 2026
@@ -2993,8 +2993,9 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Verifikator tidak bisa menerima permintaan tanpa lampiran. Pengirimannya tetap boleh.
   - **(c)** Formulir PPAP Engineer juga menolak pengiriman tanpa lampiran, sama dengan formulir pemohon.
 - **Rekomendasi Claude Code (usulan):** (b). Aturannya ditegakkan sebelum draft dikerjakan, dan cara kerja PPAP Engineer hampir tidak berubah.
-- **Menghambat milestone?** Tidak. Kode ditandai `ASUMSI E-173` dan memakai opsi (a).
-- **Status:** Terbuka.
+- **Menghambat milestone?** Tidak.
+- **Status:** Diputuskan (D-245, 24 Desember 2026): opsi (b). Dibangun di `checkEvidence`, `internal/change/verify.go`.
+- **Asumsi yang belum dikonfirmasi (`ASUMSI E-173`):** aturannya hanya untuk permintaan yang diajukan di layar. Yokoten, propagasi template, SQAM, perubahan logo, dan usulan dari aplikasi lain tetap bisa diterima tanpa lampiran, karena masing-masing sudah merujuk sumbernya sendiri. Permintaan dari review berkala diajukan di layar, jadi ikut aturan ini.
 
 ### E-174 · Hak E-3 di kode lebih luas daripada di matriks hak
 

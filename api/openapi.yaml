@@ -2921,7 +2921,9 @@ paths:
       summary: Accept or reject a submitted change with a note (V-1, M5.3)
       description: >-
         Only the Project Engineer or the Project Leader of the customer's project group, or the APQP/PPAP
-        Controller, verifies (D-51, D-54). The requester cannot verify their own change (R-CHG-02).
+        Controller, verifies (D-51, D-54). The requester cannot verify their own change (R-CHG-02). A change
+        requested on screen (mechanism manual) is accepted only when it has at least one attachment; without one
+        the answer is 422 with file:required (D-245). It can still be rejected.
       parameters:
         - $ref: '#/components/parameters/ChangeId'
       requestBody:

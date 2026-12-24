@@ -2,7 +2,7 @@
 
 - **Tanggal:** 24 Desember 2026
 - **Permintaan pemilik:** "siapkan akun untuk request perubahaan, dimana fiturnya hanya fokus untuk melihat PFD, PFMEA dan control plan yang tersedia, kemudian fitur request perubahaan, dan juga bisa melacak sudah sampai mana request nya". Rencana dan mockupnya disetujui: "Setuju, jalankan".
-- **Keputusan yang dicatat:** D-244 (brief v1.72).
+- **Keputusan yang dicatat:** D-244 (brief v1.72) dan D-245 (brief v1.73, bagian 8).
 - **Aturan yang dipakai:** R-CHG-01 dan R-CHG-02 (permintaan perubahan dan dokumen pendukung), R-SEC-10 (peran adalah kumpulan hak), R-SEC-11 (pemohon tidak memverifikasi sendiri), D-195 (dokumen terbit untuk semua akun), D-196 (review berkala), D-197 (laporan kinerja), D-240 (Home menurut hak).
 - **Ini sesi terakhir** dari lima sesi perbaikan yang diminta 24 Desember 2026.
 
@@ -46,7 +46,7 @@
 
 ## 5. Temuan desain
 
-- **E-173** (terbuka, butuh keputusan pemilik): R-CHG-02 mewajibkan dokumen pendukung, tetapi formulir PPAP Engineer masih menerima permintaan tanpa lampiran.
+- **E-173** (diputuskan, D-245, lihat bagian 8): R-CHG-02 mewajibkan dokumen pendukung, tetapi formulir PPAP Engineer menerima permintaan tanpa lampiran.
 - **E-174** (diputuskan, D-244): di kode, hak E-3 lebih luas daripada di matriks hak.
 
 Gambar sequence U7 untuk yokoten, SQAM, dan review berkala masih menulis hak E-3. Sumbernya di `docs/uml/tools/`, dan belum digambar ulang di sesi ini.
@@ -68,3 +68,23 @@ Gambar sequence U7 untuk yokoten, SQAM, dan review berkala masih menulis hak E-3
 ## 7. Latihan tulis tangan
 
 Tanpa AI, tulis fungsi Go `overall(stages []string) string`. Masukannya tahap setiap dokumen dalam satu permintaan, hasilnya tahap permintaan itu: tahap dokumen yang paling tertinggal. Urutannya draft, signing, released. Tulis testnya lebih dulu, termasuk satu dokumen, dua dokumen dengan tahap berbeda, dan daftar kosong. Sesudah itu bandingkan dengan `stages` di `internal/change/stage.go`, lalu jelaskan mengapa permintaan yang satu dokumennya sudah terbit belum disebut terbit.
+
+## 8. Lanjutan: lampiran wajib saat verifikasi (D-245)
+
+Pemilik memutuskan E-173 dengan "Wajib saat verifikasi".
+
+- **Hasilnya:** permintaan dari layar tetap boleh dikirim tanpa lampiran. Verifikator tidak bisa menerimanya sebelum ada paling sedikit satu dokumen pendukung. Menolak tetap bisa.
+- **Di server:** `checkEvidence` di `internal/change/verify.go` membaca lampiran sesudah baris perubahannya terkunci. Lampiran yang dilepas orang lain pada saat yang sama jadi tidak ikut terhitung.
+- **Di layar:** tombol **Accept** tidak aktif, dan alasannya tertulis di atasnya. Formulir perubahan memberi tahu pemohon sejak awal.
+- **Asumsi:** hanya permintaan dari layar. Yokoten, propagasi template, SQAM, perubahan logo, dan usulan dari aplikasi lain tidak ikut, karena sudah merujuk sumbernya sendiri. Permintaan dari review berkala diajukan di layar, jadi ikut.
+- **Permintaan lama** yang masih menunggu verifikasi dan belum punya lampiran juga ikut aturan ini.
+- **Konsep:** pemeriksaan di layar hanya untuk kenyamanan. Yang menjaga aturannya server, di dalam transaksi yang sama dengan perubahan statusnya. Bila diperiksa sebelum transaksi, ada celah waktu di antara "diperiksa" dan "disimpan".
+
+**Status test (24 Desember 2026):**
+
+- `go test -count=1 ./...`: semua paket lulus kecuali `internal/document`, yang gagal karena Docker sesaat tidak menjawab saat container-nya dibuat. Paket itu diulang sendiri dan lulus. `go vet` dan `gofmt` bersih.
+- `TestAcceptNeedsEvidence` gagal sebelum aturannya ditulis dan lulus sesudahnya.
+- svelte-check 0 error, Vitest 240 test lulus, E2E 87 dari 87 lulus. Sesudah E2E hanya jarak teks peringatan yang diubah (CSS), lalu diperiksa mata.
+- E2E M5.3 sempat gagal karena nama verifikator kini tampil di dua tempat (pemverifikasi dan pengunggah lampiran). Yang diperbaiki pencarian di test-nya.
+- Diperiksa mata di laptop dan HP, dua bahasa. Permintaan terima yang dikirim langsung ke API tanpa lampiran dijawab 422.
+- Tur otomatis (`npm --prefix web run tour`) sudah disesuaikan di komputer pemilik, tetapi belum dijalankan ulang.

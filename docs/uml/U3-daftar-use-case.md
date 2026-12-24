@@ -89,7 +89,7 @@ Pengecek dan approver menandatangani cetakan di kertas, jadi tanda tangan itu ti
 | ID | Use case | Aktor utama | Aktor lain | Ringkasan | Rujukan | Milestone | Status |
 |---|---|---|---|---|---|---|---|
 | UC-40 | Ajukan permintaan perubahan | Penyusun | Pemohon perubahan (D-244) | Sumber, jenis, alasan, rujukan, lampiran, dan dokumen terdampak. Pemohon perubahan hanya memilih dokumen terbit, wajib melampirkan bukti, dan melacak permintaannya sendiri per tahap. | R-CHG-01, R-CHG-02, D-244 | M5.1, M5.2 | MVP |
-| UC-41 | Verifikasi permintaan perubahan | Verifikator | | Terima atau tolak dengan catatan wajib. Pemohon tidak boleh memverifikasi; verifikator tercatat. | R-CHG-02, D-51 | M5.3 | MVP |
+| UC-41 | Verifikasi permintaan perubahan | Verifikator | | Terima atau tolak dengan catatan wajib. Permintaan dari layar hanya bisa diterima bila punya lampiran (D-245). Pemohon tidak boleh memverifikasi; verifikator tercatat. | R-CHG-02, D-51, D-245 | M5.3 | MVP |
 | UC-42 | Isi daftar periksa dampak | Penyusun | | Dokumen terkait yang terdampak, termasuk WI, beserta keputusan dan alasannya. | R-CHG-05 | M5.7 | Usulan |
 | UC-43 | Kerjakan draft revisi | Penyusun | | Setiap dokumen terdampak mendapat draft; revisi yang berlaku tidak berubah. | R-CHG-03 | M5.4 | MVP |
 | UC-44 | Jalankan yokoten | Penyusun | | Pilih target per customer, group model, model, proses, atau teks; papan status per model. | R-CHG-04, D-40 | M5.9 | MVP |

@@ -125,7 +125,8 @@ func (s *RequestService) storeFile(ctx context.Context, fileName string, r io.Re
 }
 
 // noEvidence: permintaan pemohon tanpa L-4 selalu punya dokumen pendukung
-// (R-CHG-02, D-244).
+// (R-CHG-02, D-244), dan permintaan siapa pun harus punya sebelum diterima
+// (D-245).
 func noEvidence() *problem.Problem {
 	return invalid("file", problem.Required, "Attach at least one supporting document.")
 }

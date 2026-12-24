@@ -44,6 +44,9 @@
 	let requester = $derived(requestsOnly(can));
 	let documentPage = $derived(requester ? '/documents/released/view' : '/documents/view');
 	let editable = $derived(canPropose && change?.status === 'submitted');
+	// Permintaan yang diajukan di layar butuh lampiran sebelum diterima (D-245).
+	// Server memeriksanya lagi (checkEvidence di internal/change/verify.go).
+	let needsEvidence = $derived(change?.status === 'submitted' && change.mechanism === 'manual' && change.attachments.length === 0);
 	// Daftar periksa dampak masih bisa diisi sesudah diterima (M5.7, ASUMSI E-104).
 	let impactsEditable = $derived(canPropose && (change?.status === 'submitted' || change?.status === 'accepted'));
 	let addable = $derived(documents.filter((d) => !change?.documents.some((x) => x.id === d.id)));
@@ -69,6 +72,11 @@
 	function showError(error: ApiFailure) {
 		const details = error.body?.details ?? [];
 		failure = details.length > 0 ? problemText(details[0]) : failureText(error);
+	}
+
+	// missingEvidence: server menolak karena tidak ada dokumen pendukung (R-CHG-02).
+	function missingEvidence(error: ApiFailure): boolean {
+		return error.body?.details?.some((d) => d.field === 'file' && d.code === 'required') ?? false;
 	}
 
 	async function add(event: SubmitEvent) {
@@ -122,7 +130,7 @@
 		if (!result.ok) {
 			showError(result.error);
 			// Pemohon tidak bisa melepas dokumen pendukung terakhirnya (R-CHG-02).
-			if (result.error.body?.details?.some((d) => d.field === 'file' && d.code === 'required')) {
+			if (missingEvidence(result.error)) {
 				failure = t('requestFilesRequired');
 			}
 			return;
@@ -150,6 +158,10 @@
 		const result = await verifyChange(change.id, { decision, note: note.trim() });
 		if (!result.ok) {
 			showError(result.error);
+			if (missingEvidence(result.error)) {
+				// Lampirannya dilepas orang lain sesudah halaman ini dibuka.
+				failure = t('changeEvidenceNeeded');
+			}
 			return;
 		}
 		change = result.data;
@@ -237,8 +249,9 @@
 				<textarea id="change-verify-note" rows="3" maxlength="2000" bind:value={note} aria-invalid={noteError !== ''} aria-describedby={noteError ? 'change-verify-note-error' : undefined}></textarea>
 				{#if noteError}<p class="error" id="change-verify-note-error">{noteError}</p>{/if}
 			</div>
+			{#if needsEvidence}<p class="missing" id="change-evidence">{t('changeEvidenceNeeded')}</p>{/if}
 			<div class="row">
-				<button type="button" class="primary" onclick={() => verify('accept')}>{t('changeAccept')}</button>
+				<button type="button" class="primary" disabled={needsEvidence} aria-describedby={needsEvidence ? 'change-evidence' : undefined} onclick={() => verify('accept')}>{t('changeAccept')}</button>
 				<button type="button" onclick={() => verify('reject')}>{t('changeReject')}</button>
 			</div>
 		</section>
@@ -315,7 +328,7 @@
 	<section>
 		<h2>{t('changeAttachments')}</h2>
 		{#if change.attachments.length === 0}
-			<p>{t('changeAttachmentsNone')}</p>
+			<p>{t(needsEvidence && !canVerify ? 'changeEvidenceMissing' : 'changeAttachmentsNone')}</p>
 		{:else}
 			<table>
 				<thead>
@@ -391,6 +404,12 @@
 	td small {
 		display: block;
 		color: var(--text-3);
+	}
+
+	/* Jarak ke tombol sudah diberi --label-space di .row > button. */
+	.missing {
+		margin: 0.75rem 0 0;
+		color: var(--warning);
 	}
 
 	.hash {

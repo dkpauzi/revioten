@@ -95,6 +95,7 @@ func TestOthersChangesAndReviews(t *testing.T) {
 	if err != nil || total != 1 || list[0].Title != "CHG-0001 · Claim 7" || list[0].Detail != "AB" || list[0].Link != "/changes/view?id="+c.ID || list[0].At.IsZero() {
 		t.Errorf("isi tugas: %+v, total %d, %v", list, total, err)
 	}
+	doctest.AttachEvidence(t, e.Pool, c.ID)
 	if _, err := change.NewRequestService(e.Pool, e.Checker).Verify(ctx, verifier, c.ID, true, "OK"); err != nil {
 		t.Fatal(err)
 	}

@@ -184,3 +184,15 @@ func AttachScan(t *testing.T, pool *pgxpool.Pool, documentID string) {
 		t.Fatal(err)
 	}
 }
+
+// AttachEvidence mencatat dokumen pendukung palsu pada satu permintaan
+// perubahan, supaya verifikator bisa menerimanya (R-CHG-02, D-245) tanpa
+// berkas sungguhan.
+func AttachEvidence(t *testing.T, pool *pgxpool.Pool, changeID string) {
+	t.Helper()
+	_, err := pool.Exec(t.Context(), `INSERT INTO change_attachments (change_id, file_name, content_type, size_bytes, sha256, uploaded_by_person_id)
+		SELECT id, 'evidence.pdf', 'application/pdf', 10, repeat('b', 64), requested_by_person_id FROM changes WHERE id = $1`, changeID)
+	if err != nil {
+		t.Fatal(err)
+	}
+}

@@ -74,6 +74,7 @@ func TestPerformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	doctest.AttachEvidence(t, e.Pool, c.ID)
 	if _, err := changes.Verify(ctx, controller, c.ID, true, "OK"); err != nil {
 		t.Fatal(err)
 	}

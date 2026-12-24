@@ -37,6 +37,7 @@ func TestYokotenAcrossGroups(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	doctest.AttachEvidence(t, e.Pool, source.ID)
 	if _, err := s.Verify(ctx, controller, source.ID, true, "OK"); err != nil {
 		t.Fatal(err)
 	}

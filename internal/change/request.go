@@ -112,7 +112,8 @@ type NewChange struct {
 	SourceReference string // boleh kosong
 	DocumentIDs     []string
 	// Files adalah dokumen pendukung yang ikut dikirim (D-244). Wajib bagi
-	// pemohon tanpa L-4 (R-CHG-02); bagi penyusun boleh kosong (ASUMSI E-173).
+	// pemohon tanpa L-4 (R-CHG-02). Penyusun boleh melampirkannya sesudah
+	// mengirim, tetapi sebelum permintaannya diterima (D-245, checkEvidence).
 	Files []NewFile
 }
 

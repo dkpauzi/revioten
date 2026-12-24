@@ -5,7 +5,7 @@
 // menerbitkan form set AIAG 4th; dokumen hanya memakai form set yang terbit.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { asMaster, createWorkAccount, ensureProjectGroup, logIn, logInFirstTime, logOut, openFromMenu, openTool, tinyPNG, tool } from './helpers.ts';
+import { asMaster, createWorkAccount, ensureProjectGroup, fitsPhone, logIn, logInFirstTime, logOut, openFromMenu, openTool, tinyPNG, tool } from './helpers.ts';
 
 // setupSet membuat customer CH dengan model C-1 dan satu set dokumen PFD,
 // PFMEA, dan CP. Dipanggil sebagai akun penyusun. Hasilnya nomor ketiganya.
@@ -98,7 +98,7 @@ test('M5.1 dan M5.2: penyusun mengajukan perubahan dengan beberapa dokumen dan l
 	page.once('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: en.changeAttachmentRemoveFor.replace('{file}', '8D report.pdf') }).click();
 	await expect(page.getByRole('status')).toHaveText(en.changeAttachmentRemoved.replace('{file}', '8D report.pdf'));
-	await expect(page.getByText(en.changeAttachmentsNone)).toBeVisible();
+	await expect(page.getByText(en.changeEvidenceMissing)).toBeVisible();
 });
 
 test('M5.3: APQP/PPAP Controller menerima perubahan dengan catatan wajib', async ({ page }) => {
@@ -128,6 +128,16 @@ test('M5.3: APQP/PPAP Controller menerima perubahan dengan catatan wajib', async
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await page.getByRole('row', { name: /CHG-0001/ }).getByRole('link', { name: 'CHG-0001' }).click();
 	await expect(page.getByRole('heading', { name: en.changeVerify })).toBeVisible();
+	// Tanpa dokumen pendukung belum bisa diterima (R-CHG-02, D-245); menolak tetap bisa.
+	const accept = page.getByRole('button', { name: en.changeAccept, exact: true });
+	await expect(page.getByText(en.changeEvidenceNeeded)).toBeVisible();
+	await expect(accept).toBeDisabled();
+	await expect(page.getByRole('button', { name: en.changeReject, exact: true })).toBeEnabled();
+	await fitsPhone(page);
+	await page.getByLabel(en.changeAttachmentAdd).setInputFiles({ name: '8D report.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 8D report') });
+	await page.getByRole('button', { name: en.changeAttachmentUpload }).click();
+	await expect(page.getByText(en.changeEvidenceNeeded)).toHaveCount(0);
+	await expect(accept).toBeEnabled();
 	// Tanpa catatan ditolak di layar.
 	await page.getByRole('button', { name: en.changeAccept, exact: true }).click();
 	await expect(page.getByText(en.changeVerifyNoteRequired)).toBeVisible();
@@ -135,7 +145,8 @@ test('M5.3: APQP/PPAP Controller menerima perubahan dengan catatan wajib', async
 	await page.getByRole('button', { name: en.changeAccept, exact: true }).click();
 	await expect(page.getByRole('status')).toHaveText(en.changeAccepted.replace('{ref}', 'CHG-0001'));
 	await expect(page.locator('[data-change-status="accepted"]')).toHaveText(en.changeStatus_accepted);
-	await expect(page.getByText('APQP PPAP Controller E2E ·')).toBeVisible();
+	// Namanya juga tampil sebagai pengunggah lampiran, jadi yang dicari baris verifikatornya.
+	await expect(page.getByRole('definition').filter({ hasText: 'APQP PPAP Controller E2E ·' })).toBeVisible();
 	// M5.4: kedua dokumen terdampak masih draft revisi 0, jadi perubahan masuk ke draft itu.
 	await expect(page.getByRole('cell', { name: en.changeDraftMerged.replace('{revision}', '0') })).toHaveCount(2);
 	// Sesudah diterima, tidak ada tombol verifikasi lagi.
@@ -196,7 +207,7 @@ test('M5.4 dan M5.6: perubahan kedua membuka revisi 1, lalu revisi 0 dibandingka
 		const cp = first.documents.find((d: { document_type: { key: string } }) => d.document_type.key === 'cp');
 		const sources = await (await fetch('/api/v1/change-sources')).json();
 		const types = await (await fetch('/api/v1/change-types')).json();
-		await fetch('/api/v1/changes', {
+		const created = await fetch('/api/v1/changes', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -207,6 +218,10 @@ test('M5.4 dan M5.6: perubahan kedua membuka revisi 1, lalu revisi 0 dibandingka
 				document_ids: [cp.id]
 			})
 		});
+		// Dokumen pendukung, supaya verifikator bisa menerimanya (D-245).
+		const evidence = new FormData();
+		evidence.append('file', new File(['%PDF-1.4 claim'], 'claim.pdf', { type: 'application/pdf' }));
+		await fetch(`/api/v1/changes/${(await created.json()).id}/attachments`, { method: 'POST', body: evidence });
 		return cp.id as string;
 	});
 	await asUser(page, 'verifikator.e2e', 'verifikasi selalu dengan catatan', async () => {

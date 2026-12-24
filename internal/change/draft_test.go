@@ -28,6 +28,7 @@ func TestDraftRevisions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		doctest.AttachEvidence(t, e.Pool, c.ID)
 		if c, err = s.Verify(ctx, controller, c.ID, true, "OK"); err != nil {
 			t.Fatal(err)
 		}

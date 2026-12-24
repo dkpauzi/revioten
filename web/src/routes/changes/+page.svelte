@@ -165,7 +165,10 @@
 					{/each}
 					{#if fieldErrors.document_ids}<p class="error">{fieldErrors.document_ids}</p>{/if}
 				</fieldset>
-				<p class="wide"><button type="submit" class="primary">{t('changeSubmit')}</button></p>
+				<div class="wide">
+					<p class="hint">{t('changeEvidenceHint')}</p>
+					<button type="submit" class="primary">{t('changeSubmit')}</button>
+				</div>
 			</form>
 		</section>
 		{#if can('E-4')}

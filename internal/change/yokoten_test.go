@@ -37,6 +37,7 @@ func TestYokoten(t *testing.T) {
 	if _, err := s.CreateYokoten(ctx, e.Author, NewYokoten{SourceChangeID: source.ID, Reason: "x", Targets: TargetFilter{CustomerID: e.CustomerAB}}); !slices.Contains(problemCodes(t, err), "source_change_id:not_allowed") {
 		t.Errorf("sumber belum diterima: %v", err)
 	}
+	doctest.AttachEvidence(t, e.Pool, source.ID)
 	if source, err = s.Verify(ctx, controller, source.ID, true, "OK"); err != nil {
 		t.Fatal(err)
 	}

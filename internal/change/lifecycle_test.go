@@ -45,6 +45,7 @@ func TestRevisionLifecycle(t *testing.T) {
 	if _, err := e.Docs.AddRow(ctx, e.Author, cp.ID, document.NewRow{Content: map[string]any{}}); err == nil {
 		t.Fatal("dokumen terbit bisa diubah sebelum perubahan diterima")
 	}
+	doctest.AttachEvidence(t, e.Pool, c.ID)
 	if c, err = s.Verify(ctx, controller, c.ID, true, "OK"); err != nil {
 		t.Fatal(err)
 	}

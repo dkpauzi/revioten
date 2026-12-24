@@ -3,6 +3,7 @@ package change
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -87,6 +88,7 @@ func TestVerifyChange(t *testing.T) {
 	}
 
 	// Project Leader menerima; yang dicatat orangnya, waktunya, dan catatannya.
+	doctest.AttachEvidence(t, e.Pool, c.ID)
 	c, err := s.Verify(ctx, leader, c.ID, true, "Supporting 8D attached")
 	if err != nil {
 		t.Fatal(err)
@@ -115,5 +117,56 @@ func TestVerifyChange(t *testing.T) {
 		verified_by_account_id = requested_by_account_id, verified_at = now(), verification_note = 'x' WHERE id = $1`, c3.ID)
 	if err == nil {
 		t.Error("database menerima pemohon sebagai verifikator")
+	}
+}
+
+// D-245 (E-173) · Permintaan yang diajukan di layar tidak bisa diterima tanpa
+// lampiran (R-CHG-02). Menolaknya tetap bisa. Perubahan dari yokoten, SQAM,
+// logo, template, dan aplikasi lain tidak ikut aturan ini; penerimaannya
+// diuji di berkas testnya masing-masing.
+func TestAcceptNeedsEvidence(t *testing.T) {
+	r := setupRequester(t)
+	ctx := t.Context()
+	submit := func() Change {
+		t.Helper()
+		in := r.input(r.cp)
+		in.Files = nil
+		c, err := r.s.Create(ctx, r.Author, in)
+		if err != nil {
+			t.Fatal(err) // penyusun tetap boleh mengirim dulu, lalu melampirkan
+		}
+		return c
+	}
+	refused := func(step, id string) {
+		t.Helper()
+		if _, err := r.s.Verify(ctx, r.controller, id, true, "OK"); !slices.Contains(problemCodes(t, err), "file:required") {
+			t.Errorf("%s: %v", step, err)
+		}
+		got, err := r.s.Get(ctx, r.Author, id)
+		if err != nil || got.Status != StatusSubmitted || got.Verification != nil || got.Documents[0].DraftRevision != nil {
+			t.Errorf("%s mengubah permintaan: %+v, %v", step, got, err)
+		}
+	}
+
+	c := submit()
+	refused("tanpa lampiran", c.ID)
+	c, err := r.s.AddAttachment(ctx, r.Author, c.ID, "8D.pdf", strings.NewReader("%PDF-1.4 8D"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c, err = r.s.RemoveAttachment(ctx, r.Author, c.ID, c.Attachments[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	refused("lampiran sudah dilepas", c.ID)
+	if _, err = r.s.AddAttachment(ctx, r.Author, c.ID, "8D.pdf", strings.NewReader("%PDF-1.4 8D")); err != nil {
+		t.Fatal(err)
+	}
+	if c, err = r.s.Verify(ctx, r.controller, c.ID, true, "8D checked"); err != nil || c.Status != StatusAccepted {
+		t.Errorf("dengan lampiran: %s, %v", c.Status, err)
+	}
+
+	c = submit()
+	if c, err = r.s.Verify(ctx, r.controller, c.ID, false, "No evidence"); err != nil || c.Status != StatusRejected {
+		t.Errorf("menolak tanpa lampiran: %s, %v", c.Status, err)
 	}
 }

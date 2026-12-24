@@ -4,6 +4,8 @@ package change
 // diajukan diterima atau ditolak oleh salah satu dari: Project Engineer atau
 // Project Leader dari Project Group customer, atau APQP/PPAP Controller.
 // Catatan wajib, dan pemohon tidak pernah memverifikasi permintaannya sendiri.
+// Permintaan yang diajukan di layar hanya bisa diterima bila punya lampiran
+// (D-245).
 
 import (
 	"context"
@@ -91,6 +93,9 @@ func (s *RequestService) Verify(ctx context.Context, actor access.Actor, id stri
 			return problems(invalid("status", problem.NotAllowed, "Only a submitted change can be verified."))
 		}
 		if accept {
+			if err := checkEvidence(ctx, q, c); err != nil {
+				return err
+			}
 			if err := openDrafts(ctx, q, actor, c); err != nil {
 				return err
 			}
@@ -101,6 +106,28 @@ func (s *RequestService) Verify(ctx context.Context, actor access.Actor, id stri
 		return Change{}, result(err, "memverifikasi perubahan")
 	}
 	return s.load(ctx, id)
+}
+
+// checkEvidence menolak penerimaan permintaan tanpa dokumen pendukung
+// (R-CHG-02, D-245). Lampirannya dibaca sesudah baris perubahan terkunci oleh
+// VerifyChange, jadi lampiran yang dilepas bersamaan tidak ikut terhitung.
+//
+// ASUMSI E-173: hanya permintaan yang diajukan di layar. Yokoten merujuk
+// perubahan sumbernya, propagasi merujuk versi template-nya, SQAM dan logo
+// merujuk revisi atau gambarnya, dan usulan dari aplikasi lain tidak punya
+// cara mengirim berkas.
+func checkEvidence(ctx context.Context, q *db.Queries, c Change) error {
+	if c.Mechanism != MechanismManual {
+		return nil
+	}
+	files, err := q.ListChangeAttachments(ctx, c.ID)
+	if err != nil {
+		return err
+	}
+	if len(files) == 0 {
+		return problems(noEvidence())
+	}
+	return nil
 }
 
 // openDrafts memberi setiap dokumen terdampak satu draft revisi (M5.4,

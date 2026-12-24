@@ -29,7 +29,7 @@ skinparam shadowing false
 title U6-B · Permintaan perubahan (R-CHG-01, R-CHG-02, Tahap 5 dan 9)
 
 [*] --> Submitted : Penyusun mengajukan (E-3),\natau aplikasi lain mengusulkan (changes:propose)
-Submitted --> Accepted : Verifikator menerima,\ncatatan wajib (V-1)
+Submitted --> Accepted : Verifikator menerima,\ncatatan wajib (V-1);\npermintaan dari layar butuh lampiran (D-245)
 Submitted --> Rejected : Verifikator menolak,\ncatatan wajib (V-1)
 Accepted --> [*]
 Rejected --> [*]

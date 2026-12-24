@@ -58,6 +58,7 @@ func TestImpactChecklist(t *testing.T) {
 	// Sesudah diterima daftar masih bisa diisi; sesudah ditolak tidak.
 	controller := doctest.NewActor(t, e.Pool, "apqp.controller", "work", doctest.All(access.RoleVerifier))
 	hold(t, e.Pool, controller, "apqp_ppap_controller", "")
+	doctest.AttachEvidence(t, e.Pool, c.ID)
 	if _, err := s.Verify(ctx, controller, c.ID, true, "OK"); err != nil {
 		t.Fatal(err)
 	}
