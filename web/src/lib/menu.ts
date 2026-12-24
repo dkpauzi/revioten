@@ -1,4 +1,5 @@
 import type { MessageKey } from './i18n/index.ts';
+import { onlyRequester } from './requests.ts';
 
 // Menu atas berkelompok (D-127, bagian dari UX-05). Isinya hanya halaman yang
 // sudah dibangun; menu fitur yang belum ada (misalnya Yokoten) tidak dipasang.
@@ -9,12 +10,16 @@ import type { MessageKey } from './i18n/index.ts';
 export type MenuItem = {
 	href: string;
 	label: MessageKey;
+	// also: halaman lain yang termasuk entri ini walau alamatnya berbeda.
+	also?: string;
 };
 
 export type MenuGroup = {
-	id: 'home' | 'documents' | 'templates' | 'master' | 'admin';
+	id: 'home' | 'documents' | 'requests' | 'templates' | 'master' | 'admin';
 	label: MessageKey;
 	items: MenuItem[];
+	// Kelompok yang hanya satu halaman tampil sebagai tautan langsung ke alamat ini.
+	href?: string;
 };
 
 // Satu entri menu sebelum disaring menurut hak. Tanpa permission berarti
@@ -110,14 +115,27 @@ const groups: { id: MenuGroup['id']; label: MessageKey; entries: Entry[] }[] = [
 	}
 ];
 
+// Menu ringkas pemohon perubahan (D-244): tiga tautan langsung. Halaman lain
+// (master data, register) masih bisa dibuka lewat alamatnya, karena hak dasar
+// L-2 berlaku untuk semua akun.
+const requesterMenu: MenuGroup[] = [
+	{ id: 'home', label: 'navHome', href: '/', items: [{ href: '/', label: 'navHome' }] },
+	{ id: 'documents', label: 'navReleasedDocuments', href: '/documents/released', items: [{ href: '/documents/released', label: 'navReleasedDocuments' }] },
+	{ id: 'requests', label: 'requestsTitle', href: '/requests', items: [{ href: '/requests', label: 'requestsTitle', also: '/changes' }] }
+];
+
 // buildMenu menyusun menu untuk akun yang login. has adalah pemeriksa hak,
 // biasanya can() dari session.svelte.ts, dan state keadaan sistem. Kelompok
 // yang isinya habis tersaring tidak ikut ditampilkan.
 export function buildMenu(has: (permission: string) => boolean, state: MenuState = {}): MenuGroup[] {
+	if (onlyRequester(has)) {
+		return requesterMenu;
+	}
 	return groups
 		.map((group) => ({
 			id: group.id,
 			label: group.label,
+			href: group.id === 'home' ? '/' : undefined,
 			items: group.entries
 				.filter((entry) => !entry.permission || has(entry.permission))
 				.filter((entry) => !entry.migrationMode || state.migrationMode === true)
@@ -133,10 +151,8 @@ export function activeGroup(menu: MenuGroup[], pathname: string): MenuGroup['id'
 	let best: { id: MenuGroup['id']; length: number } | null = null;
 	for (const group of menu) {
 		for (const item of group.items) {
-			const matches =
-				item.href === '/'
-					? pathname === '/'
-					: pathname === item.href || pathname.startsWith(item.href + '/');
+			const within = (href: string) => pathname === href || pathname.startsWith(href + '/');
+			const matches = item.href === '/' ? pathname === '/' : within(item.href) || (item.also !== undefined && within(item.also));
 			if (matches && (!best || item.href.length > best.length)) {
 				best = { id: group.id, length: item.href.length };
 			}

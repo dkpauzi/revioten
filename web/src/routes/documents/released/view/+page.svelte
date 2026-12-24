@@ -12,6 +12,7 @@
 	import { rowsOfSection } from '#lib/documents.ts';
 	import { failureText } from '#lib/errors.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { can } from '#lib/session.svelte.ts';
 
 	let doc = $state<Document | null>(null);
 	let format = $state<FormatVersion | null>(null);
@@ -62,6 +63,7 @@
 	<h1 class="mono">{doc.number}</h1>
 	<ReviewBanner documentId={doc.id} />
 	<p class="hint">{t('releasedViewHint')}</p>
+	{#if can('E-3')}<p><a class="button primary" href="/requests/new?document={doc.id}">{t('requestNew')}</a></p>{/if}
 	<dl class="facts">
 		<dt>{t('documentCustomer')}</dt>
 		<dd>{doc.customer_code}</dd>

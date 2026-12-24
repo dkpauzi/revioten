@@ -2,6 +2,7 @@
 // halamannya, supaya bisa diuji tanpa browser.
 import type { InboxTask } from '#lib/api/gen/index.ts';
 import { t, type MessageKey } from '#lib/i18n/index.ts';
+import { onlyRequester } from '#lib/requests.ts';
 
 export type HomeCard = {
 	href: string;
@@ -26,8 +27,17 @@ const cards: HomeCard[] = [
 	{ href: '/documents', title: 'homePrint', text: 'homePrintHint', icon: 'print', tone: 'muted', permission: 'E-5' }
 ];
 
+// Kartu pemohon perubahan (D-244): mencari dokumen terbit dan mengajukan.
+const requesterCards: HomeCard[] = [
+	{ href: '/documents/released', title: 'homeFind', text: 'homeFindHint', icon: 'search', tone: 'warning', permission: 'L-1' },
+	{ href: '/requests/new', title: 'requestNew', text: 'homeRequestHint', icon: 'pen', tone: 'success', permission: 'E-3' }
+];
+
 // homeCards memberi kartu yang boleh dipakai akun ini.
 export function homeCards(has: (permission: string) => boolean, state: { migrationMode: boolean }): HomeCard[] {
+	if (onlyRequester(has)) {
+		return requesterCards.filter((c) => has(c.permission));
+	}
 	return cards.filter((c) => has(c.permission) && (!c.migrationMode || state.migrationMode));
 }
 

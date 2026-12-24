@@ -450,7 +450,8 @@ kbd {
 }
 
 /* Tanda tangan digital (D-198): menunggu kuning, lengkap hijau, ditolak merah. */
-.badge[data-signature='waiting'] {
+.badge[data-signature='waiting'],
+.badge[data-stage='signing'] {
 	background: var(--warning-weak);
 	color: var(--warning);
 }
@@ -460,7 +461,8 @@ kbd {
 	color: var(--success);
 }
 
-.badge[data-signature='rejected'] {
+.badge[data-signature='rejected'],
+.badge[data-stage='rejected'] {
 	background: var(--danger-weak);
 	color: var(--danger);
 }
@@ -482,12 +484,14 @@ kbd {
 .badge[data-status='draft'],
 .badge[data-legacy='draft'],
 .badge[data-change-status='submitted'],
+.badge[data-stage='submitted'],
 .badge[data-yokoten='waiting_verification'],
 .badge[data-yokoten='in_draft'] {
 	background: var(--info-weak);
 	color: var(--info);
 }
 
+.badge[data-stage='draft'],
 .badge[data-status='in_use'] {
 	background: var(--purple-weak);
 	color: var(--purple);
@@ -497,6 +501,7 @@ kbd {
 .badge[data-legacy='released'],
 .badge[data-status='published'],
 .badge[data-change-status='accepted'],
+.badge[data-stage='released'],
 .badge[data-yokoten='released'] {
 	background: var(--success-weak);
 	color: var(--success);

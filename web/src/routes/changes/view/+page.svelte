@@ -12,6 +12,7 @@
 		changeAttachmentUrl,
 		getChange,
 		listDocuments,
+		listReleasedDocuments,
 		removeChangeAttachment,
 		removeChangeDocument,
 		verifyChange,
@@ -20,8 +21,10 @@
 	import type { Change, DocumentSummary } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import ImpactChecklist from '#lib/changes/ImpactChecklist.svelte';
+	import StageTimeline from '#lib/changes/StageTimeline.svelte';
 	import { formatDateTime } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { requestsOnly, stageLabel } from '#lib/requests.ts';
 	import { can } from '#lib/session.svelte.ts';
 
 	let change = $state<Change | null>(null);
@@ -36,6 +39,10 @@
 	let noteError = $state('');
 	let canVerify = $derived(can('V-1') && change?.status === 'submitted');
 	let canPropose = $derived(can('E-3'));
+	// Pemohon tanpa L-4 (D-244): dokumennya dibuka sebagai dokumen terbit, dan
+	// daftar periksa dampak tetap pekerjaan PPAP Engineer.
+	let requester = $derived(requestsOnly(can));
+	let documentPage = $derived(requester ? '/documents/released/view' : '/documents/view');
 	let editable = $derived(canPropose && change?.status === 'submitted');
 	// Daftar periksa dampak masih bisa diisi sesudah diterima (M5.7, ASUMSI E-104).
 	let impactsEditable = $derived(canPropose && (change?.status === 'submitted' || change?.status === 'accepted'));
@@ -54,7 +61,8 @@
 			return;
 		}
 		change = result.data;
-		const docs = await listDocuments(result.data.customer_id);
+		message = page.state.notice ?? '';
+		const docs = await (requester ? listReleasedDocuments : listDocuments)(result.data.customer_id);
 		documents = docs.ok ? docs.data.items : [];
 	}
 
@@ -113,6 +121,10 @@
 		const result = await removeChangeAttachment(change.id, id);
 		if (!result.ok) {
 			showError(result.error);
+			// Pemohon tidak bisa melepas dokumen pendukung terakhirnya (R-CHG-02).
+			if (result.error.body?.details?.some((d) => d.field === 'file' && d.code === 'required')) {
+				failure = t('requestFilesRequired');
+			}
 			return;
 		}
 		change = result.data;
@@ -167,8 +179,9 @@
 {:else if !change}
 	<p>{t('formatLoading')}</p>
 {:else}
-	<p><a href="/changes">{t('changeBack')}</a></p>
+	<p>{#if requester}<a href="/requests">{t('requestBack')}</a>{:else}<a href="/changes">{t('changeBack')}</a>{/if}</p>
 	<h1 class="mono">{change.ref}</h1>
+	<StageTimeline {change} />
 	<dl class="facts">
 		<dt>{t('numberColumnStatus')}</dt>
 		<dd><span class="badge" data-change-status={change.status}>{t(`changeStatus_${change.status}` as 'changeStatus_submitted')}</span></dd>
@@ -237,7 +250,7 @@
 	{#if change.source_change}
 		<p>{t('changeYokotenFrom')} <a class="mono" href="/changes/view?id={change.source_change.id}">{change.source_change.name}</a></p>
 	{/if}
-	{#if canPropose && change.status === 'accepted'}
+	{#if can('E-4') && change.status === 'accepted'}
 		<p><a href="/yokoten?change={change.id}">{t('yokotenSpread')}</a></p>
 	{/if}
 
@@ -248,8 +261,9 @@
 				<tr>
 					<th>{t('documentNumber')}</th>
 					<th>{t('numberColumnType')}</th>
-					<th>{t('changeRevision')}</th>
-					<th>{t('changeDraft')}</th>
+					<th>{t(requester ? 'releasedRevision' : 'changeRevision')}</th>
+					<th>{t(requester ? 'requestNewRevision' : 'changeDraft')}</th>
+					<th>{t('requestProgress')}</th>
 					{#if change.template}<th>{t('changeTemplateResult')}</th>{/if}
 					{#if editable}<th>{t('masterActions')}</th>{/if}
 				</tr>
@@ -257,10 +271,11 @@
 			<tbody>
 				{#each change.documents as d (d.id)}
 					<tr>
-						<td class="mono"><a href="/documents/view?id={d.id}">{d.number}</a></td>
+						<td class="mono"><a href="{documentPage}?id={d.id}">{d.number}</a></td>
 						<td>{d.document_type.name}</td>
-						<td>{d.revision}</td>
+						<td>{requester ? (d.released_revision ?? '') : d.revision}</td>
 						<td>{d.draft_revision === undefined ? '' : t(d.merged ? 'changeDraftMerged' : 'changeDraftOpened', { revision: String(d.draft_revision) })}</td>
+						<td><span class="badge" data-stage={d.stage}>{t(stageLabel[d.stage])}</span> <small>{t('homeSince', { date: formatDateTime(d.stage_at) })}</small></td>
 						{#if change.template}
 							<td>
 								{d.rows_updated === undefined
@@ -291,9 +306,11 @@
 		{/if}
 	</section>
 
-	{#key change.id}
-		<ImpactChecklist {change} editable={impactsEditable} onsaved={(c) => (change = c)} />
-	{/key}
+	{#if !requester}
+		{#key change.id}
+			<ImpactChecklist {change} editable={impactsEditable} onsaved={(c) => (change = c)} />
+		{/key}
+	{/if}
 
 	<section>
 		<h2>{t('changeAttachments')}</h2>
@@ -369,6 +386,11 @@
 
 	.row > button {
 		margin-top: var(--label-space);
+	}
+
+	td small {
+		display: block;
+		color: var(--text-3);
 	}
 
 	.hash {

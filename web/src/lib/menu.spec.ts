@@ -81,6 +81,17 @@ describe('buildMenu', () => {
 		expect(without.find((group) => group.id === 'documents')?.items.map((item) => item.href)).not.toContain('/migration');
 	});
 
+	// D-244: pemohon perubahan mendapat tiga tautan langsung.
+	it('memberi menu ringkas untuk pemohon perubahan', () => {
+		const menu = buildMenu(has('L-1', 'L-2', 'L-3', 'E-3'), { migrationMode: true });
+		expect(menu.map((group) => group.href)).toEqual(['/', '/documents/released', '/requests']);
+		expect(activeGroup(menu, '/changes/view')).toBe('requests');
+		expect(activeGroup(menu, '/requests/new')).toBe('requests');
+		expect(activeGroup(menu, '/documents/released/view')).toBe('documents');
+		// Akun dengan pekerjaan lain tetap mendapat menu lengkap.
+		expect(hrefs(['L-1', 'L-4', 'E-3']).documents).toContain('/changes');
+	});
+
 	// Kelompok tanpa isi tidak ditampilkan, supaya layar tidak menawarkan menu kosong.
 	it('tidak menampilkan kelompok Admin tanpa hak admin', () => {
 		expect(buildMenu(has('L-1')).some((group) => group.id === 'admin')).toBe(false);

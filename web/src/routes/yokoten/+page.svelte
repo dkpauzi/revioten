@@ -44,7 +44,7 @@
 	// Target yang sedang diputuskan tidak berlaku, dan alasannya.
 	let declining = $state<string | null>(null);
 	let declineReason = $state('');
-	let canPropose = $derived(can('E-3'));
+	let canPropose = $derived(can('E-4'));
 
 	$effect(() => {
 		const c = changeId;

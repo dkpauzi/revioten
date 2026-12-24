@@ -31,8 +31,14 @@ describe('homeCards', () => {
 		expect(titles(only('L-1'))).toEqual(['homeFind']);
 		expect(titles(only('E-1'))).toEqual(['homeRegister']);
 		expect(titles(only('E-2'))).toEqual(['documentCreateTitle']);
-		expect(titles(only('E-3'))).toEqual(['homeRevise']);
+		expect(titles(only('E-3', 'L-4'))).toEqual(['homeRevise']);
 		expect(titles(only('E-5'))).toEqual(['homePrint']);
+	});
+});
+
+describe('Home pemohon perubahan (D-244)', () => {
+	test('dua kartu: mencari dokumen terbit dan mengajukan perubahan', () => {
+		expect(homeCards(only('L-1', 'L-2', 'L-3', 'E-3'), { migrationMode: true }).map((c) => c.href)).toEqual(['/documents/released', '/requests/new']);
 	});
 });
 

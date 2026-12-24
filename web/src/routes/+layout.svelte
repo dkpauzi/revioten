@@ -153,8 +153,8 @@
 					<ul class="groups">
 						{#each menu as group (group.id)}
 							<li class="group">
-								{#if group.id === 'home'}
-									<a class="entry" href="/" data-active={current === 'home'} aria-current={page.url.pathname === '/' ? 'page' : undefined}>{t(group.label)}</a>
+								{#if group.href}
+									<a class="entry" href={group.href} data-active={current === group.id} aria-current={page.url.pathname === group.href ? 'page' : undefined}>{t(group.label)}</a>
 								{:else}
 									<button
 										type="button"

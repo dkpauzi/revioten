@@ -11,6 +11,7 @@
 	import HealthStatus from '#lib/HealthStatus.svelte';
 	import { homeCards, othersText } from '#lib/home.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.ts';
+	import { onlyRequester } from '#lib/requests.ts';
 	import { forgetBrowserRecent } from '#lib/recent.ts';
 	import { can, session } from '#lib/session.svelte.ts';
 
@@ -26,6 +27,9 @@
 
 	let migrationMode = $state(false);
 	let actions = $derived(homeCards(can, { migrationMode }));
+	// Pemohon perubahan (D-244) tidak mengerjakan review atau tugas orang lain:
+	// tanpa peringatan review dan tanpa daftar Waiting for you yang selalu kosong.
+	let requester = $derived(onlyRequester(can));
 
 	const kindLabel: Record<InboxTask['kind'], MessageKey> = {
 		review: 'homeKindReview',
@@ -86,7 +90,7 @@
 <h1>{t(greeting as MessageKey, { name: firstName })}</h1>
 <p class="lead">{t('homeLead')}</p>
 
-{#if review && review.overdue + review.due_soon > 0}
+{#if review && !requester && review.overdue + review.due_soon > 0}
 	<section class="warning" aria-labelledby="home-review" data-testid="review-summary">
 		<span class="icon" aria-hidden="true">
 			<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
@@ -123,25 +127,27 @@
 {/if}
 
 <div class="pair">
-	<section class="panel" aria-labelledby="home-waiting">
-		<h2 id="home-waiting">{t('homeWaiting', { count: String(inbox?.total ?? 0) })}</h2>
-		{#if !inbox || inbox.items.length === 0}
-			<p class="empty">{t('homeWaitingNone')}</p>
-		{:else}
-			<ul class="tasks">
-				{#each inbox.items as task, i (task.kind + task.link + i)}
-					<li>
-						<span class="badge kind" data-kind={task.kind}>{t(kindLabel[task.kind])}</span>
-						<span class="task">
-							<strong>{task.title}</strong>
-							<span class="sub">{taskText(task)}</span>
-						</span>
-						<a class="button" class:primary={task.kind === 'review' || task.kind === 'verify' || task.kind === 'sign' || task.kind === 'legacy_verify'} href={task.link}>{t('homeOpen')}</a>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
+	{#if !requester}
+		<section class="panel" aria-labelledby="home-waiting">
+			<h2 id="home-waiting">{t('homeWaiting', { count: String(inbox?.total ?? 0) })}</h2>
+			{#if !inbox || inbox.items.length === 0}
+				<p class="empty">{t('homeWaitingNone')}</p>
+			{:else}
+				<ul class="tasks">
+					{#each inbox.items as task, i (task.kind + task.link + i)}
+						<li>
+							<span class="badge kind" data-kind={task.kind}>{t(kindLabel[task.kind])}</span>
+							<span class="task">
+								<strong>{task.title}</strong>
+								<span class="sub">{taskText(task)}</span>
+							</span>
+							<a class="button" class:primary={task.kind === 'review' || task.kind === 'verify' || task.kind === 'sign' || task.kind === 'legacy_verify'} href={task.link}>{t('homeOpen')}</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{/if}
 	<section class="panel" aria-labelledby="home-others">
 		<h2 id="home-others">{t('homeOthers', { count: String(inbox?.others_total ?? 0) })}</h2>
 		{#if !inbox || inbox.others.length === 0}

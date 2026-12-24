@@ -47,6 +47,7 @@ import type {
 	RowDifferenceList,
 	Change,
 	ChangeList,
+	ChangeRequestList,
 	ChangeVerificationInput,
 	ChangeImpactsInput,
 	YokotenList,
@@ -903,7 +904,28 @@ export function createChange(input: NewChange, fetchFn: typeof fetch = fetch): P
 	return call<Change>(fetchFn, '/api/v1/changes', jsonRequest('POST', input));
 }
 
-// getChange memanggil GET /api/v1/changes/{id} (L-4).
+// listOwnChangeRequests memanggil GET /api/v1/change-requests: permintaan
+// perubahan orang yang login, untuk semua customer (D-244).
+export function listOwnChangeRequests(fetchFn: typeof fetch = fetch): Promise<ApiResult<ChangeRequestList>> {
+	return call<ChangeRequestList>(fetchFn, '/api/v1/change-requests', { method: 'GET' });
+}
+
+// submitChangeRequest memanggil POST /api/v1/change-requests: permintaan
+// beserta dokumen pendukungnya dalam satu formulir (E-3, D-244).
+export function submitChangeRequest(input: NewChange, files: File[], fetchFn: typeof fetch = fetch): Promise<ApiResult<Change>> {
+	const form = new FormData();
+	const { document_ids, ...fields } = input;
+	for (const [name, value] of Object.entries(fields)) {
+		if (value !== undefined) {
+			form.append(name, value);
+		}
+	}
+	document_ids.forEach((id) => form.append('document_ids', id));
+	files.forEach((file) => form.append('file', file));
+	return call<Change>(fetchFn, '/api/v1/change-requests', { method: 'POST', body: form });
+}
+
+// getChange memanggil GET /api/v1/changes/{id} (L-4, atau pemohonnya sendiri).
 export function getChange(id: string, fetchFn: typeof fetch = fetch): Promise<ApiResult<Change>> {
 	return call<Change>(fetchFn, itemPath('changes', id), { method: 'GET' });
 }

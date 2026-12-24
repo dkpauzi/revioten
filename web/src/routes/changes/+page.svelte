@@ -90,9 +90,9 @@
 		if (!result.ok) {
 			const details = result.error.body?.details ?? [];
 			fieldErrors = Object.fromEntries(details.map((d) => [d.field, problemText(d)]));
-			if (details.length === 0) {
-				failure = failureText(result.error);
-			}
+			// Pemohon tanpa L-4 di customer ini wajib melampirkan berkas (D-244);
+			// formulir ini tidak punya isian berkas, jadi pesannya tampil di atas.
+			failure = details.length === 0 ? failureText(result.error) : (fieldErrors.file ? t('requestFilesRequired') : '');
 			return;
 		}
 		message = t('changeCreated', { ref: result.data.ref });
@@ -168,28 +168,30 @@
 				<p class="wide"><button type="submit" class="primary">{t('changeSubmit')}</button></p>
 			</form>
 		</section>
-		{#key customerId}
-			<LogoChangeForm
-				{customerId}
-				{types}
-				{categories}
-				onsubmitted={(c) => {
-					changes = [c, ...(changes ?? [])];
-					message = t('logoChangeSubmitted', { ref: c.ref, count: String(c.documents.length) });
-				}}
-			/>
-		{/key}
-		{#key customerId}
-			<SQAMForm
-				{customerId}
-				{types}
-				{categories}
-				onsubmitted={(c) => {
-					changes = [c, ...(changes ?? [])];
-					message = t('sqamSubmitted', { ref: c.ref, count: String(c.documents.length) });
-				}}
-			/>
-		{/key}
+		{#if can('E-4')}
+			{#key customerId}
+				<LogoChangeForm
+					{customerId}
+					{types}
+					{categories}
+					onsubmitted={(c) => {
+						changes = [c, ...(changes ?? [])];
+						message = t('logoChangeSubmitted', { ref: c.ref, count: String(c.documents.length) });
+					}}
+				/>
+			{/key}
+			{#key customerId}
+				<SQAMForm
+					{customerId}
+					{types}
+					{categories}
+					onsubmitted={(c) => {
+						changes = [c, ...(changes ?? [])];
+						message = t('sqamSubmitted', { ref: c.ref, count: String(c.documents.length) });
+					}}
+				/>
+			{/key}
+		{/if}
 	{/if}
 
 	<section>

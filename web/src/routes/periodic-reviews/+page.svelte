@@ -42,7 +42,7 @@
 	let conclusion = $state('');
 	let answers = $state<Record<string, ReviewAnswer['answer'] | ''>>({});
 
-	let canRecord = $derived(can('E-3'));
+	let canRecord = $derived(can('E-4'));
 	let canConfirm = $derived(can('V-1'));
 	const shownRows = 6;
 
