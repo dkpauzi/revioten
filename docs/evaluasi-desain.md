@@ -186,6 +186,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-168 | Letak tanda revisi untuk baris baru belum ditentukan | Ambigu | R-REV-09, D-241, ASUMSI E-168 | Tidak | Terbuka |
 | E-169 | Cetakan PFD menyambung alur beberapa bagian PCB menjadi satu, tanpa judul bagian | Kontradiksi | D-155, D-219 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
 | E-170 | Diagram PFD di layar (Svelte Flow dan ELK) mengacak urutan langkah bila ada lompatan mundur | Sulit dibangun | brief bagian 7, M4.10, D-219, D-227 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
+| E-171 | Ketikan terakhir di tabel bisa kembali ke isi lama di layar, bila baris ditambah sebelum selnya selesai disimpan | Sulit dibangun | R-DOC-07, M4.2, M4.3 | Tidak | Dibereskan (perbaikan bug) |
+| E-172 | Baris kosong di PFMEA dan Control Plan ikut tercetak dan ikut dirilis tanpa peringatan | Celah | R-DOC-01, D-243, M4.2 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2949,6 +2951,34 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (a).
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-242, 24 Desember 2026): opsi (a). Dibangun di sesi 3 perbaikan cetak.
+
+### E-171 · Ketikan terakhir di tabel bisa kembali ke isi lama
+
+- **Tanggal dan milestone:** 24 Desember 2026, perbaikan sesi 4 (tambah baris PFD).
+- **Jenis:** Sulit dibangun
+- **Rujukan:** R-DOC-07 (penguncian optimistik), M4.2, M4.3, `web/src/lib/documents/Workbook.svelte`, `web/src/routes/documents/view/+page.svelte`.
+- **Temuan:**
+  - Menekan **Add row** selagi satu sel masih diketik mengirim dua permintaan bersamaan: simpan sel dan tambah baris. Bila penyimpanan sel lebih lambat, jawaban tambah baris masih memuat isi lama, dan tabel digambar ulang dengan isi itu.
+  - Dibuktikan pada program lama dengan penyimpanan yang diperlambat 0,5 detik: server menyimpan 77, layar kembali ke 1. Mengubah sel itu lagi ditolak dengan pesan "Someone else changed this row", padahal tidak ada orang lain.
+  - Datanya sendiri tidak hilang di server, tetapi penyusun melihat isi yang salah.
+- **Perbaikan:** tambah baris, jumlah baris, hapus baris, isi dokumen terkait, tempel dari Excel, dan panel urutan menunggu sel yang sedang disimpan. Empat yang pertama juga berjalan satu per satu (`inOrder`). `web/e2e/m4-rows.test.ts` mengulang kejadiannya.
+- **Menghambat milestone?** Tidak.
+- **Status:** Dibereskan 24 Desember 2026. Tidak mengubah keputusan apa pun.
+
+### E-172 · Baris kosong di PFMEA dan Control Plan ikut tercetak
+
+- **Tanggal dan milestone:** 24 Desember 2026, saat menyiapkan rencana sesi 4.
+- **Jenis:** Celah
+- **Rujukan:** R-DOC-01, D-243, M4.2, `internal/printout/`.
+- **Temuan:** baris yang belum diisi apa pun tetap tercetak sebagai baris kosong di PFMEA dan Control Plan, dan ikut dibekukan saat revisi dirilis. Tidak ada peringatan. Diperiksa dengan data karangan: Control Plan berisi dua baris ditambah satu baris kosong menghasilkan tiga baris di rencana halaman. Di PFD baris tanpa nomor langkah tidak digambar, tetapi tetap tersimpan di revisinya.
+- **Akibat untuk D-243:** kotak jumlah baris hanya ada di PFD.
+- **Opsi:**
+  - **(a)** Dibiarkan. Penyusun menghapus baris kosong sendiri sebelum mencetak.
+  - **(b)** Pratinjau memberi peringatan bila ada baris kosong, seperti pemeriksaan alur.
+  - **(c)** Baris kosong tidak dicetak. Isi revisi tetap memuatnya, jadi nomor baris di layar dan di kertas bisa berbeda.
+- **Rekomendasi Claude Code (usulan):** (b).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
