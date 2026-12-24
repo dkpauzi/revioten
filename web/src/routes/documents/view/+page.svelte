@@ -821,6 +821,9 @@
 
 	/* Toolbar berkelompok seperti pita Excel: tombol di atas, nama kelompok di bawah. */
 	.wb-toolbar {
+		/* Teks tersembunyi di tombol ikut tergulir di dalam toolbar, tidak
+		   melebarkan halaman di HP (D-128). */
+		position: relative;
 		display: flex;
 		flex-wrap: nowrap;
 		overflow-x: auto;

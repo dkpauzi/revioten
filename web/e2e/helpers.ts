@@ -32,6 +32,9 @@ export function mainMenu(page: Page) {
 // openFromMenu membuka satu halaman lewat menu atas: klik nama kelompok,
 // misalnya en.navGroupMaster, lalu tautan halamannya, misalnya en.navCustomers.
 export async function openFromMenu(page: Page, group: string, item: string): Promise<void> {
+	// Tepat sesudah login, menu sudah tampil sebelum halaman berpindah ke Home.
+	// Perpindahan itu menutup menu yang baru dibuka, jadi ditunggu dulu.
+	await page.waitForURL((url) => url.pathname !== '/login');
 	const menu = mainMenu(page);
 	await menu.getByRole('button', { name: group, exact: true }).click();
 	const link = menu.getByRole('link', { name: item, exact: true });
