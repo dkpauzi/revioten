@@ -182,6 +182,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-164 | Shape alur di Excel diletakkan menurut jarak dari atas lembar, padahal Excel mengubah tinggi baris dan kertas saat mencetak | Sulit dibangun | D-122, D-211, D-219 | Tidak | Dibereskan (perbaikan bug) |
 | E-165 | Isi PDF dicetak lebih kecil dari ukuran rencana halaman, karena ada bagian cover yang lebih lebar dari kertas | Celah | D-211, D-220 | Tidak | Dibereskan (perbaikan bug) |
 | E-166 | Konektor di bawah halaman Control Plan menutupi tulisan OK, bila langkah terakhir di halaman itu pendek | Sulit dibangun | D-122, D-211, D-226 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
+| E-167 | Cetakan PFD tidak menandai langkah yang berubah, padahal R-REV-09 berlaku untuk semua dokumen | Celah | R-REV-09, D-121, D-219 | Tidak | Terbuka (usulan di mockup cetakan sesi 2) |
 
 ## Keputusan 4 November 2026
 
@@ -2897,6 +2898,16 @@ Salin blok ini untuk setiap temuan baru.
 - **Usulan:** dibereskan bersama garis alur di sesi 3, misalnya dengan memberi ruang di bawah belah ketupat terakhir. Mockup sesi 2 masih menampilkannya apa adanya.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
+
+### E-167 · Cetakan PFD tidak menandai langkah yang berubah
+
+- **Tanggal dan milestone:** 24 Desember 2026, saat memperbarui mockup cetakan sesi 2.
+- **Jenis:** Celah
+- **Rujukan:** R-REV-09, D-121, D-219, `internal/printout/diagram.go`, `xlsxdiagram.go`.
+- **Temuan:** sejak PFD dicetak sebagai diagram, tanda revisinya tidak ikut digambar, walaupun saklar tanda revisi di layoutnya menyala. PFMEA dan Control Plan menampilkannya di kolom Rev.
+- **Usulan:** segitiga merah berisi nomor revisi di samping langkah yang berubah. Di PFMEA dan Control Plan, segitiga yang sama ditaruh di sel yang berubah, dan kolom Rev dihapus sesuai catatan pemilik ("tidak memunculkan / menambahkan kolom rev").
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka, menunggu persetujuan mockup.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
