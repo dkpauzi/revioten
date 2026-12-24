@@ -182,7 +182,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-164 | Shape alur di Excel diletakkan menurut jarak dari atas lembar, padahal Excel mengubah tinggi baris dan kertas saat mencetak | Sulit dibangun | D-122, D-211, D-219 | Tidak | Dibereskan (perbaikan bug) |
 | E-165 | Isi PDF dicetak lebih kecil dari ukuran rencana halaman, karena ada bagian cover yang lebih lebar dari kertas | Celah | D-211, D-220 | Tidak | Dibereskan (perbaikan bug) |
 | E-166 | Konektor di bawah halaman Control Plan menutupi tulisan OK, bila langkah terakhir di halaman itu pendek | Sulit dibangun | D-122, D-211, D-226 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
-| E-167 | Cetakan PFD tidak menandai langkah yang berubah, padahal R-REV-09 berlaku untuk semua dokumen | Celah | R-REV-09, D-121, D-219 | Tidak | Terbuka (usulan di mockup cetakan sesi 2) |
+| E-167 | Cetakan PFD tidak menandai langkah yang berubah, padahal R-REV-09 berlaku untuk semua dokumen | Celah | R-REV-09, D-121, D-219 | Tidak | Diputuskan (D-241) |
+| E-168 | Letak tanda revisi untuk baris baru belum ditentukan | Ambigu | R-REV-09, D-241, ASUMSI E-168 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2907,7 +2908,21 @@ Salin blok ini untuk setiap temuan baru.
 - **Temuan:** sejak PFD dicetak sebagai diagram, tanda revisinya tidak ikut digambar, walaupun saklar tanda revisi di layoutnya menyala. PFMEA dan Control Plan menampilkannya di kolom Rev.
 - **Usulan:** segitiga merah berisi nomor revisi di samping langkah yang berubah. Di PFMEA dan Control Plan, segitiga yang sama ditaruh di sel yang berubah, dan kolom Rev dihapus sesuai catatan pemilik ("tidak memunculkan / menambahkan kolom rev").
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka, menunggu persetujuan mockup.
+- **Status:** Diputuskan (D-241, 24 Desember 2026): segitiga merah di sel yang berubah, di PFD di samping langkahnya, dan tidak ada kolom Rev. Dibangun di sesi 2 perbaikan cetak.
+
+### E-168 · Letak tanda revisi untuk baris baru
+
+- **Tanggal dan milestone:** 24 Desember 2026, sesi 2 perbaikan cetak.
+- **Jenis:** Ambigu
+- **Rujukan:** R-REV-09, D-121, D-241, `marks` di `internal/printout/marks.go`.
+- **Temuan:** D-241 menaruh segitiga di sel yang berubah. Baris yang baru ditambahkan tidak punya isi lama, jadi semua selnya bisa dianggap berubah. Baris yang dihapus tidak punya sel untuk ditandai.
+- **Opsi:**
+  - **(a)** Satu segitiga per baris baru, di isian pertamanya. Langkah baru ditandai di nama prosesnya.
+  - **(b)** Segitiga di semua sel baris baru.
+- **Asumsi sementara di kode:** (a). Baris yang dihapus tidak ditandai, tetapi tetap terlihat di **Compare revisions**. Nomor karakteristik (D-222) dan kolom Process Flow juga tidak ditandai, karena isinya ikut berubah dari baris atau dari PFD.
+- **Rekomendasi Claude Code (usulan):** (a), supaya baris baru tidak penuh segitiga.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka, dibangun menurut asumsi (a).
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
