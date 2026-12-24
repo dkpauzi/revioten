@@ -246,9 +246,9 @@ func StepsOf(rows []document.SnapshotRow, f PFDFields) map[string]Step {
 // lebar untuk simbol dan cabang NG (C3).
 func defaultWidth(f template.Field) float64 {
 	// Process Flow: cukup untuk kotak NG di kiri dan lompatan di kanan,
-	// sekitar 38 mm di A3 landscape dengan Control Plan v1 (D-227).
+	// sekitar 41 mm di A3 landscape dengan Control Plan v1 (D-227, D-241).
 	if f.Kind == template.KindProcessFlow {
-		return 2.1
+		return 2.35
 	}
 	if f.Key == "flow_symbol" {
 		return 1.3

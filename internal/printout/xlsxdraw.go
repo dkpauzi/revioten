@@ -57,10 +57,29 @@ func (d *drawer) place(prefix string, x, y, w, h float64) string {
 	return fmt.Sprintf("%s%d@%s,%d,%d,%d,%d,%d,%d", prefix, d.n, kind, row-1, d.col, emu(x), emu(y-top), emu(w), emu(h))
 }
 
+func solid(color string) excelize.Fill {
+	return excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{strings.ToUpper(color)}}
+}
+
 var (
-	black   = excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{"000000"}}
-	white   = excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{"FFFFFF"}}
-	outline = excelize.LineOptions{Width: 0.75, Fill: black}
+	black   = solid("000000")
+	white   = solid("FFFFFF")
+	outline = excelize.LineOptions{Width: 1.25, Fill: black}
+)
+
+// shapeLook adalah warna dan garis satu shape.
+type shapeLook struct {
+	fill  excelize.Fill
+	line  excelize.LineOptions
+	color string // warna tulisan
+	bold  bool
+}
+
+var (
+	boldLook  = shapeLook{fill: white, line: outline, color: "000000", bold: true}
+	plainLook = shapeLook{fill: white, line: outline, color: "000000"}
+	// Kotak tujuan NG: kuning, tulisan merah, garis lebih tebal (D-241).
+	ngLook = shapeLook{fill: solid(colorNGBox), line: excelize.LineOptions{Width: 1.5, Fill: black}, color: strings.ToUpper(colorNG)}
 )
 
 // excelShapes: jenis shape Excel untuk setiap simbol alur.
@@ -74,12 +93,18 @@ func excelShape(symbol string) string {
 	return "flowChartProcess"
 }
 
-// shape menggambar satu shape dengan teks rata tengah, satu paragraf per baris.
+// shape menggambar satu shape putih dengan teks tebal rata tengah, satu
+// paragraf per baris.
 func (d *drawer) shape(typ string, x, y, w, h float64, lines []string, size float64) error {
-	s := &excelize.Shape{Cell: "A1", Type: typ, Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))), Fill: white, Line: outline,
+	return d.draw(typ, x, y, w, h, lines, size, boldLook)
+}
+
+// draw menggambar satu shape dengan teks rata tengah.
+func (d *drawer) draw(typ string, x, y, w, h float64, lines []string, size float64, look shapeLook) error {
+	s := &excelize.Shape{Cell: "A1", Type: typ, Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))), Fill: look.fill, Line: look.line,
 		Format: excelize.GraphicOptions{Name: d.place("c-", x, y, w, h)}}
 	for _, l := range lines {
-		s.Paragraph = append(s.Paragraph, excelize.RichTextRun{Text: l, Font: &excelize.Font{Bold: true, Size: size, Color: "000000", Family: "Arial"}})
+		s.Paragraph = append(s.Paragraph, excelize.RichTextRun{Text: l, Font: &excelize.Font{Bold: look.bold, Size: size, Color: look.color, Family: formFont}})
 	}
 	return d.f.AddShape(d.name, s)
 }
@@ -108,12 +133,23 @@ func (d *drawer) line(x1, y1, x2, y2 float64, arrow bool) error {
 	return d.f.AddShape(d.name, s)
 }
 
-// text menulis label tanpa garis tepi (NG, OK).
+// text menulis nama tanpa garis tepi, rata kiri (legenda).
 func (d *drawer) text(x, y, w, h float64, label string, size float64) error {
+	return d.write("t-", x, y, w, h, label, size, "000000", false)
+}
+
+// label menulis label garis alur (NG, OK, Yes, No) tanpa garis tepi, di
+// tengah kotaknya, dengan warnanya (D-241).
+func (d *drawer) label(x, y, w, h float64, label string, size float64) error {
+	color, bold := labelColor(label)
+	return d.write("tc-", x, y, w, h, label, size, color, bold)
+}
+
+func (d *drawer) write(prefix string, x, y, w, h float64, label string, size float64, color string, bold bool) error {
 	s := &excelize.Shape{Cell: "A1", Type: "rect", Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))),
 		Line:      excelize.LineOptions{Width: 0},
-		Format:    excelize.GraphicOptions{Name: d.place("t-", x, y, w, h)},
-		Paragraph: []excelize.RichTextRun{{Text: label, Font: &excelize.Font{Size: size, Color: "000000", Family: "Arial"}}}}
+		Format:    excelize.GraphicOptions{Name: d.place(prefix, x, y, w, h)},
+		Paragraph: []excelize.RichTextRun{{Text: label, Font: &excelize.Font{Bold: bold, Size: size, Color: strings.ToUpper(color), Family: formFont}}}}
 	return d.f.AddShape(d.name, s)
 }
 
@@ -124,7 +160,7 @@ func (d *drawer) ngBox(x, y, w, h float64, ng string, size float64) error {
 	if !predefined(ng) {
 		typ = "flowChartProcess"
 	}
-	return d.shape(typ, x, y, w, h, []string{ngLabel(ng)}, size)
+	return d.draw(typ, x, y, w, h, []string{ngLabel(ng)}, size, ngLook)
 }
 
 var (
@@ -232,7 +268,14 @@ func fixDrawingXML(x string) string {
 			sp = bodyTopRe.ReplaceAllString(sp, `anchor="ctr"`)
 			sp = strings.Replace(sp, `wrap="none"`, `wrap="square" lIns="0" rIns="0" tIns="0" bIns="0"`, 1)
 			return paraOpenRe.ReplaceAllString(sp, `<a:p><a:pPr algn="ctr"/>`)
-		case strings.HasPrefix(m[1], "t-"):
+		case strings.HasPrefix(m[1], "t-"), strings.HasPrefix(m[1], "tc-"):
+			// Tanpa jarak dalam dan boleh melewati kotaknya, supaya label pendek
+			// di ruang sempit tidak terpotong.
+			sp = strings.ReplaceAll(sp, `Overflow="clip"`, `Overflow="overflow"`)
+			sp = strings.Replace(sp, `wrap="none"`, `wrap="none" lIns="0" rIns="0" tIns="0" bIns="0"`, 1)
+			if strings.HasPrefix(m[1], "tc-") {
+				sp = paraOpenRe.ReplaceAllString(sp, `<a:p><a:pPr algn="ctr"/>`)
+			}
 			sp = bodyTopRe.ReplaceAllString(sp, `anchor="ctr"`)
 			sp = noLineRe.ReplaceAllString(sp, `<a:ln><a:noFill/></a:ln>`)
 			return strings.Replace(sp, `<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>`, `<a:noFill/>`, 1)

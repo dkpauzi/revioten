@@ -196,14 +196,14 @@ func partsSVG(b *strings.Builder, parts []jumpPart, r, font float64) {
 	for _, p := range parts {
 		switch p.Kind {
 		case "line":
-			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.3" data-jump="line"/>`, p.X1, p.Y1, p.X2, p.Y2)
+			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" %s data-jump="line"/>`, p.X1, p.Y1, p.X2, p.Y2, blackLine)
 		case "arrow":
-			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.3" marker-end="url(#arrow)" data-jump="arrow"/>`, p.X1, p.Y1, p.X2, p.Y2)
+			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" %s marker-end="url(#arrow)" data-jump="arrow"/>`, p.X1, p.Y1, p.X2, p.Y2, blackLine)
 		case "conn":
-			fmt.Fprintf(b, `<circle cx="%.2f" cy="%.2f" r="%.2f" fill="#fff" stroke="#000" stroke-width="0.3" data-connector="%s" data-jump="conn"/>`, p.X1, p.Y1, r, html.EscapeString(p.Text))
+			fmt.Fprintf(b, `<circle cx="%.2f" cy="%.2f" r="%.2f" %s data-connector="%s" data-jump="conn"/>`, p.X1, p.Y1, r, strokeStyle, html.EscapeString(p.Text))
 			fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="bold" text-anchor="middle" dominant-baseline="central">%s</text>`, p.X1, p.Y1, r*1.08, html.EscapeString(p.Text))
 		case "label":
-			fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" text-anchor="middle" dominant-baseline="central" data-jump-label="%s">%s</text>`, p.X1, p.Y1, font, html.EscapeString(p.Text), html.EscapeString(p.Text))
+			fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f"%s text-anchor="middle" dominant-baseline="central" data-jump-label="%s">%s</text>`, p.X1, p.Y1, font, labelStyle(p.Text), html.EscapeString(p.Text), html.EscapeString(p.Text))
 		}
 	}
 }
@@ -220,7 +220,7 @@ func partsXLSX(d *drawer, parts []jumpPart, fx, fy func(float64) float64, r, lw,
 		case "conn":
 			err = d.shape("ellipse", fx(p.X1-r), fy(p.Y1-r), fx(p.X1+r)-fx(p.X1-r), fy(p.Y1+r)-fy(p.Y1-r), []string{p.Text}, 7)
 		case "label":
-			err = d.text(fx(p.X1-lw/2), fy(p.Y1-lh/2), fx(p.X1+lw/2)-fx(p.X1-lw/2), fy(p.Y1+lh/2)-fy(p.Y1-lh/2), p.Text, size)
+			err = d.label(fx(p.X1-lw/2), fy(p.Y1-lh/2), fx(p.X1+lw/2)-fx(p.X1-lw/2), fy(p.Y1+lh/2)-fy(p.Y1-lh/2), p.Text, size)
 		}
 		if err != nil {
 			return err

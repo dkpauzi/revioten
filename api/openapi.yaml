@@ -6103,7 +6103,7 @@ components:
             $ref: '#/components/schemas/PreviewWarning'
     PreviewWarning:
       type: object
-      description: "One check of the process flow (D-227): jump_unknown (Jump to names a step that is not in the PFD), jump_self (a step jumps to itself), jump_not_decision (a jump on a symbol other than Decision), flow_narrow (the Process Flow column is narrower than 37 mm)."
+      description: "One check of the process flow (D-227): jump_unknown (Jump to names a step that is not in the PFD), jump_self (a step jumps to itself), jump_not_decision (a jump on a symbol other than Decision), flow_narrow (the Process Flow column is narrower than 41 mm)."
       required: [kind, operation, target, width_mm]
       properties:
         kind:

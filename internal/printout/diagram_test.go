@@ -4,6 +4,8 @@ import (
 	"archive/zip"
 	"bytes"
 	"io"
+	"math"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -79,8 +81,8 @@ func TestDiagramLayout(t *testing.T) {
 	}
 }
 
-// TestDiagramSVG: kotak berisi nomor dan nama, belah ketupat memuat kotak,
-// kotak NG, label OK hanya untuk inspeksi, dan legenda.
+// TestDiagramSVG: kotak berisi nomor dan nama, inspeksi menulis namanya
+// langsung di belah ketupat, kotak NG, label OK hanya untuk inspeksi, dan legenda.
 func TestDiagramSVG(t *testing.T) {
 	steps := append(tokairikaSteps(), DiagramStep{Op: "12", Name: "Touch up", Symbol: "decision", NG: "rework"})
 	pages := DiagramLayout(steps, 190, 200)
@@ -97,7 +99,17 @@ func TestDiagramSVG(t *testing.T) {
 			t.Errorf("SVG tidak memuat %s", want)
 		}
 	}
-	// Inspeksi: belah ketupat dan kotak di dalamnya.
+	// Inspeksi: nama proses langsung di belah ketupat, tanpa garis kotak di
+	// sekelilingnya (D-241), dan hurufnya tidak tebal.
+	step := regexp.MustCompile(`<g data-step="5.7.1">.*?</g>`).FindString(svg)
+	if !strings.Contains(step, `data-symbol="decision"`) || !strings.Contains(step, "5.7.1. AOI") || strings.Contains(step, "<rect") || strings.Contains(step, "bold") {
+		t.Errorf("langkah inspeksi: %s", step)
+	}
+	// Tulisan NG tidak mepet: panahnya 8 mm.
+	node := pages[0].Columns[0].Nodes[1]
+	if box := ngRect.FindStringSubmatch(svg); box == nil || math.Abs(node.X-node.W/2-num(box[1])-num(box[3])-8) > 0.02 {
+		t.Errorf("panah NG: simbol mulai %.2f, kotak %v", node.X-node.W/2, box)
+	}
 	if got := strings.Count(svg, `data-symbol="decision"`); got != 9 {
 		t.Errorf("inspeksi %d, ingin 9 (8 dari TR-020 dan Touch up)", got)
 	}
@@ -113,6 +125,65 @@ func TestDiagramSVG(t *testing.T) {
 		if !strings.Contains(legend, ">"+label+"<") {
 			t.Errorf("legenda tanpa %s", label)
 		}
+	}
+}
+
+// TestDiagramShapes: warna dan garis shape Excel sama dengan PDF (D-241).
+func TestDiagramShapes(t *testing.T) {
+	body, err := XLSX(tokairikaPFD())
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawing := drawingXML(t, body)
+	texts := map[string]int{}
+	for _, sp := range regexp.MustCompile(`(?s)<xdr:sp\b.*?</xdr:sp>`).FindAllString(drawing, -1) {
+		text := shapeTextRe.FindStringSubmatch(sp)
+		if text == nil {
+			continue
+		}
+		want := ""
+		switch text[1] {
+		case "SCRAP", "NCP", "REWORK":
+			// Nama di legenda tidak berwarna.
+			if strings.Contains(sp, `name="t-`) {
+				continue
+			}
+			if !strings.Contains(sp, `<a:srgbClr val="FFFF00">`) {
+				t.Errorf("kotak %s tidak kuning", text[1])
+			}
+			want = "FF0000"
+		case "NG":
+			want = "FF0000"
+		case "OK":
+			want = "0000FF"
+		default:
+			continue
+		}
+		texts[text[1]]++
+		if !strings.Contains(sp, `<a:srgbClr val="`+want+`">`) {
+			t.Errorf("tulisan %s tidak berwarna %s", text[1], want)
+		}
+		// Label tidak terpotong oleh kotaknya.
+		if (want == "0000FF" || text[1] == "NG") && (strings.Contains(sp, `Overflow="clip"`) || !strings.Contains(sp, `lIns="0"`)) {
+			t.Errorf("label %s bisa terpotong: %s", text[1], sp)
+		}
+	}
+	for _, name := range []string{"SCRAP", "NCP", "REWORK", "NG", "OK"} {
+		if texts[name] == 0 {
+			t.Errorf("tidak ada shape %s", name)
+		}
+	}
+	// Sembilan langkah proses biasa ditambah Router, satu kotak PROCESS dan
+	// satu kotak REWORK di legenda per halaman; inspeksi tidak punya kotak.
+	process := 0
+	for _, f := range tokairikaFlow {
+		if tokairikaSymbol(f[0], f[2]) == "process" {
+			process++
+		}
+	}
+	pages := len(BuildPlan(tokairikaPFD()).Diagram)
+	if got := strings.Count(drawing, `prst="flowChartProcess"`); got != process+2*pages {
+		t.Errorf("%d kotak proses di Excel, ingin %d", got, process+2*pages)
 	}
 }
 

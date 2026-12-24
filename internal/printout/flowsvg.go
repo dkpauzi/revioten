@@ -27,10 +27,39 @@ const (
 	ngBoxWMM   = 16.0
 	ngBoxHMM   = 5.5
 	// minFlowWidthMM: lebar kolom Process Flow paling kecil untuk kotak NG di
-	// kiri (12 mm) dan lompatan di kanan (garis dan konektor), D-227.
-	minFlowWidthMM = 37.0
-	ngGapMM        = 3.0 // panjang panah dari simbol ke kotak NG, berisi label NG
+	// kiri (12 mm) dan lompatan di kanan (garis dan konektor), D-227, D-241.
+	minFlowWidthMM = 41.0
+	ngGapMM        = 5.5 // panjang panah dari simbol ke kotak NG, berisi label NG
+	flowEdgeMM     = 1.6 // jarak kotak NG dari garis kiri kolom
 )
+
+// Warna alur seperti form asli (D-241): kotak tujuan NG kuning dengan tulisan
+// merah, label NG merah, dan label OK biru.
+const (
+	colorNGBox = "ffff00"
+	colorNG    = "ff0000"
+	colorOK    = "0000ff"
+)
+
+// labelColor memberi warna label garis alur, dan apakah hurufnya tebal. Label
+// lain (Yes, No) hitam.
+func labelColor(label string) (string, bool) {
+	switch label {
+	case "NG":
+		return colorNG, true
+	case "OK":
+		return colorOK, true
+	}
+	return "000000", false
+}
+
+// labelStyle memberi warna dan tebal label garis alur untuk SVG.
+func labelStyle(label string) string {
+	if c, bold := labelColor(label); bold {
+		return ` fill="#` + c + `" font-weight="bold"`
+	}
+	return ""
+}
 
 // ngLabel memberi tulisan arah NG, seperti di CP Tokairika.
 func ngLabel(ng string) string {
@@ -59,28 +88,33 @@ func flowX(width float64) float64 {
 }
 
 // flowLeftNeedMM: jarak pusat alur dari tepi kiri supaya kotak NG 12 mm muat
-// di kiri belah ketupat: 0,6 tepi + 12 kotak + panah + setengah belah ketupat.
-const flowLeftNeedMM = 0.6 + 12 + ngGapMM + (shapeWMM+2)/2
+// di kiri belah ketupat: tepi + 12 kotak + panah + setengah belah ketupat.
+const flowLeftNeedMM = flowEdgeMM + 12 + ngGapMM + (shapeWMM+2)/2
 
 // arrowDefs adalah penanda kepala panah untuk garis alur.
 const arrowDefs = `<defs><marker id="arrow" viewBox="0 0 6 6" refX="6" refY="3" markerUnits="userSpaceOnUse" markerWidth="1.8" markerHeight="1.8" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#000"/></marker></defs>`
 
-const strokeStyle = `fill="#fff" stroke="#000" stroke-width="0.3"`
+// Garis hitam simbol dan panah 0,45 mm, garis kotak tujuan NG 0,5 mm.
+const (
+	blackLine   = `stroke="#000" stroke-width="0.45"`
+	strokeStyle = `fill="#fff" ` + blackLine
+	ngBoxLine   = `stroke="#000" stroke-width="0.5"`
+)
 
 // arrow menggambar garis berkepala panah di ujungnya.
 func arrow(b *strings.Builder, x1, y1, x2, y2 float64) {
-	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.3" marker-end="url(#arrow)"/>`, x1, y1, x2, y2)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" %s marker-end="url(#arrow)"/>`, x1, y1, x2, y2, blackLine)
 }
 
 // ngBox menggambar kotak tujuan NG dengan tulisannya. font dalam milimeter.
 func ngBox(b *strings.Builder, x, y, w, h float64, ng string, font float64) {
-	fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" %s data-ng-box="%s"/>`, x, y, w, h, strokeStyle, html.EscapeString(ng))
+	fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#%s" %s data-ng-box="%s"/>`, x, y, w, h, colorNGBox, ngBoxLine, html.EscapeString(ng))
 	if predefined(ng) {
 		in := math.Min(1.4, w/8)
-		fmt.Fprintf(b, `<line class="pp" x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.3"/>`, x+in, y, x+in, y+h)
-		fmt.Fprintf(b, `<line class="pp" x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.3"/>`, x+w-in, y, x+w-in, y+h)
+		fmt.Fprintf(b, `<line class="pp" x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" %s/>`, x+in, y, x+in, y+h, blackLine)
+		fmt.Fprintf(b, `<line class="pp" x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" %s/>`, x+w-in, y, x+w-in, y+h, blackLine)
 	}
-	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="bold" text-anchor="middle" dominant-baseline="central">%s</text>`, x+w/2, y+h/2, font, html.EscapeString(ngLabel(ng)))
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" fill="#%s" text-anchor="middle" dominant-baseline="central">%s</text>`, x+w/2, y+h/2, font, colorNG, html.EscapeString(ngLabel(ng)))
 }
 
 // symbolShape menggambar bentuk satu simbol berpusat di (cx, y) dengan lebar
@@ -117,25 +151,22 @@ func flowSize(symbol string) (float64, float64) {
 
 // ngBoxSpan memberi letak kotak NG di kiri simbol selebar w berpusat di cx:
 // kiri kotak dan lebarnya. Kotak paling lebar ngBoxWMM dan paling sedikit 6 mm.
-func ngBoxSpan(cx, w, left float64) (float64, float64) {
+func ngBoxSpan(cx, w float64) (float64, float64) {
 	from := cx - w/2
-	boxW := math.Max(6, math.Min(ngBoxWMM, from-ngGapMM-left))
-	return math.Max(left, from-ngGapMM-boxW), boxW
+	boxW := math.Max(6, math.Min(ngBoxWMM, from-ngGapMM-flowEdgeMM))
+	return math.Max(flowEdgeMM, from-ngGapMM-boxW), boxW
 }
 
 // ngBranch menggambar cabang NG: kotak tujuan lurus di kiri simbol, sejajar
 // dengan pusatnya, disambung panah mendatar dengan label NG di atasnya
-// (D-227). down adalah label garis lurus ke bawah belah ketupat (biasanya OK).
-func ngBranch(b *strings.Builder, n FlowNode, cx, y, left float64, down string) {
-	w, h := flowSize(n.Symbol)
+// (D-227).
+func ngBranch(b *strings.Builder, n FlowNode, cx, y float64) {
+	w, _ := flowSize(n.Symbol)
 	from := cx - w/2
-	boxX, boxW := ngBoxSpan(cx, w, left)
+	boxX, boxW := ngBoxSpan(cx, w)
 	ngBox(b, boxX, y-ngBoxHMM/2, boxW, ngBoxHMM, n.NG, 2.2)
 	arrow(b, from, y, boxX+boxW, y)
-	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2" text-anchor="middle">NG</text>`, (from+boxX+boxW)/2, y-0.7)
-	if n.Symbol == "decision" && down != "" {
-		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.2">%s</text>`, cx+0.8, y+h/2+2.6, html.EscapeString(down))
-	}
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.2"%s text-anchor="middle">NG</text>`, (from+boxX+boxW)/2, y-1.2, labelStyle("NG"))
 }
 
 // FlowSVG menggambar alur satu halaman. tops: posisi atas setiap baris halaman
@@ -150,7 +181,7 @@ func FlowSVG(page PlanPage, tops []float64, height, width float64) string {
 		ys[i] = tops[n.Row] + n.centerMM()
 	}
 	connector := func(y float64, letter string) {
-		fmt.Fprintf(&b, `<circle cx="%.2f" cy="%.2f" r="%.2f" fill="#fff" stroke="#000" stroke-width="0.3" data-connector="%s"/>`, cx, y, connRMM, html.EscapeString(letter))
+		fmt.Fprintf(&b, `<circle cx="%.2f" cy="%.2f" r="%.2f" %s data-connector="%s"/>`, cx, y, connRMM, strokeStyle, html.EscapeString(letter))
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="2.8" font-weight="bold" text-anchor="middle" dominant-baseline="central">%s</text>`, cx, y, html.EscapeString(letter))
 	}
 	// Garis berpanah: dari konektor atas atau simbol sebelumnya ke simbol berikutnya.
@@ -180,10 +211,10 @@ func FlowSVG(page PlanPage, tops []float64, height, width float64) string {
 		y := ys[i]
 		w, h := flowSize(n.Symbol)
 		if n.NG != "" {
-			ngBranch(&b, n, cx, y, 0.6, "")
+			ngBranch(&b, n, cx, y)
 		}
 		if n.Down != "" {
-			fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="2.2" data-down="%s">%s</text>`, cx+0.8, y+h/2+2.6, html.EscapeString(n.Down), html.EscapeString(n.Down))
+			fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="2.2"%s data-down="%s">%s</text>`, cx+0.8, y+h/2+2.6, labelStyle(n.Down), html.EscapeString(n.Down), html.EscapeString(n.Down))
 		}
 		symbolShape(&b, n.Symbol, cx, y, w, h)
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="2.6" font-weight="bold" text-anchor="middle" dominant-baseline="central" data-step="%s">%s</text>`, cx, y, html.EscapeString(n.Op), html.EscapeString(n.Op))

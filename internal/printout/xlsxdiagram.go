@@ -182,40 +182,32 @@ func diagramPageXLSX(d *drawer, mm func(float64) float64, off float64, page Diag
 	return nil
 }
 
-// diagramNodeXLSX menggambar satu langkah: simbol, kotak di dalam belah
-// ketupat, teks, dan cabang NG.
+// diagramNodeXLSX menggambar satu langkah: simbol, teks, dan cabang NG.
 func diagramNodeXLSX(d *drawer, mm func(float64) float64, y func(float64) float64, n DiagramNode, colLeft float64) error {
 	s := n.Step
 	if s.NG != "" {
 		from := n.X - n.W/2
-		boxX := math.Max(colLeft+1, from-4-diagNGW)
-		boxW := from - 4 - boxX
+		boxX, boxW := diagNGSpan(n, colLeft)
 		if err := d.ngBox(mm(boxX), y(n.Y-diagNGH/2), mm(boxW), mm(diagNGH), s.NG, diagFontPt); err != nil {
 			return err
 		}
 		if err := d.line(mm(from), y(n.Y), mm(boxX+boxW), y(n.Y), true); err != nil {
 			return err
 		}
-		if err := d.text(mm(boxX+boxW+0.2), y(n.Y-3.8), mm(from-boxX-boxW-0.4), mm(3.5), "NG", 5); err != nil {
+		if err := d.label(mm(boxX+boxW+1), y(n.Y-4.1), mm(from-boxX-boxW-2), mm(3.6), "NG", 7); err != nil {
 			return err
 		}
 	}
 	if n.Down != "" {
-		if err := d.text(mm(n.X+0.8), y(n.Y+n.H/2+0.5), mm(5), mm(3.5), n.Down, 6); err != nil {
+		if err := d.label(mm(n.X+0.8), y(n.Y+n.H/2+0.5), mm(5), mm(3.5), n.Down, 7); err != nil {
 			return err
 		}
 	}
-	label := s.Label()
+	lines := nodeLines(n)
 	if s.Symbol == "merge" || s.Symbol == "connector" {
-		label = s.Op
+		lines = []string{s.Op}
 	}
-	if s.Symbol == "decision" {
-		if err := d.shape(excelShape(s.Symbol), mm(n.X-n.W/2), y(n.Y-n.H/2), mm(n.W), mm(n.H), nil, diagFontPt); err != nil {
-			return err
-		}
-		return d.shape("flowChartProcess", mm(n.X-diagInnerW/2), y(n.Y-diagInnerH/2), mm(diagInnerW), mm(diagInnerH), wrapText(label, boxChars(diagInnerW)), diagFontPt)
-	}
-	return d.shape(excelShape(s.Symbol), mm(n.X-n.W/2), y(n.Y-n.H/2), mm(n.W), mm(n.H), wrapText(label, boxChars(n.W)), diagFontPt)
+	return d.draw(excelShape(s.Symbol), mm(n.X-n.W/2), y(n.Y-n.H/2), mm(n.W), mm(n.H), lines, diagFontPt, plainLook)
 }
 
 func boolPtr(b bool) *bool        { return &b }

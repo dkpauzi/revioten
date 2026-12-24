@@ -33,7 +33,7 @@ func cpV1Fields() []template.Field {
 }
 
 // TestFlowColumnWidth: dengan layout bawaan (A3 landscape, margin 8 mm, tanda
-// revisi), kolom Process Flow Control Plan v1 paling sedikit 37 mm.
+// revisi), kolom Process Flow Control Plan v1 paling sedikit minFlowWidthMM.
 func TestFlowColumnWidth(t *testing.T) {
 	sh := Sheet{FlowColumn: 0, OpColumn: 1, ProcessColumn: 2}
 	for _, f := range cpV1Fields() {
@@ -51,7 +51,7 @@ var ngRect = regexp.MustCompile(`<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.
 // TestNGBoxSideways: kotak NG sejajar dengan pusat simbol (lurus ke kiri),
 // di kiri simbol, dan cukup lebar untuk tulisan REWORK.
 func TestNGBoxSideways(t *testing.T) {
-	const width = 37.6
+	const width = 41.5
 	for _, symbol := range []string{"decision", "process"} {
 		svg := FlowSVG(PlanPage{Rows: []int{0}, Nodes: []FlowNode{{Op: "5", Symbol: symbol, NG: "rework"}}}, []float64{0}, 12, width)
 		m := ngRect.FindStringSubmatch(svg)
@@ -68,6 +68,11 @@ func TestNGBoxSideways(t *testing.T) {
 		}
 		if x < 0 || x+w > flowX(width)-w0/2 {
 			t.Errorf("%s: kotak NG %.2f..%.2f tidak di kiri simbol (%.2f)", symbol, x, x+w, flowX(width)-w0/2)
+		}
+		// Tulisan NG tidak mepet: panahnya paling sedikit 5,5 mm, dan kotaknya
+		// tidak menempel di garis kolom (D-241).
+		if gap := flowX(width) - w0/2 - x - w; gap < 5.49 || x < flowEdgeMM-0.01 {
+			t.Errorf("%s: panah NG %.2f mm, kotak NG %.2f mm dari tepi", symbol, gap, x)
 		}
 	}
 }
@@ -216,7 +221,7 @@ func TestDiagramJumps(t *testing.T) {
 	}
 }
 
-// TestFlowJumpsFit: di kolom Process Flow Control Plan v1 (bobot 2,1), garis,
+// TestFlowJumpsFit: di kolom Process Flow Control Plan v1 dengan bobot bawaan, garis,
 // konektor, dan label lompatan muat di kanan, dan kotak NG 12 mm di kiri.
 func TestFlowJumpsFit(t *testing.T) {
 	sh := Sheet{FlowColumn: 0, OpColumn: 1, ProcessColumn: 2}
@@ -226,7 +231,7 @@ func TestFlowJumpsFit(t *testing.T) {
 	sh.Layout = Layout{Paper: "A3", Orientation: "landscape", FontSize: 7, RevisionMarks: true, MarginsMM: Margins{Top: 10, Right: 8, Bottom: 12, Left: 8}}
 	width := BuildPlan(sh).ColumnsMM[0]
 	cx := flowX(width)
-	if x, w := ngBoxSpan(cx, shapeWMM+2, 0.6); w < 12-0.01 || x < 0.6-0.01 {
+	if x, w := ngBoxSpan(cx, shapeWMM+2); w < 12-0.01 || x < flowEdgeMM-0.01 {
 		t.Errorf("kotak NG di kolom %.1f mm: x %.2f lebar %.2f", width, x, w)
 	}
 	pages := flowPages(jumpOps, nil, [][]int{{0, 1, 2, 3, 4, 5}}, jumpSteps())

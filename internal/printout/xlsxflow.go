@@ -161,14 +161,14 @@ func flowShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPa
 		yy := ys[i]
 		w, h := flowSize(n.Symbol)
 		if n.Down != "" {
-			if err := d.text(cx+mm(0.5), yy+mm(h)/2, mm(5), mm(3), n.Down, 6); err != nil {
+			if err := d.label(cx+mm(0.5), yy+mm(h)/2+mm(0.2), mm(4), mm(2.8), n.Down, 6); err != nil {
 				return err
 			}
 		}
 		if n.NG != "" {
 			// Kotak NG lurus di kiri simbol, sejajar dengan pusatnya (D-227).
 			from := cx - mm(w)/2
-			bx, bw := ngBoxSpan(flowX(widthMM), w, 0.6)
+			bx, bw := ngBoxSpan(flowX(widthMM), w)
 			boxX, boxW, boxH := mm(bx), mm(bw), mm(ngBoxHMM)
 			if err := d.ngBox(boxX, yy-boxH/2, boxW, boxH, n.NG, 6); err != nil {
 				return err
@@ -176,7 +176,7 @@ func flowShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPa
 			if err := d.line(from, yy, boxX+boxW, yy, true); err != nil {
 				return err
 			}
-			if err := d.text(boxX+boxW, yy-mm(3), from-boxX-boxW, mm(2.8), "NG", 5); err != nil {
+			if err := d.label(boxX+boxW+mm(0.5), yy-mm(3.4), from-boxX-boxW-mm(1), mm(3), "NG", 6); err != nil {
 				return err
 			}
 		}

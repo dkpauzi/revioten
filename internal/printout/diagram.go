@@ -3,8 +3,8 @@ package printout
 // Cetakan PFD sebagai halaman diagram (bagian B, E-144), mengikuti
 // SH-TR-020-02: kepala form, legenda simbol, lalu alur yang turun dalam
 // kolom. Setiap langkah berupa kotak "nomor. nama proses"; inspeksi berupa
-// belah ketupat yang memuat kotak itu; NG menuju kotak SCRAP, NCP, atau
-// REWORK di kiri. Bila satu kolom penuh, alur berlanjut ke kolom berikutnya,
+// belah ketupat dengan tulisan itu langsung di dalamnya (D-241); NG menuju
+// kotak SCRAP, NCP, atau REWORK di kiri. Bila satu kolom penuh, alur berlanjut ke kolom berikutnya,
 // lalu ke halaman berikutnya, lewat konektor A, B, C dengan huruf yang sama
 // di ujung dan pangkalnya. Tabel PFD tetap dipakai untuk mengisi di layar.
 //
@@ -81,13 +81,13 @@ const (
 	diagBoxH      = 11.0
 	diagDiamondW  = 46.0
 	diagDiamondH  = 19.0
-	diagInnerW    = 28.0 // kotak di dalam belah ketupat
-	diagInnerH    = 8.5
-	diagGap       = 7.0 // jarak antar simbol, berisi panah
+	diagInnerW    = 28.0 // lebar tulisan di dalam belah ketupat
+	diagGap       = 7.0  // jarak antar simbol, berisi panah
 	diagConnR     = 3.0
 	diagConnSpace = 10.0 // ruang konektor di atas atau bawah kolom
 	diagNGW       = 19.0
 	diagNGH       = 8.0
+	diagNGGap     = 8.0 // panjang panah dari simbol ke kotak NG, berisi label NG
 	diagFontMM    = 2.5 // tinggi huruf isi kotak (sekitar 7 pt)
 	diagLegendMM  = 26.0
 	// Lompatan (D-227): jalur pertama di kanan ujung belah ketupat, jalur
@@ -314,10 +314,10 @@ func boxChars(w float64) int {
 }
 
 // textLines menulis teks berbaris di tengah (cx, cy).
-func textLines(b *strings.Builder, lines []string, cx, cy, font float64, attrs string) {
+func textLines(b *strings.Builder, lines []string, cx, cy, font float64) {
 	lh := font * 1.15
 	top := cy - lh*float64(len(lines)-1)/2
-	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="bold" text-anchor="middle" dominant-baseline="central"%s>`, cx, top, font, attrs)
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" text-anchor="middle" dominant-baseline="central">`, cx, top, font)
 	for i, l := range lines {
 		fmt.Fprintf(b, `<tspan x="%.2f" y="%.2f">%s</tspan>`, cx, top+lh*float64(i), html.EscapeString(l))
 	}
@@ -326,8 +326,24 @@ func textLines(b *strings.Builder, lines []string, cx, cy, font float64, attrs s
 
 // connectorCircle menggambar konektor bertulisan huruf.
 func connectorCircle(b *strings.Builder, cx, cy, r float64, letter string) {
-	fmt.Fprintf(b, `<circle cx="%.2f" cy="%.2f" r="%.2f" fill="#fff" stroke="#000" stroke-width="0.3" data-connector="%s"/>`, cx, cy, r, html.EscapeString(letter))
+	fmt.Fprintf(b, `<circle cx="%.2f" cy="%.2f" r="%.2f" %s data-connector="%s"/>`, cx, cy, r, strokeStyle, html.EscapeString(letter))
 	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="3" font-weight="bold" text-anchor="middle" dominant-baseline="central">%s</text>`, cx, cy, html.EscapeString(letter))
+}
+
+// diagNGSpan memberi letak kotak NG di kiri simbol: kiri kotak dan lebarnya.
+func diagNGSpan(n DiagramNode, colLeft float64) (float64, float64) {
+	right := n.X - n.W/2 - diagNGGap
+	x := math.Max(colLeft+1, right-diagNGW)
+	return x, right - x
+}
+
+// nodeLines membungkus tulisan satu simbol selebar bentuknya.
+func nodeLines(n DiagramNode) []string {
+	w := n.W
+	if n.Step.Symbol == "decision" {
+		w = diagInnerW
+	}
+	return wrapText(n.Step.Label(), boxChars(w))
 }
 
 // diagramNode menggambar satu langkah dengan cabang NG-nya.
@@ -335,28 +351,20 @@ func diagramNode(b *strings.Builder, n DiagramNode, colLeft float64) {
 	s := n.Step
 	if s.NG != "" {
 		from := n.X - n.W/2
-		boxX := math.Max(colLeft+1, from-4-diagNGW)
-		boxW := from - 4 - boxX
+		boxX, boxW := diagNGSpan(n, colLeft)
 		ngBox(b, boxX, n.Y-diagNGH/2, boxW, diagNGH, s.NG, 2.6)
 		arrow(b, from, n.Y, boxX+boxW, n.Y)
-		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.4" text-anchor="middle">NG</text>`, (from+boxX+boxW)/2, n.Y-1)
+		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.6"%s text-anchor="middle">NG</text>`, (from+boxX+boxW)/2, n.Y-1.5, labelStyle("NG"))
 	}
 	if n.Down != "" {
-		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.4" data-down="%s">%s</text>`, n.X+1.2, n.Y+n.H/2+3, html.EscapeString(n.Down), html.EscapeString(n.Down))
+		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.4"%s data-down="%s">%s</text>`, n.X+1.2, n.Y+n.H/2+3, labelStyle(n.Down), html.EscapeString(n.Down), html.EscapeString(n.Down))
 	}
 	fmt.Fprintf(b, `<g data-step="%s">`, html.EscapeString(s.Op))
 	symbolShape(b, s.Symbol, n.X, n.Y, n.W, n.H)
-	textW := n.W
-	if s.Symbol == "decision" {
-		// Inspeksi: kotak proses di dalam belah ketupat, seperti SH-TR-020-02.
-		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" %s/>`, n.X-diagInnerW/2, n.Y-diagInnerH/2, diagInnerW, diagInnerH, strokeStyle)
-		textW = diagInnerW
-	}
 	if s.Symbol == "merge" || s.Symbol == "connector" {
-		textLines(b, []string{s.Op}, n.X, n.Y-1, diagFontMM, "")
+		textLines(b, []string{s.Op}, n.X, n.Y-1, diagFontMM)
 	} else {
-		lines := wrapText(s.Label(), boxChars(textW))
-		textLines(b, lines, n.X, n.Y, diagFontMM, "")
+		textLines(b, nodeLines(n), n.X, n.Y, diagFontMM)
 	}
 	b.WriteString(`</g>`)
 }
@@ -408,7 +416,7 @@ func DiagramLegendSVG(width float64) string {
 	var b strings.Builder
 	h := diagLegendMM - 2
 	fmt.Fprintf(&b, `<svg class="legend" xmlns="http://www.w3.org/2000/svg" width="%.2fmm" height="%.2fmm" viewBox="0 0 %.2f %.2f">`, width, h, width, h)
-	fmt.Fprintf(&b, `<rect x="0.2" y="0.2" width="%.2f" height="%.2f" fill="none" stroke="#000" stroke-width="0.3"/>`, width-0.4, h-0.4)
+	fmt.Fprintf(&b, `<rect x="0.2" y="0.2" width="%.2f" height="%.2f" fill="none" %s/>`, width-0.4, h-0.4, blackLine)
 	b.WriteString(`<text x="2" y="3.6" font-size="2.8" font-weight="bold">Legend</text>`)
 	per := 5
 	slot := (width - 4) / float64(per)

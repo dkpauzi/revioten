@@ -1,6 +1,7 @@
 package printout
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -34,6 +35,22 @@ func TestFlowSVGNGBoxes(t *testing.T) {
 		if !strings.Contains(svg, want) {
 			t.Errorf("SVG tidak memuat %s", want)
 		}
+	}
+	// Kotak tujuan NG kuning dengan tulisan merah (D-241), REWORK juga.
+	if got := strings.Count(svg, `fill="#ffff00"`); got != 3 {
+		t.Errorf("kotak kuning: %d, ingin 3", got)
+	}
+	for _, name := range []string{"NCP", "SCRAP", "REWORK"} {
+		if !regexp.MustCompile(`<text [^>]*fill="#ff0000"[^>]*>` + name + `</text>`).MatchString(svg) {
+			t.Errorf("tulisan %s tidak merah", name)
+		}
+	}
+	// NG merah tebal, OK biru tebal.
+	if got := len(regexp.MustCompile(`<text [^>]*fill="#ff0000" font-weight="bold"[^>]*>NG</text>`).FindAllString(svg, -1)); got != 3 {
+		t.Errorf("label NG merah tebal: %d, ingin 3", got)
+	}
+	if got := len(regexp.MustCompile(`<text [^>]*fill="#0000ff" font-weight="bold"[^>]*>OK</text>`).FindAllString(svg, -1)); got != 2 {
+		t.Errorf("label OK biru tebal: %d, ingin 2", got)
 	}
 	// Predefined process: dua garis tegak di dalam kotak SCRAP dan NCP, bukan di REWORK.
 	if got := strings.Count(svg, `class="pp"`); got != 4 {

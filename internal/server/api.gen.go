@@ -5418,7 +5418,7 @@ type PreviewPage struct {
 	} `json:"rows"`
 }
 
-// PreviewWarning One check of the process flow (D-227): jump_unknown (Jump to names a step that is not in the PFD), jump_self (a step jumps to itself), jump_not_decision (a jump on a symbol other than Decision), flow_narrow (the Process Flow column is narrower than 37 mm).
+// PreviewWarning One check of the process flow (D-227): jump_unknown (Jump to names a step that is not in the PFD), jump_self (a step jumps to itself), jump_not_decision (a jump on a symbol other than Decision), flow_narrow (the Process Flow column is narrower than 41 mm).
 type PreviewWarning struct {
 	Kind PreviewWarningKind `json:"kind"`
 

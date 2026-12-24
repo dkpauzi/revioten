@@ -1385,7 +1385,7 @@ export const id: Messages = {
 	flowJumpUnknown: 'Langkah {operation} melompat ke langkah {target}, yang tidak ada di PFD.',
 	flowJumpSelf: 'Langkah {operation} melompat ke dirinya sendiri.',
 	flowJumpNotDecision: 'Langkah {operation} punya lompatan, tetapi simbol alurnya bukan Decision.',
-	flowNarrow: 'Kolom Process Flow lebarnya {width} mm. Kolom ini butuh paling sedikit 37 mm untuk kotak NG di kiri dan lompatan di kanan; lebarkan di Print layouts.',
+	flowNarrow: 'Kolom Process Flow lebarnya {width} mm. Kolom ini butuh paling sedikit 41 mm untuk kotak NG di kiri dan lompatan di kanan; lebarkan di Print layouts.',
 	pfdCheckOk: 'Semua langkah PFD ada di PFMEA dan Control Plan, dan keduanya tidak punya langkah lain.',
 	pfdMissing: 'Langkah {operation} {process} belum ada di {document}.',
 	pfdRepeated: 'Proses {process} dipakai di langkah {operation} PFD. Setiap langkah memakai proses terdaftarnya sendiri; daftarkan proses terpisah untuk setiap langkah.',
