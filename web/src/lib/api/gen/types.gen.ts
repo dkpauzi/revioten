@@ -3285,6 +3285,17 @@ export type NewReferencedDocumentLink = {
     scope_target_id?: string;
 };
 
+export type DocumentRowCount = {
+    /**
+     * Required. The number of rows wanted, from 0 to 1000 for the whole document.
+     */
+    count?: number;
+    /**
+     * The section to count (D-155). Required when the document has sections.
+     */
+    section_id?: string;
+};
+
 export type DocumentRowBatch = {
     rows: Array<DocumentRowInput>;
 };
@@ -11548,6 +11559,41 @@ export type AddDocumentRowResponses = {
 };
 
 export type AddDocumentRowResponse = AddDocumentRowResponses[keyof AddDocumentRowResponses];
+
+export type SetDocumentRowCountData = {
+    body: DocumentRowCount;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{documentId}/row-count';
+};
+
+export type SetDocumentRowCountErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type SetDocumentRowCountError = SetDocumentRowCountErrors[keyof SetDocumentRowCountErrors];
+
+export type SetDocumentRowCountResponses = {
+    /**
+     * The document after the change.
+     */
+    200: Document;
+};
+
+export type SetDocumentRowCountResponse = SetDocumentRowCountResponses[keyof SetDocumentRowCountResponses];
 
 export type AddDocumentRowsData = {
     body: DocumentRowBatch;

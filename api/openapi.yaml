@@ -4353,6 +4353,31 @@ paths:
                 $ref: '#/components/schemas/Document'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/documents/{documentId}/row-count:
+    put:
+      operationId: setDocumentRowCount
+      summary: Make a draft document, or one section of it, exactly this many rows long (E-2, D-243)
+      description: >-
+        Empty rows are added at the end, or empty rows at the bottom are removed. A row with content is never removed;
+        the request is then refused with count:not_allowed and nothing changes. Sending the same number again changes
+        nothing.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRowCount'
+      responses:
+        '200':
+          description: The document after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/documents/{documentId}/rows/batch:
     post:
       operationId: addDocumentRows
@@ -10101,6 +10126,15 @@ components:
           description: general (when left out), customer, model_group, or model.
         scope_target_id:
           type: string
+    DocumentRowCount:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Required. The number of rows wanted, from 0 to 1000 for the whole document.
+        section_id:
+          type: string
+          description: The section to count (D-155). Required when the document has sections.
     DocumentRowBatch:
       type: object
       required: [rows]

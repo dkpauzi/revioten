@@ -89,6 +89,20 @@ func (a *apiServer) AddDocumentRows(ctx context.Context, req AddDocumentRowsRequ
 	return AddDocumentRows201JSONResponse(toAPIDocument(d)), nil
 }
 
+// SetDocumentRowCount menjawab PUT /api/v1/documents/{documentId}/row-count (D-243).
+func (a *apiServer) SetDocumentRowCount(ctx context.Context, req SetDocumentRowCountRequestObject) (SetDocumentRowCountResponseObject, error) {
+	// Jumlah yang tidak dikirim bukan nol baris: -1 di luar batas, jadi ditolak layanan.
+	count := -1
+	if req.Body.Count != nil {
+		count = *req.Body.Count
+	}
+	d, err := a.documents.SetRowCount(ctx, actorFrom(ctx), req.DocumentId, document.RowCount{SectionID: deref(req.Body.SectionId), Count: count})
+	if err != nil {
+		return nil, err
+	}
+	return SetDocumentRowCount200JSONResponse(toAPIDocument(d)), nil
+}
+
 // UpdateDocumentRow menjawab PUT /api/v1/documents/{documentId}/rows/{rowId}.
 func (a *apiServer) UpdateDocumentRow(ctx context.Context, req UpdateDocumentRowRequestObject) (UpdateDocumentRowResponseObject, error) {
 	b := req.Body

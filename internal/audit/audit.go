@@ -113,6 +113,7 @@ const (
 	ActionDocumentHeaderChanged       = "document.header_changed"
 	ActionDocumentRowAdded            = "document.row_added"
 	ActionDocumentRowsPasted          = "document.rows_pasted"           // M4.4
+	ActionDocumentRowCountSet         = "document.row_count_set"         // D-243
 	ActionDocumentRowDetached         = "document.row_detached"          // M4.8
 	ActionPFMEACPChecked              = "document.pfmea_cp_checked"      // M4.9
 	ActionPFMEACPUnchecked            = "document.pfmea_cp_unchecked"    // M4.9

@@ -624,7 +624,8 @@ type fakeDocuments struct {
 	composition document.Composition
 	gotSteps    []document.StepChoice
 	gotCompose  document.Compose
-	gotOrder    document.Order // M4.6
+	gotOrder    document.Order    // M4.6
+	gotCount    document.RowCount // D-243
 	// differences dan gotReason: perbandingan dan putus tautan (M4.8).
 	differences []document.RowDifference
 	gotReason   string
@@ -707,6 +708,11 @@ func (f *fakeDocuments) PFDComposition(_ context.Context, _ access.Actor, id str
 
 func (f *fakeDocuments) ComposeFromPFD(_ context.Context, _ access.Actor, id string, choices []document.StepChoice) (document.Document, error) {
 	f.got, f.gotSteps = called{method: "ComposeFromPFD", id: id}, choices
+	return f.doc, f.err
+}
+
+func (f *fakeDocuments) SetRowCount(_ context.Context, _ access.Actor, id string, in document.RowCount) (document.Document, error) {
+	f.got, f.gotCount = called{method: "SetRowCount", id: id}, in
 	return f.doc, f.err
 }
 

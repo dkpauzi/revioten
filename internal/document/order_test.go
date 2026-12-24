@@ -7,6 +7,7 @@ import (
 
 	"github.com/dkpauzi/revioten/internal/access"
 	"github.com/dkpauzi/revioten/internal/db"
+	"github.com/dkpauzi/revioten/internal/template"
 )
 
 // M4.6 · Urutan dan nomor operasi (R-CMP-01): baris diurutkan ulang, nomor
@@ -35,9 +36,15 @@ func TestReorder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A dan B: SMT Printing. C: Reflow. D: tanpa proses. E: SMT Printing lagi.
+	format, err := template.LoadFormatVersion(ctx, f.q, d.FormatVersionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	filled := map[string]any{fieldID(t, format, template.AreaRow, "Product Characteristics"): "Solder joint"}
+	// A dan B: SMT Printing. C: Reflow. D: berisi, tanpa proses. E: SMT Printing
+	// lagi. Baris kosong diuji di TestRenumberSkipsEmptyRows (D-243).
 	for _, p := range []string{f.process, f.process, second, "", f.process} {
-		if d, err = f.s.AddRow(ctx, f.author, d.ID, NewRow{ProcessID: p}); err != nil {
+		if d, err = f.s.AddRow(ctx, f.author, d.ID, NewRow{ProcessID: p, Content: filled}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -130,7 +137,7 @@ func TestTypedOperationIsManual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d, err = f.s.AddRows(ctx, f.author, d.ID, []NewRow{{OperationNumber: "5"}, {}}); err != nil {
+	if d, err = f.s.AddRows(ctx, f.author, d.ID, []NewRow{{OperationNumber: "5"}, {ProcessID: f.process}}); err != nil {
 		t.Fatal(err)
 	}
 	if !d.Rows[0].OperationManual || d.Rows[1].OperationManual {

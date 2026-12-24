@@ -175,6 +175,25 @@ func (q *Queries) AddDocumentSection(ctx context.Context, arg AddDocumentSection
 	return id, err
 }
 
+const addEmptyDocumentRows = `-- name: AddEmptyDocumentRows :exec
+INSERT INTO document_rows (document_id, position, section_id)
+SELECT $1::uuid, last.position + n, $2::uuid
+FROM (SELECT coalesce(max(position), 0) AS position FROM document_rows WHERE document_id = $1::uuid) AS last,
+     generate_series(1, $3::int) AS n
+`
+
+type AddEmptyDocumentRowsParams struct {
+	DocumentID string
+	SectionID  *string
+	Count      int32
+}
+
+// AddEmptyDocumentRows menambah sejumlah baris kosong di akhir dokumen (D-243).
+func (q *Queries) AddEmptyDocumentRows(ctx context.Context, arg AddEmptyDocumentRowsParams) error {
+	_, err := q.db.Exec(ctx, addEmptyDocumentRows, arg.DocumentID, arg.SectionID, arg.Count)
+	return err
+}
+
 const addPfmeaCpCheck = `-- name: AddPfmeaCpCheck :execrows
 INSERT INTO pfmea_cp_checks (pfmea_document_id, cp_document_id, process_id, pfmea_revision, cp_revision, checked_by_person_id, rows_fingerprint, section_key)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -324,6 +343,19 @@ func (q *Queries) ClearSectionPartNumbers(ctx context.Context, sectionKey string
 	return err
 }
 
+const closeRowGaps = `-- name: CloseRowGaps :exec
+UPDATE document_rows r SET position = o.position
+FROM (SELECT x.id, (row_number() OVER (ORDER BY x.position))::int AS position FROM document_rows x WHERE x.document_id = $1) AS o
+WHERE r.id = o.id AND r.position <> o.position
+`
+
+// CloseRowGaps merapatkan urutan baris satu dokumen menjadi 1, 2, 3, dan
+// seterusnya, tanpa mengubah susunannya.
+func (q *Queries) CloseRowGaps(ctx context.Context, documentID string) error {
+	_, err := q.db.Exec(ctx, closeRowGaps, documentID)
+	return err
+}
+
 const copyDocumentRows = `-- name: CopyDocumentRows :execrows
 
 
@@ -469,6 +501,22 @@ func (q *Queries) DeleteDocumentRow(ctx context.Context, arg DeleteDocumentRowPa
 	var i DeleteDocumentRowRow
 	err := row.Scan(&i.Position, &i.OperationNumber, &i.TemplatePointID)
 	return i, err
+}
+
+const deleteDocumentRows = `-- name: DeleteDocumentRows :exec
+DELETE FROM document_rows WHERE document_id = $1 AND id = ANY($2::uuid[])
+`
+
+type DeleteDocumentRowsParams struct {
+	DocumentID string
+	RowIds     []string
+}
+
+// DeleteDocumentRows membuang beberapa baris sekaligus (D-243). Sesudahnya
+// panggil CloseRowGaps.
+func (q *Queries) DeleteDocumentRows(ctx context.Context, arg DeleteDocumentRowsParams) error {
+	_, err := q.db.Exec(ctx, deleteDocumentRows, arg.DocumentID, arg.RowIds)
+	return err
 }
 
 const deleteDocumentSections = `-- name: DeleteDocumentSections :exec

@@ -478,6 +478,8 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodGet, "/api/v1/documents/{documentId}/differences", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		// Baris uji tidak tertaut ke template, jadi akun yang berhak mendapat 422 sesudah haknya lolos.
 		{http.MethodPost, "/api/v1/documents/{documentId}/rows/{rowId}/detach", `{"reason":"x"}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
+		// Jumlah di luar batas ditolak aturan (422), sesudah haknya lolos (D-243).
+		{http.MethodPut, "/api/v1/documents/{documentId}/row-count", `{"count":-1}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/documents/{documentId}/rows/batch", `{"rows":[{"content":{}}]}`, http.StatusForbidden, http.StatusCreated, http.StatusForbidden},
 		{http.MethodPut, "/api/v1/documents/{documentId}/rows/{rowId}", `{"content":{},"version":1}`, http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodDelete, "/api/v1/documents/{documentId}/rows/{rowId}", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},

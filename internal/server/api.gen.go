@@ -3628,6 +3628,15 @@ type DocumentRowChange struct {
 // DocumentRowChangeStatus defines model for DocumentRowChange.Status.
 type DocumentRowChangeStatus string
 
+// DocumentRowCount defines model for DocumentRowCount.
+type DocumentRowCount struct {
+	// Count Required. The number of rows wanted, from 0 to 1000 for the whole document.
+	Count *int `json:"count,omitempty"`
+
+	// SectionId The section to count (D-155). Required when the document has sections.
+	SectionId *string `json:"section_id,omitempty"`
+}
+
 // DocumentRowInput defines model for DocumentRowInput.
 type DocumentRowInput struct {
 	Content         map[string]interface{} `json:"content"`
@@ -7286,6 +7295,9 @@ type MarkPfmeaCpCheckedJSONRequestBody = PfmeaCpCheckInput
 // PrintDocumentJSONRequestBody defines body for PrintDocument for application/json ContentType.
 type PrintDocumentJSONRequestBody = PrintRequest
 
+// SetDocumentRowCountJSONRequestBody defines body for SetDocumentRowCount for application/json ContentType.
+type SetDocumentRowCountJSONRequestBody = DocumentRowCount
+
 // AddDocumentRowJSONRequestBody defines body for AddDocumentRow for application/json ContentType.
 type AddDocumentRowJSONRequestBody = DocumentRowInput
 
@@ -7807,6 +7819,9 @@ type ServerInterface interface {
 	// GetSignedScan Download the signed scan of one revision (L-4, M6.7)
 	// (GET /api/v1/documents/{documentId}/revisions/{revision}/scan)
 	GetSignedScan(w http.ResponseWriter, r *http.Request, documentId DocumentId, revision int)
+	// SetDocumentRowCount Make a draft document, or one section of it, exactly this many rows long (E-2, D-243)
+	// (PUT /api/v1/documents/{documentId}/row-count)
+	SetDocumentRowCount(w http.ResponseWriter, r *http.Request, documentId DocumentId)
 	// AddDocumentRow Add a row at the end of a draft document (E-2)
 	// (POST /api/v1/documents/{documentId}/rows)
 	AddDocumentRow(w http.ResponseWriter, r *http.Request, documentId DocumentId)
@@ -10754,6 +10769,32 @@ func (siw *ServerInterfaceWrapper) GetSignedScan(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetSignedScan(w, r, documentId, revision)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetDocumentRowCount operation middleware
+func (siw *ServerInterfaceWrapper) SetDocumentRowCount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetDocumentRowCount(w, r, documentId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -14834,6 +14875,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/sections/{sectionId}", wrapper.UpdateDocumentSection)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/references", wrapper.FillDocumentReferences)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/rows", wrapper.AddDocumentRow)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/row-count", wrapper.SetDocumentRowCount)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/rows/batch", wrapper.AddDocumentRows)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/documents/{documentId}/rows/{rowId}", wrapper.DeleteDocumentRow)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/rows/{rowId}", wrapper.UpdateDocumentRow)
@@ -18797,6 +18839,46 @@ type GetSignedScandefaultJSONResponse struct {
 }
 
 func (response GetSignedScandefaultJSONResponse) VisitGetSignedScanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetDocumentRowCountRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+	Body       *SetDocumentRowCountJSONRequestBody
+}
+
+type SetDocumentRowCountResponseObject interface {
+	VisitSetDocumentRowCountResponse(w http.ResponseWriter) error
+}
+
+type SetDocumentRowCount200JSONResponse Document
+
+func (response SetDocumentRowCount200JSONResponse) VisitSetDocumentRowCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetDocumentRowCountdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response SetDocumentRowCountdefaultJSONResponse) VisitSetDocumentRowCountResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -25016,6 +25098,9 @@ type StrictServerInterface interface {
 	// GetSignedScan Download the signed scan of one revision (L-4, M6.7)
 	// (GET /api/v1/documents/{documentId}/revisions/{revision}/scan)
 	GetSignedScan(ctx context.Context, request GetSignedScanRequestObject) (GetSignedScanResponseObject, error)
+	// SetDocumentRowCount Make a draft document, or one section of it, exactly this many rows long (E-2, D-243)
+	// (PUT /api/v1/documents/{documentId}/row-count)
+	SetDocumentRowCount(ctx context.Context, request SetDocumentRowCountRequestObject) (SetDocumentRowCountResponseObject, error)
 	// AddDocumentRow Add a row at the end of a draft document (E-2)
 	// (POST /api/v1/documents/{documentId}/rows)
 	AddDocumentRow(ctx context.Context, request AddDocumentRowRequestObject) (AddDocumentRowResponseObject, error)
@@ -28282,6 +28367,39 @@ func (sh *strictHandler) GetSignedScan(w http.ResponseWriter, r *http.Request, d
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetSignedScanResponseObject); ok {
 		if err := validResponse.VisitGetSignedScanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetDocumentRowCount operation middleware
+func (sh *strictHandler) SetDocumentRowCount(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request SetDocumentRowCountRequestObject
+
+	request.DocumentId = documentId
+
+	var body SetDocumentRowCountJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetDocumentRowCount(ctx, request.(SetDocumentRowCountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetDocumentRowCount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetDocumentRowCountResponseObject); ok {
+		if err := validResponse.VisitSetDocumentRowCountResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

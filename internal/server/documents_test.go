@@ -112,6 +112,16 @@ func TestDocumentEndpoints(t *testing.T) {
 		t.Errorf("urut: status %d, %+v", rec.Code, fake.gotOrder)
 	}
 
+	// D-243: jumlah baris yang diinginkan.
+	rec = srv.do(http.MethodPut, "/api/v1/documents/d-1/row-count", `{"count":30,"section_id":"s-1"}`)
+	if rec.Code != http.StatusOK || fake.got != (called{method: "SetRowCount", id: "d-1"}) || fake.gotCount != (document.RowCount{SectionID: "s-1", Count: 30}) {
+		t.Errorf("jumlah baris: status %d, %+v, %+v", rec.Code, fake.got, fake.gotCount)
+	}
+	// Tanpa count bukan berarti nol baris.
+	if srv.do(http.MethodPut, "/api/v1/documents/d-1/row-count", `{}`); fake.gotCount.Count != -1 {
+		t.Errorf("tanpa count: %+v", fake.gotCount)
+	}
+
 	// M4.7: salin komposisi dari dokumen model lain.
 	rec = srv.do(http.MethodPost, "/api/v1/documents/d-1/copy", `{"source_document_id":"d-9"}`)
 	if rec.Code != http.StatusOK || fake.got != (called{method: "CopyFrom", id: "d-1", input: "d-9"}) {

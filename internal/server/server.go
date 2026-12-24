@@ -197,6 +197,7 @@ type DocumentService interface {
 	PFDComposition(ctx context.Context, actor access.Actor, id string) (document.PFDComposition, error)
 	ComposeFromPFD(ctx context.Context, actor access.Actor, id string, choices []document.StepChoice) (document.Document, error)
 	Reorder(ctx context.Context, actor access.Actor, id string, in document.Order) (document.Document, error)
+	SetRowCount(ctx context.Context, actor access.Actor, id string, in document.RowCount) (document.Document, error)
 	CopyFrom(ctx context.Context, actor access.Actor, id, sourceID string) (document.Document, error)
 	Differences(ctx context.Context, actor access.Actor, id string) ([]document.RowDifference, error)
 	Comparison(ctx context.Context, actor access.Actor, id string) (document.Comparison, error)

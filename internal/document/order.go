@@ -6,6 +6,7 @@ package document
 // nomor operasi diisi otomatis per langkah: baris berurutan dengan proses
 // yang sama adalah satu langkah dan mendapat satu nomor, kelipatan 10.
 // Nomor yang diketik atau ditempel penyusun (operation_manual) tidak ditimpa.
+// Baris yang masih kosong bukan langkah dan tidak diberi nomor (D-243).
 
 import (
 	"context"
@@ -79,7 +80,7 @@ func (s *Service) Reorder(ctx context.Context, actor access.Actor, id string, in
 				if r.OperationManual || r.OperationNumber == number {
 					continue
 				}
-				if err := q.SetRowOperationNumber(ctx, db.SetRowOperationNumberParams{ID: r.ID, DocumentID: d.ID, OperationNumber: &number}); err != nil {
+				if err := q.SetRowOperationNumber(ctx, db.SetRowOperationNumberParams{ID: r.ID, DocumentID: d.ID, OperationNumber: optional(number)}); err != nil {
 					return "", nil, err
 				}
 			}
@@ -92,11 +93,15 @@ func (s *Service) Reorder(ctx context.Context, actor access.Actor, id string, in
 
 // operationNumbers memberi nomor operasi otomatis setiap baris menurut
 // urutannya. Baris berurutan dengan proses yang sama adalah satu langkah;
-// baris tanpa proses menjadi langkah sendiri.
+// baris berisi tanpa proses menjadi langkah sendiri. Baris kosong tidak
+// mendapat nomor.
 func operationNumbers(rows []Row) []string {
 	out := make([]string, len(rows))
 	step := 0
 	for i, r := range rows {
+		if r.empty() {
+			continue
+		}
 		if i == 0 || r.ProcessID == "" || r.ProcessID != rows[i-1].ProcessID {
 			step++
 		}

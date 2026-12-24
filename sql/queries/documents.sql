@@ -141,6 +141,14 @@ FROM (SELECT coalesce(max(position), 0) AS position FROM document_rows WHERE doc
 RETURNING id, position;
 
 
+-- name: AddEmptyDocumentRows :exec
+-- AddEmptyDocumentRows menambah sejumlah baris kosong di akhir dokumen (D-243).
+INSERT INTO document_rows (document_id, position, section_id)
+SELECT @document_id::uuid, last.position + n, sqlc.narg(section_id)::uuid
+FROM (SELECT coalesce(max(position), 0) AS position FROM document_rows WHERE document_id = @document_id::uuid) AS last,
+     generate_series(1, @count::int) AS n;
+
+
 -- name: UpdateDocumentRow :execrows
 -- UpdateDocumentRow hanya berhasil bila versi baris masih sama dengan yang
 -- dibaca penyusun (M4.3); versinya lalu naik satu.
@@ -167,6 +175,20 @@ SELECT EXISTS (SELECT 1 FROM processes WHERE id = $1);
 -- name: DeleteDocumentRow :one
 DELETE FROM document_rows WHERE id = $1 AND document_id = $2
 RETURNING position, operation_number, template_point_id;
+
+
+-- name: DeleteDocumentRows :exec
+-- DeleteDocumentRows membuang beberapa baris sekaligus (D-243). Sesudahnya
+-- panggil CloseRowGaps.
+DELETE FROM document_rows WHERE document_id = @document_id AND id = ANY(@row_ids::uuid[]);
+
+
+-- name: CloseRowGaps :exec
+-- CloseRowGaps merapatkan urutan baris satu dokumen menjadi 1, 2, 3, dan
+-- seterusnya, tanpa mengubah susunannya.
+UPDATE document_rows r SET position = o.position
+FROM (SELECT x.id, (row_number() OVER (ORDER BY x.position))::int AS position FROM document_rows x WHERE x.document_id = $1) AS o
+WHERE r.id = o.id AND r.position <> o.position;
 
 
 -- name: ShiftRowsUp :exec

@@ -115,7 +115,13 @@ func TestSections(t *testing.T) {
 	if _, err := f.s.AddRow(ctx, f.author, cp.ID, NewRow{SectionID: pfmea.Sections[0].ID}); !slices.Contains(codes(t, err), "section_id:invalid_format") {
 		t.Errorf("bagian dokumen lain: %v", err)
 	}
-	if cp, err = f.s.AddRows(ctx, f.author, cp.ID, []NewRow{{SectionID: heat.ID, ProcessID: f.process}, {SectionID: heat.ID}}); err != nil {
+	// Baris kedua berisi tanpa proses; baris kosong tidak dinomori (D-243).
+	format, err := template.LoadFormatVersion(ctx, f.q, cp.FormatVersionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	filled := map[string]any{fieldID(t, format, template.AreaRow, "Product Characteristics"): "Solder joint"}
+	if cp, err = f.s.AddRows(ctx, f.author, cp.ID, []NewRow{{SectionID: heat.ID, ProcessID: f.process}, {SectionID: heat.ID, Content: filled}}); err != nil {
 		t.Fatal(err)
 	}
 
