@@ -6,22 +6,26 @@ package printout
 // belah ketupat dengan tulisan itu langsung di dalamnya (D-241); NG menuju
 // kotak SCRAP, NCP, atau REWORK di kiri. Bila satu kolom penuh, alur berlanjut ke kolom berikutnya,
 // lalu ke halaman berikutnya, lewat konektor A, B, C dengan huruf yang sama
-// di ujung dan pangkalnya. Tabel PFD tetap dipakai untuk mengisi di layar.
+// di ujung dan pangkalnya. Setiap bagian per PCB mulai di kolom baru, dengan
+// judulnya di atas (D-155, E-169). Tabel PFD tetap dipakai untuk mengisi di
+// layar.
 //
 // Semua ukuran dalam milimeter, dari kiri atas area diagram. Pratinjau, PDF
-// (SVG), dan Excel (shape) memakai tata letak yang sama (DiagramLayout).
+// (SVG), Excel (shape), dan diagram di layar memakai tata letak yang sama
+// (DiagramLayout).
 
 import (
 	"fmt"
 	"html"
 	"math"
-	"sort"
 	"strings"
 )
 
 // DiagramStep adalah satu langkah PFD di diagram. Jump dan JumpLabel:
-// lompatan ke langkah lain (D-227).
+// lompatan ke langkah lain (D-227). Section: judul bagian per PCB, hanya di
+// langkah pertama bagian itu.
 type DiagramStep struct {
+	Section   string
 	Op        string
 	Name      string
 	Symbol    string
@@ -51,23 +55,26 @@ type DiagramNode struct {
 	Jump    string
 	Down    string
 	JumpOut string
-	JumpIn  []string
+	JumpIn  string
 }
 
 // DiagramColumn adalah satu kolom alur: pusat garis alur, simbolnya,
 // konektor masuk (In) di atas dan keluar (Out) di bawah, dan garis lompatan
-// di dalam kolom itu.
+// di dalam kolom itu. Title: judul bagian per PCB yang mulai di kolom ini.
 type DiagramColumn struct {
 	X       float64
+	Title   string
 	Nodes   []DiagramNode
 	In, Out string
 	Lines   []DiagramLine
 }
 
 // DiagramLine adalah lompatan di dalam satu kolom: dari simbol ke-From ke
-// simbol ke-To, lewat jalur ke-Lane di kanan alur (maju atau mundur).
+// simbol ke-To (maju atau mundur), lewat garis tegak sejauh Lane milimeter di
+// kanan garis alur.
 type DiagramLine struct {
-	From, To, Lane int
+	From, To int
+	Lane     float64
 }
 
 // DiagramPage adalah satu halaman diagram.
@@ -91,12 +98,20 @@ const (
 	diagNGGap     = 8.0 // panjang panah dari simbol ke kotak NG, berisi label NG
 	diagFontMM    = 2.5 // tinggi huruf isi kotak (sekitar 7 pt)
 	diagLegendMM  = 19.5
-	// Lompatan (D-227): jalur pertama di kanan ujung belah ketupat, jalur
-	// berikutnya bergeser diagLaneStep; konektor lompatan di diagJumpConn
-	// dari pusat alur.
-	diagLaneMM   = diagDiamondW/2 + 4
-	diagLaneStep = 3.0
+	// Lompatan (D-227): konektor lompatan di diagJumpConn dari pusat alur.
+	// Garis lompatan mulai di diagLaneMM, atau di diagFarMM bila melewati
+	// konektor, dan jalur berikutnya bergeser diagLaneStep.
 	diagJumpConn = diagDiamondW/2 + 3 + diagConnR
+	diagLaneMM   = diagDiamondW/2 + 5.5
+	diagFarMM    = diagJumpConn + diagConnR + 1.5
+	diagLaneStep = 3.0
+	diagJoinMM   = 2.4  // garis lompatan bergabung sejauh ini di atas simbol tujuan
+	diagTopMM    = 2.0  // langkah pertama dari atas area
+	diagBusyMM   = 7.0  // sama, bila lompatan masuk butuh ruang di atasnya
+	diagTitleMM  = 10.0 // sama, di bawah judul bagian per PCB
+	// Judul bagian per PCB: garis dasar tulisan dan tinggi hurufnya.
+	diagTitleY    = 4.0
+	diagTitleFont = 3.2
 )
 
 // diagSize memberi ukuran luar satu simbol.
@@ -115,158 +130,132 @@ func diagSize(s DiagramStep) (float64, float64) {
 // DiagramLayout menempatkan langkah ke kolom dan halaman. width dan height
 // adalah ukuran area diagram satu halaman.
 //
-// Lompatan (D-227): bila kedua langkah ada di kolom yang sama, lompatan
-// digambar sebagai garis di kanan alur (maju atau mundur); selain itu sebagai
-// sepasang konektor. Konektor kolom dan konektor lompatan memakai satu urutan
-// huruf menurut urutan muncul.
+// Lompatan (D-227): bila kedua langkah ada di kolom yang sama dan jalurnya
+// bebas, lompatan digambar sebagai garis di kanan alur (maju atau mundur);
+// selain itu sebagai konektor huruf (jumpLanes). Konektor kolom dan konektor
+// lompatan memakai satu urutan huruf menurut urutan muncul.
 func DiagramLayout(steps []DiagramStep, width, height float64) []DiagramPage {
 	colW := width / diagColumns
-	var pages []DiagramPage
-	page := DiagramPage{}
-	index := 0
-	col := DiagramColumn{X: colW * 0.6}
-	y := 2.0
-	// at: letak setiap langkah (halaman, kolom, simbol). ends: kolom yang
-	// berlanjut ke kolom berikutnya, dengan langkah terakhirnya.
-	type ref struct{ page, col, node int }
-	at := make([]ref, len(steps))
-	type end struct {
-		ref  ref
-		last int
-	}
-	var ends []end
+	jumps, busy := diagramJumps(steps)
+
+	// Kolom diisi dari atas; langkah yang tidak muat, dan bagian per PCB
+	// berikutnya, mulai di kolom baru.
+	var cols []DiagramColumn
+	column, node := make([]int, len(steps)), make([]int, len(steps))
+	var breaks []float64
+	var ends []int // kolom yang alurnya berlanjut ke kolom berikutnya
+	y := 0.0
 	for i, s := range steps {
 		w, h := diagSize(s)
-		if len(col.Nodes) > 0 && y+h+diagConnSpace > height {
-			ends = append(ends, end{ref: ref{len(pages), len(page.Columns), 0}, last: i - 1})
-			page.Columns = append(page.Columns, col)
-			index++
-			if index == diagColumns {
-				pages = append(pages, page)
-				page = DiagramPage{}
-				index = 0
+		full := len(cols) > 0 && y+h+diagConnSpace > height
+		if i == 0 || s.Section != "" || full {
+			if i > 0 && s.Section == "" {
+				breaks, ends = append(breaks, float64(i)-0.5), append(ends, len(cols)-1)
 			}
-			col = DiagramColumn{X: colW*float64(index) + colW*0.6}
-			y = diagConnSpace
+			cols = append(cols, DiagramColumn{X: colW * (float64(len(cols)%diagColumns) + 0.6), Title: s.Section})
+			switch {
+			case s.Section != "":
+				y = diagTitleMM
+			case i > 0:
+				y = diagConnSpace
+			case busy[i]:
+				y = diagBusyMM
+			default:
+				y = diagTopMM
+			}
 		}
-		at[i] = ref{len(pages), len(page.Columns), len(col.Nodes)}
-		col.Nodes = append(col.Nodes, DiagramNode{Step: s, X: col.X, Y: y + h/2, W: w, H: h})
+		c := &cols[len(cols)-1]
+		column[i], node[i] = len(cols)-1, len(c.Nodes)
+		n := DiagramNode{Step: s, X: c.X, Y: y + h/2, W: w, H: h}
 		if s.NG != "" && s.Symbol == "decision" {
-			col.Nodes[len(col.Nodes)-1].Down = "OK"
+			n.Down = "OK"
 		}
+		c.Nodes = append(c.Nodes, n)
 		y += h + diagGap
 	}
-	page.Columns = append(page.Columns, col)
-	pages = append(pages, page)
-	node := func(r ref) *DiagramNode { return &pages[r.page].Columns[r.col].Nodes[r.node] }
 
-	type event struct {
-		pos      float64
-		end      int // kolom yang berlanjut: indeks di ends; -1 untuk lompatan
-		from, to int
+	lanes := jumpLanes(jumps, column, jumpRoom{Back: true, Near: diagLaneMM, Far: diagFarMM, Step: diagLaneStep, Limit: colW*0.4 - 1.5})
+	atBreak, atTarget := connectorLetters(breaks, jumps, lanes, func(k int) float64 { return float64(k) })
+	for i, c := range ends {
+		cols[c].Out, cols[c+1].In = atBreak[i], atBreak[i]
 	}
-	var events []event
-	for i, e := range ends {
-		events = append(events, event{pos: float64(e.last) + 0.5, end: i})
-	}
-	for k, s := range steps {
-		to := -1
-		if target := strings.TrimSpace(s.Jump); target != "" {
-			for j, t := range steps {
-				if j != k && t.Op == target {
-					to = j
-					break
-				}
-			}
+	for _, j := range jumps {
+		c := &cols[column[j.From]]
+		from := &c.Nodes[node[j.From]]
+		if label := jumpText(from.Step.JumpLabel); label != "" {
+			from.Jump, from.Down = label, jumpText(oppositeJump(from.Step.JumpLabel))
 		}
-		if to < 0 {
+		if lane, line := lanes[j.From]; line {
+			c.Lines = append(c.Lines, DiagramLine{From: node[j.From], To: node[j.To], Lane: lane})
 			continue
 		}
-		n := node(at[k])
-		if label := jumpText(s.JumpLabel); label != "" {
-			n.Jump, n.Down = label, jumpText(oppositeJump(s.JumpLabel))
-		}
-		a, b := at[k], at[to]
-		if a.page == b.page && a.col == b.col {
-			c := &pages[a.page].Columns[a.col]
-			right := colW*float64(a.col+1) - 1.5
-			if lane := freeLane(c.Lines, a.node, b.node, int((right-c.X-diagLaneMM)/diagLaneStep)+1); lane >= 0 {
-				c.Lines = append(c.Lines, DiagramLine{From: a.node, To: b.node, Lane: lane})
-				continue
-			}
-		}
-		events = append(events, event{pos: float64(min(k, to)), end: -1, from: k, to: to})
+		from.JumpOut = atTarget[j.To]
+		cols[column[j.To]].Nodes[node[j.To]].JumpIn = atTarget[j.To]
 	}
-	sort.SliceStable(events, func(i, j int) bool { return events[i].pos < events[j].pos })
-	for n, e := range events {
-		letter := ConnectorLetter(n)
-		if e.end >= 0 {
-			r := ends[e.end].ref
-			pages[r.page].Columns[r.col].Out = letter
-			if r.col+1 < len(pages[r.page].Columns) {
-				pages[r.page].Columns[r.col+1].In = letter
-			} else {
-				pages[r.page+1].Columns[0].In = letter
-			}
-			continue
+
+	pages := []DiagramPage{{}}
+	for i, c := range cols {
+		if i > 0 && i%diagColumns == 0 {
+			pages = append(pages, DiagramPage{})
 		}
-		node(at[e.from]).JumpOut = letter
-		in := node(at[e.to])
-		in.JumpIn = append(in.JumpIn, letter)
-	}
-	// Kolom kosong terakhir (tanpa langkah dan tanpa konektor) dibuang.
-	last := &pages[len(pages)-1]
-	if c := last.Columns[len(last.Columns)-1]; len(c.Nodes) == 0 && c.In == "" {
-		last.Columns = last.Columns[:len(last.Columns)-1]
+		last := &pages[len(pages)-1]
+		last.Columns = append(last.Columns, c)
 	}
 	return pages
 }
 
-// freeLane memberi jalur pertama (0 sampai lanes-1) yang tidak menumpuk
-// dengan garis lain di kolom itu untuk lompatan dari simbol a ke b; -1 bila
-// semua jalur terpakai.
-func freeLane(lines []DiagramLine, a, b, lanes int) int {
-	lo, hi := min(a, b), max(a, b)
-	for lane := 0; lane < lanes; lane++ {
-		free := true
-		for _, l := range lines {
-			if l.Lane == lane && lo < max(l.From, l.To) && min(l.From, l.To) < hi {
-				free = false
+// diagramJumps mengumpulkan lompatan antar langkah. Tujuannya dicari di bagian
+// per PCB yang sama. busy: langkah yang melompat dan juga dituju lompatan lain.
+func diagramJumps(steps []DiagramStep) (jumps []jump, busy []bool) {
+	first := 0 // langkah pertama bagian ini
+	for k, s := range steps {
+		if s.Section != "" {
+			first = k
+		}
+		target := strings.TrimSpace(s.Jump)
+		if target == "" {
+			continue
+		}
+		for j := first; j < len(steps) && (j == first || steps[j].Section == ""); j++ {
+			if j != k && steps[j].Op == target {
+				jumps = append(jumps, jump{k, j})
 				break
 			}
 		}
-		if free {
-			return lane
+	}
+	busy = make([]bool, len(steps))
+	for _, a := range jumps {
+		for _, b := range jumps {
+			busy[a.From] = busy[a.From] || b.To == a.From
 		}
 	}
-	return -1
+	return jumps, busy
 }
 
 // diagramJumpParts menghitung gambar lompatan satu kolom diagram (mm).
 func diagramJumpParts(c DiagramColumn) []jumpPart {
 	var out []jumpPart
-	joinY := func(i int) float64 {
+	enter := func(i int) jumpEnd {
 		n := c.Nodes[i]
-		top := n.Y - n.H/2
-		above := 0.0
+		top, above := n.Y-n.H/2, 0.0
 		switch {
 		case i > 0:
 			above = c.Nodes[i-1].Y + c.Nodes[i-1].H/2
 		case c.In != "":
 			above = 2*diagConnR + 1
 		}
-		return top - math.Min(diagGap/2, (top-above)/2)
+		return jumpEnd{X: n.X, Y: n.Y, HalfW: n.W / 2, HalfH: n.H / 2, JoinY: top - math.Min(diagJoinMM, (top-above)/2),
+			Start: i == 0 && c.In == "", Busy: n.Jump != "" || n.JumpOut != ""}
 	}
 	for _, l := range c.Lines {
-		src := c.Nodes[l.From]
-		lane := c.X + diagLaneMM + float64(l.Lane)*diagLaneStep
-		jy := joinY(l.To)
+		src, end := c.Nodes[l.From], enter(l.To)
+		right, lane := src.X+src.W/2, c.X+l.Lane
 		out = append(out,
-			jumpPart{Kind: "line", X1: src.X + src.W/2, Y1: src.Y, X2: lane, Y2: src.Y},
-			jumpPart{Kind: "line", X1: lane, Y1: src.Y, X2: lane, Y2: jy},
-			jumpPart{Kind: "arrow", X1: lane, Y1: jy, X2: c.X, Y2: jy})
+			jumpPart{Kind: "line", X1: right, Y1: src.Y, X2: lane, Y2: src.Y},
+			jumpPart{Kind: "line", X1: lane, Y1: src.Y, X2: lane, Y2: end.atY()})
+		out = append(out, end.parts(lane)...)
 		if src.Jump != "" {
-			out = append(out, jumpPart{Kind: "label", X1: (src.X + src.W/2 + lane) / 2, Y1: src.Y - 1.6, Text: src.Jump})
+			out = append(out, jumpPart{Kind: "label", X1: right + 2.6, Y1: src.Y - 1.6, Text: src.Jump})
 		}
 	}
 	for i, n := range c.Nodes {
@@ -275,13 +264,13 @@ func diagramJumpParts(c DiagramColumn) []jumpPart {
 			out = append(out, jumpPart{Kind: "arrow", X1: n.X + n.W/2, Y1: n.Y, X2: x - diagConnR, Y2: n.Y},
 				jumpPart{Kind: "conn", X1: x, Y1: n.Y, Text: n.JumpOut})
 			if n.Jump != "" {
-				out = append(out, jumpPart{Kind: "label", X1: x, Y1: n.Y - diagConnR - 1.6, Text: n.Jump})
+				out = append(out, jumpPart{Kind: "label", X1: x, Y1: n.Y + labelSide(n.JumpIn)*(diagConnR+1.6), Text: n.Jump})
 			}
 		}
-		for k, letter := range n.JumpIn {
-			jy := math.Max(diagConnR+0.3, joinY(i)) - float64(k)*(2*diagConnR+0.6)
-			out = append(out, jumpPart{Kind: "conn", X1: x, Y1: jy, Text: letter},
-				jumpPart{Kind: "arrow", X1: x - diagConnR, Y1: jy, X2: c.X, Y2: jy})
+		if n.JumpIn != "" {
+			end := enter(i)
+			out = append(out, jumpPart{Kind: "conn", X1: x, Y1: end.atY(), Text: n.JumpIn})
+			out = append(out, end.parts(x-diagConnR)...)
 		}
 	}
 	return out
@@ -383,6 +372,9 @@ func DiagramSVG(page DiagramPage, width, height float64) string {
 	for ci, c := range page.Columns {
 		left := colW * float64(ci)
 		prev := math.NaN()
+		if c.Title != "" {
+			fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="bold" text-anchor="middle" data-section="%d">%s</text>`, left+colW/2, diagTitleY, diagTitleFont, ci, html.EscapeString(c.Title))
+		}
 		if c.In != "" {
 			connectorCircle(&b, c.X, diagConnR+1, diagConnR, c.In)
 			prev = 2*diagConnR + 1
@@ -472,11 +464,15 @@ func DiagramLegendSVG(width float64) string {
 // setiap nomor langkah, dengan simbol dan arah NG dari Steps.
 func diagramSteps(sh Sheet) []DiagramStep {
 	var out []DiagramStep
+	title := ""
 	for _, g := range opGroups(sh.Ops) {
 		if g.op == "" {
+			if g.start < len(sh.Rows) && sh.Rows[g.start].Section != "" {
+				title = sh.Rows[g.start].Section
+			}
 			continue
 		}
-		step := sh.Steps[g.op]
+		step, _ := stepOf(sh.Steps, sectionAt(sh.Sections, g.start), g.op)
 		symbol := step.Symbol
 		if symbol == "" {
 			symbol = "process"
@@ -491,7 +487,8 @@ func diagramSteps(sh Sheet) []DiagramStep {
 				mark = sh.MarkLabel
 			}
 		}
-		out = append(out, DiagramStep{Op: g.op, Name: name, Symbol: symbol, NG: step.NG, Jump: step.Jump, JumpLabel: step.JumpLabel, Mark: mark})
+		out = append(out, DiagramStep{Section: title, Op: g.op, Name: name, Symbol: symbol, NG: step.NG, Jump: step.Jump, JumpLabel: step.JumpLabel, Mark: mark})
+		title = ""
 	}
 	return out
 }

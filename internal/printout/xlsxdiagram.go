@@ -23,6 +23,7 @@ const (
 	gridRowPt    = 15.0 // tinggi baris kisi (point)
 	gridRowPx    = gridRowPt * 96 / 72
 	diagFontPt   = 7.0
+	diagTitlePt  = 9.0
 )
 
 // writeDiagram menulis sheet PFD sebagai diagram.
@@ -158,6 +159,11 @@ func diagramPageXLSX(d *drawer, mm func(float64) float64, off float64, page Diag
 	for ci, c := range page.Columns {
 		left := colW * float64(ci)
 		prev := math.NaN()
+		if c.Title != "" {
+			if err := d.text(mm(left), y(diagTitleY-diagTitleFont), mm(colW), mm(diagTitleFont+1.4), c.Title, diagTitlePt, true, true); err != nil {
+				return err
+			}
+		}
 		if c.In != "" {
 			if err := conn(c.X, diagConnR+1, c.In); err != nil {
 				return err

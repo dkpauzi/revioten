@@ -19,31 +19,47 @@ import (
 )
 
 func TestPaginate(t *testing.T) {
-	got, kept := Paginate([]float64{40, 40, 40, 40, 40}, 100, nil, nil)
+	got, kept := Paginate([]float64{40, 40, 40, 40, 40}, 100, pageEdges{})
 	if !reflect.DeepEqual(got, [][]int{{0, 1}, {2, 3}, {4}}) || !reflect.DeepEqual(kept, []bool{false, false, false}) {
 		t.Errorf("isi halaman %v, %v", got, kept)
 	}
 	// Baris yang lebih tinggi dari halaman tetap mendapat halaman sendiri.
-	if got, _ := Paginate([]float64{30, 200, 30}, 100, nil, nil); !reflect.DeepEqual(got, [][]int{{0}, {1}, {2}}) {
+	if got, _ := Paginate([]float64{30, 200, 30}, 100, pageEdges{}); !reflect.DeepEqual(got, [][]int{{0}, {1}, {2}}) {
 		t.Errorf("baris tinggi %v", got)
 	}
-	if got, _ := Paginate(nil, 100, nil, nil); !reflect.DeepEqual(got, [][]int{{}}) {
+	if got, _ := Paginate(nil, 100, pageEdges{}); !reflect.DeepEqual(got, [][]int{{}}) {
 		t.Errorf("tanpa baris %v", got)
 	}
 	// Baris 1 memulai langkah: tidak boleh menjadi baris terakhir halaman, jadi
 	// pindah ke halaman berikutnya bersama baris 2. Halaman 1 berakhir karena
 	// aturan ini (kept), jadi nanti diisi penuh (D-226).
-	got, kept = Paginate([]float64{40, 40, 40}, 100, []bool{true, true, false}, nil)
+	got, kept = Paginate([]float64{40, 40, 40}, 100, pageEdges{Keep: []bool{true, true, false}})
 	if !reflect.DeepEqual(got, [][]int{{0}, {1, 2}}) || !reflect.DeepEqual(kept, []bool{true, false}) {
 		t.Errorf("baris awal langkah %v, %v", got, kept)
 	}
 	// Baris di atas halaman 2 dan seterusnya mendapat tinggi paling kecil
 	// topMin (ruang konektor masuk), dan itu ikut dihitung (D-226).
-	if got, _ := Paginate([]float64{40, 40, 40, 40}, 100, nil, []float64{0, 0, 60, 0}); !reflect.DeepEqual(got, [][]int{{0, 1}, {2, 3}}) {
+	if got, _ := Paginate([]float64{40, 40, 40, 40}, 100, pageEdges{TopMin: []float64{0, 0, 60, 0}}); !reflect.DeepEqual(got, [][]int{{0, 1}, {2, 3}}) {
 		t.Errorf("topMin muat %v", got)
 	}
-	if got, _ := Paginate([]float64{40, 40, 40, 40}, 100, nil, []float64{0, 0, 70, 0}); !reflect.DeepEqual(got, [][]int{{0, 1}, {2}, {3}}) {
+	if got, _ := Paginate([]float64{40, 40, 40, 40}, 100, pageEdges{TopMin: []float64{0, 0, 70, 0}}); !reflect.DeepEqual(got, [][]int{{0, 1}, {2}, {3}}) {
 		t.Errorf("topMin tidak muat %v", got)
+	}
+	// Ruang konektor di bawah halaman (E-166): langkah kedua (baris 2 dan 3)
+	// butuh 60 bila halaman berakhir di baris 3. Di halaman setinggi 100 ruang
+	// itu tidak ada, jadi langkahnya pindah seluruhnya; di 125 ruangnya ada.
+	heights := []float64{40, 20, 20, 15, 40}
+	bottom := pageEdges{Start: []int{0, 0, 2, 2, 4}, Bottom: []float64{0, 0, 60, 60, 0}}
+	got, kept = Paginate(heights, 100, bottom)
+	if !reflect.DeepEqual(got, [][]int{{0, 1}, {2, 3, 4}}) || !reflect.DeepEqual(kept, []bool{true, false}) {
+		t.Errorf("ruang konektor tidak ada: %v, %v", got, kept)
+	}
+	if got, _ := Paginate(heights, 125, bottom); !reflect.DeepEqual(got, [][]int{{0, 1, 2, 3}, {4}}) {
+		t.Errorf("ruang konektor ada: %v", got)
+	}
+	// Judul bagian per PCB (baris 1) tidak tertinggal di bawah halaman.
+	if got, _ := Paginate([]float64{60, 10, 50, 10}, 100, pageEdges{Title: []bool{false, true, false, false}}); !reflect.DeepEqual(got, [][]int{{0}, {1, 2, 3}}) {
+		t.Errorf("judul bagian tertinggal: %v", got)
 	}
 }
 

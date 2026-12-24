@@ -10,7 +10,6 @@ package printout
 
 import (
 	"math"
-	"sort"
 	"strings"
 	"unicode/utf8"
 )
@@ -42,7 +41,10 @@ type FlowNode struct {
 	Jump    string
 	Down    string
 	JumpOut string
-	JumpIn  []string
+	JumpIn  string
+	// Start: langkah pertama dokumen atau bagian per PCB, tanpa garis alur
+	// dari atasnya (D-155).
+	Start bool
 }
 
 // FlowLine adalah lompatan maju di satu halaman, digambar sebagai garis di
@@ -120,7 +122,7 @@ const cellPadMM = 2.0
 const flowRowMM = 9.0
 
 // connGapMM: panjang panah dari konektor masuk ke simbol pertama halaman.
-const connGapMM = 1.5
+const connGapMM = 2.0
 
 // shiftedTopMM memberi pusat simbol di baris paling atas halaman yang punya
 // konektor masuk: di bawah konektor, dengan panah pendek di antaranya (D-226).
@@ -192,37 +194,111 @@ func paperMM(l Layout) (float64, float64) {
 
 // Paginate membagi baris ke halaman menurut tingginya. Setiap halaman berisi
 // paling sedikit satu baris, juga bila baris itu lebih tinggi dari halaman.
-// keep[i] true berarti baris i tidak boleh menjadi baris terakhir halaman
-// selama masih ada baris sesudahnya: baris pertama satu langkah selalu
-// bersama baris berikutnya, supaya simbolnya tidak menumpuk dengan konektor
-// di bawah halaman. topMin[i] adalah tinggi paling kecil baris i bila baris
-// itu menjadi baris paling atas halaman 2 dan seterusnya (ruang untuk
-// konektor masuk, D-226); 0 berarti tidak ada. kept[p] true berarti halaman p
-// berakhir karena aturan keep: baris berikutnya sebenarnya masih muat.
-func Paginate(heights []float64, available float64, keep []bool, topMin []float64) (pages [][]int, kept []bool) {
+// kept[p] true berarti halaman p berakhir karena aturan tepi halaman: baris
+// berikutnya sebenarnya masih muat.
+func Paginate(heights []float64, available float64, edges pageEdges) (pages [][]int, kept []bool) {
 	pages = [][]int{{}}
 	kept = []bool{false}
 	used := 0.0
-	for i, h := range heights {
+	for i := 0; i < len(heights); i++ {
+		h := heights[i]
 		need := h
-		if i < len(keep) && keep[i] && i+1 < len(heights) {
+		if i < len(edges.Keep) && edges.Keep[i] && i+1 < len(heights) {
 			need += heights[i+1]
 		}
 		last := len(pages) - 1
-		if len(pages[last]) > 0 && used+need > available {
-			kept[last] = used+h <= available
-			if i < len(topMin) {
-				h = math.Max(h, topMin[i])
-			}
-			pages = append(pages, []int{i})
-			kept = append(kept, false)
-			used = h
+		if len(pages[last]) == 0 || used+need <= available {
+			pages[last] = append(pages[last], i)
+			used += h
 			continue
 		}
-		pages[last] = append(pages[last], i)
-		used += h
+		kept[last] = used+h <= available
+		// Langkah terakhir yang tidak punya cukup ruang untuk konektor di
+		// bawahnya pindah seluruhnya ke halaman berikutnya (E-166), dan judul
+		// bagian per PCB selalu bersama baris pertama bagiannya.
+		for first := pages[last][0]; i > first; {
+			start := edges.start(i - 1)
+			title := i-1 < len(edges.Title) && edges.Title[i-1]
+			if start <= first || !title && used+edges.lack(heights, i-1) <= available {
+				break
+			}
+			for ; i > start; i-- {
+				used -= heights[i-1]
+			}
+			pages[last] = pages[last][:start-first]
+			kept[last] = true
+		}
+		h = heights[i]
+		if i < len(edges.TopMin) {
+			h = math.Max(h, edges.TopMin[i])
+		}
+		pages = append(pages, []int{i})
+		kept = append(kept, false)
+		used = h
 	}
 	return pages, kept
+}
+
+// pageEdges adalah aturan tepi halaman per baris; semuanya boleh kosong.
+type pageEdges struct {
+	// Keep: baris ini tidak boleh menjadi baris terakhir halaman selama masih
+	// ada baris sesudahnya. Baris pertama satu langkah selalu bersama baris
+	// berikutnya (D-226).
+	Keep []bool
+	// TopMin: tinggi paling kecil baris ini bila menjadi baris paling atas
+	// halaman 2 dan seterusnya, untuk ruang konektor masuk (D-226).
+	TopMin []float64
+	// Start: baris pertama langkah yang memuat baris ini. Bottom: tinggi
+	// paling kecil langkah itu, dari baris pertamanya sampai baris ini, bila
+	// halaman berakhir di sini dan alurnya berlanjut: ruang simbol, tulisan
+	// OK, dan konektor keluar (E-166).
+	Start  []int
+	Bottom []float64
+	// Title: baris judul bagian per PCB (D-155), tidak pernah menjadi baris
+	// terakhir halaman.
+	Title []bool
+}
+
+func (e pageEdges) start(row int) int {
+	if row < len(e.Start) {
+		return e.Start[row]
+	}
+	return row
+}
+
+// lack memberi kekurangan tinggi langkah yang memuat baris row bila halaman
+// berakhir di baris itu; 0 bila cukup.
+func (e pageEdges) lack(heights []float64, row int) float64 {
+	if row >= len(e.Bottom) {
+		return 0
+	}
+	have := 0.0
+	for i := e.start(row); i <= row; i++ {
+		have += heights[i]
+	}
+	return math.Max(0, e.Bottom[row]-have)
+}
+
+// outGapMM: jarak dari simbol ke konektor keluar di bawah halaman, tanpa dan
+// dengan tulisan OK di sampingnya (E-166).
+const (
+	outGapMM   = 2.0
+	outLabelMM = 4.4
+	// stepLabelMM: tinggi paling kecil langkah yang punya tulisan di garis ke
+	// bawahnya, atau konektor masuk di samping simbolnya, supaya tidak
+	// tertimpa langkah berikutnya.
+	stepLabelMM = 14.0
+)
+
+// bottomRowMM memberi tinggi paling kecil langkah terakhir satu halaman yang
+// alurnya berlanjut ke halaman berikutnya.
+func bottomRowMM(n FlowNode) float64 {
+	_, h := flowSize(n.Symbol)
+	gap := outGapMM
+	if n.Down != "" {
+		gap = outLabelMM
+	}
+	return math.Ceil((n.centerMM()+h/2+gap+connRMM+connEdgeMM)*10) / 10
 }
 
 // opGroup adalah baris berurutan dengan nomor langkah yang sama.
@@ -261,13 +337,17 @@ func ConnectorLetter(n int) string {
 // Karena dihitung dari baris, menambah atau menghapus baris menggeser simbol
 // dan konektor sendiri (G11).
 //
+// Setiap bagian per PCB punya alurnya sendiri (sec: kunci bagian setiap
+// baris): langkah pertamanya tidak tersambung ke bagian sebelumnya, dan
+// simbolnya dicari di bagian yang sama (D-155, E-169).
+//
 // Lompatan (D-227): lompatan maju di halaman yang sama menjadi garis di kanan
 // alur; lompatan mundur, yang menyeberang halaman, atau yang garisnya akan
 // menumpuk dengan garis lain menjadi sepasang konektor. Konektor halaman dan
 // konektor lompatan memakai satu urutan huruf menurut urutan muncul. sec
 // memberi nomor bagian per PCB setiap baris (nil berarti satu bagian), karena
 // tujuan lompatan dicari di bagian yang sama.
-func flowPages(ops []string, sec []int, pages [][]int, steps map[string]Step) []PlanPage {
+func flowPages(ops, sec []string, pages [][]int, steps map[string]Step) []PlanPage {
 	var flowing []opGroup
 	for _, g := range opGroups(ops) {
 		if g.op != "" {
@@ -280,90 +360,64 @@ func flowPages(ops []string, sec []int, pages [][]int, steps map[string]Step) []
 		if len(pages[p]) == 0 || len(pages[p+1]) == 0 {
 			return false
 		}
-		started, continues := false, false
+		started, continues := map[string]bool{}, map[string]bool{}
 		for _, g := range flowing {
-			started = started || g.start <= last(p)
-			continues = continues || g.end >= first(p+1)
+			section := sectionAt(sec, g.start)
+			started[section] = started[section] || g.start <= last(p)
+			continues[section] = continues[section] || g.end >= first(p+1)
 		}
-		return started && continues
+		for section := range started {
+			if started[section] && continues[section] {
+				return true
+			}
+		}
+		return false
 	}
 	out := make([]PlanPage, len(pages))
-	// at: letak simbol setiap langkah (indeks di flowing): halaman dan indeks
-	// di Nodes halaman itu.
-	at := make([][2]int, len(flowing))
+	// page dan node: letak simbol setiap langkah (indeks di flowing).
+	page, node := make([]int, len(flowing)), make([]int, len(flowing))
+	var jumps []jump
 	for p, rows := range pages {
 		pos := map[int]int{}
 		for i, r := range rows {
 			pos[r] = i
 		}
-		page := PlanPage{Rows: rows}
+		out[p] = PlanPage{Rows: rows}
 		for k, g := range flowing {
 			row, ok := pos[g.start]
 			if !ok {
 				continue
 			}
-			step, known := steps[g.op]
-			if !known || step.Symbol == "" {
-				step.Symbol = "process"
+			n, to := flowNode(flowing, k, sec, steps)
+			n.Row = row
+			page[k], node[k] = p, len(out[p].Nodes)
+			out[p].Nodes = append(out[p].Nodes, n)
+			if to >= 0 {
+				jumps = append(jumps, jump{k, to})
 			}
-			n := FlowNode{Row: row, Op: g.op, Symbol: step.Symbol, NG: step.NG, TopMM: nodeTopMM}
-			if step.NG != "" && step.Symbol == "decision" {
-				n.Down = "OK"
-			}
-			at[k] = [2]int{p, len(page.Nodes)}
-			page.Nodes = append(page.Nodes, n)
 		}
-		out[p] = page
 	}
 
-	// Huruf konektor dibagikan menurut urutan muncul: konektor halaman di
-	// bawah halamannya, konektor lompatan di langkah yang lebih atas.
-	type event struct {
-		pos  float64
-		page int // konektor halaman: halaman yang berakhir; -1 untuk lompatan
-		from int // lompatan: indeks langkah asal dan tujuan di flowing
-		to   int
-	}
-	var events []event
+	lanes := jumpLanes(jumps, page, jumpRoom{Near: jumpLaneMM, Far: jumpFarMM, Step: jumpFarMM, Limit: jumpLaneMM})
+	var breaks []float64
+	var ends []int // halaman yang alurnya berlanjut
 	for p := 0; p+1 < len(pages); p++ {
 		if crosses(p) {
-			events = append(events, event{pos: float64(last(p)) + 0.5, page: p})
+			breaks, ends = append(breaks, float64(last(p))+0.5), append(ends, p)
 		}
 	}
-	section := func(row int) int {
-		if row < len(sec) {
-			return sec[row]
-		}
-		return 0
+	atBreak, atTarget := connectorLetters(breaks, jumps, lanes, func(k int) float64 { return float64(flowing[k].start) })
+	for i, p := range ends {
+		out[p].Out, out[p+1].In = atBreak[i], atBreak[i]
 	}
-	for k, g := range flowing {
-		step := steps[g.op]
-		to := jumpTarget(flowing, k, step.Jump, section)
-		if to < 0 {
+	for _, j := range jumps {
+		p := page[j.From]
+		if _, line := lanes[j.From]; line {
+			out[p].Lines = append(out[p].Lines, FlowLine{From: node[j.From], To: node[j.To]})
 			continue
 		}
-		p, i := at[k][0], at[k][1]
-		if label := jumpText(step.JumpLabel); label != "" {
-			out[p].Nodes[i].Jump = label
-			out[p].Nodes[i].Down = jumpText(oppositeJump(step.JumpLabel))
-		}
-		if to > k && at[to][0] == p && !linesOverlap(out[p].Lines, i, at[to][1]) {
-			out[p].Lines = append(out[p].Lines, FlowLine{From: i, To: at[to][1]})
-			continue
-		}
-		events = append(events, event{pos: float64(min(g.start, flowing[to].start)), page: -1, from: k, to: to})
-	}
-	sort.SliceStable(events, func(i, j int) bool { return events[i].pos < events[j].pos })
-	for n, e := range events {
-		letter := ConnectorLetter(n)
-		if e.page >= 0 {
-			out[e.page].Out = letter
-			out[e.page+1].In = letter
-			continue
-		}
-		from, to := at[e.from], at[e.to]
-		out[from[0]].Nodes[from[1]].JumpOut = letter
-		out[to[0]].Nodes[to[1]].JumpIn = append(out[to[0]].Nodes[to[1]].JumpIn, letter)
+		out[p].Nodes[node[j.From]].JumpOut = atTarget[j.To]
+		out[page[j.To]].Nodes[node[j.To]].JumpIn = atTarget[j.To]
 	}
 	// Simbol di baris paling atas digeser ke bawah konektor masuk (D-226).
 	for p := range out {
@@ -379,32 +433,61 @@ func flowPages(ops []string, sec []int, pages [][]int, steps map[string]Step) []
 	return out
 }
 
+// flowNode membentuk simbol langkah ke-k dari langkah PFD-nya, dan memberi
+// langkah tujuan lompatannya (-1 bila tidak ada). Langkah yang tidak ada di
+// PFD memakai simbol proses.
+func flowNode(flowing []opGroup, k int, sec []string, steps map[string]Step) (FlowNode, int) {
+	g := flowing[k]
+	section := sectionAt(sec, g.start)
+	step, _ := stepOf(steps, section, g.op)
+	if step.Symbol == "" {
+		step.Symbol = "process"
+	}
+	n := FlowNode{Op: g.op, Symbol: step.Symbol, NG: step.NG, TopMM: nodeTopMM}
+	n.Start = k == 0 || sectionAt(sec, flowing[k-1].start) != section
+	if step.NG != "" && step.Symbol == "decision" {
+		n.Down = "OK"
+	}
+	to := jumpTarget(flowing, k, step.Jump, sec)
+	if label := jumpText(step.JumpLabel); to >= 0 && label != "" {
+		n.Jump, n.Down = label, jumpText(oppositeJump(step.JumpLabel))
+	}
+	// Langkah pertama yang melompat dan juga dituju lompatan lain: sisi
+	// kanannya terpakai, jadi lompatan yang masuk butuh ruang di atasnya.
+	if n.Start && to >= 0 && jumpedTo(flowing, k, sec, steps) {
+		n.TopMM = startTopMM
+	}
+	return n, to
+}
+
+// jumpedTo melaporkan apakah ada lompatan yang menuju langkah ke-k.
+func jumpedTo(flowing []opGroup, k int, sec []string, steps map[string]Step) bool {
+	for j, g := range flowing {
+		step, _ := stepOf(steps, sectionAt(sec, g.start), g.op)
+		if jumpTarget(flowing, j, step.Jump, sec) == k {
+			return true
+		}
+	}
+	return false
+}
+
+// startTopMM: pusat simbol langkah pertama yang butuh ruang lompatan di atasnya.
+const startTopMM = 8.7
+
 // jumpTarget memberi indeks langkah tujuan lompatan langkah ke-k di flowing:
 // langkah dengan nomor op di bagian yang sama, bukan langkah itu sendiri.
 // -1 bila tidak ada lompatan atau tujuannya tidak ditemukan.
-func jumpTarget(flowing []opGroup, k int, op string, section func(int) int) int {
+func jumpTarget(flowing []opGroup, k int, op string, sec []string) int {
 	op = strings.TrimSpace(op)
 	if op == "" {
 		return -1
 	}
 	for j, g := range flowing {
-		if j != k && g.op == op && section(g.start) == section(flowing[k].start) {
+		if j != k && g.op == op && sectionAt(sec, g.start) == sectionAt(sec, flowing[k].start) {
 			return j
 		}
 	}
 	return -1
-}
-
-// linesOverlap melaporkan apakah garis lompatan dari simbol from ke to akan
-// menumpuk dengan garis lain di halaman yang sama (satu jalur di kanan alur).
-// Garis yang hanya bersambung di satu simbol tidak dianggap menumpuk.
-func linesOverlap(lines []FlowLine, from, to int) bool {
-	for _, l := range lines {
-		if from < l.To && l.From < to {
-			return true
-		}
-	}
-	return false
 }
 
 // BuildPlan menghitung rencana halaman satu model cetak.
@@ -436,7 +519,7 @@ func BuildPlan(sh Sheet) Plan {
 		p.DiagramH = h - l.MarginsMM.Top - l.MarginsMM.Bottom - pageNoMM - p.HeadMM - p.LegendMM - footMM
 		p.Diagram = DiagramLayout(diagramSteps(sh), p.DiagramW, p.DiagramH)
 		p.Pages = make([]PlanPage, len(p.Diagram))
-		p.Warnings = jumpWarnings(sh.Ops, sectionsOf(sh), sh.Steps)
+		p.Warnings = jumpWarnings(sh.Ops, sh.Sections, sh.Steps)
 		return p
 	}
 	// Judul kolom: baris grup (bila ada) dan baris label.
@@ -464,40 +547,29 @@ func BuildPlan(sh Sheet) Plan {
 		}
 		p.RowsMM = append(p.RowsMM, math.Round(height*10)/10)
 	}
-	keep := make([]bool, len(sh.Rows))
-	topMin := make([]float64, len(sh.Rows))
+	edges := pageEdges{}
 	if sh.FlowColumn >= 0 {
-		first := true
-		for _, g := range opGroups(sh.Ops) {
-			if g.op == "" {
-				continue
-			}
-			keep[g.start] = true
-			// Langkah pertama tidak pernah punya konektor masuk di atasnya.
-			if !first {
-				step, known := sh.Steps[g.op]
-				if !known || step.Symbol == "" {
-					step.Symbol = "process"
-				}
-				topMin[g.start] = math.Ceil(topRowMM(step.Symbol)*10) / 10
-			}
-			first = false
-		}
+		edges = p.flowEdges(sh)
 	}
-	pages, kept := Paginate(p.RowsMM, p.AvailableMM, keep, topMin)
+	for _, r := range sh.Rows {
+		edges.Title = append(edges.Title, r.Section != "")
+	}
+	pages, kept := Paginate(p.RowsMM, p.AvailableMM, edges)
 	for pi, rows := range pages {
 		if len(rows) == 0 {
 			continue
 		}
-		if pi > 0 {
-			r := rows[0]
-			p.RowsMM[r] = math.Max(p.RowsMM[r], topMin[r])
+		if r := rows[0]; pi > 0 && r < len(edges.TopMin) {
+			p.RowsMM[r] = math.Max(p.RowsMM[r], edges.TopMin[r])
+		}
+		// Ruang konektor keluar di bawah langkah terakhir (E-166).
+		if r := rows[len(rows)-1]; pi < len(pages)-1 && edges.start(r) >= rows[0] {
+			p.RowsMM[r] = roundMM(p.RowsMM[r] + edges.lack(p.RowsMM, r))
 		}
 	}
-	sec := sectionsOf(sh)
-	p.Pages = flowPages(ops, sec, pages, sh.Steps)
+	p.Pages = flowPages(ops, sh.Sections, pages, sh.Steps)
 	if sh.FlowColumn >= 0 {
-		p.Warnings = jumpWarnings(sh.Ops, sec, sh.Steps)
+		p.Warnings = jumpWarnings(sh.Ops, sh.Sections, sh.Steps)
 		if w := p.ColumnsMM[sh.FlowColumn]; w < minFlowWidthMM {
 			p.Warnings = append(p.Warnings, PlanWarning{Kind: WarnFlowNarrow, WidthMM: math.Round(w*10) / 10})
 		}
@@ -519,4 +591,65 @@ func BuildPlan(sh Sheet) Plan {
 		}
 	}
 	return p
+}
+
+// flowEdges menyiapkan aturan tepi halaman dokumen yang punya kolom Process
+// Flow, dan meninggikan langkah yang tulisan di bawah simbolnya tidak muat.
+func (p *Plan) flowEdges(sh Sheet) pageEdges {
+	n := len(sh.Rows)
+	e := pageEdges{Keep: make([]bool, n), TopMin: make([]float64, n), Start: make([]int, n), Bottom: make([]float64, n)}
+	var flowing []opGroup
+	for _, g := range opGroups(sh.Ops) {
+		if g.op != "" {
+			flowing = append(flowing, g)
+		}
+	}
+	for i := range e.Start {
+		e.Start[i] = i
+	}
+	// heightMM memberi tinggi baris from sampai baris to.
+	heightMM := func(from, to int) float64 {
+		sum := 0.0
+		for r := from; r <= to; r++ {
+			sum += p.RowsMM[r]
+		}
+		return sum
+	}
+	for k, g := range flowing {
+		node, _ := flowNode(flowing, k, sh.Sections, sh.Steps)
+		_, h := flowSize(node.Symbol)
+		continues := k+1 < len(flowing) && sectionAt(sh.Sections, flowing[k+1].start) == sectionAt(sh.Sections, g.start)
+		e.Keep[g.start] = true
+		p.RowsMM[g.start] = roundMM(p.RowsMM[g.start] + node.TopMM - nodeTopMM)
+		// Tinggi langkah untuk tulisan dan konektor di samping garis ke bawahnya.
+		label := 0.0
+		if continues && (node.Down != "" || node.Start && jumpedTo(flowing, k, sh.Sections, sh.Steps)) {
+			label = stepLabelMM - nodeTopMM
+			p.RowsMM[g.end] = roundMM(p.RowsMM[g.end] + math.Max(0, label+node.TopMM-heightMM(g.start, g.end)))
+		}
+		// Langkah pertama satu bagian tidak pernah punya konektor masuk di atasnya.
+		if !node.Start {
+			top := topRowMM(node.Symbol)
+			if label > 0 {
+				top = math.Max(top, label+shiftedTopMM(node.Symbol)-heightMM(g.start+1, g.end))
+			}
+			e.TopMin[g.start] = math.Ceil(top*10) / 10
+		}
+		for r := g.start; r <= g.end; r++ {
+			e.Start[r] = g.start
+			if continues || r < g.end {
+				e.Bottom[r] = bottomRowMM(node)
+			}
+		}
+		// Halaman yang mulai dengan sisa baris langkah sebelumnya: simbol ini
+		// tetap di bawah konektor masuknya.
+		if !node.Start {
+			need := shiftedTopMM(node.Symbol) - h/2
+			for r := flowing[k-1].start + 1; r <= flowing[k-1].end; r++ {
+				lack := need - heightMM(r, flowing[k-1].end) - (node.centerMM() - h/2)
+				e.TopMin[r] = roundMM(p.RowsMM[r] + math.Max(0, lack))
+			}
+		}
+	}
+	return e
 }

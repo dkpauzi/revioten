@@ -32,9 +32,13 @@ type Input struct {
 	// Nama perusahaan dan logo (PNG) di kepala dan cover (bagian C, E-144).
 	CompanyName string
 	Logo        []byte
-	// Steps: langkah PFD satu set menurut nomor langkah, untuk kolom Process
-	// Flow CP (D-122, C3). Untuk PFD diisi Build dari barisnya sendiri.
+	// Steps: langkah PFD satu set menurut bagian dan nomor langkah (stepKey),
+	// untuk kolom Process Flow CP (D-122, C3). Untuk PFD diisi Build dari
+	// barisnya sendiri.
 	Steps map[string]Step
+	// SectionKeys: kunci bagian per PCB menurut ID bagian dokumen ini. Kuncinya
+	// sama di PFD, PFMEA, dan CP satu set, sedangkan ID-nya berbeda (D-155).
+	SectionKeys map[string]string
 }
 
 // Slot adalah satu kotak tanda tangan dari rute approval (R-APR-08, R-APR-17).
@@ -95,6 +99,8 @@ type Sheet struct {
 	Rows    []Row
 	// Ops: nomor langkah setiap baris Rows ("" untuk baris judul bagian).
 	Ops []string
+	// Sections: kunci bagian per PCB setiap baris Rows; "" tanpa bagian.
+	Sections []string
 	// Processes: nama proses setiap baris Rows, untuk menggabung sel proses.
 	Processes []string
 	// FlowColumn: kolom tempat alur digambar (Process Flow di CP, Flow Symbol
@@ -160,7 +166,7 @@ func Build(in Input) Sheet {
 	// PFD menggambar alurnya sendiri dari barisnya (R-DOC-09).
 	if s.DocumentType == "pfd" {
 		if pfd := PFDFieldsOf(fields); pfd.Symbol != "" {
-			sh.Steps = StepsOf(s.Rows, pfd)
+			sh.Steps = StepsOf(s.Rows, pfd, in.SectionKeys)
 		}
 	}
 
@@ -172,13 +178,16 @@ func Build(in Input) Sheet {
 	}
 	current := ""
 	for _, r := range s.Rows {
+		section := sectionKey(in.SectionKeys, r.SectionID)
 		if r.SectionID != current && len(s.Sections) > 0 {
 			current = r.SectionID
 			sh.Rows = append(sh.Rows, Row{Section: sections[r.SectionID]})
 			sh.Ops = append(sh.Ops, "")
+			sh.Sections = append(sh.Sections, section)
 			sh.Processes = append(sh.Processes, "")
 		}
 		sh.Ops = append(sh.Ops, r.OperationNumber)
+		sh.Sections = append(sh.Sections, section)
 		sh.Processes = append(sh.Processes, r.ProcessName)
 		row := Row{Marks: changed[r.ID], Cells: make([]string, 0, len(fields))}
 		for _, f := range fields {
@@ -223,17 +232,63 @@ func PFDFieldsOf(fields []template.Field) PFDFields {
 	return out
 }
 
-// StepsOf membaca langkah PFD menurut nomor langkahnya (R-DOC-09): simbol dari
-// field Flow Symbol, arah NG dari field NG Disposition, dan lompatan dari
-// Jump to dan Jump label (D-227).
-func StepsOf(rows []document.SnapshotRow, f PFDFields) map[string]Step {
+// stepKey adalah kunci satu langkah di Steps: bagian per PCB dan nomornya.
+// Setiap PCB punya alurnya sendiri, jadi nomor yang sama bisa punya simbol
+// yang berbeda (D-155). Tanpa bagian, kuncinya nomor langkah saja.
+func stepKey(section, op string) string {
+	if section == "" {
+		return op
+	}
+	return section + "\x00" + op
+}
+
+// stepOf mencari langkah PFD menurut bagian dan nomornya. Bagian yang tidak
+// dikenal (sudah dihapus dari dokumen, tetapi masih ada di snapshot lama)
+// mencari menurut nomor saja. Bagian yang dikenal ditandai kunci tanpa nomor.
+func stepOf(steps map[string]Step, section, op string) (Step, bool) {
+	if section != "" {
+		if _, known := steps[stepKey(section, "")]; known {
+			s, ok := steps[stepKey(section, op)]
+			return s, ok
+		}
+	}
+	s, ok := steps[op]
+	return s, ok
+}
+
+// sectionAt memberi bagian satu baris; "" bila tidak ada.
+func sectionAt(sections []string, row int) string {
+	if row < len(sections) {
+		return sections[row]
+	}
+	return ""
+}
+
+// sectionKey memberi kunci bagian dari ID-nya; ID itu sendiri bila tidak ada
+// di daftar.
+func sectionKey(keys map[string]string, id string) string {
+	if key, ok := keys[id]; ok {
+		return key
+	}
+	return id
+}
+
+// StepsOf membaca langkah PFD menurut bagian dan nomor langkahnya (R-DOC-09):
+// simbol dari field Flow Symbol, arah NG dari field NG Disposition, dan
+// lompatan dari Jump to dan Jump label (D-227).
+func StepsOf(rows []document.SnapshotRow, f PFDFields, sectionKeys map[string]string) map[string]Step {
 	steps := map[string]Step{}
 	for _, r := range rows {
 		if r.OperationNumber == "" {
 			continue
 		}
-		steps[r.OperationNumber] = Step{Symbol: text(r.Content[f.Symbol]), NG: text(r.Content[f.NG]),
+		step := Step{Symbol: text(r.Content[f.Symbol]), NG: text(r.Content[f.NG]),
 			Jump: text(r.Content[f.Jump]), JumpLabel: text(r.Content[f.JumpLabel])}
+		steps[r.OperationNumber] = step
+		if section := sectionKey(sectionKeys, r.SectionID); section != "" {
+			steps[stepKey(section, "")] = Step{}
+			steps[stepKey(section, r.OperationNumber)] = step
+		}
 	}
 	return steps
 }

@@ -10,11 +10,17 @@ package printout
 // simbol tujuan tetap bebas untuk lompatannya sendiri. Bentuk gambarnya
 // dihitung sekali sebagai daftar bagian (jumpPart), lalu digambar ke SVG
 // (pratinjau, PDF) dan ke shape Excel dengan ukuran yang sama.
+//
+// Lompatan menjadi garis hanya bila jalurnya bebas; selain itu sepasang
+// konektor huruf (jumpLanes, dipakai kolom Process Flow dan diagram PFD).
+// Beberapa lompatan ke langkah yang sama memakai satu huruf.
 
 import (
+	"cmp"
 	"fmt"
 	"html"
 	"math"
+	"slices"
 	"strings"
 )
 
@@ -22,9 +28,135 @@ import (
 const (
 	jumpLaneMM = 9.5  // garis tegak lompatan, di kanan ujung belah ketupat (7 mm)
 	jumpConnMM = 11.6 // pusat konektor lompatan
+	jumpFarMM  = 99   // di luar konektor tidak ada ruang untuk garis
 	jumpJoinMM = 1.5  // garis lompatan bergabung sejauh ini di atas simbol tujuan
 	jumpFontMM = 2.2
 )
+
+// jump adalah satu lompatan dari langkah ke-From ke langkah ke-To.
+type jump struct{ From, To int }
+
+// jumpRoom adalah ruang garis lompatan di kanan alur, dalam milimeter dari
+// pusat alur.
+type jumpRoom struct {
+	Back  bool    // lompatan mundur boleh menjadi garis
+	Near  float64 // jalur pertama
+	Far   float64 // jalur pertama di luar konektor lompatan
+	Step  float64 // jarak antar jalur
+	Limit float64 // jalur terjauh
+}
+
+// jumpLanes memilih lompatan yang digambar sebagai garis dan memberi jarak
+// jalurnya dari pusat alur, menurut langkah asalnya. Lompatan yang tidak ada
+// di hasilnya menjadi konektor huruf: yang menyeberang kolom atau halaman
+// (group), yang jalurnya habis, yang memotong garis lain, dan yang tujuannya
+// sudah punya konektor masuk.
+func jumpLanes(jumps []jump, group []int, room jumpRoom) map[int]float64 {
+	// Garis masuk bergabung sedikit di atas simbol tujuan, jadi letaknya di
+	// antara langkah tujuan dan langkah sebelumnya.
+	enter := func(k int) float64 { return float64(k) - 0.4 }
+	conn := map[int]bool{}
+	for _, j := range jumps {
+		if group[j.From] != group[j.To] || j.To < j.From && !room.Back {
+			conn[j.From] = true
+		}
+	}
+	// Lompatan pendek lebih dulu, supaya mendapat jalur yang dekat.
+	order := slices.Clone(jumps)
+	length := func(j jump) int { return max(j.From, j.To) - min(j.From, j.To) }
+	slices.SortStableFunc(order, func(a, b jump) int { return length(a) - length(b) })
+
+	// lane memberi jalur lompatan j di antara garis yang sudah ada; false bila
+	// j harus menjadi konektor.
+	type line struct {
+		group  int
+		lo, hi float64
+		x      float64
+	}
+	lane := func(j jump, lines []line) (line, bool) {
+		l := line{group: group[j.From], x: room.Near}
+		l.lo, l.hi = min(float64(j.From), enter(j.To)), max(float64(j.From), enter(j.To))
+		passes := func(k int, at float64) bool { return group[k] == l.group && l.lo <= at && at <= l.hi }
+		for _, c := range jumps {
+			if !conn[c.From] {
+				continue
+			}
+			if c.To == j.To {
+				return l, false
+			}
+			if passes(c.From, float64(c.From)) || passes(c.To, enter(c.To)) {
+				l.x = max(l.x, room.Far)
+			}
+		}
+		for _, o := range lines {
+			if o.group != l.group || o.hi <= l.lo || l.hi <= o.lo {
+				continue
+			}
+			if l.lo < o.lo && l.hi < o.hi || o.lo < l.lo && o.hi < l.hi {
+				return l, false // berpotongan
+			}
+			l.x = max(l.x, o.x+room.Step)
+		}
+		return l, l.x <= room.Limit
+	}
+	// Setiap lompatan yang berubah menjadi konektor bisa menghalangi garis
+	// lain, jadi jalurnya dihitung ulang dari awal sampai tidak ada yang
+	// berubah lagi.
+again:
+	for {
+		out := map[int]float64{}
+		var lines []line
+		for _, j := range order {
+			if conn[j.From] {
+				continue
+			}
+			l, ok := lane(j, lines)
+			if !ok {
+				conn[j.From] = true
+				continue again
+			}
+			lines = append(lines, l)
+			out[j.From] = l.x
+		}
+		return out
+	}
+}
+
+// connectorLetters membagi huruf konektor menurut urutan muncul, untuk pindah
+// kolom atau halaman (breaks: letaknya di antara langkah) dan untuk lompatan
+// yang bukan garis. pos memberi letak satu langkah. Hasilnya huruf setiap
+// breaks, dan huruf lompatan menurut langkah tujuannya.
+func connectorLetters(breaks []float64, jumps []jump, lanes map[int]float64, pos func(int) float64) ([]string, map[int]string) {
+	type event struct {
+		at     float64
+		brk    int // indeks di breaks; -1 untuk lompatan
+		target int
+	}
+	var events []event
+	for i, at := range breaks {
+		events = append(events, event{at: at, brk: i})
+	}
+	for _, j := range jumps {
+		if _, line := lanes[j.From]; !line {
+			events = append(events, event{at: min(pos(j.From), pos(j.To)), brk: -1, target: j.To})
+		}
+	}
+	slices.SortStableFunc(events, func(a, b event) int { return cmp.Compare(a.at, b.at) })
+	atBreak, atTarget := make([]string, len(breaks)), map[int]string{}
+	n := 0
+	for _, e := range events {
+		switch {
+		case e.brk >= 0:
+			atBreak[e.brk] = ConnectorLetter(n)
+		case atTarget[e.target] == "":
+			atTarget[e.target] = ConnectorLetter(n)
+		default:
+			continue // lompatan lain ke langkah yang sama
+		}
+		n++
+	}
+	return atBreak, atTarget
+}
 
 // jumpText memberi tulisan label lompatan dari kunci pilihannya.
 func jumpText(key string) string {
@@ -72,49 +204,30 @@ type PlanWarning struct {
 	WidthMM   float64 // flow_narrow: lebar kolom sekarang
 }
 
-// sectionsOf memberi nomor bagian per PCB setiap baris (D-155): naik satu di
-// setiap baris judul bagian.
-func sectionsOf(sh Sheet) []int {
-	sec := make([]int, len(sh.Rows))
-	n := 0
-	for i, r := range sh.Rows {
-		if r.Section != "" {
-			n++
-		}
-		sec[i] = n
-	}
-	return sec
-}
-
 // jumpWarnings memeriksa lompatan setiap langkah: tujuan harus ada di bagian
 // yang sama, bukan langkah itu sendiri, dan simbolnya Decision.
-func jumpWarnings(ops []string, sec []int, steps map[string]Step) []PlanWarning {
+func jumpWarnings(ops, sec []string, steps map[string]Step) []PlanWarning {
 	var flowing []opGroup
 	for _, g := range opGroups(ops) {
 		if g.op != "" {
 			flowing = append(flowing, g)
 		}
 	}
-	section := func(row int) int {
-		if row < len(sec) {
-			return sec[row]
-		}
-		return 0
-	}
 	var out []PlanWarning
 	seen := map[string]bool{}
 	for k, g := range flowing {
-		step := steps[g.op]
+		key := stepKey(sectionAt(sec, g.start), g.op)
+		step, _ := stepOf(steps, sectionAt(sec, g.start), g.op)
 		target := strings.TrimSpace(step.Jump)
-		if target == "" || seen[g.op] {
+		if target == "" || seen[key] {
 			continue
 		}
-		seen[g.op] = true
+		seen[key] = true
 		w := PlanWarning{Operation: g.op, Target: target}
 		switch {
 		case target == g.op:
 			w.Kind = WarnJumpSelf
-		case jumpTarget(flowing, k, target, section) < 0:
+		case jumpTarget(flowing, k, target, sec) < 0:
 			w.Kind = WarnJumpUnknown
 		case step.Symbol != "decision":
 			w.Kind = WarnJumpNotDecision
@@ -135,6 +248,44 @@ type jumpPart struct {
 	Text           string
 }
 
+// jumpEnd adalah ujung lompatan di simbol tujuannya: pusat dan setengah ukuran
+// simbol, dan tinggi JoinY tempat lompatan bergabung ke garis alur.
+type jumpEnd struct {
+	X, Y, HalfW, HalfH float64
+	JoinY              float64
+	Start              bool // langkah pertama: tidak ada garis alur dari atas
+	Busy               bool // sisi kanan simbol dipakai lompatannya sendiri
+}
+
+// atY memberi tinggi garis mendatar yang masuk. Langkah pertama dimasuki dari
+// sisi kanannya, karena tidak ada garis alur untuk digabung.
+func (e jumpEnd) atY() float64 {
+	if e.Start && !e.Busy {
+		return e.Y
+	}
+	return e.JoinY
+}
+
+// parts menggambar garis masuk mulai dari x di kanan.
+func (e jumpEnd) parts(x float64) []jumpPart {
+	switch {
+	case !e.Start:
+		return []jumpPart{{Kind: "arrow", X1: x, Y1: e.JoinY, X2: e.X, Y2: e.JoinY}}
+	case !e.Busy:
+		return []jumpPart{{Kind: "arrow", X1: x, Y1: e.Y, X2: e.X + e.HalfW, Y2: e.Y}}
+	}
+	return []jumpPart{{Kind: "line", X1: x, Y1: e.JoinY, X2: e.X, Y2: e.JoinY}, {Kind: "arrow", X1: e.X, Y1: e.JoinY, X2: e.X, Y2: e.Y - e.HalfH}}
+}
+
+// labelSide: label konektor keluar ada di atasnya (-1), atau di bawahnya (1)
+// bila di atasnya sudah ada konektor masuk.
+func labelSide(jumpIn string) float64 {
+	if jumpIn != "" {
+		return 1
+	}
+	return -1
+}
+
 // cpJumpParts menghitung gambar lompatan satu halaman Control Plan. ys: pusat
 // setiap simbol, cx: pusat garis alur, u: mengubah milimeter ke satuan ys
 // (identitas untuk SVG, piksel untuk Excel).
@@ -150,6 +301,8 @@ func cpJumpParts(page PlanPage, ys []float64, cx float64, u func(float64) float6
 		top := ys[i] - hh
 		above := 0.0
 		switch {
+		case page.Nodes[i].Start:
+			above = ys[i] - u(page.Nodes[i].centerMM()) // atas baris: tidak ada alur dari atas
 		case i > 0:
 			_, ph := half(i - 1)
 			above = ys[i-1] + ph
@@ -159,13 +312,18 @@ func cpJumpParts(page PlanPage, ys []float64, cx float64, u func(float64) float6
 		return top - math.Min(u(jumpJoinMM), (top-above)/2)
 	}
 	r := u(connRMM)
+	enter := func(i int) jumpEnd {
+		n := page.Nodes[i]
+		wh, hh := half(i)
+		return jumpEnd{X: cx, Y: ys[i], HalfW: wh, HalfH: hh, JoinY: joinY(i), Start: n.Start, Busy: n.Jump != "" || n.JumpOut != ""}
+	}
 	for _, l := range page.Lines {
 		wh, _ := half(l.From)
-		y, lane, jy := ys[l.From], cx+u(jumpLaneMM), joinY(l.To)
+		y, lane, end := ys[l.From], cx+u(jumpLaneMM), enter(l.To)
 		out = append(out,
 			jumpPart{Kind: "line", X1: cx + wh, Y1: y, X2: lane, Y2: y},
-			jumpPart{Kind: "line", X1: lane, Y1: y, X2: lane, Y2: jy},
-			jumpPart{Kind: "arrow", X1: lane, Y1: jy, X2: cx, Y2: jy})
+			jumpPart{Kind: "line", X1: lane, Y1: y, X2: lane, Y2: end.atY()})
+		out = append(out, end.parts(lane)...)
 		if n := page.Nodes[l.From]; n.Jump != "" {
 			out = append(out, jumpPart{Kind: "label", X1: lane, Y1: y - u(1.6), Text: n.Jump})
 		}
@@ -177,14 +335,13 @@ func cpJumpParts(page PlanPage, ys []float64, cx float64, u func(float64) float6
 			out = append(out, jumpPart{Kind: "arrow", X1: cx + wh, Y1: ys[i], X2: x - r, Y2: ys[i]},
 				jumpPart{Kind: "conn", X1: x, Y1: ys[i], Text: n.JumpOut})
 			if n.Jump != "" {
-				out = append(out, jumpPart{Kind: "label", X1: x, Y1: ys[i] - r - u(1.4), Text: n.Jump})
+				out = append(out, jumpPart{Kind: "label", X1: x, Y1: ys[i] + labelSide(n.JumpIn)*(r+u(1.4)), Text: n.Jump})
 			}
 		}
-		for k, letter := range n.JumpIn {
-			// Beberapa konektor masuk ke satu simbol ditumpuk ke atas.
-			jy := math.Max(r+u(0.3), joinY(i)) - float64(k)*(2*r+u(0.6))
-			out = append(out, jumpPart{Kind: "conn", X1: x, Y1: jy, Text: letter},
-				jumpPart{Kind: "arrow", X1: x - r, Y1: jy, X2: cx, Y2: jy})
+		if n.JumpIn != "" {
+			end := enter(i)
+			out = append(out, jumpPart{Kind: "conn", X1: x, Y1: end.atY(), Text: n.JumpIn})
+			out = append(out, end.parts(x-r)...)
 		}
 	}
 	return out

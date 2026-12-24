@@ -291,6 +291,7 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 			in.Logo = logo
 		}
 	}
+	in.SectionKeys = sectionKeys(d)
 	// Kolom Process Flow CP digambar dari langkah PFD satu set (D-122, C3).
 	// Langkahnya dari snapshot CP (D-212); snapshot lama tanpa langkah memakai
 	// PFD yang sekarang.
@@ -653,13 +654,30 @@ func (s *Service) digitalSlots(ctx context.Context, in *Input, requestID string,
 
 // stepsOfFlow memberi simbol dan arah NG per nomor langkah dari langkah PFD
 // yang dibekukan di snapshot CP (D-212). Langkah dengan beberapa proses
-// memakai simbol proses pertamanya.
+// memakai simbol proses pertamanya. Dengan bagian per PCB, setiap bagian
+// punya langkahnya sendiri (stepOf).
 func stepsOfFlow(flow []document.FlowStep) map[string]Step {
 	out := map[string]Step{}
 	for _, f := range flow {
-		if _, ok := out[f.Operation]; !ok {
-			out[f.Operation] = Step{Symbol: f.Symbol, NG: f.NG, Jump: f.Jump, JumpLabel: f.JumpLabel}
+		keys := []string{f.Operation}
+		if f.SectionKey != "" {
+			out[stepKey(f.SectionKey, "")] = Step{}
+			keys = append(keys, stepKey(f.SectionKey, f.Operation))
 		}
+		for _, key := range keys {
+			if _, ok := out[key]; !ok {
+				out[key] = Step{Symbol: f.Symbol, NG: f.NG, Jump: f.Jump, JumpLabel: f.JumpLabel}
+			}
+		}
+	}
+	return out
+}
+
+// sectionKeys memberi kunci bagian per PCB menurut ID-nya (D-155).
+func sectionKeys(d document.Document) map[string]string {
+	out := map[string]string{}
+	for _, s := range d.Sections {
+		out[s.ID] = s.Key
 	}
 	return out
 }
@@ -685,7 +703,7 @@ func (s *Service) pfdSteps(ctx context.Context, d document.Document) map[string]
 		if err != nil {
 			return nil
 		}
-		return StepsOf(snap.Rows, PFDFieldsOf(format.Fields))
+		return StepsOf(snap.Rows, PFDFieldsOf(format.Fields), sectionKeys(pfd))
 	}
 	return nil
 }

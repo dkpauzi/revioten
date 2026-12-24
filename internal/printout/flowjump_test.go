@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dkpauzi/revioten/internal/document"
 	"github.com/dkpauzi/revioten/internal/template"
 )
 
@@ -111,8 +112,8 @@ func TestFlowJumpsOnePage(t *testing.T) {
 	if n := p.Nodes[4]; n.Jump != "No" || n.Down != "Yes" || n.JumpOut != "A" {
 		t.Errorf("langkah 50: %+v", n)
 	}
-	if n := p.Nodes[0]; !reflect.DeepEqual(n.JumpIn, []string{"A"}) {
-		t.Errorf("langkah 10: konektor masuk %v, ingin A", n.JumpIn)
+	if n := p.Nodes[0]; n.JumpIn != "A" {
+		t.Errorf("langkah 10: konektor masuk %q, ingin A", n.JumpIn)
 	}
 }
 
@@ -122,7 +123,7 @@ func TestFlowJumpLetters(t *testing.T) {
 	pages := flowPages(jumpOps, nil, [][]int{{0, 1, 2}, {3, 4, 5}}, jumpSteps())
 	// Urutan muncul: 10 (tujuan No dari 50) = A, 20 (OK ke 40, menyeberang
 	// halaman) = B, bawah halaman 1 = C.
-	got := []string{pages[0].Nodes[0].JumpIn[0], pages[0].Nodes[1].JumpOut, pages[0].Out, pages[1].In, pages[1].Nodes[0].JumpIn[0], pages[1].Nodes[1].JumpOut}
+	got := []string{pages[0].Nodes[0].JumpIn, pages[0].Nodes[1].JumpOut, pages[0].Out, pages[1].In, pages[1].Nodes[0].JumpIn, pages[1].Nodes[1].JumpOut}
 	want := []string{"A", "B", "C", "C", "B", "A"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("huruf %v, ingin %v", got, want)
@@ -132,13 +133,35 @@ func TestFlowJumpLetters(t *testing.T) {
 	}
 }
 
-// TestFlowJumpOverlap: garis kedua yang menumpuk di jalur yang sama menjadi
-// konektor.
+// TestFlowJumpOverlap: Control Plan hanya punya satu jalur garis. Lompatan yang
+// pendek mendapatnya, dan yang panjang menjadi konektor di luar garis itu.
 func TestFlowJumpOverlap(t *testing.T) {
 	steps := map[string]Step{"1": {Symbol: "decision", Jump: "4", JumpLabel: "ok"}, "2": {Symbol: "decision", Jump: "3", JumpLabel: "ok"}}
 	pages := flowPages([]string{"1", "2", "3", "4"}, nil, [][]int{{0, 1, 2, 3}}, steps)
-	if len(pages[0].Lines) != 1 || pages[0].Nodes[1].JumpOut != "A" {
-		t.Errorf("garis %+v, langkah 2 %+v", pages[0].Lines, pages[0].Nodes[1])
+	p := pages[0]
+	if !reflect.DeepEqual(p.Lines, []FlowLine{{From: 1, To: 2}}) || p.Nodes[0].JumpOut != "A" || p.Nodes[3].JumpIn != "A" {
+		t.Errorf("garis %+v, langkah 1 %+v, langkah 4 %+v", p.Lines, p.Nodes[0], p.Nodes[3])
+	}
+}
+
+// TestFlowJumpBlocked: kasus pemilik di Control Plan. OK dari AOI melewati
+// konektor No milik 2nd side, jadi OK juga menjadi konektor.
+func TestFlowJumpBlocked(t *testing.T) {
+	steps := map[string]Step{"1": {Symbol: "process"}, "2": {Symbol: "decision", Jump: "5", JumpLabel: "ok"}, "3": {Symbol: "process"},
+		"4": {Symbol: "decision", Jump: "1", JumpLabel: "no"}, "5": {Symbol: "process"}}
+	p := flowPages([]string{"1", "2", "3", "4", "5"}, nil, [][]int{{0, 1, 2, 3, 4}}, steps)[0]
+	if len(p.Lines) != 0 || p.Nodes[1].JumpOut != "B" || p.Nodes[4].JumpIn != "B" || p.Nodes[3].JumpOut != "A" || p.Nodes[0].JumpIn != "A" {
+		t.Errorf("garis %+v, simbol %+v", p.Lines, p.Nodes)
+	}
+}
+
+// TestJumpSharedLetter: dua lompatan ke langkah yang sama memakai satu huruf,
+// dan konektor masuknya hanya satu.
+func TestJumpSharedLetter(t *testing.T) {
+	steps := map[string]Step{"1": {Symbol: "process"}, "2": {Symbol: "decision", Jump: "1", JumpLabel: "no"}, "3": {Symbol: "decision", Jump: "1", JumpLabel: "no"}}
+	p := flowPages([]string{"1", "2", "3"}, nil, [][]int{{0, 1, 2}}, steps)[0]
+	if p.Nodes[0].JumpIn != "A" || p.Nodes[1].JumpOut != "A" || p.Nodes[2].JumpOut != "A" {
+		t.Errorf("huruf %+v", p.Nodes)
 	}
 }
 
@@ -146,11 +169,61 @@ func TestFlowJumpOverlap(t *testing.T) {
 func TestFlowJumpSections(t *testing.T) {
 	steps := map[string]Step{"1": {Symbol: "process"}, "2": {Symbol: "decision", Jump: "1", JumpLabel: "no"}}
 	ops := []string{"", "1", "2", "", "1", "2"}
-	sec := []int{1, 1, 1, 2, 2, 2}
+	sec := []string{"a", "a", "a", "b", "b", "b"}
 	pages := flowPages(ops, sec, [][]int{{0, 1, 2, 3, 4, 5}}, steps)
 	p := pages[0]
-	if p.Nodes[1].JumpOut != "A" || p.Nodes[0].JumpIn[0] != "A" || p.Nodes[3].JumpOut != "B" || p.Nodes[2].JumpIn[0] != "B" {
+	if p.Nodes[1].JumpOut != "A" || p.Nodes[0].JumpIn != "A" || p.Nodes[3].JumpOut != "B" || p.Nodes[2].JumpIn != "B" {
 		t.Errorf("lompatan per bagian: %+v", p.Nodes)
+	}
+	// Alur bagian kedua tidak tersambung ke bagian pertama (D-155, E-169):
+	// tidak ada panah ke langkah pertamanya, dan tidak ada konektor halaman
+	// bila halaman berganti tepat di antara dua bagian.
+	if !p.Nodes[0].Start || p.Nodes[1].Start || !p.Nodes[2].Start || p.Nodes[3].Start {
+		t.Errorf("langkah pertama setiap bagian: %+v", p.Nodes)
+	}
+	split := flowPages(ops, sec, [][]int{{0, 1, 2}, {3, 4, 5}}, steps)
+	if split[0].Out != "" || split[1].In != "" {
+		t.Errorf("konektor halaman %q ke %q di antara dua bagian", split[0].Out, split[1].In)
+	}
+}
+
+// TestSectionSteps (E-169): nomor langkah yang sama di dua bagian per PCB
+// memakai simbol bagiannya sendiri, di PFD (dari baris) dan di Control Plan
+// (dari langkah PFD yang dibekukan, dengan kunci bagian).
+func TestSectionSteps(t *testing.T) {
+	in := Input{}
+	in.Snapshot.DocumentType = "pfd"
+	in.Format.Fields = []template.Field{{ID: "s", Area: "row", Key: "flow_symbol"}, {ID: "n", Area: "row", Key: "ng_disposition"},
+		{ID: "j", Area: "row", Key: "jump_to"}, {ID: "l", Area: "row", Key: "jump_label"}}
+	in.Snapshot.Sections = []document.SnapshotSection{{ID: "id-a", Name: "MAIN BOARD"}, {ID: "id-b", Name: "LED BOARD"}}
+	in.Snapshot.Rows = []document.SnapshotRow{
+		{SectionID: "id-a", OperationNumber: "1", ProcessName: "Loading", Content: map[string]any{"s": "process"}},
+		{SectionID: "id-a", OperationNumber: "2", ProcessName: "AOI", Content: map[string]any{"s": "decision", "n": "scrap"}},
+		{SectionID: "id-b", OperationNumber: "1", ProcessName: "Loading", Content: map[string]any{"s": "process"}},
+		{SectionID: "id-b", OperationNumber: "2", ProcessName: "Router", Content: map[string]any{"s": "process"}},
+		{SectionID: "id-b", OperationNumber: "3", ProcessName: "ICT", Content: map[string]any{"s": "decision", "j": "1", "l": "no"}},
+	}
+	in.Layout = Layout{Paper: "A4", Orientation: "portrait", MarginsMM: Margins{Top: 10, Right: 10, Bottom: 12, Left: 10}}
+	cols := BuildPlan(Build(in)).Diagram[0].Columns
+	if len(cols) != 2 || cols[0].Title != "MAIN BOARD" || cols[1].Title != "LED BOARD" || cols[0].Out != "" || cols[1].In != "" {
+		t.Fatalf("kolom per bagian: %+v", cols)
+	}
+	if a, b := cols[0].Nodes[1].Step, cols[1].Nodes[1].Step; a.Symbol != "decision" || a.NG != "scrap" || b.Symbol != "process" || b.NG != "" {
+		t.Errorf("langkah 2: %+v dan %+v", a, b)
+	}
+	if len(cols[1].Lines) != 1 || cols[1].Lines[0].To != 0 {
+		t.Errorf("lompatan bagian kedua: %+v", cols[1].Lines)
+	}
+
+	steps := stepsOfFlow([]document.FlowStep{{SectionKey: "a", Operation: "2", Symbol: "decision", NG: "scrap"}, {SectionKey: "b", Operation: "2", Symbol: "process"}})
+	p := flowPages([]string{"2", "2", "2"}, []string{"a", "b", "removed"}, [][]int{{0, 1, 2}}, steps)[0]
+	if len(p.Nodes) == 0 || p.Nodes[0].NG != "scrap" {
+		t.Fatalf("simbol per bagian: %+v", p.Nodes)
+	}
+	for section, want := range map[string]string{"a": "decision", "b": "process", "removed": "decision"} {
+		if s, _ := stepOf(steps, section, "2"); s.Symbol != want {
+			t.Errorf("bagian %s: %q, ingin %q", section, s.Symbol, want)
+		}
 	}
 }
 
@@ -191,7 +264,7 @@ func diagramJumpSteps() []DiagramStep {
 func TestDiagramJumps(t *testing.T) {
 	pages := DiagramLayout(diagramJumpSteps(), 194, 250)
 	c := pages[0].Columns[0]
-	if !reflect.DeepEqual(c.Lines, []DiagramLine{{From: 1, To: 3, Lane: 0}, {From: 4, To: 0, Lane: 1}}) {
+	if !reflect.DeepEqual(c.Lines, []DiagramLine{{From: 1, To: 3, Lane: diagLaneMM}, {From: 4, To: 0, Lane: diagLaneMM + diagLaneStep}}) {
 		t.Errorf("garis satu kolom: %+v", c.Lines)
 	}
 	if c.Nodes[1].Jump != "OK" || c.Nodes[1].Down != "NG" || c.Nodes[4].Down != "Yes" {
@@ -210,7 +283,7 @@ func TestDiagramJumps(t *testing.T) {
 	if len(cols) != 2 {
 		t.Fatalf("%d kolom, ingin 2", len(cols))
 	}
-	got := []string{cols[0].Nodes[0].JumpIn[0], cols[0].Nodes[1].JumpOut, cols[0].Out, cols[1].In, cols[1].Nodes[0].JumpIn[0], cols[1].Nodes[1].JumpOut}
+	got := []string{cols[0].Nodes[0].JumpIn, cols[0].Nodes[1].JumpOut, cols[0].Out, cols[1].In, cols[1].Nodes[0].JumpIn, cols[1].Nodes[1].JumpOut}
 	if want := []string{"A", "B", "C", "C", "B", "A"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("huruf %v, ingin %v", got, want)
 	}
@@ -311,11 +384,13 @@ func jumpCP() Sheet {
 }
 
 // writeJumpSamples menulis contoh CP dan PFD dengan lompatan untuk diperiksa
-// mata: sample-cp-jump dan sample-pfd-jump (HTML, PDF, Excel).
+// mata: sample-cp-jump dan sample-pfd-jump, dan yang sama dengan dua bagian
+// per PCB: sample-cp-pcb dan sample-pfd-pcb (HTML, PDF, Excel).
 func writeJumpSamples(t *testing.T, dir string) {
 	pfd := tokairikaPFD()
 	pfd.Processes = jumpFlow(pfd.Steps, pfd.Processes, pfd.Ops)
-	for name, sh := range map[string]Sheet{"sample-cp-jump": jumpCP(), "sample-pfd-jump": pfd} {
+	for name, sh := range map[string]Sheet{"sample-cp-jump": jumpCP(), "sample-pfd-jump": pfd,
+		"sample-cp-pcb": twoBoards(jumpCP()), "sample-pfd-pcb": twoBoards(pfd)} {
 		page, err := HTML(sh)
 		if err != nil {
 			t.Fatal(err)
@@ -362,4 +437,27 @@ func TestJumpXLSX(t *testing.T) {
 			t.Errorf("Excel tidak memuat label %s", label)
 		}
 	}
+}
+
+// twoBoards mengulang isi satu lembar menjadi dua bagian per PCB (D-155).
+// Bagian kedua tidak punya cabang NG, jadi simbolnya berbeda dari bagian
+// pertama walaupun nomor langkahnya sama (E-169).
+func twoBoards(sh Sheet) Sheet {
+	out := sh
+	out.Rows, out.Ops, out.Processes, out.Sections = nil, nil, nil, nil
+	out.Steps = map[string]Step{}
+	for _, board := range []string{"MAIN BOARD", "LED BOARD"} {
+		out.Rows, out.Ops, out.Processes, out.Sections = append(out.Rows, Row{Section: board}), append(out.Ops, ""), append(out.Processes, ""), append(out.Sections, board)
+		out.Steps[stepKey(board, "")] = Step{}
+		for i, r := range sh.Rows {
+			out.Rows, out.Ops, out.Processes, out.Sections = append(out.Rows, r), append(out.Ops, sh.Ops[i]), append(out.Processes, sh.Processes[i]), append(out.Sections, board)
+		}
+		for op, step := range sh.Steps {
+			if board == "LED BOARD" {
+				step.NG = ""
+			}
+			out.Steps[stepKey(board, op)] = step
+		}
+	}
+	return out
 }

@@ -191,7 +191,7 @@ func FlowSVG(page PlanPage, tops []float64, height, width float64) string {
 	}
 	for i, n := range page.Nodes {
 		_, h := flowSize(n.Symbol)
-		if !math.IsNaN(prev) {
+		if !math.IsNaN(prev) && !n.Start {
 			arrow(&b, cx, prev, cx, ys[i]-h/2)
 		}
 		prev = ys[i] + h/2

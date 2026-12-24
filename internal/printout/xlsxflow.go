@@ -186,7 +186,7 @@ func flowShapes(f *excelize.File, name string, sh Sheet, x xlsxLayout, pg PlanPa
 	}
 	for i, n := range pg.Nodes {
 		_, h := flowSize(n.Symbol)
-		if !math.IsNaN(prev) {
+		if !math.IsNaN(prev) && !n.Start {
 			if err := d.line(cx, prev, cx, ys[i]-mm(h)/2, true); err != nil {
 				return err
 			}
