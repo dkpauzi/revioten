@@ -181,6 +181,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-163 | Pembuatan PDF menunggu browser tertutup, padahal Edge tidak selalu menutup dirinya sesudah menulis berkas | Sulit dibangun | R-PRT-03, D-172, E-108 | Tidak | Dibereskan (perbaikan bug) |
 | E-164 | Shape alur di Excel diletakkan menurut jarak dari atas lembar, padahal Excel mengubah tinggi baris dan kertas saat mencetak | Sulit dibangun | D-122, D-211, D-219 | Tidak | Dibereskan (perbaikan bug) |
 | E-165 | Isi PDF dicetak lebih kecil dari ukuran rencana halaman, karena ada bagian cover yang lebih lebar dari kertas | Celah | D-211, D-220 | Tidak | Dibereskan (perbaikan bug) |
+| E-166 | Konektor di bawah halaman Control Plan menutupi tulisan OK, bila langkah terakhir di halaman itu pendek | Sulit dibangun | D-122, D-211, D-226 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
 
 ## Keputusan 4 November 2026
 
@@ -2886,6 +2887,16 @@ Salin blok ini untuk setiap temuan baru.
 - **Perbaikan:** lebar isian cover mengikuti isinya, dan bagian cover yang keluar dari tepi dipotong. `TestHTMLAndPDF` membaca skala isi dari berkas PDF-nya.
 - **Menghambat milestone?** Tidak.
 - **Status:** Dibereskan 24 Desember 2026. Tidak mengubah keputusan apa pun.
+
+### E-166 · Konektor di bawah halaman Control Plan menutupi tulisan OK
+
+- **Tanggal dan milestone:** 24 Desember 2026, saat membuat mockup cetakan sesi 2.
+- **Jenis:** Sulit dibangun
+- **Rujukan:** D-122, D-211, D-226, `FlowSVG` di `internal/printout/flowsvg.go`.
+- **Temuan:** bila langkah terakhir di satu halaman berupa inspeksi dan barisnya pendek, lingkaran konektor (misalnya A) menempel di bawah belah ketupat dan menutupi tulisan OK. Terlihat di cetakan contoh dengan data karangan, dua baris untuk langkah terakhirnya.
+- **Usulan:** dibereskan bersama garis alur di sesi 3, misalnya dengan memberi ruang di bawah belah ketupat terakhir. Mockup sesi 2 masih menampilkannya apa adanya.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
