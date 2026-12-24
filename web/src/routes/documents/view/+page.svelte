@@ -4,14 +4,15 @@
 	// laci samping, lembar dokumen, dan tab sheet di bawah (Cover, PFD, PFMEA,
 	// CP, Check). Kolom terisi otomatis (nomor operasi, proses) diambil dari
 	// atribut baris (D-122, D-123); kolom yang dihitung tidak diketik.
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { addDocumentRow, addDocumentRows, deleteDocumentRow, fillDocumentReferences, reorderDocumentRows, getDocument, getFormatVersion, getPagePreview, getPfdComposition, listProcesses, setDocumentHeader, updateDocumentRow, type ApiFailure } from '#lib/api/client.ts';
+	import { addDocumentRow, addDocumentRows, deleteDocumentRow, fillDocumentReferences, reorderDocumentRows, setDocumentRowCount, getDocument, getFormatVersion, getPagePreview, getPfdComposition, listProcesses, setDocumentHeader, updateDocumentRow, type ApiFailure } from '#lib/api/client.ts';
 	import type { Document, DocumentRow, DocumentRowInput, FormatVersion, PagePreview, Process } from '#lib/api/gen/index.ts';
 	import ComposePanel from '#lib/documents/ComposePanel.svelte';
 	import ComparePanel from '#lib/documents/ComparePanel.svelte';
 	import PfdComposePanel from '#lib/documents/PfdComposePanel.svelte';
+	import { lastFilledRow } from '#lib/order.ts';
 	import { warnings } from '#lib/documents/pfdcompose.ts';
 	import CopyPanel from '#lib/documents/CopyPanel.svelte';
 	import OrderPanel from '#lib/documents/OrderPanel.svelte';
@@ -25,6 +26,7 @@
 	import MigrationPanel from '#lib/documents/MigrationPanel.svelte';
 	import ExcelComparePanel from '#lib/documents/ExcelComparePanel.svelte';
 	import LinkPanel from '#lib/documents/LinkPanel.svelte';
+	import RowCountBar from '#lib/documents/RowCountBar.svelte';
 	import SectionBar from '#lib/documents/SectionBar.svelte';
 	import Drawer from '#lib/documents/Drawer.svelte';
 	import SheetTabs from '#lib/documents/SheetTabs.svelte';
@@ -270,24 +272,89 @@
 		return result.data.rows.find((r) => r.id === rowId) ?? null;
 	}
 
+	// workbook adalah tabel yang sedang tampil.
+	let workbook = $state<Workbook>();
+	// rowWork: tindakan pada baris yang sedang berjalan.
+	let rowWork: Promise<void> = Promise.resolve();
+
+	// inOrder menjalankan tindakan yang mengganti isi tabel satu per satu,
+	// sesudah sel yang sedang disimpan selesai (D-243). Tanpa ini, jawaban
+	// server bisa belum memuat ketikan terakhir, dan tabel kembali ke isi lama.
+	function inOrder(work: (id: string) => Promise<void>): Promise<void> {
+		rowWork = rowWork
+			.catch(() => {})
+			.then(async () => {
+				reset();
+				await workbook?.settled();
+				// Sel tadi ditolak server: pesannya dibiarkan tampil.
+				if (doc && failure === '') {
+					await work(doc.id);
+				}
+			});
+		return rowWork;
+	}
+
+	// show memakai dokumen terbaru, lalu menunggu tabelnya selesai digambar.
+	async function show(d: Document) {
+		use(d);
+		await tick();
+		await workbook?.drawn();
+	}
+
 	// addRow menambah baris kosong di akhir; isinya diketik langsung di tabel.
-	async function addRow() {
-		reset();
-		if (!doc) {
-			return;
+	const addRow = () =>
+		inOrder(async (id) => {
+			const result = await addDocumentRow(id, { content: {}, section_id: sectionId || undefined });
+			if (!result.ok) {
+				showErrors(result.error);
+				return;
+			}
+			await show(result.data);
+			message = t('documentRowAdded');
+		});
+
+	// setRowCount menjadikan tabel berisi tepat wanted baris (D-243): baris
+	// kosong ditambah, atau baris kosong paling bawah dihapus.
+	const setRowCount = (wanted: number | null) =>
+		inOrder(async (id) => {
+			if (wanted === null || !Number.isInteger(wanted) || wanted < 0 || wanted > 1000) {
+				failure = t('documentRowCountInvalid');
+				return;
+			}
+			const before = shown?.rows.length ?? 0;
+			const result = await setDocumentRowCount(id, wanted, sectionId);
+			if (!result.ok) {
+				if (!(result.error.body?.details ?? []).some((d) => d.field === 'count')) {
+					showErrors(result.error);
+					return;
+				}
+				// Ditolak: baris berisi dicari di isi terbaru, bukan di isi saat halaman dimuat.
+				await refresh(id);
+				const filled = lastFilledRow(shown?.rows ?? []);
+				failure = filled > wanted ? t('documentRowCountFilled', { position: String(filled) }) : t('documentRowCountLimit');
+				return;
+			}
+			await show(result.data);
+			const added = wanted - before;
+			if (added === 0) {
+				message = t('documentRowCountSame', { count: String(wanted) });
+			} else {
+				message = t(added > 0 ? 'documentRowCountAdded' : 'documentRowCountRemoved', { count: String(Math.abs(added)) });
+			}
+		});
+
+	// refresh memuat isi terbaru dari server.
+	async function refresh(id: string) {
+		const latest = await getDocument(id);
+		if (latest.ok) {
+			await show(latest.data);
 		}
-		const result = await addDocumentRow(doc.id, { content: {}, section_id: sectionId || undefined });
-		if (!result.ok) {
-			showErrors(result.error);
-			return;
-		}
-		use(result.data);
-		message = t('documentRowAdded');
 	}
 
 	// pasteRows menambah blok baris dari Excel dalam satu permintaan (M4.4).
 	async function pasteRows(rows: DocumentRowInput[]): Promise<boolean> {
 		reset();
+		await workbook?.settled();
 		if (!doc) {
 			return false;
 		}
@@ -378,32 +445,34 @@
 			: null
 	);
 
-	// toggle membuka laci itu, atau menutupnya bila sedang terbuka.
-	function toggle(id: DrawerId) {
+	// toggle membuka laci itu, atau menutupnya bila sedang terbuka. Panel urutan
+	// disusun dari isi terbaru, karena menyimpan sel tidak memuat ulang dokumen.
+	async function toggle(id: DrawerId) {
 		reset();
+		if (id === 'order' && drawer !== id) {
+			await inOrder(refresh);
+		}
 		drawer = drawer === id ? null : id;
 	}
 
 	// Tombol isi dokumen terkait hanya untuk form yang punya kolom Relevant Document (D-130).
 	let hasRelevant = $derived(format?.fields.some((f) => f.area === 'row' && !f.hidden && f.key === 'relevant_document') ?? false);
 
-	async function fillReferences() {
-		reset();
-		if (!doc) {
-			return;
-		}
-		const result = await fillDocumentReferences(doc.id);
-		if (!result.ok) {
-			showErrors(result.error);
-			return;
-		}
-		use(result.data);
-		message = t('refFillDone');
-	}
+	const fillReferences = () =>
+		inOrder(async (id) => {
+			const result = await fillDocumentReferences(id);
+			if (!result.ok) {
+				showErrors(result.error);
+				return;
+			}
+			await show(result.data);
+			message = t('refFillDone');
+		});
 
 	// saveOrder menyimpan urutan baris dan, bila diminta, nomor operasi otomatis (M4.6).
 	async function saveOrder(rowIds: string[], renumber: boolean): Promise<boolean> {
 		reset();
+		await workbook?.settled();
 		if (!doc) {
 			return false;
 		}
@@ -418,23 +487,20 @@
 		return true;
 	}
 
-	async function removeRow(rowId: string) {
-		reset();
-		if (!doc) {
-			return;
-		}
-		const position = shown?.rows.find((r) => r.id === rowId)?.position ?? 0;
-		if (!confirm(t('documentRowDeleteConfirm', { position: String(position) }))) {
-			return;
-		}
-		const result = await deleteDocumentRow(doc.id, rowId);
-		if (!result.ok) {
-			showErrors(result.error);
-			return;
-		}
-		use(result.data);
-		message = t('documentRowRemoved', { position: String(position) });
-	}
+	const removeRow = (rowId: string) =>
+		inOrder(async (id) => {
+			const position = shown?.rows.find((r) => r.id === rowId)?.position ?? 0;
+			if (!confirm(t('documentRowDeleteConfirm', { position: String(position) }))) {
+				return;
+			}
+			const result = await deleteDocumentRow(id, rowId);
+			if (!result.ok) {
+				showErrors(result.error);
+				return;
+			}
+			await show(result.data);
+			message = t('documentRowRemoved', { position: String(position) });
+		});
 </script>
 
 {#if loadError}
@@ -645,8 +711,10 @@
 			{#if section}<h3 class="section-title">{section.name}{section.part_numbers.length > 0 ? ` · ${section.part_numbers.map((p) => p.number).join(', ')}` : ''}</h3>{/if}
 			{#if canEdit}<p class="hint">{t('documentGridHint')}</p>{/if}
 			{#key doc.id + sectionId}
-				<Workbook doc={shown ?? doc} {format} {processes} {canEdit} onsave={saveCell} ondelete={removeRow} />
+				<Workbook bind:this={workbook} doc={shown ?? doc} {format} {processes} {canEdit} onsave={saveCell} ondelete={removeRow} />
 			{/key}
+			<!-- Kotak jumlah hanya di PFD: baris kosong PFMEA dan CP ikut tercetak (D-243). -->
+			{#if canEdit}<RowCountBar count={shown?.rows.length ?? 0} countable={isPfd} onadd={addRow} oncount={setRowCount} />{/if}
 			{#if isPfd && showDiagram}
 				<h3>{t('diagramTitle')}</h3>
 				<p class="hint">{t('diagramHint')}</p>

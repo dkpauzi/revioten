@@ -780,6 +780,12 @@ export function addDocumentRows(id: string, rows: DocumentRowInput[], fetchFn: t
 	return call<Document>(fetchFn, itemPath('documents', id) + '/rows/batch', jsonRequest('POST', { rows }));
 }
 
+// setDocumentRowCount memanggil PUT /api/v1/documents/{id}/row-count (E-2, D-243).
+// sectionId memilih bagian yang dihitung (D-155); kosong untuk dokumen tanpa bagian.
+export function setDocumentRowCount(id: string, count: number, sectionId = '', fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
+	return call<Document>(fetchFn, itemPath('documents', id) + '/row-count', jsonRequest('PUT', { count, section_id: sectionId || undefined }));
+}
+
 // getDocumentComposition memanggil GET /api/v1/documents/{id}/composition (L-4, M4.5).
 // sectionKey memilih bagian (D-155); kosong untuk dokumen tanpa bagian.
 export function getDocumentComposition(id: string, versionId: string, sectionKey = '', fetchFn: typeof fetch = fetch): Promise<ApiResult<Composition>> {

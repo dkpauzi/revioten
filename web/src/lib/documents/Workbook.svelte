@@ -35,6 +35,8 @@
 	// Antrean simpan: penyimpanan berjalan satu per satu, supaya perubahan
 	// kedua pada baris yang sama memakai versi hasil penyimpanan pertama.
 	let queue: Promise<void> = Promise.resolve();
+	// drawing: penggantian isi tabel yang terakhir, selesai sesudah digambar.
+	let drawing: Promise<void> = Promise.resolve();
 	// built: Tabulator selesai dibangun. Sebelum itu isi tabel tidak boleh
 	// diganti; pending menyimpan isi terbaru yang datang terlalu awal.
 	let built = false;
@@ -68,6 +70,17 @@
 		if (redrawWaiting) {
 			redrawWhenIdle();
 		}
+	}
+
+	// settled menunggu sel yang sedang disimpan. Dipanggil sebelum tindakan yang
+	// mengganti isi tabel, supaya jawaban server sudah memuat ketikan terakhir.
+	export async function settled(): Promise<void> {
+		await queue.catch(() => {});
+	}
+
+	// drawn menunggu isi tabel terbaru selesai digambar.
+	export async function drawn(): Promise<void> {
+		await drawing;
 	}
 
 	const typed = ['text', 'date', 'select', 'symbol', 'rating'];
@@ -211,7 +224,7 @@
 		shown = source;
 		const rows = source.map(gridRow);
 		if (built) {
-			table.replaceData(rows);
+			drawing = table.replaceData(rows).catch(() => {});
 		} else {
 			pending = rows;
 		}

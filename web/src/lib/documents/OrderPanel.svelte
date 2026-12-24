@@ -73,7 +73,7 @@
 				<span class="count">{t('orderStepRows', { n: String(step.rowIds.length) })}</span>
 				<span class="number" data-testid="order-number">
 					{#if renumber}
-						{t('orderNumber', { number: step.next })}
+						{step.next ? t('orderNumber', { number: step.next }) : t('orderNumberNone')}
 					{:else}
 						{step.current ? t('orderNumber', { number: step.current }) : t('orderNumberNone')}
 					{/if}

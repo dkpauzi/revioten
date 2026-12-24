@@ -209,9 +209,15 @@ test('penyusun membuat dokumen CP, lalu baris dan header tersimpan', async ({ pa
 	await expect(cell(1, '_operation')).toHaveText('30');
 	await expect(cell(2, '_operation')).toHaveText('20');
 
-	// Baris baru tanpa nomor: diseret ke tempat kedua, lalu mendapat nomor otomatis.
+	// Baris baru tanpa nomor: selama kosong tidak mendapat nomor (D-243). Sesudah
+	// diisi, baris itu diseret ke tempat kedua dan mendapat nomor otomatis.
 	await tool(page, en.documentRowAdd).click();
 	await expect(rows).toHaveCount(5);
+	await tool(page, en.orderOpen).click();
+	await expect(steps).toHaveCount(4);
+	await expect(steps.nth(3).getByTestId('order-number')).toHaveText(en.orderNumberNone);
+	await tool(page, en.orderOpen).click();
+	await type(4, method, 'First article');
 	await tool(page, en.orderOpen).click();
 	await expect(steps).toHaveCount(4);
 	await steps.nth(3).dragTo(steps.nth(1));
@@ -221,7 +227,7 @@ test('penyusun membuat dokumen CP, lalu baris dan header tersimpan', async ({ pa
 	await page.reload();
 	await expect(rows).toHaveCount(5);
 	await expect(cell(2, '_operation')).toHaveText('20');
-	await expect(cell(2, product)).toHaveText('');
+	await expect(cell(2, method)).toHaveText('First article');
 	await expect(cell(3, method)).toHaveText('AOI 100%');
 });
 

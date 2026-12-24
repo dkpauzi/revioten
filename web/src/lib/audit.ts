@@ -103,6 +103,7 @@ const actionKeys: Record<string, MessageKey> = {
 	'document.header_changed': 'auditActionDocumentHeaderChanged',
 	'document.row_added': 'auditActionDocumentRowAdded',
 	'document.rows_pasted': 'auditActionDocumentRowsPasted',
+	'document.row_count_set': 'auditActionDocumentRowCountSet',
 	'document.composed': 'auditActionDocumentComposed',
 	'document.copied': 'auditActionDocumentCopied',
 	'change.created': 'auditActionChangeCreated',
