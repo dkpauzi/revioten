@@ -181,11 +181,11 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-163 | Pembuatan PDF menunggu browser tertutup, padahal Edge tidak selalu menutup dirinya sesudah menulis berkas | Sulit dibangun | R-PRT-03, D-172, E-108 | Tidak | Dibereskan (perbaikan bug) |
 | E-164 | Shape alur di Excel diletakkan menurut jarak dari atas lembar, padahal Excel mengubah tinggi baris dan kertas saat mencetak | Sulit dibangun | D-122, D-211, D-219 | Tidak | Dibereskan (perbaikan bug) |
 | E-165 | Isi PDF dicetak lebih kecil dari ukuran rencana halaman, karena ada bagian cover yang lebih lebar dari kertas | Celah | D-211, D-220 | Tidak | Dibereskan (perbaikan bug) |
-| E-166 | Konektor di bawah halaman Control Plan menutupi tulisan OK, bila langkah terakhir di halaman itu pendek | Sulit dibangun | D-122, D-211, D-226 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
+| E-166 | Konektor di bawah halaman Control Plan menutupi tulisan OK, bila langkah terakhir di halaman itu pendek | Sulit dibangun | D-122, D-211, D-226 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
 | E-167 | Cetakan PFD tidak menandai langkah yang berubah, padahal R-REV-09 berlaku untuk semua dokumen | Celah | R-REV-09, D-121, D-219 | Tidak | Diputuskan (D-241) |
 | E-168 | Letak tanda revisi untuk baris baru belum ditentukan | Ambigu | R-REV-09, D-241, ASUMSI E-168 | Tidak | Terbuka |
-| E-169 | Cetakan PFD menyambung alur beberapa bagian PCB menjadi satu, tanpa judul bagian | Kontradiksi | D-155, D-219 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
-| E-170 | Diagram PFD di layar (Svelte Flow dan ELK) mengacak urutan langkah bila ada lompatan mundur | Sulit dibangun | brief bagian 7, M4.10, D-219, D-227 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
+| E-169 | Cetakan PFD menyambung alur beberapa bagian PCB menjadi satu, tanpa judul bagian | Kontradiksi | D-155, D-219 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
+| E-170 | Diagram PFD di layar (Svelte Flow dan ELK) mengacak urutan langkah bila ada lompatan mundur | Sulit dibangun | brief bagian 7, M4.10, D-219, D-227 | Tidak | Diputuskan (D-242, 24 Desember 2026) |
 
 ## Keputusan 4 November 2026
 
@@ -2900,7 +2900,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Temuan:** bila langkah terakhir di satu halaman berupa inspeksi dan barisnya pendek, lingkaran konektor (misalnya A) menempel di bawah belah ketupat dan menutupi tulisan OK. Terlihat di cetakan contoh dengan data karangan, dua baris untuk langkah terakhirnya.
 - **Usulan:** dibereskan bersama garis alur di sesi 3, misalnya dengan memberi ruang di bawah belah ketupat terakhir. Mockup sesi 2 masih menampilkannya apa adanya.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-242, 24 Desember 2026): langkah terakhir di halaman diberi ruang untuk simbol, tulisan OK, dan konektornya, atau pindah ke halaman berikutnya. Dibangun di sesi 3 perbaikan cetak.
 
 ### E-167 · Cetakan PFD tidak menandai langkah yang berubah
 
@@ -2931,10 +2931,11 @@ Salin blok ini untuk setiap temuan baru.
 - **Tanggal dan milestone:** 24 Desember 2026, saat menyiapkan rencana sesi 3 perbaikan cetak.
 - **Jenis:** Kontradiksi
 - **Rujukan:** D-155 (setiap bagian dicetak berurutan dengan judulnya sendiri), D-219, `diagramSteps` dan `DiagramLayout` di `internal/printout/diagram.go`.
-- **Temuan:** di cetakan PFD, langkah terakhir PCB pertama tersambung panah ke langkah pertama PCB kedua, dan judul bagiannya tidak tampil. Tujuan lompatan juga dicari tanpa melihat bagian, jadi lompatan di PCB kedua bisa menuju langkah PCB pertama. Control Plan sudah benar, karena judul dan lompatannya dihitung per bagian.
+- **Temuan:** di cetakan PFD, langkah terakhir PCB pertama tersambung panah ke langkah pertama PCB kedua, dan judul bagiannya tidak tampil. Tujuan lompatan juga dicari tanpa melihat bagian, jadi lompatan di PCB kedua bisa menuju langkah PCB pertama.
+- **Koreksi saat membangun (24 Desember 2026):** catatan awal menyebut Control Plan sudah benar. Itu keliru. Judul dan lompatannya memang per bagian, tetapi panah alur dan konektor halaman masih menyambung dari PCB pertama ke PCB kedua. Dua hal lain ikut ditemukan: simbol langkah dicari hanya menurut nomornya, jadi langkah 4 di PCB kedua bisa memakai simbol langkah 4 PCB pertama, dan judul bagian bisa tertinggal sendirian di bawah halaman.
 - **Usulan:** setiap bagian mulai di kolom baru dengan judulnya, tanpa panah atau konektor dari bagian sebelumnya, dan lompatan hanya mencari langkah di bagian yang sama. Gambarnya di `docs/rencana/mockup-garis-sesi-3.html` nomor 6.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-242, 24 Desember 2026) sesuai usulan, untuk PFD dan Control Plan. Dibangun di sesi 3 perbaikan cetak.
 
 ### E-170 · Diagram PFD di layar mengacak urutan langkah
 
@@ -2947,7 +2948,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Svelte Flow tetap dipakai, tetapi letaknya dihitung sendiri di TypeScript. Aturan letak lalu ada di dua tempat.
 - **Rekomendasi Claude Code (usulan):** (a).
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-242, 24 Desember 2026): opsi (a). Dibangun di sesi 3 perbaikan cetak.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

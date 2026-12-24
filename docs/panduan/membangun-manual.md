@@ -120,7 +120,6 @@ Beberapa modul di `go.mod` bertanda `// indirect`. Itu dependensi yang ditarik o
 | **Vitest** | Penjalan test untuk TypeScript | Test fungsi kecil di `web/src/lib/*.spec.ts`, tanpa browser | `npm --prefix web test` |
 | **Playwright** | Mengendalikan browser sungguhan dari kode | Test E2E (end-to-end: login, klik, isi formulir), tur otomatis, dan pemotret gambar Help | `web/e2e/`, `web/tour/`, `web/help-shots/` |
 | **tabulator-tables** | Komponen tabel seperti spreadsheet | Mengubah sel dokumen langsung di tabel (M4.2) | `web/src/lib/documents/Workbook.svelte` |
-| **@xyflow/svelte** dan **elkjs** | xyflow menggambar diagram simpul dan panah; elkjs menghitung letaknya otomatis | Diagram PFD di layar, dimuat hanya saat dibuka (M4.10) | `web/src/lib/documents/PfdDiagram.svelte` |
 | **@fontsource-variable/geist** dan **geist-mono** | Berkas huruf yang dibundel | Huruf sama di semua komputer tanpa internet (D-127) | `web/src/routes/+layout.svelte` |
 
 ### 2.4 Yang dipakai saat deploy (belum perlu di awal)
@@ -686,7 +685,7 @@ Proses (nama hanya tampilan, ID tetap, alias), jenis dokumen dan pola nomor, jen
 
 **Tujuan:** dokumen dibuat dari nomor Reserved; barisnya berisi JSONB yang divalidasi terhadap versi format; PFD diisi langsung, lalu PFMEA dan CP dirakit dari langkah PFD.
 
-**Konsep baru:** JSONB, penguncian optimistik (409 bila dua orang mengubah baris yang sama), komponen tabel tabulator, dan diagram xyflow. Rinciannya di bagian 8.6.
+**Konsep baru:** JSONB, penguncian optimistik (409 bila dua orang mengubah baris yang sama), dan komponen tabel tabulator. Diagram PFD tidak memakai pustaka: server menggambarnya sebagai SVG (`internal/printout/diagram.go`), dan layar menampilkan gambar yang sama dengan cetakan (D-242). Rinciannya di bagian 8.6.
 
 ### Tahap 12 · Perubahan dan revisi
 

@@ -149,7 +149,8 @@ Tim IT memakai Laravel (dengan spatie/laravel-permission) dan React. Demo tetap 
 | Sesi dan login | Laravel session + Sanctum (SPA) | Cookie sesi + CSRF, sama dengan demo |
 | API integrasi + token (Tahap 9) | Sanctum personal access token, atau Passport bila butuh OAuth | |
 | SvelteKit SPA | React + Vite (React Router), atau Inertia.js bila IT memakainya | Pilihan IT; kontrak API sama |
-| Tabulator, diagram PFD | Tabulator (ada pembungkus React), **React Flow** (xyflow, aslinya untuk React) | elkjs tetap sama |
+| Tabulator | Tabulator (ada pembungkus React) | |
+| Diagram PFD: SVG dari server, sama dengan cetakan (D-242) | SVG dari server juga, dari rencana halaman yang sama dengan PDF | Tidak butuh pustaka diagram di browser |
 | Teks dua bahasa | react-i18next dengan katalog `en` dan `id` yang sama | Katalog `en.ts` dan `id.ts` bisa dipindah hampir apa adanya |
 | Tipe dari OpenAPI | @hey-api/openapi-ts, sama | |
 
