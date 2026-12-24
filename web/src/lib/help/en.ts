@@ -56,7 +56,8 @@ export const helpEn: HelpContent = {
 				'{homeRevise} opens {navChanges}, because a released document is revised only after its change is accepted.',
 				'{homePrint} opens the list of documents. Choose the customer, then press {printTitle} in the row of the document.',
 				'Waiting for you lists the work that you can do now. Press {homeOpen} to go to it.',
-				'Waiting for others lists your own work that now waits for someone else: a signature, the verification of a change, the confirmation of a review, the release of a signed document, or the check of a legacy document. It disappears when that person has done it.'
+				'Waiting for others lists your own work that now waits for someone else: a signature, the verification of a change, the confirmation of a review, the release of a signed document, or the check of a legacy document. It disappears when that person has done it.',
+				'{homeRecent} keeps the last five documents your account opened, with their current status. It is the same on every computer, and only you see it.'
 			],
 			image: 'home',
 			imageAlt: 'The home page with the cards, Waiting for you, and Waiting for others.',

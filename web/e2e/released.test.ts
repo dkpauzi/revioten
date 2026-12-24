@@ -41,6 +41,15 @@ test('D-195: akun Viewer membaca revisi terbit, bukan draft, tanpa tombol ubah',
 	await expect(mainMenu(page).getByRole('link', { name: en.navReleasedDocuments, exact: true })).toBeVisible();
 	await expect(mainMenu(page).getByRole('link', { name: en.navDocuments, exact: true })).toHaveCount(0);
 	await expect(mainMenu(page).getByRole('link', { name: en.navPerformance, exact: true })).toHaveCount(0);
+
+	// Opened recently (K-9) menulis revisi yang berlaku, dan membuka halaman yang sama.
+	await page.goto('/');
+	const recent = page.locator('section', { has: page.getByRole('heading', { name: en.homeRecent, exact: true }) });
+	await expect(recent.locator('li')).toHaveCount(1);
+	await expect(recent).toContainText(en.homeRecentReleased.replace('{revision}', '00'));
+	await recent.getByRole('link', { name: /^SC-CH-/ }).click();
+	await expect(page).toHaveURL(/\/documents\/released\/view\?id=/);
+	await expect(page.getByText(en.releasedViewHint)).toBeVisible();
 });
 
 test('D-197: PPAP Engineer membaca laporan kinerja minggu ini dan tahun ini', async ({ page }) => {

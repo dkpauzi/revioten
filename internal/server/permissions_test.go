@@ -619,6 +619,9 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodPut, "/api/v1/models/{modelId}/eol", `{"eol":false}`, http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/documents/{documentId}/ready", "", http.StatusNotFound, http.StatusOK, http.StatusNotFound},
 		{http.MethodGet, "/api/v1/inbox", "", http.StatusOK, http.StatusOK, http.StatusOK},
+		// K-9 (D-240): daftar milik akun sendiri; mencatat draft butuh L-4 (tidak terlihat bagi viewer dan admin: 404).
+		{http.MethodGet, "/api/v1/recent-documents", "", http.StatusOK, http.StatusOK, http.StatusOK},
+		{http.MethodPut, "/api/v1/recent-documents/{documentId}", `{"view":"draft"}`, http.StatusNotFound, http.StatusNoContent, http.StatusNotFound},
 		{http.MethodGet, "/api/v1/migration/numbers?customer_id={customerId}", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/migration/documents", `{"document_number_id":"{documentNumberId}","model_ids":[],"revision":4,"effective_date":"2025-03-10","prepared_by":"A","approved_by":"B"}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		// Menu migrasi (D-215, D-216): papan dan set lewat E-10; mode mati, jadi set ditolak 422.

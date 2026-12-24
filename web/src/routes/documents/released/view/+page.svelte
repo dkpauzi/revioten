@@ -44,7 +44,7 @@
 		}
 		format = f.data;
 		doc = result.data;
-		rememberRecent({ id: result.data.id, number: result.data.number, title: result.data.models.map((m) => m.name).join(', '), status: 'released', revision: result.data.revision, view: 'released' });
+		rememberRecent(id, 'released');
 	}
 
 	function headerText(value: unknown): string {

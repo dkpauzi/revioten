@@ -1,9 +1,9 @@
-# Tahap E · Home menurut hak akun dan daftar Waiting for others
+# Tahap E · Home menurut hak akun, Waiting for others, dan Opened recently per akun
 
 - **Tanggal:** 24 Desember 2026
 - **Rencana:** Tahap E dari `docs/rencana/audit-rilis-pfd-lama.md` (bagian 5). Rencananya disetujui pemilik ("Setuju, jalankan"), termasuk kartu **Revise a document** yang tetap ada dan nama **Waiting for others**.
 - **Keputusan yang dibangun:** D-240 (brief v1.68), keputusan E-159 opsi (a). Menggantikan bagian Home di D-202. Peringatan review 3 tahun (D-196, D-202) dan dasbor admin (D-205) tidak berubah.
-- **Belum dibangun:** bagian (4) D-240, **Opened recently** per akun (K-9). Daftarnya masih disimpan di browser.
+- **Dua update:** bagian 1 sampai 8 adalah kartu dan Waiting for others. **Opened recently** per akun (K-9, D-240 butir 4) dibangun sesudahnya, di bagian 9.
 
 ## 1. Apa yang dibuat
 
@@ -107,3 +107,63 @@ Tulis query SQL yang memberi permintaan perubahan yang diajukan seseorang dan su
 2. Tambahkan syarat pada `created_at`.
 3. Jalankan di psql dengan ID orang dari tabel `people`.
 4. Bandingkan hasilnya dengan Waiting for others orang itu.
+
+## 9. Opened recently per akun (K-9)
+
+### Apa yang berubah
+
+| | Dulu | Sekarang |
+|---|---|---|
+| Tempat simpan | Browser (`localStorage`) | Tabel `recent_documents`, satu baris per akun dan dokumen (migrasi 00063) |
+| Pindah komputer | Daftarnya kosong | Daftarnya sama |
+| Satu browser dipakai dua orang | Daftarnya tercampur | Setiap akun punya daftar sendiri |
+| Revisi dan status | Seperti saat dokumennya dibuka | Selalu yang terbaru |
+
+- Endpoint: `GET /api/v1/recent-documents` dan `PUT /api/v1/recent-documents/{documentId}` dengan `{"view":"draft"}` atau `{"view":"released"}`.
+- Hak mencatat sama dengan hak membuka halamannya: L-4 untuk draft, L-1 untuk dokumen terbit.
+- Yang lebih lama dari lima dokumen terakhir dihapus dari database.
+- Daftar lama di browser dihapus saat Home dibuka. Isinya tidak dipindahkan, karena tidak diketahui milik akun mana.
+
+### Cara mencoba
+
+1. Login, buka dua dokumen, lalu kembali ke Home. Keduanya tampil, yang terakhir dibuka di atas.
+2. Login dengan akun yang sama di browser lain. Daftarnya sama.
+3. Login dengan akun lain di browser pertama. Daftarnya milik akun itu.
+
+### Konsep yang dipelajari
+
+**Menyimpan rujukan, bukan salinan**
+- Dulu nomor, model, revisi, dan statusnya ikut disalin, jadi bisa usang. Sekarang yang disimpan hanya ID dokumen dan halaman yang dibuka. Sisanya dibaca saat daftar tampil.
+
+**Row-level security menurut pemilik**
+- Kebijakan tabel dokumen bertanya "bolehkah akun ini melihat customer itu". Kebijakan `recent_documents` lebih sederhana: `account_id` harus sama dengan akun yang sedang login.
+- Kebijakan yang sama berlaku untuk menulis, jadi akun tidak bisa mengisi daftar milik akun lain. `TestRecentDocumentsRowLevelSecurity` membuktikannya langsung ke tabel.
+
+**PUT yang boleh diulang**
+- Membuka dokumen yang sama dua kali tidak menambah baris. `ON CONFLICT ... DO UPDATE` hanya memperbarui waktunya.
+
+### Keputusan kecil dan asumsi
+
+- **Dicatat oleh permintaan terpisah, bukan sebagai efek samping membaca dokumen.** Membaca dokumen lewat `GET` tetap tidak mengubah apa pun.
+- **Tidak dicatat di audit log.** Ini kemudahan pribadi, bukan peristiwa bisnis. Admin juga tidak bisa membacanya lewat aplikasi.
+- **Kartu Legacy documents tidak menunggu daftar lain.** Dulu kartu itu baru tampil sesudah semua daftar di Home selesai dimuat, lalu menggeser kartu lain. K-9 menambah satu daftar lagi, jadi pengaturan Migration mode sekarang dibaca terpisah.
+- **Kegagalan mencatat tidak ditampilkan.** Dokumennya tetap terbuka seperti biasa.
+- Dokumen yang tidak boleh lagi dibuka akun itu hilang dari daftarnya.
+
+### Status test
+
+Dijalankan di komputer pemilik (Windows), 24 Desember 2026:
+
+| Test | Hasil |
+|---|---|
+| `go test -skip TestPerformance ./...` | Semua paket lulus |
+| `TestPerformance` | Lulus 3 dari 3 saat komputer senggang. Satu putaran sebelumnya, tepat sesudah semua test lain, gagal: pratinjau PFMEA 524 ms, batasnya 500 ms. Diukur ulang: 298, 71, dan 90 ms. Kode pratinjau tidak diubah di update ini |
+| Vitest | 32 berkas, 234 test lulus |
+| `npm --prefix web run check` | 0 error, 0 peringatan |
+| E2E penuh, sebelum kartu Legacy documents dibuat tidak menunggu daftar lain | 85 dari 85 lulus dalam satu putaran (7,5 menit) |
+| E2E penuh, kode terakhir | 83 dari 85 lulus (10,2 menit, komputer sedang berat). Dua sisanya lulus saat diulang: `m6-signatures` melewati batas 30 detik (biasanya 17 detik), dan `m6-submission` ikut gagal karena memakai akun dari test itu |
+
+- Test baru: `internal/inbox/recent_test.go` (ditulis dulu dan gagal dulu), satu test di `web/e2e/m7-home.test.ts` (dua browser dan dua akun), dan tambahan di `web/e2e/released.test.ts` (dokumen terbit).
+- Query daftar tetap 6 untuk satu dokumen maupun lima, dan mencatat satu dokumen juga 6 query. Keduanya di bawah 15 ms.
+- Pemotret gambar Help (`web/help-shots/help.shots.ts`) sekarang menunggu kartu Legacy documents dan daftar Submission control tampil dulu. Sebelumnya gambarnya bisa terambil sebelum isinya dimuat. Gambar Home tidak berubah.
+- Diagram ERD U8 belum memuat tabel `recent_documents`. UML tidak diubah tanpa permintaan pemilik.

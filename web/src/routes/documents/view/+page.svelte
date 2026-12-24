@@ -160,7 +160,10 @@
 			previewing = false;
 			// Pesan yang dibawa halaman sebelumnya, misalnya sesudah Enter one set (Tahap D2).
 			message = page.state.notice ?? '';
-			load(id);
+			// Dicatat di Opened recently hanya bila dokumennya benar-benar terbuka.
+			load(id).then(() => {
+				if (doc?.id === id) rememberRecent(id, 'draft');
+			});
 		});
 	});
 
@@ -186,7 +189,6 @@
 	function use(d: Document) {
 		const sameHeader = doc !== null && doc.id === d.id && doc.header_version === d.header_version;
 		doc = d;
-		rememberRecent({ id: d.id, number: d.number, title: d.models.map((m) => m.name).join(', '), status: d.status === 'draft' ? 'editing' : 'released', revision: d.revision, view: 'draft' });
 		if (!sameHeader) {
 			header = Object.fromEntries(Object.entries(d.header).map(([k, v]) => [k, String(v ?? '')]));
 		}

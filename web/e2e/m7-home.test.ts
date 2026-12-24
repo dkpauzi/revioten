@@ -77,6 +77,52 @@ test('Home: kartu mengikuti hak akun dan Migration mode', async ({ page }) => {
 	await expect(drawerOf(page, en.printTitle)).toBeVisible();
 });
 
+test('Home: Opened recently mengikuti akun, bukan browser (K-9)', async ({ page }) => {
+	await logIn(page);
+	const engineer = await createWorkAccount(page, 'Pembuka Home', 'buka.home.e2e', ['ppap_engineer']);
+	await logOut(page);
+	const password = 'dokumen yang baru dibuka';
+	await logInFirstTime(page, 'buka.home.e2e', engineer, password);
+	// Daftar lama di browser (sebelum D-240) dihapus saat Home dibuka.
+	await page.evaluate(() => localStorage.setItem('revioten.recent', '[{"id":"x","number":"SH-XX-999"}]'));
+	await page.goto('/');
+	const recent = (p: Page) => p.locator('section', { has: p.getByRole('heading', { name: en.homeRecent, exact: true }) });
+	await expect(recent(page)).toContainText(en.homeRecentNone);
+	expect(await page.evaluate(() => localStorage.getItem('revioten.recent'))).toBeNull();
+
+	await cards(page).filter({ hasText: en.homePrint }).click();
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
+	const link = page.locator('tbody tr').first().getByRole('link').first();
+	const number = (await link.textContent()) ?? '';
+	const saved = page.waitForResponse((r) => r.url().includes('/api/v1/recent-documents/') && r.request().method() === 'PUT');
+	await link.click();
+	await expect(page.getByRole('heading', { name: number, level: 1 })).toBeVisible();
+	expect((await saved).status()).toBe(204);
+	await page.goto('/');
+	await expect(recent(page).locator('li')).toHaveCount(1);
+	await expect(recent(page).getByRole('link', { name: number })).toBeVisible();
+	await expect(recent(page).locator('li')).toContainText('C-1');
+	await fitsPhone(page);
+
+	// Browser lain, akun yang sama: daftarnya ikut.
+	const context = await page.context().browser()!.newContext({ baseURL: test.info().project.use.baseURL });
+	const second = await context.newPage();
+	await second.goto('/login');
+	await second.getByLabel(en.loginName).fill('buka.home.e2e');
+	await second.getByLabel(en.loginPassword).fill(password);
+	await second.getByRole('button', { name: en.loginSubmit }).click();
+	await expect(recent(second).getByRole('link', { name: number })).toBeVisible();
+	await context.close();
+
+	// Browser yang sama, akun lain: daftarnya tidak terbawa.
+	await logOut(page);
+	await page.goto('/login');
+	await page.getByLabel(en.loginName).fill('baca.home.e2e');
+	await page.getByLabel(en.loginPassword).fill('hanya membaca yang terbit');
+	await page.getByRole('button', { name: en.loginSubmit }).click();
+	await expect(recent(page)).toContainText(en.homeRecentNone);
+});
+
 test('Home: pekerjaan yang menunggu orang lain tampil sampai dikerjakan', async ({ page }) => {
 	await logIn(page);
 	const engineer = await createWorkAccount(page, 'Pengirim Home', 'kirim.home.e2e', ['ppap_engineer']);

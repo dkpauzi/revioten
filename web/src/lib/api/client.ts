@@ -186,6 +186,8 @@ import type {
 	PeriodicReviewList,
 	ReviewSetList,
 	Inbox,
+	RecentDocumentInput,
+	RecentDocumentList,
 } from './gen/index.ts';
 
 // ApiFailure menjelaskan panggilan yang gagal: status HTTP (0 bila server
@@ -1897,6 +1899,18 @@ export function performanceExportUrl(q: PerformanceQuery): string {
 // getInbox memanggil GET /api/v1/inbox: pekerjaan yang menunggu di Home (D-202).
 export function getInbox(fetchFn: typeof fetch = fetch): Promise<ApiResult<Inbox>> {
 	return call<Inbox>(fetchFn, '/api/v1/inbox', { method: 'GET' });
+}
+
+// listRecentDocuments memanggil GET /api/v1/recent-documents: dokumen yang
+// terakhir dibuka akun ini (D-240).
+export function listRecentDocuments(fetchFn: typeof fetch = fetch): Promise<ApiResult<RecentDocumentList>> {
+	return call<RecentDocumentList>(fetchFn, '/api/v1/recent-documents', { method: 'GET' });
+}
+
+// rememberDocument memanggil PUT /api/v1/recent-documents/{id}. keepalive:
+// tetap terkirim walau orangnya segera pindah halaman.
+export function rememberDocument(id: string, input: RecentDocumentInput, fetchFn: typeof fetch = fetch): Promise<ApiResult<void>> {
+	return call<void>(fetchFn, `/api/v1/recent-documents/${encodeURIComponent(id)}`, { ...jsonRequest('PUT', input), keepalive: true });
 }
 
 // setModelEol memanggil PUT /api/v1/models/{id}/eol (E-2, D-200).

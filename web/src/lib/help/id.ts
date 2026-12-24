@@ -56,7 +56,8 @@ export const helpId: HelpContent = {
 				'{homeRevise} membuka {navChanges}, karena dokumen terbit hanya direvisi sesudah perubahannya diterima.',
 				'{homePrint} membuka daftar dokumen. Pilih customer, lalu tekan {printTitle} di baris dokumennya.',
 				'Menunggu Anda berisi pekerjaan yang bisa Anda kerjakan sekarang. Tekan {homeOpen} untuk membukanya.',
-				'Menunggu orang lain berisi pekerjaan Anda sendiri yang sekarang menunggu orang lain: tanda tangan, verifikasi perubahan, konfirmasi review, pencatatan rilis dokumen yang sudah ditandatangani, atau pemeriksaan dokumen lama. Isinya hilang sesudah orang itu mengerjakannya.'
+				'Menunggu orang lain berisi pekerjaan Anda sendiri yang sekarang menunggu orang lain: tanda tangan, verifikasi perubahan, konfirmasi review, pencatatan rilis dokumen yang sudah ditandatangani, atau pemeriksaan dokumen lama. Isinya hilang sesudah orang itu mengerjakannya.',
+				'{homeRecent} menyimpan lima dokumen terakhir yang dibuka akun Anda, dengan statusnya saat ini. Isinya sama di komputer mana pun, dan hanya Anda yang melihatnya.'
 			],
 			image: 'home',
 			imageAlt: 'Halaman Beranda dengan kartu, Menunggu Anda, dan Menunggu orang lain.',

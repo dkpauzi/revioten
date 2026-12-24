@@ -2211,6 +2211,31 @@ export type SubmissionEntry = {
     remark?: string;
 };
 
+/**
+ * The page the document was opened on, the workbook (draft) or the released document (released).
+ */
+export type RecentDocumentView = 'draft' | 'released';
+
+export type RecentDocumentInput = {
+    view: RecentDocumentView;
+};
+
+export type RecentDocument = {
+    id: string;
+    number: string;
+    models: Array<string>;
+    revision: number;
+    /**
+     * True when this revision is the one in force, false while it is a draft.
+     */
+    released: boolean;
+    view: RecentDocumentView;
+};
+
+export type RecentDocumentList = {
+    items: Array<RecentDocument>;
+};
+
 export type InboxTask = {
     kind: 'verify' | 'release' | 'review' | 'confirm_review' | 'yokoten' | 'sign' | 'legacy_verify' | 'legacy_returned';
     title: string;
@@ -10653,6 +10678,74 @@ export type GetInboxResponses = {
 };
 
 export type GetInboxResponse = GetInboxResponses[keyof GetInboxResponses];
+
+export type ListRecentDocumentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/recent-documents';
+};
+
+export type ListRecentDocumentsErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type ListRecentDocumentsError = ListRecentDocumentsErrors[keyof ListRecentDocumentsErrors];
+
+export type ListRecentDocumentsResponses = {
+    /**
+     * The recently opened documents.
+     */
+    200: RecentDocumentList;
+};
+
+export type ListRecentDocumentsResponse = ListRecentDocumentsResponses[keyof ListRecentDocumentsResponses];
+
+export type RememberDocumentData = {
+    body: RecentDocumentInput;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/recent-documents/{documentId}';
+};
+
+export type RememberDocumentErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type RememberDocumentError = RememberDocumentErrors[keyof RememberDocumentErrors];
+
+export type RememberDocumentResponses = {
+    /**
+     * Remembered. Older than the last five documents are forgotten.
+     */
+    204: void;
+};
+
+export type RememberDocumentResponse = RememberDocumentResponses[keyof RememberDocumentResponses];
 
 export type GetMetricsData = {
     body?: never;

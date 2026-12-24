@@ -236,6 +236,8 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	// Home akun kerja.
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	// Kartu ini baru tampil sesudah pengaturan Migration mode dibaca (D-240).
+	await expect(page.getByTestId('home-cards').getByRole('link', { name: en.navLegacy })).toBeVisible();
 	await shot(page, 'home');
 
 	await openFromMenu(page, en.navGroupTemplates, en.navProcesses);
@@ -338,6 +340,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await shot(page, 'document-control', page.getByRole('heading', { name: en.revisions, exact: true }));
 	// Form Control Submission dokumen yang baru terbit (D-207).
 	await openTool(page, en.subTitle);
+	await expect(page.getByRole('link', { name: en.subDownloadPdf })).toBeVisible(); // daftarnya sudah dimuat
 	await shot(page, 'submission-control', page.getByRole('heading', { name: en.subTitle, level: 2 }));
 
 	// Penyusun mengajukan perubahan, lalu memasukkan dokumen lama.

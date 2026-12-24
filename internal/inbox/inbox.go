@@ -49,6 +49,7 @@ const maxPerKind = 5
 
 // Service menyusun daftar tugas.
 type Service struct {
+	pool  *pgxpool.Pool
 	q     *db.Queries
 	authz access.Authorizer
 	now   func() time.Time
@@ -56,7 +57,7 @@ type Service struct {
 
 // NewService membuat Service.
 func NewService(pool *pgxpool.Pool, authz access.Authorizer) *Service {
-	return &Service{q: db.New(pool), authz: authz, now: time.Now}
+	return &Service{pool: pool, q: db.New(pool), authz: authz, now: time.Now}
 }
 
 // permissions memberi pemeriksa hak actor per customer yang mengingat

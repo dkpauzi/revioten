@@ -3863,6 +3863,37 @@ paths:
                 $ref: '#/components/schemas/Inbox'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/recent-documents:
+    get:
+      operationId: listRecentDocuments
+      summary: The documents the signed-in account opened last (D-240)
+      description: At most five, newest first, and only for the account itself. Number, revision, and status are the current ones.
+      responses:
+        '200':
+          description: The recently opened documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecentDocumentList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/recent-documents/{documentId}:
+    put:
+      operationId: rememberDocument
+      summary: Remember that the signed-in account opened a document (L-4 for the draft view, L-1 for the released view, D-240)
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecentDocumentInput'
+      responses:
+        '204':
+          description: Remembered. Older than the last five documents are forgotten.
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/metrics:
     get:
       operationId: getMetrics
@@ -8515,6 +8546,43 @@ components:
         remark:
           type: string
           maxLength: 1000
+    RecentDocumentView:
+      type: string
+      enum: [draft, released]
+      description: The page the document was opened on, the workbook (draft) or the released document (released).
+    RecentDocumentInput:
+      type: object
+      required: [view]
+      properties:
+        view:
+          $ref: '#/components/schemas/RecentDocumentView'
+    RecentDocument:
+      type: object
+      required: [id, number, models, revision, released, view]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        models:
+          type: array
+          items:
+            type: string
+        revision:
+          type: integer
+        released:
+          type: boolean
+          description: True when this revision is the one in force, false while it is a draft.
+        view:
+          $ref: '#/components/schemas/RecentDocumentView'
+    RecentDocumentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecentDocument'
     InboxTask:
       type: object
       required: [kind, title, link, days]

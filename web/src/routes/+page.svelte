@@ -5,13 +5,13 @@
 	// orang ini yang menunggu orang lain, dan dokumen yang terakhir dibuka. Semua
 	// tautan menuju halaman yang memeriksa hak sendiri.
 	import { onMount } from 'svelte';
-	import { getInbox, getSystemSettings, listReviewSets } from '#lib/api/client.ts';
-	import type { Inbox, InboxTask, ReviewSetList } from '#lib/api/gen/index.ts';
+	import { getInbox, getSystemSettings, listRecentDocuments, listReviewSets } from '#lib/api/client.ts';
+	import type { Inbox, InboxTask, RecentDocument, ReviewSetList } from '#lib/api/gen/index.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import HealthStatus from '#lib/HealthStatus.svelte';
 	import { homeCards, othersText } from '#lib/home.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.ts';
-	import { readRecent, type RecentDocument } from '#lib/recent.ts';
+	import { forgetBrowserRecent } from '#lib/recent.ts';
 	import { can, session } from '#lib/session.svelte.ts';
 
 	let review = $state<ReviewSetList | null>(null);
@@ -64,14 +64,19 @@
 
 	onMount(async () => {
 		if (session.current?.account.kind === 'admin') return;
-		recent = readRecent();
+		forgetBrowserRecent();
 		// Kartu Legacy documents hanya ada selama Migration mode menyala (D-215).
-		const settings = can('E-10') ? getSystemSettings() : null;
-		const [sets, tasks] = await Promise.all([listReviewSets({}), getInbox()]);
+		// Tidak menunggu daftar di bawah, supaya kartu lain tidak bergeser
+		// sesudah halamannya mulai dipakai.
+		if (can('E-10')) {
+			getSystemSettings().then((mode) => {
+				migrationMode = mode.ok && mode.data.migration_mode;
+			});
+		}
+		const [sets, tasks, opened] = await Promise.all([listReviewSets({}), getInbox(), listRecentDocuments()]);
 		review = sets.ok ? sets.data : null;
 		inbox = tasks.ok ? tasks.data : null;
-		const mode = await settings;
-		migrationMode = mode !== null && mode.ok && mode.data.migration_mode;
+		recent = opened.ok ? opened.data.items : [];
 	});
 </script>
 
@@ -168,9 +173,9 @@
 			{#each recent as d (d.id)}
 				<li>
 					<a class="mono" href={d.view === 'released' ? `/documents/released/view?id=${d.id}` : `/documents/view?id=${d.id}`}>{d.number}</a>
-					<span>{d.title}</span>
-					<span class="badge" data-status={d.status === 'released' ? 'released' : 'in_use'}>
-						{t(d.status === 'released' ? 'homeRecentReleased' : 'homeRecentEditing', { revision: String(d.revision).padStart(2, '0') })}
+					<span>{d.models.join(', ')}</span>
+					<span class="badge" data-status={d.released ? 'released' : 'in_use'}>
+						{t(d.released ? 'homeRecentReleased' : 'homeRecentEditing', { revision: String(d.revision).padStart(2, '0') })}
 					</span>
 				</li>
 			{/each}

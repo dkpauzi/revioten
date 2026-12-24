@@ -17,6 +17,7 @@ import (
 	"github.com/dkpauzi/revioten/internal/db"
 	"github.com/dkpauzi/revioten/internal/db/dbtest"
 	"github.com/dkpauzi/revioten/internal/document"
+	"github.com/dkpauzi/revioten/internal/inbox"
 	"github.com/dkpauzi/revioten/internal/numbering"
 	"github.com/dkpauzi/revioten/internal/process"
 	"github.com/dkpauzi/revioten/internal/product"
@@ -264,15 +265,31 @@ func TestPerformance(t *testing.T) {
 		{"Review 3 tahun", "/api/v1/periodic-reviews/sets?customer_id=" + cust.ID + "&all=true"},
 		{"Dasbor", "/api/v1/metrics?customer_id=" + cust.ID},
 		{"Kotak masuk", "/api/v1/inbox"},
+		{"Terakhir dibuka", "/api/v1/recent-documents"},
 		{"Kinerja PPAP", "/api/v1/performance?period=year&date=2026-11-30"},
 	}
+	// Terakhir dibuka: satu dokumen, lalu lima (batasnya, K-9).
+	open := func(id string) {
+		t.Helper()
+		cctx, n := dbtest.CountQueries(db.WithSubject(ctx, engineer.AccountID))
+		start := time.Now()
+		if err := deps.Inbox.Remember(cctx, engineer, id, inbox.ViewDraft); err != nil {
+			t.Fatal(err)
+		}
+		if len(writes) == 0 || writes[len(writes)-1].name != "Catat dokumen yang dibuka" {
+			writes = append(writes, write{"Catat dokumen yang dibuka", n.Load(), time.Since(start)})
+		}
+	}
+	open(small["cp"].ID)
 	before := map[string][2]any{}
 	for _, l := range lists {
 		q, d := measure(l.path)
 		before[l.name] = [2]any{q, d}
 	}
-	for range 15 {
-		newSet(4, 6, 4)
+	for i := range 15 {
+		if set := newSet(4, 6, 4); i < 5 {
+			open(set["cp"].ID)
+		}
 	}
 	for _, l := range lists {
 		q, d := measure(l.path)

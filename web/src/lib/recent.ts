@@ -1,35 +1,22 @@
-// Daftar "Opened recently" di Home (D-202). Disimpan di browser orang itu
-// (localStorage), karena hanya kemudahan pribadi, bukan data yang dibagi.
-// Bila penyimpanan ditolak browser (mode privat), daftarnya kosong.
+// Daftar "Opened recently" di Home (D-202). Sejak D-240 (K-9) disimpan per
+// akun di server, bukan di browser, jadi sama di komputer mana pun dan tidak
+// tercampur bila satu browser dipakai dua orang.
+import { rememberDocument } from '#lib/api/client.ts';
+import type { RecentDocumentView } from '#lib/api/gen/index.ts';
 
-export type RecentDocument = {
-	id: string;
-	number: string;
-	title: string; // model, misalnya "K-125"
-	status: 'editing' | 'released';
-	revision: number;
-	view: 'draft' | 'released'; // halaman yang dibuka
-};
-
-const key = 'revioten.recent';
-const max = 5;
-
-export function readRecent(): RecentDocument[] {
-	try {
-		const list = JSON.parse(localStorage.getItem(key) ?? '[]');
-		return Array.isArray(list) ? list.slice(0, max) : [];
-	} catch {
-		return [];
-	}
+// rememberRecent mencatat dokumen yang baru dibuka. Daftarnya hanya
+// kemudahan, jadi halaman tidak menunggu jawabannya dan kegagalannya tidak
+// ditampilkan.
+export function rememberRecent(id: string, view: RecentDocumentView): void {
+	void rememberDocument(id, { view });
 }
 
-// rememberRecent menaruh dokumen di urutan teratas, tanpa duplikat.
-export function rememberRecent(doc: RecentDocument): RecentDocument[] {
-	const list = [doc, ...readRecent().filter((d) => d.id !== doc.id)].slice(0, max);
+// forgetBrowserRecent menghapus daftar lama di browser (sebelum D-240), supaya
+// nomor dokumen tidak tertinggal di komputer yang dipakai bersama.
+export function forgetBrowserRecent(): void {
 	try {
-		localStorage.setItem(key, JSON.stringify(list));
+		localStorage.removeItem('revioten.recent');
 	} catch {
-		// Penyimpanan ditolak: daftar tetap berjalan tanpa diingat.
+		// Penyimpanan ditolak browser: tidak ada yang perlu dihapus.
 	}
-	return list;
 }

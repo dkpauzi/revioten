@@ -164,6 +164,7 @@ K-1 sampai K-3 dari audit sebelumnya tetap berlaku.
 **Status 23 Desember 2026 (Tahap D2):**
 
 - **K-13, diperbaiki:** di tabel Revisions, judul kolom "Signed scan" dan "Changes" tertukar dengan isinya (`RevisionsPanel.svelte`).
+- **K-9, diperbaiki di Tahap E (D-240), 24 Desember 2026:** Opened recently disimpan per akun di database (`recent_documents`, migrasi 00063).
 - **K-14, diperbaiki di Tahap C (D-238):** keterangan di Form sets dulu menulis "Only the admin changes form sets." (`formSetsReadOnly` di `en.ts` dan `id.ts`). Sejak D-209 yang mengubahnya PPAP Engineer (E-11). Sejenis dengan K-4.
 
 ## 5. Rencana perbaikan terarah untuk rilis PFD lama (usulan)
@@ -217,7 +218,7 @@ Prinsipnya: pengaman server dulu, lalu petunjuk layar, lalu susunan menu. Setiap
 
 ### Tahap E · Home PPAP Engineer (butuh keputusan E-159)
 
-**Status 24 Desember 2026:** sudah dibangun (D-240, keputusan E-159 opsi a). Open task bernama **Waiting for others**. Catatan: `docs/catatan/tahap-E-home.md`.
+**Status 24 Desember 2026:** sudah dibangun (D-240, keputusan E-159 opsi a), termasuk K-9. Open task bernama **Waiting for others**. Catatan: `docs/catatan/tahap-E-home.md`.
 
 - Kartu:
   - **Register numbers** → `/numbers`;

@@ -759,6 +759,13 @@ type ProjectGroup struct {
 	CreatedAt time.Time
 }
 
+type RecentDocument struct {
+	AccountID  string
+	DocumentID string
+	View       string
+	OpenedAt   time.Time
+}
+
 type ReferencedDocument struct {
 	ID           string
 	Number       string

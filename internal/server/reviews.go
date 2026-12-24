@@ -32,6 +32,8 @@ type ReviewService interface {
 type InboxService interface {
 	Tasks(ctx context.Context, actor access.Actor) ([]inbox.Task, int, error)
 	Others(ctx context.Context, actor access.Actor) ([]inbox.Task, int, error)
+	Recent(ctx context.Context, actor access.Actor) ([]inbox.RecentDocument, error)
+	Remember(ctx context.Context, actor access.Actor, documentID, view string) error
 }
 
 // ListReleasedDocuments menjawab GET /api/v1/released-documents.
@@ -271,6 +273,27 @@ func toAPITasks(tasks []inbox.Task) []InboxTask {
 		out = append(out, item)
 	}
 	return out
+}
+
+// ListRecentDocuments menjawab GET /api/v1/recent-documents (K-9, D-240).
+func (a *apiServer) ListRecentDocuments(ctx context.Context, _ ListRecentDocumentsRequestObject) (ListRecentDocumentsResponseObject, error) {
+	docs, err := a.inbox.Recent(ctx, actorFrom(ctx))
+	if err != nil {
+		return nil, err
+	}
+	out := RecentDocumentList{Items: make([]RecentDocument, 0, len(docs))}
+	for _, d := range docs {
+		out.Items = append(out.Items, RecentDocument{Id: d.ID, Number: d.Number, Models: d.Models, Revision: d.Revision, Released: d.Released, View: RecentDocumentView(d.View)})
+	}
+	return ListRecentDocuments200JSONResponse(out), nil
+}
+
+// RememberDocument menjawab PUT /api/v1/recent-documents/{documentId} (K-9, D-240).
+func (a *apiServer) RememberDocument(ctx context.Context, req RememberDocumentRequestObject) (RememberDocumentResponseObject, error) {
+	if err := a.inbox.Remember(ctx, actorFrom(ctx), req.DocumentId, string(req.Body.View)); err != nil {
+		return nil, err
+	}
+	return RememberDocument204Response{}, nil
 }
 
 // SetModelEol menjawab PUT /api/v1/models/{modelId}/eol (D-200).

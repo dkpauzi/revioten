@@ -2048,6 +2048,24 @@ func (e RatingCriterionInputScale) Valid() bool {
 	}
 }
 
+// Defines values for RecentDocumentView.
+const (
+	RecentDocumentViewDraft    RecentDocumentView = "draft"
+	RecentDocumentViewReleased RecentDocumentView = "released"
+)
+
+// Valid indicates whether the value is a known member of the RecentDocumentView enum.
+func (e RecentDocumentView) Valid() bool {
+	switch e {
+	case RecentDocumentViewDraft:
+		return true
+	case RecentDocumentViewReleased:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewAnswerAnswer.
 const (
 	ReviewAnswerAnswerNotApplicable ReviewAnswerAnswer = "not_applicable"
@@ -5819,6 +5837,34 @@ type RatingCriterionInput struct {
 // RatingCriterionInputScale defines model for RatingCriterionInput.Scale.
 type RatingCriterionInputScale string
 
+// RecentDocument defines model for RecentDocument.
+type RecentDocument struct {
+	Id     string   `json:"id"`
+	Models []string `json:"models"`
+	Number string   `json:"number"`
+
+	// Released True when this revision is the one in force, false while it is a draft.
+	Released bool `json:"released"`
+	Revision int  `json:"revision"`
+
+	// View The page the document was opened on, the workbook (draft) or the released document (released).
+	View RecentDocumentView `json:"view"`
+}
+
+// RecentDocumentInput defines model for RecentDocumentInput.
+type RecentDocumentInput struct {
+	// View The page the document was opened on, the workbook (draft) or the released document (released).
+	View RecentDocumentView `json:"view"`
+}
+
+// RecentDocumentList defines model for RecentDocumentList.
+type RecentDocumentList struct {
+	Items []RecentDocument `json:"items"`
+}
+
+// RecentDocumentView The page the document was opened on, the workbook (draft) or the released document (released).
+type RecentDocumentView string
+
 // ReferencedDocument defines model for ReferencedDocument.
 type ReferencedDocument struct {
 	Active    bool      `json:"active"`
@@ -7377,6 +7423,9 @@ type CreateProjectGroupJSONRequestBody = ProjectGroupInput
 // UpdateProjectGroupJSONRequestBody defines body for UpdateProjectGroup for application/json ContentType.
 type UpdateProjectGroupJSONRequestBody = ProjectGroupInput
 
+// RememberDocumentJSONRequestBody defines body for RememberDocument for application/json ContentType.
+type RememberDocumentJSONRequestBody = RecentDocumentInput
+
 // CreateReferencedDocumentJSONRequestBody defines body for CreateReferencedDocument for application/json ContentType.
 type CreateReferencedDocumentJSONRequestBody = NewReferencedDocument
 
@@ -8045,6 +8094,12 @@ type ServerInterface interface {
 	// UpdateProjectGroup Change the code and name of a project group (E-11)
 	// (PUT /api/v1/project-groups/{projectGroupId})
 	UpdateProjectGroup(w http.ResponseWriter, r *http.Request, projectGroupId ProjectGroupId)
+	// ListRecentDocuments The documents the signed-in account opened last (D-240)
+	// (GET /api/v1/recent-documents)
+	ListRecentDocuments(w http.ResponseWriter, r *http.Request)
+	// RememberDocument Remember that the signed-in account opened a document (L-4 for the draft view, L-1 for the released view, D-240)
+	// (PUT /api/v1/recent-documents/{documentId})
+	RememberDocument(w http.ResponseWriter, r *http.Request, documentId DocumentId)
 	// ListReferencedDocuments The master list of referenced documents with their process links (L-2, D-130, D-156)
 	// (GET /api/v1/referenced-documents)
 	ListReferencedDocuments(w http.ResponseWriter, r *http.Request)
@@ -13551,6 +13606,46 @@ func (siw *ServerInterfaceWrapper) UpdateProjectGroup(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// ListRecentDocuments operation middleware
+func (siw *ServerInterfaceWrapper) ListRecentDocuments(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRecentDocuments(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RememberDocument operation middleware
+func (siw *ServerInterfaceWrapper) RememberDocument(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RememberDocument(w, r, documentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListReferencedDocuments operation middleware
 func (siw *ServerInterfaceWrapper) ListReferencedDocuments(w http.ResponseWriter, r *http.Request) {
 
@@ -14681,6 +14776,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/submission-control/{revision}/scan", wrapper.GetSubmissionScan)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/submission-control/{revision}/scan", wrapper.UploadSubmissionScan)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/inbox", wrapper.GetInbox)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/recent-documents", wrapper.ListRecentDocuments)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/recent-documents/{documentId}", wrapper.RememberDocument)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/metrics", wrapper.GetMetrics)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/release", wrapper.ReleaseDocument)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/print", wrapper.PrintDocument)
@@ -22974,6 +23071,78 @@ func (response UpdateProjectGroupdefaultJSONResponse) VisitUpdateProjectGroupRes
 	return err
 }
 
+type ListRecentDocumentsRequestObject struct {
+}
+
+type ListRecentDocumentsResponseObject interface {
+	VisitListRecentDocumentsResponse(w http.ResponseWriter) error
+}
+
+type ListRecentDocuments200JSONResponse RecentDocumentList
+
+func (response ListRecentDocuments200JSONResponse) VisitListRecentDocumentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRecentDocumentsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ListRecentDocumentsdefaultJSONResponse) VisitListRecentDocumentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RememberDocumentRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+	Body       *RememberDocumentJSONRequestBody
+}
+
+type RememberDocumentResponseObject interface {
+	VisitRememberDocumentResponse(w http.ResponseWriter) error
+}
+
+type RememberDocument204Response struct {
+}
+
+func (response RememberDocument204Response) VisitRememberDocumentResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type RememberDocumentdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response RememberDocumentdefaultJSONResponse) VisitRememberDocumentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListReferencedDocumentsRequestObject struct {
 }
 
@@ -25134,6 +25303,12 @@ type StrictServerInterface interface {
 	// UpdateProjectGroup Change the code and name of a project group (E-11)
 	// (PUT /api/v1/project-groups/{projectGroupId})
 	UpdateProjectGroup(ctx context.Context, request UpdateProjectGroupRequestObject) (UpdateProjectGroupResponseObject, error)
+	// ListRecentDocuments The documents the signed-in account opened last (D-240)
+	// (GET /api/v1/recent-documents)
+	ListRecentDocuments(ctx context.Context, request ListRecentDocumentsRequestObject) (ListRecentDocumentsResponseObject, error)
+	// RememberDocument Remember that the signed-in account opened a document (L-4 for the draft view, L-1 for the released view, D-240)
+	// (PUT /api/v1/recent-documents/{documentId})
+	RememberDocument(ctx context.Context, request RememberDocumentRequestObject) (RememberDocumentResponseObject, error)
 	// ListReferencedDocuments The master list of referenced documents with their process links (L-2, D-130, D-156)
 	// (GET /api/v1/referenced-documents)
 	ListReferencedDocuments(ctx context.Context, request ListReferencedDocumentsRequestObject) (ListReferencedDocumentsResponseObject, error)
@@ -31209,6 +31384,63 @@ func (sh *strictHandler) UpdateProjectGroup(w http.ResponseWriter, r *http.Reque
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateProjectGroupResponseObject); ok {
 		if err := validResponse.VisitUpdateProjectGroupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRecentDocuments operation middleware
+func (sh *strictHandler) ListRecentDocuments(w http.ResponseWriter, r *http.Request) {
+	var request ListRecentDocumentsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRecentDocuments(ctx, request.(ListRecentDocumentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRecentDocuments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRecentDocumentsResponseObject); ok {
+		if err := validResponse.VisitListRecentDocumentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RememberDocument operation middleware
+func (sh *strictHandler) RememberDocument(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request RememberDocumentRequestObject
+
+	request.DocumentId = documentId
+
+	var body RememberDocumentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RememberDocument(ctx, request.(RememberDocumentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RememberDocument")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RememberDocumentResponseObject); ok {
+		if err := validResponse.VisitRememberDocumentResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
