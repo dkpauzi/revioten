@@ -184,6 +184,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-166 | Konektor di bawah halaman Control Plan menutupi tulisan OK, bila langkah terakhir di halaman itu pendek | Sulit dibangun | D-122, D-211, D-226 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
 | E-167 | Cetakan PFD tidak menandai langkah yang berubah, padahal R-REV-09 berlaku untuk semua dokumen | Celah | R-REV-09, D-121, D-219 | Tidak | Diputuskan (D-241) |
 | E-168 | Letak tanda revisi untuk baris baru belum ditentukan | Ambigu | R-REV-09, D-241, ASUMSI E-168 | Tidak | Terbuka |
+| E-169 | Cetakan PFD menyambung alur beberapa bagian PCB menjadi satu, tanpa judul bagian | Kontradiksi | D-155, D-219 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
+| E-170 | Diagram PFD di layar (Svelte Flow dan ELK) mengacak urutan langkah bila ada lompatan mundur | Sulit dibangun | brief bagian 7, M4.10, D-219, D-227 | Tidak | Terbuka (rencana: sesi 3 perbaikan cetak) |
 
 ## Keputusan 4 November 2026
 
@@ -2923,6 +2925,29 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (a), supaya baris baru tidak penuh segitiga.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka, dibangun menurut asumsi (a).
+
+### E-169 · Cetakan PFD menyambung alur beberapa bagian PCB
+
+- **Tanggal dan milestone:** 24 Desember 2026, saat menyiapkan rencana sesi 3 perbaikan cetak.
+- **Jenis:** Kontradiksi
+- **Rujukan:** D-155 (setiap bagian dicetak berurutan dengan judulnya sendiri), D-219, `diagramSteps` dan `DiagramLayout` di `internal/printout/diagram.go`.
+- **Temuan:** di cetakan PFD, langkah terakhir PCB pertama tersambung panah ke langkah pertama PCB kedua, dan judul bagiannya tidak tampil. Tujuan lompatan juga dicari tanpa melihat bagian, jadi lompatan di PCB kedua bisa menuju langkah PCB pertama. Control Plan sudah benar, karena judul dan lompatannya dihitung per bagian.
+- **Usulan:** setiap bagian mulai di kolom baru dengan judulnya, tanpa panah atau konektor dari bagian sebelumnya, dan lompatan hanya mencari langkah di bagian yang sama. Gambarnya di `docs/rencana/mockup-garis-sesi-3.html` nomor 6.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-170 · Diagram PFD di layar mengacak urutan langkah
+
+- **Tanggal dan milestone:** 24 Desember 2026, saat menyiapkan rencana sesi 3 perbaikan cetak.
+- **Jenis:** Sulit dibangun
+- **Rujukan:** brief bagian 7 (Svelte Flow dengan ELK untuk diagram PFD, [DECIDED]), M4.10, D-219, D-227, `web/src/lib/documents/PfdDiagram.svelte`.
+- **Temuan:** ELK menyusun simpul menurut lapisan graf, bukan menurut nomor langkah. Bila 2nd side kembali ke Loading, AOI tampil paling atas dan Loading di tengah, garisnya melewati bawah kotak lain, dan sebagian label hilang. Warna NG di layar juga berbeda dari cetakan (D-241).
+- **Opsi:**
+  - **(a)** Layar menampilkan gambar yang sama dengan cetakan, dari server. Svelte Flow dan ELK dilepas dari proyek, jadi brief bagian 7 berubah.
+  - **(b)** Svelte Flow tetap dipakai, tetapi letaknya dihitung sendiri di TypeScript. Aturan letak lalu ada di dua tempat.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
