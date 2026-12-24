@@ -6,7 +6,9 @@
 -- rentang, beserta pemicu (dan kelompok laporannya) dan pemohonnya.
 SELECT c.id, c.seq, c.customer_id, c.mechanism, c.status, c.created_at, c.verified_at,
        coalesce(src.name, '')::text AS trigger_name, coalesce(src.report_key, '')::text AS report_key,
-       c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by
+       c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by,
+       -- Akun yang hanya mengajukan (D-244) dihitung di jumlah, tidak di daftar orang.
+       coalesce(requests_only(c.requested_by_person_id), false)::boolean AS requester_only
 FROM changes c
 LEFT JOIN change_sources src ON src.id = c.trigger_source_id
 LEFT JOIN people p ON p.id = c.requested_by_person_id
@@ -84,7 +86,8 @@ ORDER BY r.released_at;
 -- PerformanceOpen memberi dokumen dari perubahan yang sudah diterima sebelum
 -- at tetapi draft revisinya belum terbit pada at: pekerjaan yang masih
 -- terbuka di akhir periode, per pemohon.
-SELECT c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by, count(*)::int AS open
+SELECT c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by, count(*)::int AS open,
+       coalesce(requests_only(c.requested_by_person_id), false)::boolean AS requester_only
 FROM change_documents cd
 JOIN changes c ON c.id = cd.change_id
 JOIN document_revisions r ON r.id = cd.draft_revision_id

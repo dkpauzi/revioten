@@ -8,6 +8,8 @@ import (
 	"context"
 	"errors"
 	"io"
+	"mime/multipart"
+	"net/http"
 	"net/url"
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
@@ -84,11 +86,12 @@ func toAPIChangeList(list []change.Change) ChangeList {
 
 // toAPIChange mengubah perubahan domain menjadi bentuk kontrak API.
 func toAPIChange(c change.Change) Change {
-	ref := func(r change.Ref) ChangeRef { return ChangeRef{Id: r.ID, Key: optional(r.Key), Name: r.Name} }
+	ref := toAPIChangeRef
 	out := Change{
 		Id: c.ID, Ref: c.Ref, CustomerId: c.CustomerID, CustomerCode: c.CustomerCode, Mechanism: ChangeMechanism(c.Mechanism),
 		ChangeType: ref(c.ChangeType), Reason: c.Reason, SourceReference: optional(c.SourceReference), Status: ChangeStatus(c.Status),
-		RequestedBy: c.RequestedBy, Documents: make([]AffectedDocument, 0, len(c.Documents)), CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
+		Stage: ChangeStage(c.Stage), StageAt: c.StageAt,
+		RequestedBy: c.RequestedBy, Documents: toAPIAffectedDocuments(c.Documents), CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
 		Attachments: make([]ChangeAttachment, 0, len(c.Attachments)),
 		Impacts:     make([]ChangeImpact, 0, len(c.Impacts)),
 	}
@@ -127,16 +130,111 @@ func toAPIChange(c change.Change) Change {
 		f := ref(*c.FourM)
 		out.FourM = &f
 	}
-	for _, d := range c.Documents {
-		item := AffectedDocument{Id: d.ID, Number: d.Number, DocumentType: ref(d.DocumentType), Revision: d.Revision, Status: d.Status,
-			ReleasedRevision: d.ReleasedRevision, DraftRevision: d.DraftRevision,
+	return out
+}
+
+func toAPIChangeRef(r change.Ref) ChangeRef {
+	return ChangeRef{Id: r.ID, Key: optional(r.Key), Name: r.Name}
+}
+
+func toAPIAffectedDocuments(list []change.AffectedDocument) []AffectedDocument {
+	out := make([]AffectedDocument, 0, len(list))
+	for _, d := range list {
+		item := AffectedDocument{Id: d.ID, Number: d.Number, DocumentType: toAPIChangeRef(d.DocumentType), Revision: d.Revision, Status: d.Status,
+			ReleasedRevision: d.ReleasedRevision, DraftRevision: d.DraftRevision, Stage: AffectedDocumentStage(d.Stage), StageAt: d.StageAt,
 			RowsUpdated: d.RowsUpdated, RowsConflict: d.RowsConflict, RowsRemoved: d.RowsRemoved}
 		if d.DraftRevision != nil {
 			item.Merged = &d.Merged
 		}
-		out.Documents = append(out.Documents, item)
+		out = append(out, item)
 	}
 	return out
+}
+
+// changeRequestsPath adalah alamat permintaan perubahan beserta berkasnya.
+// limitBody memberinya batas ukuran unggahan.
+const changeRequestsPath = "/api/v1/change-requests"
+
+const (
+	maxRequestFiles   = 10
+	maxFormFieldBytes = 64 << 10 // isian teks satu bagian formulir
+)
+
+// ListOwnChangeRequests menjawab GET /api/v1/change-requests (D-244).
+func (a *apiServer) ListOwnChangeRequests(ctx context.Context, _ ListOwnChangeRequestsRequestObject) (ListOwnChangeRequestsResponseObject, error) {
+	list, err := a.changeRequests.Mine(ctx, actorFrom(ctx))
+	if err != nil {
+		return nil, err
+	}
+	out := ChangeRequestList{Items: make([]ChangeRequestSummary, 0, len(list))}
+	for _, c := range list {
+		out.Items = append(out.Items, ChangeRequestSummary{
+			Id: c.ID, Ref: c.Ref, CustomerCode: c.CustomerCode, Reason: c.Reason, Status: ChangeRequestSummaryStatus(c.Status),
+			Stage: ChangeRequestSummaryStage(c.Stage), StageAt: c.StageAt, Documents: toAPIAffectedDocuments(c.Documents), CreatedAt: c.CreatedAt,
+		})
+	}
+	return ListOwnChangeRequests200JSONResponse(out), nil
+}
+
+// SubmitChangeRequest menjawab POST /api/v1/change-requests (D-244).
+func (a *apiServer) SubmitChangeRequest(ctx context.Context, req SubmitChangeRequestRequestObject) (SubmitChangeRequestResponseObject, error) {
+	in, err := readChangeRequest(req.Body)
+	if err != nil {
+		return nil, err
+	}
+	c, err := a.changeRequests.Create(ctx, actorFrom(ctx), in)
+	if err != nil {
+		return nil, err
+	}
+	return SubmitChangeRequest201JSONResponse(toAPIChange(c)), nil
+}
+
+// readChangeRequest membaca formulir permintaan. Berkas ditahan di memori
+// (semuanya paling besar maxUploadBytes, dibatasi limitBody), karena isian
+// yang datang sesudahnya harus diperiksa sebelum berkas disimpan.
+func readChangeRequest(body *multipart.Reader) (change.NewChange, error) {
+	refuse := func(code, message string) error {
+		return &problem.ValidationError{Problems: []problem.Problem{{Field: "file", Code: code, Message: message}}}
+	}
+	readError := func(err error) error {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return refuse(problem.TooLong, "The files can be at most 20 MB together.")
+		}
+		return refuse(problem.InvalidFormat, "Send the request as multipart form data.")
+	}
+	var in change.NewChange
+	fields := map[string]*string{
+		"customer_id": &in.CustomerID, "trigger_id": &in.TriggerID, "change_type_id": &in.ChangeTypeID,
+		"four_m_category_id": &in.FourMCategoryID, "reason": &in.Reason, "source_reference": &in.SourceReference,
+	}
+	for {
+		part, err := body.NextPart()
+		if errors.Is(err, io.EOF) {
+			return in, nil
+		}
+		if err != nil {
+			return change.NewChange{}, readError(err)
+		}
+		var source io.Reader = part
+		if part.FormName() != "file" {
+			source = io.LimitReader(part, maxFormFieldBytes)
+		}
+		content, err := io.ReadAll(source)
+		if err != nil {
+			return change.NewChange{}, readError(err)
+		}
+		switch name := part.FormName(); {
+		case name == "file" && len(in.Files) == maxRequestFiles:
+			return change.NewChange{}, refuse(problem.TooLong, "Attach at most 10 files.")
+		case name == "file":
+			in.Files = append(in.Files, change.NewFile{Name: part.FileName(), Content: bytes.NewReader(content)})
+		case name == "document_ids":
+			in.DocumentIDs = append(in.DocumentIDs, string(content))
+		case fields[name] != nil:
+			*fields[name] = string(content)
+		}
+	}
 }
 
 // AddChangeAttachment menjawab POST /api/v1/changes/{changeId}/attachments (M5.2).

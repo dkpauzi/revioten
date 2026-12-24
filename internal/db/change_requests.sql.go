@@ -404,23 +404,30 @@ func (q *Queries) GetChangeSourceForChange(ctx context.Context, id string) (GetC
 }
 
 const getDocumentForChange = `-- name: GetDocumentForChange :one
-SELECT d.id, d.customer_id, n.number
+SELECT d.id, d.customer_id, n.number, d.released_revision
 FROM documents d JOIN document_numbers n ON n.id = d.document_number_id
 WHERE d.id = $1
 `
 
 type GetDocumentForChangeRow struct {
-	ID         string
-	CustomerID string
-	Number     string
+	ID               string
+	CustomerID       string
+	Number           string
+	ReleasedRevision *int16
 }
 
 // GetDocumentForChange membaca customer dan nomor satu dokumen, untuk
-// memeriksa bahwa dokumen terdampak milik customer perubahan.
+// memeriksa bahwa dokumen terdampak milik customer perubahan. released_revision
+// kosong berarti dokumennya belum pernah terbit.
 func (q *Queries) GetDocumentForChange(ctx context.Context, id string) (GetDocumentForChangeRow, error) {
 	row := q.db.QueryRow(ctx, getDocumentForChange, id)
 	var i GetDocumentForChangeRow
-	err := row.Scan(&i.ID, &i.CustomerID, &i.Number)
+	err := row.Scan(
+		&i.ID,
+		&i.CustomerID,
+		&i.Number,
+		&i.ReleasedRevision,
+	)
 	return i, err
 }
 
@@ -602,38 +609,51 @@ func (q *Queries) ListChangeAttachments(ctx context.Context, changeID string) ([
 }
 
 const listChangeDocuments = `-- name: ListChangeDocuments :many
-SELECT d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status,
+SELECT cd.change_id, d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status,
        d.released_revision, dr.revision AS draft_revision, cd.merged,
-       cd.rows_updated, cd.rows_conflict, cd.rows_removed
+       cd.rows_updated, cd.rows_conflict, cd.rows_removed,
+       dr.released_at AS draft_released_at, dr.ready_at AS draft_ready_at, dr.scan_uploaded_at AS draft_scan_at,
+       sr.status AS signature_status, sr.sent_at AS signature_sent_at, sr.closed_at AS signature_closed_at
 FROM change_documents cd
 JOIN documents d ON d.id = cd.document_id
 LEFT JOIN document_revisions dr ON dr.id = cd.draft_revision_id
+LEFT JOIN signature_requests sr ON sr.id = (
+    SELECT x.id FROM signature_requests x WHERE x.revision_id = dr.id ORDER BY x.sent_at DESC, x.id DESC LIMIT 1)
 JOIN document_numbers n ON n.id = d.document_number_id
 JOIN document_types t ON t.id = d.document_type_id
-WHERE cd.change_id = $1
+WHERE cd.change_id = ANY ($1::uuid[])
 ORDER BY t.position, n.number
 `
 
 type ListChangeDocumentsRow struct {
-	ID               string
-	Number           string
-	DocumentTypeID   string
-	DocumentTypeKey  *string
-	DocumentTypeName string
-	Revision         int16
-	Status           string
-	ReleasedRevision *int16
-	DraftRevision    *int16
-	Merged           bool
-	RowsUpdated      *int32
-	RowsConflict     *int32
-	RowsRemoved      *int32
+	ChangeID          string
+	ID                string
+	Number            string
+	DocumentTypeID    string
+	DocumentTypeKey   *string
+	DocumentTypeName  string
+	Revision          int16
+	Status            string
+	ReleasedRevision  *int16
+	DraftRevision     *int16
+	Merged            bool
+	RowsUpdated       *int32
+	RowsConflict      *int32
+	RowsRemoved       *int32
+	DraftReleasedAt   *time.Time
+	DraftReadyAt      *time.Time
+	DraftScanAt       *time.Time
+	SignatureStatus   *string
+	SignatureSentAt   *time.Time
+	SignatureClosedAt *time.Time
 }
 
-// ListChangeDocuments memberi dokumen terdampak menurut urutan jenis dokumen
-// (PFD, PFMEA, CP), lalu nomornya.
-func (q *Queries) ListChangeDocuments(ctx context.Context, changeID string) ([]ListChangeDocumentsRow, error) {
-	rows, err := q.db.Query(ctx, listChangeDocuments, changeID)
+// ListChangeDocuments memberi dokumen terdampak beberapa perubahan sekaligus,
+// menurut urutan jenis dokumen (PFD, PFMEA, CP), lalu nomornya. Kolom draft_*
+// dan signature_* adalah bahan tahap pelacakan (D-244, internal/change/stage.go);
+// signature_* milik permintaan tanda tangan digital terakhir untuk draft itu.
+func (q *Queries) ListChangeDocuments(ctx context.Context, changeIds []string) ([]ListChangeDocumentsRow, error) {
+	rows, err := q.db.Query(ctx, listChangeDocuments, changeIds)
 	if err != nil {
 		return nil, err
 	}
@@ -642,6 +662,7 @@ func (q *Queries) ListChangeDocuments(ctx context.Context, changeID string) ([]L
 	for rows.Next() {
 		var i ListChangeDocumentsRow
 		if err := rows.Scan(
+			&i.ChangeID,
 			&i.ID,
 			&i.Number,
 			&i.DocumentTypeID,
@@ -655,6 +676,12 @@ func (q *Queries) ListChangeDocuments(ctx context.Context, changeID string) ([]L
 			&i.RowsUpdated,
 			&i.RowsConflict,
 			&i.RowsRemoved,
+			&i.DraftReleasedAt,
+			&i.DraftReadyAt,
+			&i.DraftScanAt,
+			&i.SignatureStatus,
+			&i.SignatureSentAt,
+			&i.SignatureClosedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -716,6 +743,39 @@ func (q *Queries) ListChangeIDsForDocument(ctx context.Context, documentID strin
 	return items, nil
 }
 
+const listChangeIDsOfRequester = `-- name: ListChangeIDsOfRequester :many
+SELECT id FROM changes
+WHERE customer_id = $1 AND requested_by_person_id = $2::uuid
+ORDER BY seq DESC
+`
+
+type ListChangeIDsOfRequesterParams struct {
+	CustomerID string
+	PersonID   string
+}
+
+// ListChangeIDsOfRequester memberi perubahan satu customer yang diajukan orang
+// ini (D-244), yang terbaru dulu.
+func (q *Queries) ListChangeIDsOfRequester(ctx context.Context, arg ListChangeIDsOfRequesterParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listChangeIDsOfRequester, arg.CustomerID, arg.PersonID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listChangeImpacts = `-- name: ListChangeImpacts :many
 
 SELECT i.id, i.kind, i.document_reference, i.referenced_document_id, i.decision, i.reason, p.name AS updated_by, i.updated_at
@@ -754,6 +814,56 @@ func (q *Queries) ListChangeImpacts(ctx context.Context, changeID string) ([]Lis
 			&i.Reason,
 			&i.UpdatedBy,
 			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listOwnChanges = `-- name: ListOwnChanges :many
+SELECT c.id, c.seq, c.customer_id, cu.code AS customer_code, c.reason, c.status, c.created_at, c.verified_at
+FROM changes c
+JOIN customers cu ON cu.id = c.customer_id
+WHERE c.requested_by_person_id = $1::uuid
+ORDER BY c.seq DESC
+`
+
+type ListOwnChangesRow struct {
+	ID           string
+	Seq          *int64
+	CustomerID   string
+	CustomerCode string
+	Reason       string
+	Status       string
+	CreatedAt    time.Time
+	VerifiedAt   *time.Time
+}
+
+// ListOwnChanges memberi semua permintaan yang diajukan orang ini, yang
+// terbaru dulu (D-244).
+func (q *Queries) ListOwnChanges(ctx context.Context, personID string) ([]ListOwnChangesRow, error) {
+	rows, err := q.db.Query(ctx, listOwnChanges, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListOwnChangesRow{}
+	for rows.Next() {
+		var i ListOwnChangesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Seq,
+			&i.CustomerID,
+			&i.CustomerCode,
+			&i.Reason,
+			&i.Status,
+			&i.CreatedAt,
+			&i.VerifiedAt,
 		); err != nil {
 			return nil, err
 		}

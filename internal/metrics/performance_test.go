@@ -11,6 +11,7 @@ import (
 	"github.com/dkpauzi/revioten/internal/clock"
 	"github.com/dkpauzi/revioten/internal/document/doctest"
 	"github.com/dkpauzi/revioten/internal/metrics"
+	"github.com/dkpauzi/revioten/internal/storage"
 )
 
 // D-197 · Minggu laporan berjalan Jumat sampai Kamis; bulan dan tahun kalender.
@@ -135,6 +136,30 @@ func TestPerformance(t *testing.T) {
 		t.Errorf("per orang: %+v", p.People)
 	}
 
+	// D-244: permintaan akun pemohon (E-3 tanpa E-4) dihitung di jumlah, tetapi
+	// orangnya tidak masuk daftar PPAP Engineer, juga selama draft-nya terbuka.
+	requester := doctest.NewActor(t, e.Pool, "pemohon.uji", "work", doctest.All(access.RoleChangeRequester))
+	store, err := storage.New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	asked, err := changes.WithStorage(store).Create(ctx, requester, change.NewChange{CustomerID: e.CustomerAB, TriggerID: claim, ChangeTypeID: content, Reason: "Claim 13",
+		DocumentIDs: []string{cp.ID}, Files: []change.NewFile{{Name: "8D.pdf", Content: strings.NewReader("%PDF-1.4")}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := changes.Verify(ctx, controller, asked.ID, true, "OK"); err != nil {
+		t.Fatal(err)
+	}
+	if p, err = s.Performance(ctx, e.Author, metrics.PeriodWeek, time.Now(), "", ""); err != nil || p.Submitted != 2 || p.Accepted != 2 || p.OpenAtEnd != 1 {
+		t.Errorf("jumlah dengan pemohon: %+v, %v", p, err)
+	}
+	for _, x := range p.People {
+		if x.PersonID == requester.PersonID {
+			t.Errorf("pemohon masuk daftar PPAP Engineer: %+v", x)
+		}
+	}
+
 	// Saringan satu orang: orang lain kosong.
 	if p, err = s.Performance(ctx, e.Author, metrics.PeriodWeek, time.Now(), "", controller.PersonID); err != nil || p.Submitted != 0 || p.Releases != 0 {
 		t.Errorf("orang lain: %+v, %v", p, err)
@@ -158,7 +183,7 @@ func TestPerformance(t *testing.T) {
 		t.Errorf("minggu lalu: %+v, %v", p, err)
 	}
 	// Tahun ini memuat minggu ini.
-	if p, err = s.Performance(ctx, e.Author, metrics.PeriodYear, time.Now(), "", ""); err != nil || p.Submitted != 1 || p.Releases != 1 {
+	if p, err = s.Performance(ctx, e.Author, metrics.PeriodYear, time.Now(), "", ""); err != nil || p.Submitted != 2 || p.Releases != 1 {
 		t.Errorf("tahun: %+v, %v", p, err)
 	}
 }

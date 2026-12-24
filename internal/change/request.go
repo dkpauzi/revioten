@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"strconv"
 	"time"
 
@@ -72,6 +73,8 @@ type Change struct {
 	Template         *TemplateInfo      // terisi untuk mekanisme template (M5.8)
 	Source           *Ref               // perubahan sumber untuk mekanisme yokoten (M5.9); Name berisi nomornya
 	EffectiveDate    *time.Time         // tanggal berlaku untuk SQAM dan propagasi bercakupan all (M5.8, M5.10)
+	Stage            string             // tahap pelacakan, dihitung dari dokumennya (D-244, stage.go)
+	StageAt          time.Time          // sejak kapan di tahap itu
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
 }
@@ -92,6 +95,11 @@ type AffectedDocument struct {
 	RowsUpdated  *int
 	RowsConflict *int
 	RowsRemoved  *int
+	// D-244: tahap pelacakan dokumen ini dan sejak kapan.
+	Stage   string
+	StageAt time.Time
+
+	progress documentProgress
 }
 
 // NewChange adalah isian perubahan manual baru.
@@ -103,6 +111,15 @@ type NewChange struct {
 	Reason          string
 	SourceReference string // boleh kosong
 	DocumentIDs     []string
+	// Files adalah dokumen pendukung yang ikut dikirim (D-244). Wajib bagi
+	// pemohon tanpa L-4 (R-CHG-02); bagi penyusun boleh kosong (ASUMSI E-173).
+	Files []NewFile
+}
+
+// NewFile adalah satu berkas yang diunggah bersama permintaan.
+type NewFile struct {
+	Name    string
+	Content io.Reader
 }
 
 // RequestService menjalankan operasi perubahan.
@@ -118,15 +135,49 @@ func NewRequestService(pool *pgxpool.Pool, authz access.Authorizer) *RequestServ
 	return &RequestService{pool: pool, q: db.New(pool), authz: authz}
 }
 
-// List memberi perubahan satu customer, yang terbaru dulu (L-4).
+// readScope memeriksa hak membaca perubahan satu customer. Pemegang L-4
+// melihat semuanya; pemegang E-3 tanpa L-4 hanya permintaannya sendiri
+// (ownOnly, D-244); akun lain ditolak.
+func (s *RequestService) readScope(ctx context.Context, actor access.Actor, customerID string) (ownOnly bool, err error) {
+	res := access.Resource{CustomerID: customerID}
+	if err := s.authz.Authorize(ctx, actor, access.ViewDrafts, res); !errors.Is(err, access.ErrForbidden) {
+		return false, err
+	}
+	return true, s.authz.Authorize(ctx, actor, access.ProposeChanges, res)
+}
+
+// authorizeEdit memeriksa hak mengubah permintaan c (E-3). Pemohon tanpa L-4
+// hanya mengubah permintaannya sendiri; permintaan orang lain tidak ada baginya.
+func (s *RequestService) authorizeEdit(ctx context.Context, actor access.Actor, c Change) (ownOnly bool, err error) {
+	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: c.CustomerID}); err != nil {
+		return false, err
+	}
+	ownOnly, err = s.readScope(ctx, actor, c.CustomerID)
+	if err != nil {
+		return false, err
+	}
+	if ownOnly && c.RequestedByID != actor.PersonID {
+		return false, problem.ErrNotFound
+	}
+	return ownOnly, nil
+}
+
+// List memberi perubahan satu customer, yang terbaru dulu. Pemegang L-4
+// melihat semuanya; pemohon tanpa L-4 hanya miliknya (D-244).
 func (s *RequestService) List(ctx context.Context, actor access.Actor, customerID string) ([]Change, error) {
 	if !db.IsUUID(customerID) {
 		return []Change{}, nil
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ViewDrafts, access.Resource{CustomerID: customerID}); err != nil {
+	ownOnly, err := s.readScope(ctx, actor, customerID)
+	if err != nil {
 		return nil, err
 	}
-	ids, err := s.q.ListChangeIDs(ctx, customerID)
+	var ids []string
+	if ownOnly {
+		ids, err = s.q.ListChangeIDsOfRequester(ctx, db.ListChangeIDsOfRequesterParams{CustomerID: customerID, PersonID: actor.PersonID})
+	} else {
+		ids, err = s.q.ListChangeIDs(ctx, customerID)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("membaca perubahan: %w", err)
 	}
@@ -155,19 +206,26 @@ func (s *RequestService) ForDocument(ctx context.Context, actor access.Actor, do
 	return s.many(ctx, ids)
 }
 
-// Get membaca satu perubahan (L-4 untuk customer-nya).
+// Get membaca satu perubahan (L-4 untuk customer-nya, atau pemohonnya sendiri).
+// Bagi pemohon tanpa L-4, permintaan orang lain tidak ada (D-244).
 func (s *RequestService) Get(ctx context.Context, actor access.Actor, id string) (Change, error) {
 	c, err := s.load(ctx, id)
 	if err != nil {
 		return Change{}, err
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ViewDrafts, access.Resource{CustomerID: c.CustomerID}); err != nil {
+	ownOnly, err := s.readScope(ctx, actor, c.CustomerID)
+	if err != nil {
 		return Change{}, err
+	}
+	if ownOnly && c.RequestedByID != actor.PersonID {
+		return Change{}, problem.ErrNotFound
 	}
 	return c, nil
 }
 
-// Create mengajukan perubahan manual (E-3 untuk customer itu).
+// Create mengajukan perubahan manual (E-3 untuk customer itu), beserta dokumen
+// pendukungnya bila ada. Pemohon tanpa L-4 wajib melampirkan paling sedikit
+// satu berkas dan hanya bisa memilih dokumen terbit (D-244, R-CHG-02).
 func (s *RequestService) Create(ctx context.Context, actor access.Actor, in NewChange) (Change, error) {
 	if !db.IsUUID(in.CustomerID) {
 		return Change{}, problems(invalid("customer_id", problem.InvalidFormat, "Choose an existing customer."))
@@ -175,17 +233,35 @@ func (s *RequestService) Create(ctx context.Context, actor access.Actor, in NewC
 	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: in.CustomerID}); err != nil {
 		return Change{}, err
 	}
+	ownOnly, err := s.readScope(ctx, actor, in.CustomerID)
+	if err != nil {
+		return Change{}, err
+	}
+	fields, err := checkFields(ctx, s.q, in)
+	if err != nil {
+		return Change{}, result(err, "memeriksa permintaan")
+	}
+	docs, err := checkDocuments(ctx, s.q, in.CustomerID, in.DocumentIDs, ownOnly)
+	if err != nil {
+		return Change{}, result(err, "memeriksa dokumen terdampak")
+	}
+	if ownOnly && len(in.Files) == 0 {
+		return Change{}, problems(noEvidence())
+	}
+	// Berkas disimpan sesudah isian lolos dan sebelum transaksi: memindai dan
+	// menulis berkas tidak boleh menahan kunci database.
+	files := make([]storedFile, 0, len(in.Files))
+	for _, f := range in.Files {
+		stored, err := s.storeFile(ctx, f.Name, f.Content)
+		if err != nil {
+			return Change{}, err
+		}
+		files = append(files, stored)
+	}
 	var id string
-	err := db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
+	err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
-		fields, err := checkFields(ctx, q, in)
-		if err != nil {
-			return err
-		}
-		docs, err := checkDocuments(ctx, q, in.CustomerID, in.DocumentIDs)
-		if err != nil {
-			return err
-		}
+		var err error
 		id, err = q.CreateChange(ctx, db.CreateChangeParams{
 			CustomerID: in.CustomerID, Mechanism: MechanismManual, TriggerSourceID: &in.TriggerID, ChangeTypeID: in.ChangeTypeID,
 			FourMCategoryID: optional(in.FourMCategoryID), Reason: fields.reason, SourceReference: optional(fields.reference),
@@ -199,10 +275,22 @@ func (s *RequestService) Create(ctx context.Context, actor access.Actor, in NewC
 				return err
 			}
 		}
-		return audit.Record(ctx, q, actor, audit.Event{
+		if err := audit.Record(ctx, q, actor, audit.Event{
 			Action: audit.ActionChangeCreated, TargetType: audit.TargetChange, TargetID: id,
 			Details: map[string]string{"reason": fields.reason, "documents": strconv.Itoa(len(docs))},
-		})
+		}); err != nil {
+			return err
+		}
+		for _, f := range files {
+			details, err := f.attach(ctx, q, id, actor.PersonID)
+			if err != nil {
+				return err
+			}
+			if err := audit.Record(ctx, q, actor, audit.Event{Action: audit.ActionChangeAttachmentAdded, TargetType: audit.TargetChange, TargetID: id, Details: details}); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return Change{}, result(err, "mengajukan perubahan")
@@ -212,8 +300,8 @@ func (s *RequestService) Create(ctx context.Context, actor access.Actor, in NewC
 
 // AddDocument menambah satu dokumen terdampak (E-3).
 func (s *RequestService) AddDocument(ctx context.Context, actor access.Actor, id, documentID string) (Change, error) {
-	return s.edit(ctx, actor, id, func(q *db.Queries, c Change) (string, map[string]string, error) {
-		docs, err := checkDocuments(ctx, q, c.CustomerID, []string{documentID})
+	return s.edit(ctx, actor, id, func(q *db.Queries, c Change, ownOnly bool) (string, map[string]string, error) {
+		docs, err := checkDocuments(ctx, q, c.CustomerID, []string{documentID}, ownOnly)
 		if err != nil {
 			return "", nil, err
 		}
@@ -230,7 +318,7 @@ func (s *RequestService) AddDocument(ctx context.Context, actor access.Actor, id
 // RemoveDocument melepas satu dokumen terdampak (E-3). Dokumen terakhir
 // tidak bisa dilepas, karena perubahan selalu menunjuk dokumen.
 func (s *RequestService) RemoveDocument(ctx context.Context, actor access.Actor, id, documentID string) (Change, error) {
-	return s.edit(ctx, actor, id, func(q *db.Queries, c Change) (string, map[string]string, error) {
+	return s.edit(ctx, actor, id, func(q *db.Queries, c Change, _ bool) (string, map[string]string, error) {
 		number := ""
 		for _, d := range c.Documents {
 			if d.ID == documentID {
@@ -250,21 +338,24 @@ func (s *RequestService) RemoveDocument(ctx context.Context, actor access.Actor,
 	})
 }
 
+// editFunc mengubah perubahan c di dalam transaksi, lalu memberi aksi dan
+// rincian untuk audit log. ownOnly berarti pelakunya pemohon tanpa L-4 (D-244).
+type editFunc func(q *db.Queries, c Change, ownOnly bool) (string, map[string]string, error)
+
 // edit menjalankan satu perubahan pada perubahan yang masih diajukan, di
 // dalam transaksi: hak E-3 untuk customer-nya, dikunci, lalu entri audit.
-func (s *RequestService) edit(ctx context.Context, actor access.Actor, id string,
-	change func(q *db.Queries, c Change) (string, map[string]string, error)) (Change, error) {
+func (s *RequestService) edit(ctx context.Context, actor access.Actor, id string, change editFunc) (Change, error) {
 	return s.update(ctx, actor, id, []string{StatusSubmitted}, change)
 }
 
 // update seperti edit, tetapi dengan daftar status yang boleh diubah (M5.7).
-func (s *RequestService) update(ctx context.Context, actor access.Actor, id string, statuses []string,
-	change func(q *db.Queries, c Change) (string, map[string]string, error)) (Change, error) {
+func (s *RequestService) update(ctx context.Context, actor access.Actor, id string, statuses []string, change editFunc) (Change, error) {
 	c, err := s.load(ctx, id)
 	if err != nil {
 		return Change{}, err
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: c.CustomerID}); err != nil {
+	ownOnly, err := s.authorizeEdit(ctx, actor, c)
+	if err != nil {
 		return Change{}, err
 	}
 	err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
@@ -279,7 +370,7 @@ func (s *RequestService) update(ctx context.Context, actor access.Actor, id stri
 		if !contains(statuses, c.Status) {
 			return problems(invalid("status", problem.NotAllowed, "This change can no longer be changed."))
 		}
-		action, details, err := change(q, c)
+		action, details, err := change(q, c, ownOnly)
 		if err != nil {
 			return err
 		}
@@ -357,18 +448,12 @@ func getChange(ctx context.Context, q *db.Queries, id string) (Change, error) {
 	if c.Attachments, err = attachments(ctx, q, id); err != nil {
 		return Change{}, err
 	}
-	docs, err := q.ListChangeDocuments(ctx, id)
+	docs, err := affectedDocuments(ctx, q, []string{id})
 	if err != nil {
 		return Change{}, err
 	}
-	for _, d := range docs {
-		c.Documents = append(c.Documents, AffectedDocument{
-			ID: d.ID, Number: d.Number, Revision: int(d.Revision), Status: d.Status, Merged: d.Merged,
-			ReleasedRevision: intPtr(d.ReleasedRevision), DraftRevision: intPtr(d.DraftRevision),
-			RowsUpdated: int32Ptr(d.RowsUpdated), RowsConflict: int32Ptr(d.RowsConflict), RowsRemoved: int32Ptr(d.RowsRemoved),
-			DocumentType: Ref{ID: d.DocumentTypeID, Key: deref(d.DocumentTypeKey), Name: d.DocumentTypeName},
-		})
-	}
+	c.Documents = append(c.Documents, docs[id]...)
+	c.Stage, c.StageAt = stages(c.Status, r.CreatedAt, r.VerifiedAt, c.Documents)
 	return c, nil
 }
 
@@ -445,8 +530,9 @@ type affected struct {
 }
 
 // checkDocuments memeriksa dokumen terdampak: ada, milik customer perubahan,
-// dan tidak ganda.
-func checkDocuments(ctx context.Context, q *db.Queries, customerID string, ids []string) ([]affected, error) {
+// dan tidak ganda. releasedOnly menolak dokumen yang belum pernah terbit:
+// pemohon tanpa L-4 tidak boleh tahu dokumen itu ada (D-244).
+func checkDocuments(ctx context.Context, q *db.Queries, customerID string, ids []string, releasedOnly bool) ([]affected, error) {
 	if len(ids) == 0 {
 		return nil, problems(invalid("document_ids", problem.Required, "Choose at least one affected document."))
 	}
@@ -468,7 +554,7 @@ func checkDocuments(ctx context.Context, q *db.Queries, customerID string, ids [
 		if err != nil {
 			return nil, err
 		}
-		if d.CustomerID != customerID {
+		if d.CustomerID != customerID || (releasedOnly && d.ReleasedRevision == nil) {
 			return nil, bad
 		}
 		out = append(out, affected{ID: d.ID, Number: d.Number})

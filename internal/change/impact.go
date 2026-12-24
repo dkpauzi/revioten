@@ -91,7 +91,7 @@ func (s *RequestService) SaveImpacts(ctx context.Context, actor access.Actor, id
 		}
 		clean[i].DocumentReference = truncate(text+" · "+doc.Title, maxImpactReference)
 	}
-	return s.update(ctx, actor, id, []string{StatusSubmitted, StatusAccepted}, func(q *db.Queries, c Change) (string, map[string]string, error) {
+	return s.update(ctx, actor, id, []string{StatusSubmitted, StatusAccepted}, func(q *db.Queries, c Change, _ bool) (string, map[string]string, error) {
 		if err := q.ClearChangeImpacts(ctx, c.ID); err != nil {
 			return "", nil, err
 		}

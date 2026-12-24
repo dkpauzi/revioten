@@ -63,8 +63,8 @@ const (
 	ViewPerformance   Permission = "L-5"  // lihat laporan kinerja PPAP Engineer (D-197)
 	RegisterNumbers   Permission = "E-1"  // daftarkan nomor dokumen
 	EditDrafts        Permission = "E-2"  // buat, rakit, dan edit dokumen draft
-	ProposeChanges    Permission = "E-3"  // ajukan perubahan
-	WorkRevisions     Permission = "E-4"  // draft revisi, yokoten, perubahan surut SQAM
+	ProposeChanges    Permission = "E-3"  // ajukan permintaan perubahan; tanpa L-4 hanya untuk dokumen terbit dan permintaan sendiri (D-244)
+	WorkRevisions     Permission = "E-4"  // draft revisi, yokoten, perubahan surut SQAM dan logo, review berkala (D-244)
 	PrintForSignature Permission = "E-5"  // cetak untuk tanda tangan
 	ManageTemplates   Permission = "E-6"  // master proses dan process template
 	RecordRelease     Permission = "E-7"  // catat rilis
@@ -100,6 +100,7 @@ const (
 	RolePPAPEngineerSupervisor = "ppap_engineer_supervisor" // PPAP Engineer Supervisor
 	RoleProjectLeader          = "project_leader"           // Project Leader, cakupan Project Group sendiri
 	RoleManager                = "manager"                  // Manager, penanda tangan
+	RoleChangeRequester        = "change_requester"         // Pemohon perubahan: dokumen terbit dan permintaannya sendiri (D-244)
 
 	// Peran lama (sebelum D-199), nonaktif sejak migrasi 00049: tidak bisa
 	// diberikan lagi lewat layar, dan semua pemegangnya sudah dipindah. Test

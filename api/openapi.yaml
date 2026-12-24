@@ -2588,6 +2588,8 @@ paths:
     get:
       operationId: listChanges
       summary: The changes of one customer, newest first (L-4, M5.1)
+      description: >-
+        An account that may submit changes (E-3) but not read drafts (L-4) gets only its own requests (D-244).
       parameters:
         - name: customer_id
           in: query
@@ -2625,10 +2627,73 @@ paths:
                 $ref: '#/components/schemas/Change'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/change-requests:
+    get:
+      operationId: listOwnChangeRequests
+      summary: The change requests of the signed-in person, newest first (D-244)
+      description: >-
+        For every customer, with the tracking stage of each affected document. Requests of other people are never
+        included.
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequestList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: submitChangeRequest
+      summary: Submit a change request together with its supporting documents (E-3, D-244, UC-40)
+      description: >-
+        The same fields as createChange, sent as a form with up to 10 files of 20 MB in total. Nothing is stored when
+        one of them is refused. An account without L-4 must attach at least one file (R-CHG-02) and can only choose
+        released documents.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [customer_id, trigger_id, change_type_id, reason, document_ids]
+              properties:
+                customer_id:
+                  type: string
+                trigger_id:
+                  type: string
+                change_type_id:
+                  type: string
+                four_m_category_id:
+                  type: string
+                reason:
+                  type: string
+                source_reference:
+                  type: string
+                document_ids:
+                  type: array
+                  description: One form field per document.
+                  items:
+                    type: string
+                file:
+                  type: array
+                  description: One form field per file.
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: The new change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/changes/{changeId}:
     get:
       operationId: getChange
-      summary: One change with its affected documents (L-4)
+      summary: One change with its affected documents (L-4, or the requester, D-244)
       parameters:
         - $ref: '#/components/parameters/ChangeId'
       responses:
@@ -2681,7 +2746,7 @@ paths:
   /api/v1/sqam-changes:
     post:
       operationId: submitSQAMChange
-      summary: Submit a retroactive SQAM change for every active document of a customer (E-3, M5.10)
+      summary: Submit a retroactive SQAM change for every active document of a customer (E-4, M5.10)
       description: >-
         When the change is accepted, every document gets a new draft; released revisions are never rewritten
         (R-TPL-07). Documents whose number is obsolete or void are left out.
@@ -2703,7 +2768,7 @@ paths:
   /api/v1/logo-changes:
     post:
       operationId: submitLogoChange
-      summary: Submit the logo change of one customer for every active document (E-3, D-223)
+      summary: Submit the logo change of one customer for every active document (E-4, D-223)
       description: Once per customer for the latest logo change that the admin marked for revision. When accepted, every document gets a new draft with the new logo; the reason goes into the revision history.
       requestBody:
         required: true
@@ -2750,7 +2815,7 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createYokoten
-      summary: Spread an accepted change to other models (E-3, M5.9, R-CHG-04)
+      summary: Spread an accepted change to other models (E-4, M5.9, R-CHG-04)
       description: >-
         One target per model. Models whose documents are already in the source change are left out, and only
         customers the account may propose changes for are searched (D-118).
@@ -2772,7 +2837,7 @@ paths:
   /api/v1/yokoten-targets/search:
     post:
       operationId: searchYokotenTargets
-      summary: Find the yokoten targets for a filter without saving anything (E-3, M5.9)
+      summary: Find the yokoten targets for a filter without saving anything (E-4, M5.9)
       requestBody:
         required: true
         content:
@@ -2806,7 +2871,7 @@ paths:
   /api/v1/yokotens/{yokotenId}/targets/{targetId}/decision:
     post:
       operationId: decideYokotenTarget
-      summary: Apply, adapt, or mark one target not applicable (E-3 for the target customer, M5.9)
+      summary: Apply, adapt, or mark one target not applicable (E-4 for the target customer, M5.9)
       description: Apply and adapt make a change with mechanism yokoten for the documents of the model.
       parameters:
         - $ref: '#/components/parameters/YokotenId'
@@ -2906,7 +2971,7 @@ paths:
   /api/v1/changes/{changeId}/attachments/{attachmentId}:
     get:
       operationId: getChangeAttachment
-      summary: Download one attachment of a change (L-4)
+      summary: Download one attachment of a change (L-4, or the requester, D-244)
       parameters:
         - $ref: '#/components/parameters/ChangeId'
         - $ref: '#/components/parameters/AttachmentId'
@@ -3310,7 +3375,7 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: recordPeriodicReview
-      summary: Record a periodic review with no change (E-3, D-196)
+      summary: Record a periodic review with no change (E-4, D-196)
       description: >-
         Every checklist item is answered OK or Not applicable. The revisions in force are frozen with their SHA-256.
         The record restarts the review clock once another person confirms it.
@@ -9167,7 +9232,7 @@ components:
             $ref: '#/components/schemas/Change'
     Change:
       type: object
-      required: [id, ref, customer_id, customer_code, mechanism, change_type, reason, status, requested_by, documents, attachments, impacts, created_at, updated_at]
+      required: [id, ref, customer_id, customer_code, mechanism, change_type, reason, status, stage, stage_at, requested_by, documents, attachments, impacts, created_at, updated_at]
       properties:
         id:
           type: string
@@ -9197,6 +9262,15 @@ components:
           type: string
           enum: [submitted, accepted, rejected]
           description: Submitted, then accepted or rejected by a verifier (M5.3).
+        stage:
+          type: string
+          enum: [submitted, rejected, draft, signing, released]
+          description: >-
+            How far the change is (D-244), computed from its documents. It is the stage of the document that is furthest behind.
+        stage_at:
+          type: string
+          format: date-time
+          description: Since when it has been in this stage.
         requested_by:
           type: string
           description: The name of the person who submitted the change.
@@ -9227,6 +9301,45 @@ components:
           type: string
           format: date-time
         updated_at:
+          type: string
+          format: date-time
+    ChangeRequestList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangeRequestSummary'
+    ChangeRequestSummary:
+      type: object
+      required: [id, ref, customer_code, reason, status, stage, stage_at, documents, created_at]
+      properties:
+        id:
+          type: string
+        ref:
+          type: string
+        customer_code:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [submitted, accepted, rejected]
+        stage:
+          type: string
+          enum: [submitted, rejected, draft, signing, released]
+          description: >-
+            The stage of the document that is furthest behind (D-244).
+        stage_at:
+          type: string
+          format: date-time
+          description: Since when it has been in this stage.
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffectedDocument'
+        created_at:
           type: string
           format: date-time
     LogoChangeInput:
@@ -9942,7 +10055,7 @@ components:
             $ref: '#/components/schemas/DocumentRevision'
     AffectedDocument:
       type: object
-      required: [id, number, document_type, revision, status]
+      required: [id, number, document_type, revision, status, stage, stage_at]
       properties:
         id:
           type: string
@@ -9972,6 +10085,15 @@ components:
         rows_removed:
           type: integer
           description: For a template change, the rows whose point no longer exists in the new version.
+        stage:
+          type: string
+          enum: [submitted, rejected, draft, signing, released]
+          description: >-
+            How far this document is (D-244): the change is submitted or rejected, the draft is being worked on, the draft is being signed, or the revision is released.
+        stage_at:
+          type: string
+          format: date-time
+          description: Since when it has been in this stage.
     NewChange:
       type: object
       required: [customer_id, trigger_id, change_type_id, reason, document_ids]

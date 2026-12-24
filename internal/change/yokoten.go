@@ -110,7 +110,7 @@ type candidate struct {
 	docs   []string
 }
 
-// CreateYokoten mencari target dan, bila bukan dry run, menyimpannya (E-3).
+// CreateYokoten mencari target dan, bila bukan dry run, menyimpannya (E-4, D-244).
 // Target hanya dari customer yang boleh diajukan perubahannya oleh pembuat
 // (D-118), dan model yang dokumennya sudah di perubahan sumber tidak ikut.
 func (s *RequestService) CreateYokoten(ctx context.Context, actor access.Actor, in NewYokoten) (Yokoten, error) {
@@ -122,7 +122,7 @@ func (s *RequestService) CreateYokoten(ctx context.Context, actor access.Actor, 
 	if err != nil {
 		return Yokoten{}, err
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: source.CustomerID}); err != nil {
+	if err := s.authz.Authorize(ctx, actor, access.WorkRevisions, access.Resource{CustomerID: source.CustomerID}); err != nil {
 		return Yokoten{}, err
 	}
 	if source.Status != StatusAccepted {
@@ -239,7 +239,7 @@ func (s *RequestService) findTargets(ctx context.Context, actor access.Actor, so
 		ok, seen := allowed[r.CustomerID]
 		if !seen {
 			// Hanya customer yang boleh diajukan perubahannya oleh pembuat (D-118).
-			err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: r.CustomerID})
+			err := s.authz.Authorize(ctx, actor, access.WorkRevisions, access.Resource{CustomerID: r.CustomerID})
 			switch {
 			case errors.Is(err, access.ErrForbidden):
 				ok = false
@@ -273,7 +273,7 @@ func escapeLike(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }
 
-// Decide mencatat keputusan pemilik satu target (E-3 untuk customer target).
+// Decide mencatat keputusan pemilik satu target (E-4 untuk customer target, D-244).
 // Apply dan adapt membuat perubahan bermekanisme yokoten untuk dokumen target;
 // not applicable wajib alasan. Keputusan tidak bisa diubah (ASUMSI E-106).
 func (s *RequestService) Decide(ctx context.Context, actor access.Actor, yokotenID, targetID, decision, reason string) (Yokoten, error) {
@@ -294,7 +294,7 @@ func (s *RequestService) Decide(ctx context.Context, actor access.Actor, yokoten
 	if target == nil {
 		return Yokoten{}, problem.ErrNotFound
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: target.CustomerID}); err != nil {
+	if err := s.authz.Authorize(ctx, actor, access.WorkRevisions, access.Resource{CustomerID: target.CustomerID}); err != nil {
 		return Yokoten{}, err
 	}
 	reason = strings.TrimSpace(reason)

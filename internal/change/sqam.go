@@ -35,12 +35,12 @@ type SQAMChange struct {
 }
 
 // SubmitSQAM mengajukan satu perubahan surut SQAM untuk semua dokumen aktif
-// customer (E-3). Dokumen yang nomornya usang atau dibatalkan tidak ikut.
+// customer (E-4, D-244). Dokumen yang nomornya usang atau dibatalkan tidak ikut.
 func (s *RequestService) SubmitSQAM(ctx context.Context, actor access.Actor, in SQAMChange) (Change, error) {
 	if !db.IsUUID(in.CustomerID) {
 		return Change{}, problems(invalid("customer_id", problem.Required, "Choose the customer."))
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: in.CustomerID}); err != nil {
+	if err := s.authz.Authorize(ctx, actor, access.WorkRevisions, access.Resource{CustomerID: in.CustomerID}); err != nil {
 		return Change{}, err
 	}
 	reason, p1 := problem.Text("reason", in.Reason, true, maxReason)

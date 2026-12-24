@@ -82,13 +82,13 @@ func pendingLogo(ctx context.Context, q *db.Queries, customerID string) (*Pendin
 	return p, nil
 }
 
-// SubmitLogoChange mengajukan perubahan logo satu customer (E-3): semua
+// SubmitLogoChange mengajukan perubahan logo satu customer (E-4, D-244): semua
 // dokumen aktif customer itu, sekali per penggantian logo.
 func (s *RequestService) SubmitLogoChange(ctx context.Context, actor access.Actor, in LogoChange) (Change, error) {
 	if !db.IsUUID(in.CustomerID) {
 		return Change{}, problems(invalid("customer_id", problem.Required, "Choose the customer."))
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: in.CustomerID}); err != nil {
+	if err := s.authz.Authorize(ctx, actor, access.WorkRevisions, access.Resource{CustomerID: in.CustomerID}); err != nil {
 		return Change{}, err
 	}
 	reason, p1 := problem.Text("reason", in.Reason, true, maxReason)

@@ -276,7 +276,7 @@ func (s *Service) CheckExpiringTokens(ctx context.Context) error {
 	return nil
 }
 
-// CheckDueReviews menulis email ke penyusun (E-3) customer itu untuk set
+// CheckDueReviews menulis email ke penyusun (E-4, D-244) customer itu untuk set
 // dokumen yang akan atau sudah lewat jatuh tempo review berkala (D-196),
 // sekali per set per tahap.
 func (s *Service) CheckDueReviews(ctx context.Context, now time.Time) error {
@@ -297,7 +297,7 @@ func (s *Service) CheckDueReviews(ctx context.Context, now time.Time) error {
 		}
 		err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 			q := s.q.WithTx(tx)
-			people, err := q.PeopleWithPermission(ctx, db.PeopleWithPermissionParams{Permission: string(access.ProposeChanges), CustomerID: &set.CustomerID})
+			people, err := q.PeopleWithPermission(ctx, db.PeopleWithPermissionParams{Permission: string(access.WorkRevisions), CustomerID: &set.CustomerID})
 			if err != nil {
 				return err
 			}

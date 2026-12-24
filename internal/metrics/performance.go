@@ -299,7 +299,12 @@ func (s *Service) compute(ctx context.Context, period Period, f filter) (Perform
 		if !f.mine(c.RequestedByPersonID) {
 			continue
 		}
-		p := person(c.RequestedByPersonID, c.RequestedBy)
+		// Permintaan akun pemohon (E-3 tanpa E-4) ikut dihitung di jumlah, tetapi
+		// orangnya bukan PPAP Engineer, jadi tidak masuk daftar orang (D-244).
+		p := &PersonPerformance{}
+		if !c.RequesterOnly {
+			p = person(c.RequestedByPersonID, c.RequestedBy)
+		}
 		created := c.CreatedAt
 		if in(&created) {
 			out.Submitted++
@@ -403,7 +408,9 @@ func (s *Service) compute(ctx context.Context, period Period, f filter) (Perform
 			continue
 		}
 		out.OpenAtEnd += int(o.Open)
-		person(o.RequestedByPersonID, o.RequestedBy).Open += int(o.Open)
+		if !o.RequesterOnly {
+			person(o.RequestedByPersonID, o.RequestedBy).Open += int(o.Open)
+		}
 	}
 
 	for _, p := range people {

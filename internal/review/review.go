@@ -273,7 +273,7 @@ func Compute(ctx context.Context, q *db.Queries, f Filter, now time.Time) (Overv
 }
 
 // Record mencatat review tanpa perubahan untuk set dokumen in.DocumentID
-// (E-3). Revisi yang berlaku dibekukan bersama SHA-256-nya. Catatan baru
+// (E-4, D-244). Revisi yang berlaku dibekukan bersama SHA-256-nya. Catatan baru
 // memulai lagi jam review setelah dikonfirmasi orang kedua.
 func (s *Service) Record(ctx context.Context, actor access.Actor, in NewReview) (Review, error) {
 	if !db.IsUUID(in.DocumentID) {
@@ -286,7 +286,7 @@ func (s *Service) Record(ctx context.Context, actor access.Actor, in NewReview) 
 	if err != nil {
 		return Review{}, err
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: set.CustomerID}); err != nil {
+	if err := s.authz.Authorize(ctx, actor, access.WorkRevisions, access.Resource{CustomerID: set.CustomerID}); err != nil {
 		return Review{}, err
 	}
 

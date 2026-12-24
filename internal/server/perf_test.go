@@ -13,6 +13,7 @@ import (
 
 	"github.com/dkpauzi/revioten/internal/access"
 	"github.com/dkpauzi/revioten/internal/auth"
+	"github.com/dkpauzi/revioten/internal/change"
 	"github.com/dkpauzi/revioten/internal/customer"
 	"github.com/dkpauzi/revioten/internal/db"
 	"github.com/dkpauzi/revioten/internal/db/dbtest"
@@ -265,6 +266,7 @@ func TestPerformance(t *testing.T) {
 		{"Review 3 tahun", "/api/v1/periodic-reviews/sets?customer_id=" + cust.ID + "&all=true"},
 		{"Dasbor", "/api/v1/metrics?customer_id=" + cust.ID},
 		{"Kotak masuk", "/api/v1/inbox"},
+		{"Permintaan saya", "/api/v1/change-requests"},
 		{"Terakhir dibuka", "/api/v1/recent-documents"},
 		{"Kinerja PPAP", "/api/v1/performance?period=year&date=2026-11-30"},
 	}
@@ -281,13 +283,28 @@ func TestPerformance(t *testing.T) {
 		}
 	}
 	open(small["cp"].ID)
+	// Permintaan saya (D-244): satu permintaan, lalu 16.
+	var trigger, content string
+	if err := pool.QueryRow(ctx, "SELECT s.id, t.id FROM change_sources s, change_types t WHERE s.name = 'Customer claim' AND t.key = 'content'").Scan(&trigger, &content); err != nil {
+		t.Fatal(err)
+	}
+	ask := func(set map[string]document.Document) {
+		t.Helper()
+		if _, err := deps.ChangeRequests.Create(ctx, engineer, change.NewChange{CustomerID: cust.ID, TriggerID: trigger, ChangeTypeID: content,
+			Reason: "Uji", DocumentIDs: []string{set["pfd"].ID, set["pfmea"].ID, set["cp"].ID}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ask(small)
 	before := map[string][2]any{}
 	for _, l := range lists {
 		q, d := measure(l.path)
 		before[l.name] = [2]any{q, d}
 	}
 	for i := range 15 {
-		if set := newSet(4, 6, 4); i < 5 {
+		set := newSet(4, 6, 4)
+		ask(set)
+		if i < 5 {
 			open(set["cp"].ID)
 		}
 	}

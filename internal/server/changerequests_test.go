@@ -2,9 +2,13 @@ package server
 
 import (
 	"bytes"
+	"fmt"
+	"io"
 	"mime/multipart"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -19,8 +23,8 @@ func TestChangeEndpoints(t *testing.T) {
 	fake := &fakeChangeRequests{c: change.Change{
 		ID: "c-1", Ref: "CHG-0001", CustomerID: "cu-1", CustomerCode: "AB", Mechanism: change.MechanismManual,
 		Trigger: &change.Ref{ID: "s-1", Name: "Customer claim"}, ChangeType: change.Ref{ID: "t-1", Key: "content", Name: "Content"},
-		Reason: "Add AOI check", Status: change.StatusSubmitted, RequestedBy: "PPAP Engineer",
-		Documents: []change.AffectedDocument{{ID: "d-1", Number: "SC-AB-001", DocumentType: change.Ref{ID: "dt-3", Key: "cp", Name: "CP"}, Status: "draft"}},
+		Reason: "Add AOI check", Status: change.StatusSubmitted, Stage: change.StageSubmitted, StageAt: at, RequestedBy: "PPAP Engineer",
+		Documents: []change.AffectedDocument{{ID: "d-1", Number: "SC-AB-001", DocumentType: change.Ref{ID: "dt-3", Key: "cp", Name: "CP"}, Status: "draft", Stage: change.StageSubmitted, StageAt: at}},
 		CreatedAt: at, UpdatedAt: at,
 	}}
 	fake.list = []change.Change{fake.c}
@@ -29,8 +33,8 @@ func TestChangeEndpoints(t *testing.T) {
 	rec := srv.do(http.MethodGet, "/api/v1/changes/c-1", "")
 	want := `{"id":"c-1","ref":"CHG-0001","customer_id":"cu-1","customer_code":"AB","mechanism":"manual",` +
 		`"trigger":{"id":"s-1","name":"Customer claim"},"change_type":{"id":"t-1","key":"content","name":"Content"},` +
-		`"reason":"Add AOI check","status":"submitted","requested_by":"PPAP Engineer",` +
-		`"documents":[{"id":"d-1","number":"SC-AB-001","document_type":{"id":"dt-3","key":"cp","name":"CP"},"revision":0,"status":"draft"}],` +
+		`"reason":"Add AOI check","status":"submitted","stage":"submitted","stage_at":"2026-11-14T08:00:00Z","requested_by":"PPAP Engineer",` +
+		`"documents":[{"id":"d-1","number":"SC-AB-001","document_type":{"id":"dt-3","key":"cp","name":"CP"},"revision":0,"status":"draft","stage":"submitted","stage_at":"2026-11-14T08:00:00Z"}],` +
 		`"attachments":[],"impacts":[],"created_at":"2026-11-14T08:00:00Z","updated_at":"2026-11-14T08:00:00Z"}`
 	if rec.Code != http.StatusOK || !sameJSON(t, rec.Body.String(), want) {
 		t.Errorf("baca: status %d\n%s", rec.Code, rec.Body.String())
@@ -95,6 +99,62 @@ func TestChangeAttachmentEndpoints(t *testing.T) {
 	rec = srv.do(http.MethodDelete, "/api/v1/changes/c-1/attachments/a-1", "")
 	if rec.Code != http.StatusOK || fake.got != (called{method: "RemoveAttachment", id: "c-1", input: "a-1"}) {
 		t.Errorf("lepas: status %d, %+v", rec.Code, fake.got)
+	}
+}
+
+// TestChangeRequestEndpoints: permintaan beserta berkasnya dalam satu
+// formulir, dan daftar permintaan sendiri dengan tahapnya (D-244).
+func TestChangeRequestEndpoints(t *testing.T) {
+	at := time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC)
+	fake := &fakeChangeRequests{c: change.Change{ID: "c-1"}, own: []change.OwnRequest{{
+		ID: "c-1", Ref: "CHG-0001", CustomerCode: "AB", Reason: "Check solder temperature", Status: change.StatusAccepted, Stage: change.StageDraft, StageAt: at, CreatedAt: at,
+		Documents: []change.AffectedDocument{{ID: "d-1", Number: "SC-AB-001", DocumentType: change.Ref{ID: "dt-3", Key: "cp", Name: "CP"}, Revision: 1, Status: "revising", Stage: change.StageDraft, StageAt: at}},
+	}}}
+	srv := newTestServer(t, nil, Deps{ChangeRequests: fake})
+
+	rec := srv.do(http.MethodGet, "/api/v1/change-requests", "")
+	want := `{"items":[{"id":"c-1","ref":"CHG-0001","customer_code":"AB","reason":"Check solder temperature","status":"accepted","stage":"draft",` +
+		`"stage_at":"2026-12-01T08:00:00Z","created_at":"2026-12-01T08:00:00Z",` +
+		`"documents":[{"id":"d-1","number":"SC-AB-001","document_type":{"id":"dt-3","key":"cp","name":"CP"},"revision":1,"status":"revising","stage":"draft","stage_at":"2026-12-01T08:00:00Z"}]}]}`
+	if rec.Code != http.StatusOK || !sameJSON(t, rec.Body.String(), want) {
+		t.Errorf("daftar: status %d\n%s", rec.Code, rec.Body.String())
+	}
+
+	// send mengirim formulir dengan berkas menurut ukurannya.
+	send := func(sizes ...int) *httptest.ResponseRecorder {
+		t.Helper()
+		var body bytes.Buffer
+		mw := multipart.NewWriter(&body)
+		for i, size := range sizes {
+			fw, _ := mw.CreateFormFile("file", fmt.Sprintf("bukti %d.pdf", i+1))
+			_, _ = fw.Write(bytes.Repeat([]byte("x"), size))
+		}
+		for _, f := range [][2]string{{"customer_id", "cu-1"}, {"trigger_id", "s-1"}, {"change_type_id", "t-1"}, {"four_m_category_id", "m-1"},
+			{"reason", "Check solder temperature"}, {"source_reference", "8D-7"}, {"document_ids", "d-1"}, {"document_ids", "d-2"}} {
+			_ = mw.WriteField(f[0], f[1])
+		}
+		_ = mw.Close()
+		return srv.do(http.MethodPost, "/api/v1/change-requests", body.String(), "Content-Type", mw.FormDataContentType())
+	}
+	rec = send(2<<20, 10)
+	got := fake.gotNew
+	if rec.Code != http.StatusCreated || len(got.Files) != 2 || got.Files[0].Name != "bukti 1.pdf" {
+		t.Fatalf("ajukan: status %d, %d berkas, %s", rec.Code, len(got.Files), rec.Body.String())
+	}
+	if content, _ := io.ReadAll(got.Files[0].Content); len(content) != 2<<20 {
+		t.Errorf("isi berkas: %d byte", len(content))
+	}
+	got.Files = nil
+	if !reflect.DeepEqual(got, change.NewChange{CustomerID: "cu-1", TriggerID: "s-1", ChangeTypeID: "t-1", FourMCategoryID: "m-1",
+		Reason: "Check solder temperature", SourceReference: "8D-7", DocumentIDs: []string{"d-1", "d-2"}}) {
+		t.Errorf("isian: %+v", got)
+	}
+	// Terlalu besar atau terlalu banyak berkas: 422 pada field file, dan layanan tidak dipanggil.
+	fake.gotNew = change.NewChange{}
+	for name, sizes := range map[string][]int{"terlalu besar": {11 << 20, 11 << 20}, "terlalu banyak": slices.Repeat([]int{1}, 11)} {
+		if rec := send(sizes...); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), `"code":"too_long"`) || fake.gotNew.CustomerID != "" {
+			t.Errorf("%s: status %d, %s", name, rec.Code, rec.Body.String())
+		}
 	}
 }
 

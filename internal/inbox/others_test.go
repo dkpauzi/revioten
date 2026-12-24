@@ -2,6 +2,7 @@ package inbox
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/dkpauzi/revioten/internal/document/doctest"
 	"github.com/dkpauzi/revioten/internal/review"
 	"github.com/dkpauzi/revioten/internal/signature"
+	"github.com/dkpauzi/revioten/internal/storage"
 )
 
 // Tahap E · "Waiting for others" di Home (D-240): pekerjaan yang dikirim orang
@@ -97,6 +99,27 @@ func TestOthersChangesAndReviews(t *testing.T) {
 		t.Fatal(err)
 	}
 	expectKind(t, s, "diterima", KindVerify, map[access.Actor]lists{e.Author: {0, 0}, verifier: {0, 0}})
+
+	// D-244: pemohon tanpa L-4 melihat permintaannya sendiri di Waiting for
+	// others, dan tidak mendapat tugas review berkala (E-4).
+	requester := doctest.NewActor(t, e.Pool, "pemohon.uji", "work", doctest.All(access.RoleChangeRequester))
+	store, err := storage.New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	asked, err := change.NewRequestService(e.Pool, e.Checker).WithStorage(store).Create(ctx, requester, change.NewChange{
+		CustomerID: e.CustomerAB, TriggerID: c.Trigger.ID, ChangeTypeID: c.ChangeType.ID, Reason: "Claim 8", DocumentIDs: []string{set["cp"].ID},
+		Files: []change.NewFile{{Name: "8D.pdf", Content: strings.NewReader("%PDF-1.4")}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectKind(t, s, "dikirim pemohon", KindVerify, map[access.Actor]lists{requester: {0, 1}, e.Author: {0, 0}, verifier: {1, 0}})
+	if _, err := change.NewRequestService(e.Pool, e.Checker).Verify(ctx, verifier, asked.ID, false, "No"); err != nil {
+		t.Fatal(err)
+	}
+	due := NewService(e.Pool, e.Checker)
+	due.now = func() time.Time { return time.Now().AddDate(4, 0, 0) }
+	expectKind(t, due, "jatuh tempo review", KindReview, map[access.Actor]lists{requester: {0, 0}, e.Author: {1, 0}})
 
 	// Review berkala tanpa perubahan menunggu konfirmasi orang kedua.
 	later := func() time.Time { return time.Now().AddDate(0, 36, 1) }

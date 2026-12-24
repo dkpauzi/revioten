@@ -98,6 +98,33 @@ func (e ActionPriorityResultPriority) Valid() bool {
 	}
 }
 
+// Defines values for AffectedDocumentStage.
+const (
+	AffectedDocumentStageDraft     AffectedDocumentStage = "draft"
+	AffectedDocumentStageRejected  AffectedDocumentStage = "rejected"
+	AffectedDocumentStageReleased  AffectedDocumentStage = "released"
+	AffectedDocumentStageSigning   AffectedDocumentStage = "signing"
+	AffectedDocumentStageSubmitted AffectedDocumentStage = "submitted"
+)
+
+// Valid indicates whether the value is a known member of the AffectedDocumentStage enum.
+func (e AffectedDocumentStage) Valid() bool {
+	switch e {
+	case AffectedDocumentStageDraft:
+		return true
+	case AffectedDocumentStageRejected:
+		return true
+	case AffectedDocumentStageReleased:
+		return true
+	case AffectedDocumentStageSigning:
+		return true
+	case AffectedDocumentStageSubmitted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ApRulePriority.
 const (
 	ApRulePriorityH ApRulePriority = "H"
@@ -206,6 +233,33 @@ func (e ChangeMechanism) Valid() bool {
 	}
 }
 
+// Defines values for ChangeStage.
+const (
+	ChangeStageDraft     ChangeStage = "draft"
+	ChangeStageRejected  ChangeStage = "rejected"
+	ChangeStageReleased  ChangeStage = "released"
+	ChangeStageSigning   ChangeStage = "signing"
+	ChangeStageSubmitted ChangeStage = "submitted"
+)
+
+// Valid indicates whether the value is a known member of the ChangeStage enum.
+func (e ChangeStage) Valid() bool {
+	switch e {
+	case ChangeStageDraft:
+		return true
+	case ChangeStageRejected:
+		return true
+	case ChangeStageReleased:
+		return true
+	case ChangeStageSigning:
+		return true
+	case ChangeStageSubmitted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ChangeStatus.
 const (
 	ChangeStatusAccepted  ChangeStatus = "accepted"
@@ -269,6 +323,54 @@ func (e ChangeImpactKind) Valid() bool {
 	case ChangeImpactKindPfmea:
 		return true
 	case ChangeImpactKindWi:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChangeRequestSummaryStage.
+const (
+	ChangeRequestSummaryStageDraft     ChangeRequestSummaryStage = "draft"
+	ChangeRequestSummaryStageRejected  ChangeRequestSummaryStage = "rejected"
+	ChangeRequestSummaryStageReleased  ChangeRequestSummaryStage = "released"
+	ChangeRequestSummaryStageSigning   ChangeRequestSummaryStage = "signing"
+	ChangeRequestSummaryStageSubmitted ChangeRequestSummaryStage = "submitted"
+)
+
+// Valid indicates whether the value is a known member of the ChangeRequestSummaryStage enum.
+func (e ChangeRequestSummaryStage) Valid() bool {
+	switch e {
+	case ChangeRequestSummaryStageDraft:
+		return true
+	case ChangeRequestSummaryStageRejected:
+		return true
+	case ChangeRequestSummaryStageReleased:
+		return true
+	case ChangeRequestSummaryStageSigning:
+		return true
+	case ChangeRequestSummaryStageSubmitted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChangeRequestSummaryStatus.
+const (
+	ChangeRequestSummaryStatusAccepted  ChangeRequestSummaryStatus = "accepted"
+	ChangeRequestSummaryStatusRejected  ChangeRequestSummaryStatus = "rejected"
+	ChangeRequestSummaryStatusSubmitted ChangeRequestSummaryStatus = "submitted"
+)
+
+// Valid indicates whether the value is a known member of the ChangeRequestSummaryStatus enum.
+func (e ChangeRequestSummaryStatus) Valid() bool {
+	switch e {
+	case ChangeRequestSummaryStatusAccepted:
+		return true
+	case ChangeRequestSummaryStatusRejected:
+		return true
+	case ChangeRequestSummaryStatusSubmitted:
 		return true
 	default:
 		return false
@@ -2806,9 +2908,18 @@ type AffectedDocument struct {
 	RowsRemoved *int `json:"rows_removed,omitempty"`
 
 	// RowsUpdated For a template change, the rows that took the new template content (M5.8).
-	RowsUpdated *int   `json:"rows_updated,omitempty"`
-	Status      string `json:"status"`
+	RowsUpdated *int `json:"rows_updated,omitempty"`
+
+	// Stage How far this document is (D-244): the change is submitted or rejected, the draft is being worked on, the draft is being signed, or the revision is released.
+	Stage AffectedDocumentStage `json:"stage"`
+
+	// StageAt Since when it has been in this stage.
+	StageAt time.Time `json:"stage_at"`
+	Status  string    `json:"status"`
 }
+
+// AffectedDocumentStage How far this document is (D-244): the change is submitted or rejected, the draft is being worked on, the draft is being signed, or the revision is released.
+type AffectedDocumentStage string
 
 // ApRule One Action Priority for a box of severity, occurrence, and detection ranges; both ends included.
 type ApRule struct {
@@ -2994,6 +3105,12 @@ type Change struct {
 	// SourceReference For example a complaint number, an 8D number, an audit finding, or an SQAM revision.
 	SourceReference *string `json:"source_reference,omitempty"`
 
+	// Stage How far the change is (D-244), computed from its documents. It is the stage of the document that is furthest behind.
+	Stage ChangeStage `json:"stage"`
+
+	// StageAt Since when it has been in this stage.
+	StageAt time.Time `json:"stage_at"`
+
 	// Status Submitted, then accepted or rejected by a verifier (M5.3).
 	Status ChangeStatus `json:"status"`
 
@@ -3008,6 +3125,9 @@ type Change struct {
 
 // ChangeMechanism How the change started (D-113). Manual changes are submitted on screen; logo changes follow a new company logo (D-223).
 type ChangeMechanism string
+
+// ChangeStage How far the change is (D-244), computed from its documents. It is the stage of the document that is furthest behind.
+type ChangeStage string
 
 // ChangeStatus Submitted, then accepted or rejected by a verifier (M5.3).
 type ChangeStatus string
@@ -3081,6 +3201,34 @@ type ChangeRef struct {
 	Key  *string `json:"key,omitempty"`
 	Name string  `json:"name"`
 }
+
+// ChangeRequestList defines model for ChangeRequestList.
+type ChangeRequestList struct {
+	Items []ChangeRequestSummary `json:"items"`
+}
+
+// ChangeRequestSummary defines model for ChangeRequestSummary.
+type ChangeRequestSummary struct {
+	CreatedAt    time.Time          `json:"created_at"`
+	CustomerCode string             `json:"customer_code"`
+	Documents    []AffectedDocument `json:"documents"`
+	Id           string             `json:"id"`
+	Reason       string             `json:"reason"`
+	Ref          string             `json:"ref"`
+
+	// Stage The stage of the document that is furthest behind (D-244).
+	Stage ChangeRequestSummaryStage `json:"stage"`
+
+	// StageAt Since when it has been in this stage.
+	StageAt time.Time                  `json:"stage_at"`
+	Status  ChangeRequestSummaryStatus `json:"status"`
+}
+
+// ChangeRequestSummaryStage The stage of the document that is furthest behind (D-244).
+type ChangeRequestSummaryStage string
+
+// ChangeRequestSummaryStatus defines model for ChangeRequestSummary.Status.
+type ChangeRequestSummaryStatus string
 
 // ChangeSource defines model for ChangeSource.
 type ChangeSource struct {
@@ -6880,6 +7028,22 @@ type ListAuditLogParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// SubmitChangeRequestMultipartBody defines parameters for SubmitChangeRequest.
+type SubmitChangeRequestMultipartBody struct {
+	ChangeTypeId string `json:"change_type_id"`
+	CustomerId   string `json:"customer_id"`
+
+	// DocumentIds One form field per document.
+	DocumentIds []string `json:"document_ids"`
+
+	// File One form field per file.
+	File            *[]openapi_types.File `json:"file,omitempty"`
+	FourMCategoryId *string               `json:"four_m_category_id,omitempty"`
+	Reason          string                `json:"reason"`
+	SourceReference *string               `json:"source_reference,omitempty"`
+	TriggerId       string                `json:"trigger_id"`
+}
+
 // ListChangesParams defines parameters for ListChanges.
 type ListChangesParams struct {
 	CustomerId string `form:"customer_id" json:"customer_id"`
@@ -7177,6 +7341,9 @@ type CreateApprovalRouteJSONRequestBody = ApprovalRouteInput
 
 // UpdateApprovalRouteJSONRequestBody defines body for UpdateApprovalRoute for application/json ContentType.
 type UpdateApprovalRouteJSONRequestBody = ApprovalRouteInput
+
+// SubmitChangeRequestMultipartRequestBody defines body for SubmitChangeRequest for multipart/form-data ContentType.
+type SubmitChangeRequestMultipartRequestBody SubmitChangeRequestMultipartBody
 
 // CreateChangeSourceJSONRequestBody defines body for CreateChangeSource for application/json ContentType.
 type CreateChangeSourceJSONRequestBody = NameUpdate
@@ -7597,6 +7764,12 @@ type ServerInterface interface {
 	// VerifyAuditLog Check the whole hash chain of the audit log (A-4, admin account only)
 	// (GET /api/v1/audit-log/verification)
 	VerifyAuditLog(w http.ResponseWriter, r *http.Request)
+	// ListOwnChangeRequests The change requests of the signed-in person, newest first (D-244)
+	// (GET /api/v1/change-requests)
+	ListOwnChangeRequests(w http.ResponseWriter, r *http.Request)
+	// SubmitChangeRequest Submit a change request together with its supporting documents (E-3, D-244, UC-40)
+	// (POST /api/v1/change-requests)
+	SubmitChangeRequest(w http.ResponseWriter, r *http.Request)
 	// ListChangeSources Change sources, active and inactive, ordered by name (R-CHG-06)
 	// (GET /api/v1/change-sources)
 	ListChangeSources(w http.ResponseWriter, r *http.Request)
@@ -7621,7 +7794,7 @@ type ServerInterface interface {
 	// CreateChange Submit a change request (E-3, M5.1, R-CHG-01, UC-40)
 	// (POST /api/v1/changes)
 	CreateChange(w http.ResponseWriter, r *http.Request)
-	// GetChange One change with its affected documents (L-4)
+	// GetChange One change with its affected documents (L-4, or the requester, D-244)
 	// (GET /api/v1/changes/{changeId})
 	GetChange(w http.ResponseWriter, r *http.Request, changeId ChangeId)
 	// AddChangeAttachment Attach a supporting file to a submitted change (E-3, M5.2)
@@ -7630,7 +7803,7 @@ type ServerInterface interface {
 	// RemoveChangeAttachment Remove one attachment from a submitted change (E-3)
 	// (DELETE /api/v1/changes/{changeId}/attachments/{attachmentId})
 	RemoveChangeAttachment(w http.ResponseWriter, r *http.Request, changeId ChangeId, attachmentId AttachmentId)
-	// GetChangeAttachment Download one attachment of a change (L-4)
+	// GetChangeAttachment Download one attachment of a change (L-4, or the requester, D-244)
 	// (GET /api/v1/changes/{changeId}/attachments/{attachmentId})
 	GetChangeAttachment(w http.ResponseWriter, r *http.Request, changeId ChangeId, attachmentId AttachmentId)
 	// AddChangeDocument Add one affected document to a submitted change (E-3)
@@ -7948,7 +8121,7 @@ type ServerInterface interface {
 	// GetInbox The work waiting for the signed-in person, and their own work waiting for others (D-202, D-240)
 	// (GET /api/v1/inbox)
 	GetInbox(w http.ResponseWriter, r *http.Request)
-	// SubmitLogoChange Submit the logo change of one customer for every active document (E-3, D-223)
+	// SubmitLogoChange Submit the logo change of one customer for every active document (E-4, D-223)
 	// (POST /api/v1/logo-changes)
 	SubmitLogoChange(w http.ResponseWriter, r *http.Request)
 	// ImportMasterData Import project groups, customers, model groups, models, and part numbers from Excel (E-11, I5)
@@ -8026,7 +8199,7 @@ type ServerInterface interface {
 	// ListPeriodicReviews Recent periodic review records (L-2, D-196)
 	// (GET /api/v1/periodic-reviews)
 	ListPeriodicReviews(w http.ResponseWriter, r *http.Request, params ListPeriodicReviewsParams)
-	// RecordPeriodicReview Record a periodic review with no change (E-3, D-196)
+	// RecordPeriodicReview Record a periodic review with no change (E-4, D-196)
 	// (POST /api/v1/periodic-reviews)
 	RecordPeriodicReview(w http.ResponseWriter, r *http.Request)
 	// ListReviewSets Document sets and their periodic review status (L-2, D-138, D-196)
@@ -8236,7 +8409,7 @@ type ServerInterface interface {
 	// UpdateSpecialCode Rename a special code. The code itself never changes (E-11)
 	// (PUT /api/v1/special-codes/{specialCodeId})
 	UpdateSpecialCode(w http.ResponseWriter, r *http.Request, specialCodeId SpecialCodeId)
-	// SubmitSQAMChange Submit a retroactive SQAM change for every active document of a customer (E-3, M5.10)
+	// SubmitSQAMChange Submit a retroactive SQAM change for every active document of a customer (E-4, M5.10)
 	// (POST /api/v1/sqam-changes)
 	SubmitSQAMChange(w http.ResponseWriter, r *http.Request)
 	// GetSystemSettings System settings, today the sign date switch (D-52)
@@ -8248,19 +8421,19 @@ type ServerInterface interface {
 	// VerifyRevision Status of one revision for the verification page (L-1, M6.5)
 	// (GET /api/v1/verify/{revisionId})
 	VerifyRevision(w http.ResponseWriter, r *http.Request, revisionId string)
-	// SearchYokotenTargets Find the yokoten targets for a filter without saving anything (E-3, M5.9)
+	// SearchYokotenTargets Find the yokoten targets for a filter without saving anything (E-4, M5.9)
 	// (POST /api/v1/yokoten-targets/search)
 	SearchYokotenTargets(w http.ResponseWriter, r *http.Request)
 	// ListYokotens Yokoten whose source change the account can view, newest first (L-4, M5.9)
 	// (GET /api/v1/yokotens)
 	ListYokotens(w http.ResponseWriter, r *http.Request)
-	// CreateYokoten Spread an accepted change to other models (E-3, M5.9, R-CHG-04)
+	// CreateYokoten Spread an accepted change to other models (E-4, M5.9, R-CHG-04)
 	// (POST /api/v1/yokotens)
 	CreateYokoten(w http.ResponseWriter, r *http.Request)
 	// GetYokoten One yokoten with its status board per model (L-4, M5.9)
 	// (GET /api/v1/yokotens/{yokotenId})
 	GetYokoten(w http.ResponseWriter, r *http.Request, yokotenId YokotenId)
-	// DecideYokotenTarget Apply, adapt, or mark one target not applicable (E-3 for the target customer, M5.9)
+	// DecideYokotenTarget Apply, adapt, or mark one target not applicable (E-4 for the target customer, M5.9)
 	// (POST /api/v1/yokotens/{yokotenId}/targets/{targetId}/decision)
 	DecideYokotenTarget(w http.ResponseWriter, r *http.Request, yokotenId YokotenId, targetId TargetId)
 	// GetHealth Server and database status
@@ -8711,6 +8884,34 @@ func (siw *ServerInterfaceWrapper) VerifyAuditLog(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.VerifyAuditLog(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListOwnChangeRequests operation middleware
+func (siw *ServerInterfaceWrapper) ListOwnChangeRequests(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOwnChangeRequests(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SubmitChangeRequest operation middleware
+func (siw *ServerInterfaceWrapper) SubmitChangeRequest(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SubmitChangeRequest(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -14791,6 +14992,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/referenced-documents/{refDocId}/links/{linkId}", wrapper.RemoveReferencedDocumentLink)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/changes", wrapper.ListChanges)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/changes", wrapper.CreateChange)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/change-requests", wrapper.ListOwnChangeRequests)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/change-requests", wrapper.SubmitChangeRequest)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/changes/{changeId}", wrapper.GetChange)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/changes/{changeId}/documents", wrapper.AddChangeDocument)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/changes/{changeId}/documents/{documentId}", wrapper.RemoveChangeDocument)
@@ -15793,6 +15996,83 @@ type VerifyAuditLogdefaultJSONResponse struct {
 }
 
 func (response VerifyAuditLogdefaultJSONResponse) VisitVerifyAuditLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOwnChangeRequestsRequestObject struct {
+}
+
+type ListOwnChangeRequestsResponseObject interface {
+	VisitListOwnChangeRequestsResponse(w http.ResponseWriter) error
+}
+
+type ListOwnChangeRequests200JSONResponse ChangeRequestList
+
+func (response ListOwnChangeRequests200JSONResponse) VisitListOwnChangeRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOwnChangeRequestsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ListOwnChangeRequestsdefaultJSONResponse) VisitListOwnChangeRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SubmitChangeRequestRequestObject struct {
+	Body *multipart.Reader
+}
+
+type SubmitChangeRequestResponseObject interface {
+	VisitSubmitChangeRequestResponse(w http.ResponseWriter) error
+}
+
+type SubmitChangeRequest201JSONResponse Change
+
+func (response SubmitChangeRequest201JSONResponse) VisitSubmitChangeRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SubmitChangeRequestdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response SubmitChangeRequestdefaultJSONResponse) VisitSubmitChangeRequestResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -24876,6 +25156,12 @@ type StrictServerInterface interface {
 	// VerifyAuditLog Check the whole hash chain of the audit log (A-4, admin account only)
 	// (GET /api/v1/audit-log/verification)
 	VerifyAuditLog(ctx context.Context, request VerifyAuditLogRequestObject) (VerifyAuditLogResponseObject, error)
+	// ListOwnChangeRequests The change requests of the signed-in person, newest first (D-244)
+	// (GET /api/v1/change-requests)
+	ListOwnChangeRequests(ctx context.Context, request ListOwnChangeRequestsRequestObject) (ListOwnChangeRequestsResponseObject, error)
+	// SubmitChangeRequest Submit a change request together with its supporting documents (E-3, D-244, UC-40)
+	// (POST /api/v1/change-requests)
+	SubmitChangeRequest(ctx context.Context, request SubmitChangeRequestRequestObject) (SubmitChangeRequestResponseObject, error)
 	// ListChangeSources Change sources, active and inactive, ordered by name (R-CHG-06)
 	// (GET /api/v1/change-sources)
 	ListChangeSources(ctx context.Context, request ListChangeSourcesRequestObject) (ListChangeSourcesResponseObject, error)
@@ -24900,7 +25186,7 @@ type StrictServerInterface interface {
 	// CreateChange Submit a change request (E-3, M5.1, R-CHG-01, UC-40)
 	// (POST /api/v1/changes)
 	CreateChange(ctx context.Context, request CreateChangeRequestObject) (CreateChangeResponseObject, error)
-	// GetChange One change with its affected documents (L-4)
+	// GetChange One change with its affected documents (L-4, or the requester, D-244)
 	// (GET /api/v1/changes/{changeId})
 	GetChange(ctx context.Context, request GetChangeRequestObject) (GetChangeResponseObject, error)
 	// AddChangeAttachment Attach a supporting file to a submitted change (E-3, M5.2)
@@ -24909,7 +25195,7 @@ type StrictServerInterface interface {
 	// RemoveChangeAttachment Remove one attachment from a submitted change (E-3)
 	// (DELETE /api/v1/changes/{changeId}/attachments/{attachmentId})
 	RemoveChangeAttachment(ctx context.Context, request RemoveChangeAttachmentRequestObject) (RemoveChangeAttachmentResponseObject, error)
-	// GetChangeAttachment Download one attachment of a change (L-4)
+	// GetChangeAttachment Download one attachment of a change (L-4, or the requester, D-244)
 	// (GET /api/v1/changes/{changeId}/attachments/{attachmentId})
 	GetChangeAttachment(ctx context.Context, request GetChangeAttachmentRequestObject) (GetChangeAttachmentResponseObject, error)
 	// AddChangeDocument Add one affected document to a submitted change (E-3)
@@ -25227,7 +25513,7 @@ type StrictServerInterface interface {
 	// GetInbox The work waiting for the signed-in person, and their own work waiting for others (D-202, D-240)
 	// (GET /api/v1/inbox)
 	GetInbox(ctx context.Context, request GetInboxRequestObject) (GetInboxResponseObject, error)
-	// SubmitLogoChange Submit the logo change of one customer for every active document (E-3, D-223)
+	// SubmitLogoChange Submit the logo change of one customer for every active document (E-4, D-223)
 	// (POST /api/v1/logo-changes)
 	SubmitLogoChange(ctx context.Context, request SubmitLogoChangeRequestObject) (SubmitLogoChangeResponseObject, error)
 	// ImportMasterData Import project groups, customers, model groups, models, and part numbers from Excel (E-11, I5)
@@ -25305,7 +25591,7 @@ type StrictServerInterface interface {
 	// ListPeriodicReviews Recent periodic review records (L-2, D-196)
 	// (GET /api/v1/periodic-reviews)
 	ListPeriodicReviews(ctx context.Context, request ListPeriodicReviewsRequestObject) (ListPeriodicReviewsResponseObject, error)
-	// RecordPeriodicReview Record a periodic review with no change (E-3, D-196)
+	// RecordPeriodicReview Record a periodic review with no change (E-4, D-196)
 	// (POST /api/v1/periodic-reviews)
 	RecordPeriodicReview(ctx context.Context, request RecordPeriodicReviewRequestObject) (RecordPeriodicReviewResponseObject, error)
 	// ListReviewSets Document sets and their periodic review status (L-2, D-138, D-196)
@@ -25515,7 +25801,7 @@ type StrictServerInterface interface {
 	// UpdateSpecialCode Rename a special code. The code itself never changes (E-11)
 	// (PUT /api/v1/special-codes/{specialCodeId})
 	UpdateSpecialCode(ctx context.Context, request UpdateSpecialCodeRequestObject) (UpdateSpecialCodeResponseObject, error)
-	// SubmitSQAMChange Submit a retroactive SQAM change for every active document of a customer (E-3, M5.10)
+	// SubmitSQAMChange Submit a retroactive SQAM change for every active document of a customer (E-4, M5.10)
 	// (POST /api/v1/sqam-changes)
 	SubmitSQAMChange(ctx context.Context, request SubmitSQAMChangeRequestObject) (SubmitSQAMChangeResponseObject, error)
 	// GetSystemSettings System settings, today the sign date switch (D-52)
@@ -25527,19 +25813,19 @@ type StrictServerInterface interface {
 	// VerifyRevision Status of one revision for the verification page (L-1, M6.5)
 	// (GET /api/v1/verify/{revisionId})
 	VerifyRevision(ctx context.Context, request VerifyRevisionRequestObject) (VerifyRevisionResponseObject, error)
-	// SearchYokotenTargets Find the yokoten targets for a filter without saving anything (E-3, M5.9)
+	// SearchYokotenTargets Find the yokoten targets for a filter without saving anything (E-4, M5.9)
 	// (POST /api/v1/yokoten-targets/search)
 	SearchYokotenTargets(ctx context.Context, request SearchYokotenTargetsRequestObject) (SearchYokotenTargetsResponseObject, error)
 	// ListYokotens Yokoten whose source change the account can view, newest first (L-4, M5.9)
 	// (GET /api/v1/yokotens)
 	ListYokotens(ctx context.Context, request ListYokotensRequestObject) (ListYokotensResponseObject, error)
-	// CreateYokoten Spread an accepted change to other models (E-3, M5.9, R-CHG-04)
+	// CreateYokoten Spread an accepted change to other models (E-4, M5.9, R-CHG-04)
 	// (POST /api/v1/yokotens)
 	CreateYokoten(ctx context.Context, request CreateYokotenRequestObject) (CreateYokotenResponseObject, error)
 	// GetYokoten One yokoten with its status board per model (L-4, M5.9)
 	// (GET /api/v1/yokotens/{yokotenId})
 	GetYokoten(ctx context.Context, request GetYokotenRequestObject) (GetYokotenResponseObject, error)
-	// DecideYokotenTarget Apply, adapt, or mark one target not applicable (E-3 for the target customer, M5.9)
+	// DecideYokotenTarget Apply, adapt, or mark one target not applicable (E-4 for the target customer, M5.9)
 	// (POST /api/v1/yokotens/{yokotenId}/targets/{targetId}/decision)
 	DecideYokotenTarget(ctx context.Context, request DecideYokotenTargetRequestObject) (DecideYokotenTargetResponseObject, error)
 	// GetHealth Server and database status
@@ -26188,6 +26474,61 @@ func (sh *strictHandler) VerifyAuditLog(w http.ResponseWriter, r *http.Request) 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(VerifyAuditLogResponseObject); ok {
 		if err := validResponse.VisitVerifyAuditLogResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListOwnChangeRequests operation middleware
+func (sh *strictHandler) ListOwnChangeRequests(w http.ResponseWriter, r *http.Request) {
+	var request ListOwnChangeRequestsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListOwnChangeRequests(ctx, request.(ListOwnChangeRequestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOwnChangeRequests")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListOwnChangeRequestsResponseObject); ok {
+		if err := validResponse.VisitListOwnChangeRequestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SubmitChangeRequest operation middleware
+func (sh *strictHandler) SubmitChangeRequest(w http.ResponseWriter, r *http.Request) {
+	var request SubmitChangeRequestRequestObject
+
+	if reader, err := r.MultipartReader(); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode multipart body: %w", err))
+		return
+	} else {
+		request.Body = reader
+	}
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SubmitChangeRequest(ctx, request.(SubmitChangeRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SubmitChangeRequest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SubmitChangeRequestResponseObject); ok {
+		if err := validResponse.VisitSubmitChangeRequestResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

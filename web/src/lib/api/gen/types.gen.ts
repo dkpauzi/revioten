@@ -2656,6 +2656,14 @@ export type Change = {
      */
     status: 'submitted' | 'accepted' | 'rejected';
     /**
+     * How far the change is (D-244), computed from its documents. It is the stage of the document that is furthest behind.
+     */
+    stage: 'submitted' | 'rejected' | 'draft' | 'signing' | 'released';
+    /**
+     * Since when it has been in this stage.
+     */
+    stage_at: string;
+    /**
      * The name of the person who submitted the change.
      */
     requested_by: string;
@@ -2674,6 +2682,28 @@ export type Change = {
     impacts: Array<ChangeImpact>;
     created_at: string;
     updated_at: string;
+};
+
+export type ChangeRequestList = {
+    items: Array<ChangeRequestSummary>;
+};
+
+export type ChangeRequestSummary = {
+    id: string;
+    ref: string;
+    customer_code: string;
+    reason: string;
+    status: 'submitted' | 'accepted' | 'rejected';
+    /**
+     * The stage of the document that is furthest behind (D-244).
+     */
+    stage: 'submitted' | 'rejected' | 'draft' | 'signing' | 'released';
+    /**
+     * Since when it has been in this stage.
+     */
+    stage_at: string;
+    documents: Array<AffectedDocument>;
+    created_at: string;
 };
 
 export type LogoChangeInput = {
@@ -3188,6 +3218,14 @@ export type AffectedDocument = {
      * For a template change, the rows whose point no longer exists in the new version.
      */
     rows_removed?: number;
+    /**
+     * How far this document is (D-244): the change is submitted or rejected, the draft is being worked on, the draft is being signed, or the revision is released.
+     */
+    stage: 'submitted' | 'rejected' | 'draft' | 'signing' | 'released';
+    /**
+     * Since when it has been in this stage.
+     */
+    stage_at: string;
 };
 
 export type NewChange = {
@@ -8600,6 +8638,87 @@ export type CreateChangeResponses = {
 };
 
 export type CreateChangeResponse = CreateChangeResponses[keyof CreateChangeResponses];
+
+export type ListOwnChangeRequestsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/change-requests';
+};
+
+export type ListOwnChangeRequestsErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type ListOwnChangeRequestsError = ListOwnChangeRequestsErrors[keyof ListOwnChangeRequestsErrors];
+
+export type ListOwnChangeRequestsResponses = {
+    /**
+     * The requests.
+     */
+    200: ChangeRequestList;
+};
+
+export type ListOwnChangeRequestsResponse = ListOwnChangeRequestsResponses[keyof ListOwnChangeRequestsResponses];
+
+export type SubmitChangeRequestData = {
+    body: {
+        customer_id: string;
+        trigger_id: string;
+        change_type_id: string;
+        four_m_category_id?: string;
+        reason: string;
+        source_reference?: string;
+        /**
+         * One form field per document.
+         */
+        document_ids: Array<string>;
+        /**
+         * One form field per file.
+         */
+        file?: Array<Blob | File>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/change-requests';
+};
+
+export type SubmitChangeRequestErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type SubmitChangeRequestError = SubmitChangeRequestErrors[keyof SubmitChangeRequestErrors];
+
+export type SubmitChangeRequestResponses = {
+    /**
+     * The new change.
+     */
+    201: Change;
+};
+
+export type SubmitChangeRequestResponse = SubmitChangeRequestResponses[keyof SubmitChangeRequestResponses];
 
 export type GetChangeData = {
     body?: never;

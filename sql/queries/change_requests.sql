@@ -33,6 +33,22 @@ WHERE c.id = $1;
 -- ListChangeIDs memberi perubahan satu customer, yang terbaru dulu.
 SELECT id FROM changes WHERE customer_id = $1 ORDER BY seq DESC;
 
+-- name: ListChangeIDsOfRequester :many
+-- ListChangeIDsOfRequester memberi perubahan satu customer yang diajukan orang
+-- ini (D-244), yang terbaru dulu.
+SELECT id FROM changes
+WHERE customer_id = sqlc.arg(customer_id) AND requested_by_person_id = sqlc.arg(person_id)::uuid
+ORDER BY seq DESC;
+
+-- name: ListOwnChanges :many
+-- ListOwnChanges memberi semua permintaan yang diajukan orang ini, yang
+-- terbaru dulu (D-244).
+SELECT c.id, c.seq, c.customer_id, cu.code AS customer_code, c.reason, c.status, c.created_at, c.verified_at
+FROM changes c
+JOIN customers cu ON cu.id = c.customer_id
+WHERE c.requested_by_person_id = sqlc.arg(person_id)::uuid
+ORDER BY c.seq DESC;
+
 -- name: ListChangeIDsForDocument :many
 SELECT c.id FROM changes c JOIN change_documents cd ON cd.change_id = c.id
 WHERE cd.document_id = $1 ORDER BY c.seq DESC;
@@ -41,17 +57,23 @@ WHERE cd.document_id = $1 ORDER BY c.seq DESC;
 SELECT id FROM changes WHERE id = $1 FOR NO KEY UPDATE;
 
 -- name: ListChangeDocuments :many
--- ListChangeDocuments memberi dokumen terdampak menurut urutan jenis dokumen
--- (PFD, PFMEA, CP), lalu nomornya.
-SELECT d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status,
+-- ListChangeDocuments memberi dokumen terdampak beberapa perubahan sekaligus,
+-- menurut urutan jenis dokumen (PFD, PFMEA, CP), lalu nomornya. Kolom draft_*
+-- dan signature_* adalah bahan tahap pelacakan (D-244, internal/change/stage.go);
+-- signature_* milik permintaan tanda tangan digital terakhir untuk draft itu.
+SELECT cd.change_id, d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status,
        d.released_revision, dr.revision AS draft_revision, cd.merged,
-       cd.rows_updated, cd.rows_conflict, cd.rows_removed
+       cd.rows_updated, cd.rows_conflict, cd.rows_removed,
+       dr.released_at AS draft_released_at, dr.ready_at AS draft_ready_at, dr.scan_uploaded_at AS draft_scan_at,
+       sr.status AS signature_status, sr.sent_at AS signature_sent_at, sr.closed_at AS signature_closed_at
 FROM change_documents cd
 JOIN documents d ON d.id = cd.document_id
 LEFT JOIN document_revisions dr ON dr.id = cd.draft_revision_id
+LEFT JOIN signature_requests sr ON sr.id = (
+    SELECT x.id FROM signature_requests x WHERE x.revision_id = dr.id ORDER BY x.sent_at DESC, x.id DESC LIMIT 1)
 JOIN document_numbers n ON n.id = d.document_number_id
 JOIN document_types t ON t.id = d.document_type_id
-WHERE cd.change_id = $1
+WHERE cd.change_id = ANY (sqlc.arg(change_ids)::uuid[])
 ORDER BY t.position, n.number;
 
 -- name: AddChangeDocument :exec
@@ -62,8 +84,9 @@ DELETE FROM change_documents WHERE change_id = $1 AND document_id = $2;
 
 -- name: GetDocumentForChange :one
 -- GetDocumentForChange membaca customer dan nomor satu dokumen, untuk
--- memeriksa bahwa dokumen terdampak milik customer perubahan.
-SELECT d.id, d.customer_id, n.number
+-- memeriksa bahwa dokumen terdampak milik customer perubahan. released_revision
+-- kosong berarti dokumennya belum pernah terbit.
+SELECT d.id, d.customer_id, n.number, d.released_revision
 FROM documents d JOIN document_numbers n ON n.id = d.document_number_id
 WHERE d.id = $1;
 

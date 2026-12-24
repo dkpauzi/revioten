@@ -52,6 +52,8 @@ var u3Matrix = map[string][]Permission{
 	RoleProjectLeader: {ViewReleased, ViewRegister, ExportReleased, ViewDrafts, RegisterNumbers, EditDrafts, ProposeChanges, WorkRevisions,
 		PrintForSignature, VerifyChanges, VerifyLegacyDocuments, SignDigitally, GenbaNotes},
 	RoleManager: {ViewReleased, ViewRegister, ExportReleased, ViewDrafts, ViewPerformance, SignDigitally, GenbaNotes},
+	// Pemohon perubahan (D-244, migrasi 00064): tanpa L-4 dan E-4.
+	RoleChangeRequester: {ViewReleased, ViewRegister, ExportReleased, ProposeChanges},
 }
 
 // newAccount membuat orang dan akun langsung lewat query, lalu memberi peran.

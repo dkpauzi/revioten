@@ -44,6 +44,13 @@ const scanBody = "--revioten\r\nContent-Disposition: form-data; name=\"file\"; f
 // multipartBody adalah unggahan satu berkas teks kecil (M5.2).
 const multipartBody = "--revioten\r\nContent-Disposition: form-data; name=\"file\"; filename=\"uji.txt\"\r\nContent-Type: text/plain\r\n\r\nisi uji\r\n--revioten--\r\n"
 
+// changeRequestBody adalah permintaan perubahan beserta berkasnya (D-244).
+const changeRequestBody = "--revioten\r\nContent-Disposition: form-data; name=\"customer_id\"\r\n\r\n{customerId}\r\n" +
+	"--revioten\r\nContent-Disposition: form-data; name=\"trigger_id\"\r\n\r\n{triggerId}\r\n" +
+	"--revioten\r\nContent-Disposition: form-data; name=\"change_type_id\"\r\n\r\n{contentTypeId}\r\n" +
+	"--revioten\r\nContent-Disposition: form-data; name=\"reason\"\r\n\r\nUji\r\n" +
+	"--revioten\r\nContent-Disposition: form-data; name=\"document_ids\"\r\n\r\n{documentId}\r\n" + multipartBody
+
 type operationCase struct {
 	method, path, body      string
 	viewer, engineer, admin int
@@ -567,6 +574,9 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodGet, "/api/v1/changes?customer_id={customerId}", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/changes", `{"customer_id":"{customerId}","trigger_id":"{triggerId}","change_type_id":"{contentTypeId}","reason":"Uji","document_ids":["{documentId}"]}`, http.StatusForbidden, http.StatusCreated, http.StatusForbidden},
 		{http.MethodGet, "/api/v1/changes/{changeId}", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
+		// Permintaan sendiri (D-244): setiap akun boleh melihat miliknya; mengajukan lewat E-3.
+		{http.MethodGet, "/api/v1/change-requests", "", http.StatusOK, http.StatusOK, http.StatusOK},
+		{http.MethodPost, "/api/v1/change-requests", changeRequestBody, http.StatusForbidden, http.StatusCreated, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/changes/{changeId}/documents", `{"document_id":"{documentId}"}`, http.StatusForbidden, http.StatusConflict, http.StatusForbidden},
 		{http.MethodDelete, "/api/v1/changes/{changeId}/documents/{documentId}", "", http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		// Daftar periksa dampak (M5.7) lewat E-3; engineer (Penyusun) boleh selama perubahan diajukan.
@@ -606,7 +616,7 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodGet, "/api/v1/released-documents?customer_id={customerId}", "", http.StatusOK, http.StatusOK, http.StatusOK},
 		{http.MethodGet, "/api/v1/released-documents/{documentId}", "", http.StatusNotFound, http.StatusNotFound, http.StatusNotFound},
 		{http.MethodGet, "/api/v1/released-documents/{documentId}/pfmea-cp", "", http.StatusNotFound, http.StatusUnprocessableEntity, http.StatusNotFound},
-		// D-196: daftar review untuk semua akun (L-2); mencatat lewat E-3 (daftar periksa kosong: 422);
+		// D-196: daftar review untuk semua akun (L-2); mencatat lewat E-4 (D-244; daftar periksa kosong: 422);
 		// catatan palsu tidak ada (404).
 		{http.MethodGet, "/api/v1/periodic-reviews/sets", "", http.StatusOK, http.StatusOK, http.StatusOK},
 		{http.MethodGet, "/api/v1/periodic-reviews", "", http.StatusOK, http.StatusOK, http.StatusOK},

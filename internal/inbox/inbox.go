@@ -23,7 +23,7 @@ import (
 const (
 	KindVerify        = "verify"         // permintaan perubahan menunggu verifikasi (V-1)
 	KindRelease       = "release"        // scan bertanda tangan menunggu rilis (E-7)
-	KindReview        = "review"         // set dokumen jatuh tempo review berkala (E-3)
+	KindReview        = "review"         // set dokumen jatuh tempo review berkala (E-4, D-244)
 	KindConfirmReview = "confirm_review" // catatan review menunggu konfirmasi (V-1)
 	KindYokoten       = "yokoten"        // target yokoten belum diputuskan (E-4)
 	KindSign          = "sign"           // dokumen menunggu tanda tangan digital orang ini (S-1, D-198)
@@ -108,7 +108,7 @@ func (s *Service) Tasks(ctx context.Context, actor access.Actor) ([]Task, int, e
 	}
 	n := 0
 	for _, set := range sets.Sets {
-		if !can(access.ProposeChanges, set.CustomerID) || set.OpenReviewID != "" {
+		if !can(access.WorkRevisions, set.CustomerID) || set.OpenReviewID != "" {
 			continue
 		}
 		models := strings.Join(set.Models, ", ")
@@ -252,7 +252,8 @@ func (s *Service) Others(ctx context.Context, actor access.Actor) ([]Task, int, 
 	total := 0
 	count := map[string]int{}
 	add := func(customerID string, t Task) {
-		if !can(access.ViewDrafts, customerID) {
+		// Permintaan perubahan sendiri tetap tampil tanpa L-4 (D-244).
+		if !can(access.ViewDrafts, customerID) && (t.Kind != KindVerify || !can(access.ProposeChanges, customerID)) {
 			return
 		}
 		total++

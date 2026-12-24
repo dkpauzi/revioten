@@ -62,49 +62,79 @@ func (s *RequestService) WithStorage(store *storage.Store) *RequestService {
 
 // AddAttachment menyimpan satu berkas dan menautkannya ke perubahan (E-3).
 func (s *RequestService) AddAttachment(ctx context.Context, actor access.Actor, id, fileName string, r io.Reader) (Change, error) {
-	if s.store == nil {
-		return Change{}, errors.New("penyimpanan lampiran belum dipasang")
-	}
-	name := cleanFileName(fileName)
-	contentType, ok := allowedTypes[strings.ToLower(filepath.Ext(name))]
-	if name == "" || !ok {
-		return Change{}, problems(invalid("file", problem.NotAllowed, "Attach a PDF, picture, Excel, Word, Outlook, text, or CSV file."))
-	}
 	c, err := s.load(ctx, id)
 	if err != nil {
 		return Change{}, err
 	}
-	if err := s.authz.Authorize(ctx, actor, access.ProposeChanges, access.Resource{CustomerID: c.CustomerID}); err != nil {
+	if _, err := s.authorizeEdit(ctx, actor, c); err != nil {
 		return Change{}, err
 	}
-	// Berkas disimpan dulu, di luar transaksi. Bila pencatatan gagal, berkas
-	// tanpa catatan tidak berbahaya: namanya hash, dan tidak bisa diunduh.
-	sum, size, err := s.store.PutScanned(ctx, r, MaxAttachmentBytes)
-	switch {
-	case errors.Is(err, storage.ErrEmpty):
-		return Change{}, problems(invalid("file", problem.Required, "The file is empty."))
-	case errors.Is(err, storage.ErrTooLarge):
-		return Change{}, problems(invalid("file", problem.TooLong, "A file can be at most 20 MB."))
-	case errors.Is(err, storage.ErrInfected):
-		// Nama temuan hanya masuk log server, bukan ke layar (R-API-13).
-		return Change{}, problems(invalid("file", problem.NotAllowed, "The antivirus scanner found malware in this file. It was not stored."))
-	case errors.Is(err, storage.ErrScanUnavailable):
-		return Change{}, problems(invalid("file", problem.NotAllowed, "The antivirus scanner cannot be reached, so the file was not stored. Try again or tell the admin."))
-	case err != nil:
+	f, err := s.storeFile(ctx, fileName, r)
+	if err != nil {
 		return Change{}, err
 	}
-	return s.edit(ctx, actor, id, func(q *db.Queries, c Change) (string, map[string]string, error) {
-		_, err := q.AddChangeAttachment(ctx, db.AddChangeAttachmentParams{
-			ChangeID: c.ID, FileName: name, ContentType: contentType, SizeBytes: size, Sha256: sum, UploadedByPersonID: actor.PersonID,
-		})
-		return audit.ActionChangeAttachmentAdded, map[string]string{"file": name, "sha256": sum}, err
+	return s.edit(ctx, actor, id, func(q *db.Queries, c Change, _ bool) (string, map[string]string, error) {
+		details, err := f.attach(ctx, q, c.ID, actor.PersonID)
+		return audit.ActionChangeAttachmentAdded, details, err
 	})
 }
 
+// storedFile adalah berkas yang sudah diperiksa dan disimpan, tetapi belum
+// tertaut ke perubahan mana pun.
+type storedFile struct {
+	name, contentType, sha256 string
+	size                      int64
+}
+
+// attach mencatat berkas sebagai lampiran perubahan dan memberi rincian untuk
+// audit log.
+func (f storedFile) attach(ctx context.Context, q *db.Queries, changeID, personID string) (map[string]string, error) {
+	_, err := q.AddChangeAttachment(ctx, db.AddChangeAttachmentParams{
+		ChangeID: changeID, FileName: f.name, ContentType: f.contentType, SizeBytes: f.size, Sha256: f.sha256, UploadedByPersonID: personID,
+	})
+	return map[string]string{"file": f.name, "sha256": f.sha256}, err
+}
+
+// storeFile memeriksa jenis berkas lalu menyimpannya, di luar transaksi. Bila
+// pencatatan sesudahnya gagal, berkas tanpa catatan tidak berbahaya: namanya
+// hash, dan tidak bisa diunduh.
+func (s *RequestService) storeFile(ctx context.Context, fileName string, r io.Reader) (storedFile, error) {
+	if s.store == nil {
+		return storedFile{}, errors.New("penyimpanan lampiran belum dipasang")
+	}
+	name := cleanFileName(fileName)
+	contentType, ok := allowedTypes[strings.ToLower(filepath.Ext(name))]
+	if name == "" || !ok {
+		return storedFile{}, problems(invalid("file", problem.NotAllowed, "Attach a PDF, picture, Excel, Word, Outlook, text, or CSV file."))
+	}
+	sum, size, err := s.store.PutScanned(ctx, r, MaxAttachmentBytes)
+	switch {
+	case errors.Is(err, storage.ErrEmpty):
+		return storedFile{}, problems(invalid("file", problem.Required, "The file is empty."))
+	case errors.Is(err, storage.ErrTooLarge):
+		return storedFile{}, problems(invalid("file", problem.TooLong, "A file can be at most 20 MB."))
+	case errors.Is(err, storage.ErrInfected):
+		// Nama temuan hanya masuk log server, bukan ke layar (R-API-13).
+		return storedFile{}, problems(invalid("file", problem.NotAllowed, "The antivirus scanner found malware in this file. It was not stored."))
+	case errors.Is(err, storage.ErrScanUnavailable):
+		return storedFile{}, problems(invalid("file", problem.NotAllowed, "The antivirus scanner cannot be reached, so the file was not stored. Try again or tell the admin."))
+	case err != nil:
+		return storedFile{}, err
+	}
+	return storedFile{name: name, contentType: contentType, sha256: sum, size: size}, nil
+}
+
+// noEvidence: permintaan pemohon tanpa L-4 selalu punya dokumen pendukung
+// (R-CHG-02, D-244).
+func noEvidence() *problem.Problem {
+	return invalid("file", problem.Required, "Attach at least one supporting document.")
+}
+
 // RemoveAttachment melepas satu lampiran dari perubahan yang masih diajukan
-// (E-3). Catatannya tetap ada; berkasnya tidak bisa diunduh lagi.
+// (E-3). Catatannya tetap ada; berkasnya tidak bisa diunduh lagi. Pemohon
+// tanpa L-4 tidak bisa melepas lampiran terakhirnya.
 func (s *RequestService) RemoveAttachment(ctx context.Context, actor access.Actor, id, attachmentID string) (Change, error) {
-	return s.edit(ctx, actor, id, func(q *db.Queries, c Change) (string, map[string]string, error) {
+	return s.edit(ctx, actor, id, func(q *db.Queries, c Change, ownOnly bool) (string, map[string]string, error) {
 		name := ""
 		for _, a := range c.Attachments {
 			if a.ID == attachmentID {
@@ -114,6 +144,9 @@ func (s *RequestService) RemoveAttachment(ctx context.Context, actor access.Acto
 		if name == "" {
 			return "", nil, problem.ErrNotFound
 		}
+		if ownOnly && len(c.Attachments) == 1 {
+			return "", nil, problems(noEvidence())
+		}
 		if _, err := q.RemoveChangeAttachment(ctx, db.RemoveChangeAttachmentParams{ID: attachmentID, ChangeID: c.ID}); err != nil {
 			return "", nil, err
 		}
@@ -121,7 +154,7 @@ func (s *RequestService) RemoveAttachment(ctx context.Context, actor access.Acto
 	})
 }
 
-// OpenAttachment membuka berkas satu lampiran untuk diunduh (L-4).
+// OpenAttachment membuka berkas satu lampiran untuk diunduh (hak yang sama dengan Get).
 // Pemanggil menutup berkasnya.
 func (s *RequestService) OpenAttachment(ctx context.Context, actor access.Actor, id, attachmentID string) (Attachment, *os.File, error) {
 	c, err := s.Get(ctx, actor, id)

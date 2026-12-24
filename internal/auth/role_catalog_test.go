@@ -33,7 +33,7 @@ func TestRoleMatrixSeed(t *testing.T) {
 			active = append(active, r.ID)
 		}
 	}
-	wantActive := []string{"ppap_engineer", "ppap_engineer_supervisor", "project_leader", "manager", "viewer", "admin"}
+	wantActive := []string{"ppap_engineer", "ppap_engineer_supervisor", "project_leader", "manager", "change_requester", "viewer", "admin"}
 	if !slices.Equal(active, wantActive) {
 		t.Errorf("peran aktif: %v", active)
 	}
@@ -49,6 +49,7 @@ func TestRoleMatrixSeed(t *testing.T) {
 		"ppap_engineer_supervisor": "L-1 L-2 L-3 L-4 L-5 E-1 E-2 E-3 E-4 E-5 E-6 E-7 E-8 E-9 E-10 E-11 V-1 V-2 V-3 V-4 S-1 G-1 ",
 		"project_leader":           "L-1 L-2 L-3 L-4 E-1 E-2 E-3 E-4 E-5 V-1 V-4 S-1 G-1 ",
 		"manager":                  "L-1 L-2 L-3 L-4 L-5 S-1 G-1 ",
+		"change_requester":         "L-1 L-2 L-3 E-3 ",
 		"viewer":                   "L-1 L-2 L-3 G-1 ",
 		"admin":                    "L-1 L-2 L-3 A-1 A-3 A-4 ",
 	}
@@ -56,6 +57,15 @@ func TestRoleMatrixSeed(t *testing.T) {
 		if got := codes(id); got != w {
 			t.Errorf("%s: %q, ingin %q", id, got, w)
 		}
+	}
+	// Setiap peran selain Pemohon perubahan yang memegang E-3 juga memegang E-4 (D-244).
+	for _, r := range roles {
+		if slices.Contains(r.Permissions, access.ProposeChanges) && !slices.Contains(r.Permissions, access.WorkRevisions) && r.ID != access.RoleChangeRequester {
+			t.Errorf("peran %s memegang E-3 tanpa E-4", r.ID)
+		}
+	}
+	if byID["change_requester"].NameID != "Pemohon perubahan" || !byID["change_requester"].Builtin || byID["change_requester"].GroupScope {
+		t.Errorf("pemohon perubahan: %+v", byID["change_requester"])
 	}
 	if !byID["project_leader"].GroupScope || byID["ppap_engineer"].GroupScope {
 		t.Errorf("cakupan Project Group: %+v", byID["project_leader"])

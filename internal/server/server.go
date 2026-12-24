@@ -235,6 +235,7 @@ type PrintService interface {
 
 type ChangeRequestService interface {
 	List(ctx context.Context, actor access.Actor, customerID string) ([]change.Change, error)
+	Mine(ctx context.Context, actor access.Actor) ([]change.OwnRequest, error)
 	ForDocument(ctx context.Context, actor access.Actor, documentID string) ([]change.Change, error)
 	Get(ctx context.Context, actor access.Actor, id string) (change.Change, error)
 	Create(ctx context.Context, actor access.Actor, in change.NewChange) (change.Change, error)

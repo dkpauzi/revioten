@@ -14,7 +14,9 @@ const performanceChanges = `-- name: PerformanceChanges :many
 
 SELECT c.id, c.seq, c.customer_id, c.mechanism, c.status, c.created_at, c.verified_at,
        coalesce(src.name, '')::text AS trigger_name, coalesce(src.report_key, '')::text AS report_key,
-       c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by
+       c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by,
+       -- Akun yang hanya mengajukan (D-244) dihitung di jumlah, tidak di daftar orang.
+       coalesce(requests_only(c.requested_by_person_id), false)::boolean AS requester_only
 FROM changes c
 LEFT JOIN change_sources src ON src.id = c.trigger_source_id
 LEFT JOIN people p ON p.id = c.requested_by_person_id
@@ -43,6 +45,7 @@ type PerformanceChangesRow struct {
 	ReportKey           string
 	RequestedByPersonID *string
 	RequestedBy         string
+	RequesterOnly       bool
 }
 
 // Laporan kinerja PPAP Engineer (D-197, D-202). Query memberi kejadian mentah
@@ -70,6 +73,7 @@ func (q *Queries) PerformanceChanges(ctx context.Context, arg PerformanceChanges
 			&i.ReportKey,
 			&i.RequestedByPersonID,
 			&i.RequestedBy,
+			&i.RequesterOnly,
 		); err != nil {
 			return nil, err
 		}
@@ -82,7 +86,8 @@ func (q *Queries) PerformanceChanges(ctx context.Context, arg PerformanceChanges
 }
 
 const performanceOpen = `-- name: PerformanceOpen :many
-SELECT c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by, count(*)::int AS open
+SELECT c.requested_by_person_id, coalesce(p.name, sa.name, '')::text AS requested_by, count(*)::int AS open,
+       coalesce(requests_only(c.requested_by_person_id), false)::boolean AS requester_only
 FROM change_documents cd
 JOIN changes c ON c.id = cd.change_id
 JOIN document_revisions r ON r.id = cd.draft_revision_id
@@ -103,6 +108,7 @@ type PerformanceOpenRow struct {
 	RequestedByPersonID *string
 	RequestedBy         string
 	Open                int32
+	RequesterOnly       bool
 }
 
 // PerformanceOpen memberi dokumen dari perubahan yang sudah diterima sebelum
@@ -117,7 +123,12 @@ func (q *Queries) PerformanceOpen(ctx context.Context, arg PerformanceOpenParams
 	items := []PerformanceOpenRow{}
 	for rows.Next() {
 		var i PerformanceOpenRow
-		if err := rows.Scan(&i.RequestedByPersonID, &i.RequestedBy, &i.Open); err != nil {
+		if err := rows.Scan(
+			&i.RequestedByPersonID,
+			&i.RequestedBy,
+			&i.Open,
+			&i.RequesterOnly,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

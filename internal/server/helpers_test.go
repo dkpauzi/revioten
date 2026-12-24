@@ -1186,6 +1186,7 @@ func (f *fakeRefDocs) RemoveLink(_ context.Context, _ access.Actor, id, linkID s
 // fakeChangeRequests meniru change.RequestService (Tahap 5).
 type fakeChangeRequests struct {
 	list           []change.Change
+	own            []change.OwnRequest
 	c              change.Change
 	err            error
 	got            called
@@ -1201,6 +1202,11 @@ type fakeChangeRequests struct {
 func (f *fakeChangeRequests) List(_ context.Context, _ access.Actor, customerID string) ([]change.Change, error) {
 	f.got = called{method: "List", id: customerID}
 	return f.list, f.err
+}
+
+func (f *fakeChangeRequests) Mine(_ context.Context, _ access.Actor) ([]change.OwnRequest, error) {
+	f.got = called{method: "Mine"}
+	return f.own, f.err
 }
 
 func (f *fakeChangeRequests) ForDocument(_ context.Context, _ access.Actor, documentID string) ([]change.Change, error) {
