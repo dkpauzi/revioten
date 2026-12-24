@@ -14,6 +14,8 @@ test('halaman tanpa login diarahkan ke login, lalu kembali setelah login', async
 
 	await expect(page).toHaveURL('/customers');
 	await expect(page.getByRole('heading', { name: en.customersTitle, exact: true })).toBeVisible();
+	// Siapa yang masuk: nama di tombol akun, lengkapnya di dalam menunya (D-246).
+	await page.getByRole('button', { name: admin.name, exact: true }).click();
 	await expect(
 		page.getByText(en.loggedInAs.replace('{name}', admin.name).replace('{login}', admin.login))
 	).toBeVisible();
@@ -59,7 +61,8 @@ test('logout mengakhiri sesi', async ({ page }) => {
 test('ganti password, lalu login dengan password baru', async ({ page }) => {
 	const newPassword = 'burung hantu di pohon mangga';
 	await logIn(page);
-	await page.getByRole('link', { name: en.navAccount }).click();
+	await page.getByRole('button', { name: admin.name, exact: true }).click();
+	await page.getByRole('link', { name: en.navAccount, exact: true }).click();
 
 	const current = page.getByLabel(en.passwordCurrent, { exact: true });
 	const next = page.getByLabel(en.passwordNew, { exact: true });

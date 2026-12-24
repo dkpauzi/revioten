@@ -24,13 +24,13 @@ test('nama proses diganti tanpa memutus rujukan', async ({ page }) => {
 	const temporary = await createWorkAccount(page, 'PPAP Engineer E2E', 'ppap.engineer.e2e', ['ppap_engineer']);
 
 	// Akun admin tidak memegang E-6: daftar terlihat, formulir tidak (D-64).
-	await openFromMenu(page, en.navGroupTemplates, en.navProcesses);
+	await openFromMenu(page, 'navProcesses');
 	await expect(page.getByRole('heading', { name: en.processesTitle })).toBeVisible();
 	await expect(page.getByRole('heading', { name: en.processAddTitle })).toHaveCount(0);
 
 	await logOut(page);
 	await logInFirstTime(page, 'ppap.engineer.e2e', temporary, 'jembatan bambu di atas kali');
-	await openFromMenu(page, en.navGroupTemplates, en.navProcesses);
+	await openFromMenu(page, 'navProcesses');
 
 	// Proses baru dengan alias, satu alias per baris.
 	await field(page, en.processName).fill('Parts  Receiving');
@@ -68,7 +68,7 @@ test('nama proses diganti tanpa memutus rujukan', async ({ page }) => {
 	// Audit log menunjuk ID yang sama, jadi entri lama ikut menampilkan nama baru.
 	await logOut(page);
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navAuditLog);
+	await openFromMenu(page, 'navAuditLog');
 	for (const action of [en.auditActionProcessCreated, en.auditActionProcessUpdated]) {
 		await expect(page.getByRole('row', { name: new RegExp(`${action} Receiving`) })).toBeVisible();
 	}

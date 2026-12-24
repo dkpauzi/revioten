@@ -7,7 +7,7 @@ import { logIn, openFromMenu } from './helpers.ts';
 
 test('admin melihat audit log, dan rantainya utuh', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navAuditLog);
+	await openFromMenu(page, 'navAuditLog');
 	await expect(page.getByRole('heading', { name: en.auditTitle, exact: true })).toBeVisible();
 
 	// Akun admin pertama dibuat perintah create-admin, jadi pelakunya sistem (E-07).

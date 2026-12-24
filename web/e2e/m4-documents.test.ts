@@ -47,7 +47,7 @@ test('penyusun membuat dokumen CP, lalu baris dan header tersimpan', async ({ pa
 		return (await response.json()).items[0].number as string;
 	});
 
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'DC · Customer DC' });
 	await expect(page.getByText(en.documentsEmpty)).toBeVisible();
 	await page.getByLabel(en.documentNumber, { exact: true }).selectOption({ label: `${number} · CP` });
@@ -237,7 +237,7 @@ test('C1 (D-145): kepala workbook, toolbar berkelompok, laci panel, dan tab shee
 	await page.getByLabel(en.loginPassword).fill('dokumen draft disimpan per baris');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'DC · Customer DC' });
 	await page.getByRole('link', { name: /^SC-DC-/ }).first().click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('SC-DC-');

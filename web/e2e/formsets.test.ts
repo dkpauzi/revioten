@@ -49,7 +49,7 @@ test('PPAP Engineer menyusun, penyetuju form menerbitkan, lalu form set dipilih 
 		await publishFormat(page, name);
 	}
 
-	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
+	await openFromMenu(page, 'navFormSets');
 	await expect(page.getByRole('heading', { name: en.formSetsTitle, level: 1 })).toBeVisible();
 	const oldSet = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG 4th set/ }) });
 	await expect(oldSet.getByRole('heading', { name: /^AIAG 4th set/ })).toContainText(en.formSetDefault);
@@ -81,7 +81,7 @@ test('PPAP Engineer menyusun, penyetuju form menerbitkan, lalu form set dipilih 
 	// Penyetuju form login dan menerbitkan set AIAG 4th.
 	await logOut(page);
 	await logInFirstTime(page, 'ppap.supervisor.e2e', temporary, 'tanda tangan basah tetap di kertas');
-	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
+	await openFromMenu(page, 'navFormSets');
 	const approverView = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG 4th set/ }) });
 	// Tunggu bagiannya termuat dulu. Pemeriksaan lama "tanpa Save sheets" hanya
 	// lulus bila berjalan sebelum halaman selesai dimuat: sejak D-199 dan D-209
@@ -132,7 +132,7 @@ test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkan
 	const temporary = await createWorkAccount(page, 'Penyetuju AP E2E', 'penyetuju.ap.e2e', ['ppap_engineer_supervisor']);
 	await logOut(page);
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('PFMEA AP ubah');
 	await page.getByLabel(en.formatDocumentType, { exact: true }).selectOption({ index: 2 });
@@ -153,7 +153,7 @@ test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkan
 
 	await logOut(page);
 	await logInFirstTime(page, 'penyetuju.ap.e2e', temporary, 'tabel AP diperiksa orang kedua');
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	const choose = page.getByLabel(en.formatChoose);
 	const value = await choose.locator('option', { hasText: 'PFMEA AP ubah' }).getAttribute('value');
 	await choose.selectOption(value ?? '');
@@ -174,7 +174,7 @@ test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkan
 	await page.getByLabel(en.loginPassword).fill('tanda tangan basah tetap di kertas');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	const again = page.getByLabel(en.formatChoose);
 	await again.selectOption((await again.locator('option', { hasText: 'PFMEA AP ubah' }).getAttribute('value')) ?? '');
 	acceptNextDialog(page);
@@ -185,7 +185,7 @@ test('PPAP Engineer mengubah tabel AP, dan hanya penyetuju form yang menerbitkan
 
 test('Tahap C (D-238): form set baru dibuat di halaman sendiri, dan setiap sheet menaut ke formatnya', async ({ page }) => {
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
+	await openFromMenu(page, 'navFormSets');
 	await page.getByRole('link', { name: en.formSetCreateTitle, exact: true }).click();
 	await expect(page.getByRole('heading', { name: en.formSetCreateTitle, level: 1 })).toBeVisible();
 	await fitsPhone(page);
@@ -211,7 +211,7 @@ test('Tahap C (D-238): form set baru dibuat di halaman sendiri, dan setiap sheet
 
 test('admin melihat dan mengubah aturan persetujuan form di Settings', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 	const all = page.getByLabel(en.settingsFormApprovalAll);
 	await expect(all).toBeChecked();
 	await page.getByLabel(en.settingsFormApprovalAny).check();

@@ -11,7 +11,7 @@ const accentWeak = 'rgb(238, 240, 255)';
 
 test('tombol, kotak isian, centang, dan baris tabel menunjukkan keadaannya', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 
 	// Focus tombol juga saat diklik mouse.
 	const save = page.getByRole('button', { name: en.settingsSave });
@@ -30,7 +30,7 @@ test('tombol, kotak isian, centang, dan baris tabel menunjukkan keadaannya', asy
 	await expect(migration).toHaveCSS('background-color', accentWeak);
 
 	// Hover baris tabel data.
-	await openFromMenu(page, en.navGroupAdmin, en.navAccounts);
+	await openFromMenu(page, 'navAccounts');
 	const cell = page.locator('table:not([class]) tbody tr').first().locator('td').first();
 	await cell.hover();
 	await expect(cell).toHaveCSS('background-color', accentWeak);

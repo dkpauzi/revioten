@@ -4,13 +4,13 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../src/lib/i18n/en.ts';
-import { logInAsMaster, openFromMenu } from './helpers.ts';
+import { logInAsMaster, openImport } from './helpers.ts';
 
 const fixture = fileURLToPath(new URL('./fixtures/processes-import.xlsx', import.meta.url));
 
 test('I2: import proses dari Excel, lalu unggah ulang melewati semuanya', async ({ page }) => {
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessImport);
+	await openImport(page, 'navProcesses', 'processesImportLink');
 	await expect(page.getByRole('heading', { name: en.processImportTitle })).toBeVisible();
 
 	const download = page.waitForEvent('download');

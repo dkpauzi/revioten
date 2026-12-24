@@ -13,7 +13,7 @@ function field(page: Page, label: string) {
 test('master customer sampai part number tersambung dan tersimpan', async ({ page }) => {
 	// Master data diurus PPAP Engineer (E-11, D-209).
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navCustomers);
+	await openFromMenu(page, 'navCustomers');
 
 	// Project Group lalu customer yang dialokasikan ke group itu (D-54).
 	await field(page, en.projectGroupCode).fill('gr7');
@@ -39,7 +39,7 @@ test('master customer sampai part number tersambung dan tersimpan', async ({ pag
 	await expect(customerRow.getByRole('cell', { name: 'MS', exact: true })).toBeVisible();
 
 	// Group model, model di dalam group, model tanpa group, dan part number.
-	await openFromMenu(page, en.navGroupMaster, en.navModels);
+	await openFromMenu(page, 'navModels');
 	await field(page, en.modelsCustomer).selectOption({ label: 'MT · Master Customer' });
 	await field(page, en.modelGroupName).fill('Family A');
 	await page.getByRole('button', { name: en.modelGroupAdd }).click();

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Documents → Signatures (fase 3, D-198): permintaan yang menunggu tanda
+	// Changes → Signatures (fase 3, D-198): permintaan yang menunggu tanda
 	// tangan saya, yang saya kirim, dan yang sudah lengkap menunggu rilis
 	// (hanya untuk pemegang E-7).
 	import { onMount } from 'svelte';

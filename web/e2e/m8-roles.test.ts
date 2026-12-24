@@ -19,7 +19,7 @@ function acceptNextDialog(page: Page): Promise<string> {
 
 test('M8.1: admin memberi hak E-2 ke peran Manager, lalu mencabutnya lagi', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navRoles);
+	await openFromMenu(page, 'navRoles');
 	await expect(page.getByRole('heading', { name: en.rolesTitle, level: 1 })).toBeVisible();
 
 	// Terkunci: peran Admin dan Viewer, hak admin di peran kerja, dan hak dasar.
@@ -50,13 +50,13 @@ test('M8.1: admin memberi hak E-2 ke peran Manager, lalu mencabutnya lagi', asyn
 	await expect(page.getByRole('status')).toHaveText(en.rolesSaved.replace('{role}', en.roleManager));
 
 	// Perubahan tercatat di audit log.
-	await openFromMenu(page, en.navGroupAdmin, en.navAuditLog);
+	await openFromMenu(page, 'navAuditLog');
 	await expect(page.getByText(en.auditActionRolePermissionsChanged).first()).toBeVisible();
 });
 
 test('D-199: admin menambah peran, mengganti namanya, lalu menonaktifkannya', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navRoles);
+	await openFromMenu(page, 'navRoles');
 
 	// Tambah peran dengan hak salinan dari Viewer.
 	const add = page.locator('form').filter({ has: page.getByRole('heading', { name: en.rolesAddTitle }) });
@@ -89,11 +89,11 @@ test('D-199: admin menambah peran, mengganti namanya, lalu menonaktifkannya', as
 	await expect(page.getByLabel('Internal auditor E2E: G-1')).toBeVisible();
 
 	// Peran nonaktif tidak ditawarkan di halaman Accounts.
-	await openFromMenu(page, en.navGroupAdmin, en.navAccounts);
+	await openFromMenu(page, 'navAccounts');
 	await expect(page.locator('main form').first().getByLabel('Internal auditor E2E', { exact: true })).toHaveCount(0);
 	await expect(page.locator('main form').first().getByLabel(en.rolePpapEngineer, { exact: true })).toBeVisible();
 
-	await openFromMenu(page, en.navGroupAdmin, en.navAuditLog);
+	await openFromMenu(page, 'navAuditLog');
 	await expect(page.getByText(en.auditActionRoleCreated).first()).toBeVisible();
 	await expect(page.getByText(en.auditActionRoleDeactivated).first()).toBeVisible();
 });

@@ -84,7 +84,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 	expect(setup.cpNumber).not.toBe('');
 
 	// D-146: isi per kolom satu poin diisi di layar Process templates.
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessTemplates);
+	await openFromMenu(page, 'navProcessTemplates');
 	await page.getByLabel(en.processTemplateChoose).selectOption({ label: 'Incoming QC' });
 	await page.getByRole('button', { name: en.subprocessShowPointsOf.replace('{name}', 'IQC MSD') }).click();
 	await page.getByRole('button', { name: en.pointContentFor.replace('{text}', 'Check MSL label') }).click();
@@ -100,7 +100,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 
 	// D-130, D-156: SW-ZZ-103 dicatat di master dokumen terkait dan menjadi
 	// bawaan proses Incoming QC untuk semua model.
-	await openFromMenu(page, en.navGroupTemplates, en.navReferencedDocuments);
+	await openFromMenu(page, 'navReferencedDocuments');
 	await page.getByLabel(en.refDocNumber, { exact: true }).fill('sw-zz-103');
 	await page.getByLabel(en.refDocDocTitle, { exact: true }).fill('Material Receiving');
 	await page.getByLabel(en.refDocRevision, { exact: true }).fill('19');
@@ -113,7 +113,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 	await expect(page.getByRole('row', { name: /^SW-ZZ-103 / })).toContainText('Incoming QC');
 
 	// Buka dokumen CP, lalu rakit.
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'KM · Customer KM' });
 	await page.getByRole('link', { name: setup.cpNumber, exact: true }).click();
 	await expect(page.getByRole('heading', { name: setup.cpNumber, level: 1 })).toBeVisible();
@@ -195,7 +195,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 		}
 		return cp;
 	});
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'KM · Customer KM' });
 	await page.getByRole('link', { name: copyNumber, exact: true }).click();
 	await expect(page.getByRole('heading', { name: copyNumber, level: 1 })).toBeVisible();
@@ -218,7 +218,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 	await expect(page.getByRole('status')).toHaveText(en.documentRowSaved);
 	await page.getByRole('link', { name: 'PFMEA', exact: true }).click();
 	await expect(rows).toHaveCount(2);
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'KM · Customer KM' });
 	await page.getByRole('link', { name: setup.cpNumber, exact: true }).click();
 	await expect(cell(0, product)).toHaveText('Part number');
@@ -226,7 +226,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 	// M4.8 (R-CMP-04): baris yang diubah ditandai berbeda di tampilan banding,
 	// lalu tautannya diputus dengan alasan. Di CP M-46 baris pertama sudah
 	// diubah menjadi "Part number M-46".
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'KM · Customer KM' });
 	await page.getByRole('link', { name: copyNumber, exact: true }).click();
 	await expect(page.getByRole('heading', { name: copyNumber, level: 1 })).toBeVisible();
@@ -250,7 +250,7 @@ test('penyusun merakit CP dan PFMEA dari process template IQC', async ({ page })
 
 	// M4.9 (R-DOC-06, D-65): PFMEA dan CP M-45 berdampingan per proses, lalu
 	// proses Incoming QC diberi tanda sudah dicek.
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'KM · Customer KM' });
 	await page.getByRole('link', { name: setup.cpNumber, exact: true }).click();
 	await page.getByRole('link', { name: en.checkTab, exact: true }).click();

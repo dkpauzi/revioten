@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../src/lib/i18n/en.ts';
-import { logInAsMaster, openFromMenu } from './helpers.ts';
+import { logInAsMaster, openFromMenu, openImport } from './helpers.ts';
 
 const masterFixture = fileURLToPath(new URL('./fixtures/master-import.xlsx', import.meta.url));
 const fixture = fileURLToPath(new URL('./fixtures/numbers-import.xlsx', import.meta.url));
@@ -12,7 +12,7 @@ const fixture = fileURLToPath(new URL('./fixtures/numbers-import.xlsx', import.m
 test('I4: nomor lama dari Excel dengan revisi, lalu revisi terisi di Legacy documents', async ({ page }) => {
 	await logInAsMaster(page);
 	// Pastikan customer IM ada (berkas I5 aman diunggah lagi).
-	await openFromMenu(page, en.navGroupMaster, en.navMasterImport);
+	await openImport(page, 'navCustomers', 'customersImportLink');
 	await page.getByLabel(en.masterImportFile).setInputFiles(masterFixture);
 	await page.getByRole('button', { name: en.masterImportPreview }).click();
 	await expect(page.getByRole('status')).toBeVisible();
@@ -21,7 +21,7 @@ test('I4: nomor lama dari Excel dengan revisi, lalu revisi terisi di Legacy docu
 		await expect(page.getByRole('status')).toContainText(en.masterImportDoneSummary.split('{new}')[0]);
 	}
 
-	await openFromMenu(page, en.navGroupDocuments, en.numberImportLink);
+	await openImport(page, 'navNumbers', 'numberImportLink');
 	const download = page.waitForEvent('download');
 	await page.getByRole('link', { name: en.numberImportFileTemplate }).click();
 	expect((await download).suggestedFilename()).toBe('legacy-numbers-import-template.xlsx');
@@ -43,7 +43,7 @@ test('I4: nomor lama dari Excel dengan revisi, lalu revisi terisi di Legacy docu
 	await expect(status).toHaveText(en.numberImportNothing);
 
 	// Menu Legacy documents: revisi dari import mengisi kolom revisi.
-	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await openFromMenu(page, 'navLegacy');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'IM · Customer Import' });
 	const set = page.getByTestId('migration-set');
 	const first_number = set.getByRole('textbox').first();

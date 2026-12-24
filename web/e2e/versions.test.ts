@@ -34,7 +34,7 @@ test('process template: terbitkan versi 1, lalu ubah di versi 2 tanpa mengubah v
 		});
 	});
 
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessTemplates);
+	await openFromMenu(page, 'navProcessTemplates');
 	await page.getByLabel(en.processTemplateChoose).selectOption({ label: 'Reflow Versi' });
 	await page.getByRole('button', { name: en.processTemplateCreate }).click();
 	await page.getByLabel(en.subprocessName, { exact: true }).fill('Reflow Oven');
@@ -91,7 +91,7 @@ test('process template: terbitkan versi 1, lalu ubah di versi 2 tanpa mengubah v
 test('format template: versi terbit hanya bisa dibaca, dan versi 2 menyalin isinya', async ({ page }) => {
 	// Format template diurus PPAP Engineer (E-11, D-209).
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 
 	// Template baru khusus test ini, supaya template bawaan tetap draft untuk test lain.
 	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();

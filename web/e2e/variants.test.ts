@@ -42,7 +42,7 @@ test('varian model K-125 menang atas poin umum, model lain tetap umum', async ({
 		});
 	});
 
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessTemplates);
+	await openFromMenu(page, 'navProcessTemplates');
 	await page.getByLabel(en.processTemplateChoose).selectOption({ label: 'Laser Marking' });
 	await page.getByRole('button', { name: en.processTemplateCreate }).click();
 	await page.getByLabel(en.subprocessName, { exact: true }).fill('Laser');

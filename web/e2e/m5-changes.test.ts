@@ -46,7 +46,7 @@ test('M5.1 dan M5.2: penyusun mengajukan perubahan dengan beberapa dokumen dan l
 	await logInFirstTime(page, 'pemohon.e2e', temporary, 'perubahan selalu punya alasan');
 	const numbers = await setupSet(page);
 
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await expect(page.getByText(en.changeNone)).toBeVisible();
 
@@ -124,7 +124,7 @@ test('M5.3: APQP/PPAP Controller menerima perubahan dengan catatan wajib', async
 	await logOut(page);
 	await logInFirstTime(page, 'verifikator.e2e', temporary, 'verifikasi selalu dengan catatan');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await page.getByRole('row', { name: /CHG-0001/ }).getByRole('link', { name: 'CHG-0001' }).click();
 	await expect(page.getByRole('heading', { name: en.changeVerify })).toBeVisible();
@@ -159,7 +159,7 @@ test('M5.5: dokumen kontrol mencatat rilis, dan revisi terbit tidak bisa diubah'
 	await logOut(page);
 	await logInFirstTime(page, 'dcc.e2e', temporary, 'rilis selalu dibekukan');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await page.getByRole('row', { name: /CHG-0001/ }).getByRole('link', { name: 'CHG-0001' }).click();
 	await page.getByRole('row', { name: / CP / }).getByRole('link').click();
@@ -285,7 +285,7 @@ test('M5.7: pemohon menyimpan daftar periksa dampak dengan alasan', async ({ pag
 	await page.getByLabel(en.loginPassword, { exact: true }).fill('perubahan selalu punya alasan');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await page.getByRole('row', { name: /CHG-0002/ }).getByRole('link', { name: 'CHG-0002' }).click();
 	await expect(page.getByRole('heading', { name: en.impactTitle })).toBeVisible();
@@ -337,7 +337,7 @@ test('M5.8: versi template baru dipropagasikan, dan isinya masuk ke draft saat p
 	await page.getByLabel(en.loginPassword, { exact: true }).fill('baris dirakit dari process template');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessTemplates);
+	await openFromMenu(page, 'navProcessTemplates');
 	await page.getByLabel(en.processTemplateChoose).selectOption({ label: 'Incoming QC' });
 	await expect(page.getByRole('heading', { name: en.propagationTitle.replace('{version}', '2') })).toBeVisible();
 	await page.getByRole('button', { name: en.propagationPreview }).click();
@@ -400,7 +400,7 @@ test('M5.9: perbaikan CHG-0001 disebarkan ke model C-2, dan statusnya terlihat p
 		}
 	});
 
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await page.getByRole('row', { name: /CHG-0001/ }).getByRole('link', { name: 'CHG-0001' }).click();
 	await page.getByRole('link', { name: en.yokotenSpread }).click();
@@ -425,7 +425,7 @@ test('M5.10: perubahan surut SQAM mencakup semua dokumen aktif, dan semuanya men
 	await page.getByLabel(en.loginPassword, { exact: true }).fill('perubahan selalu punya alasan');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await page.getByRole('button', { name: en.sqamOpen }).click();
 	// Tanpa rujukan dan tanggal ditolak.
@@ -465,7 +465,7 @@ test('M5.10: perubahan surut SQAM mencakup semua dokumen aktif, dan semuanya men
 test('D-223: logo baru dengan jawaban "revisi dokumen" menunggu satu perubahan logo per customer', async ({ page }) => {
 	// Admin mengganti logo dan memilih merevisi dokumen.
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 	const company = page.locator('section', { has: page.getByRole('heading', { name: en.companyTitle }) });
 	await company.getByLabel(en.companyLogoFile).setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: tinyPNG() });
 	await company.getByLabel(en.companyLogoReviseYes).check();
@@ -478,7 +478,7 @@ test('D-223: logo baru dengan jawaban "revisi dokumen" menunggu satu perubahan l
 	await page.getByLabel(en.loginPassword, { exact: true }).fill('perubahan selalu punya alasan');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	const logo = page.locator('section', { has: page.getByRole('heading', { name: en.logoChangeTitle }) });
 	await expect(logo).toBeVisible();
@@ -496,7 +496,7 @@ test('D-223: logo baru dengan jawaban "revisi dokumen" menunggu satu perubahan l
 
 	// Logo bawaan lagi tanpa revisi, supaya test lain tidak melihat perubahan logo yang menunggu.
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 	await company.getByLabel(en.companyLogoReviseNo).check();
 	await company.getByRole('button', { name: en.companyLogoReset }).click();
 	await expect(company.getByRole('status')).toHaveText(en.companyLogoResetDone);

@@ -8,6 +8,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
+	import Icon from '#lib/Icon.svelte';
 	import LanguageSwitch from '#lib/LanguageSwitch.svelte';
 	import Toaster from '#lib/Toaster.svelte';
 	import { getSession, getSystemSettings, logout, setUnauthenticatedHandler } from '#lib/api/client.ts';
@@ -46,12 +47,12 @@
 	let menu = $derived(showMenu ? buildMenu(can, { migrationMode }) : []);
 	let current = $derived(activeGroup(menu, page.url.pathname));
 
-	// Kelompok menu yang sedang terbuka, atau null bila semua tertutup.
-	let open = $state<MenuGroup['id'] | null>(null);
+	// Menu yang sedang terbuka: satu kelompok, menu akun, atau null.
+	type OpenMenu = MenuGroup['id'] | 'account';
+	let open = $state<OpenMenu | null>(null);
 	// Panel menu di HP dan tablet (D-128): di layar sempit menu dilipat ke
 	// tombol Menu. Di laptop panel ini selalu tampil dan nilainya diabaikan.
 	let panelOpen = $state(false);
-	let nav = $state<HTMLElement>();
 	let menuToggle = $state<HTMLButtonElement>();
 
 	// Pindah halaman selalu menutup menu dan panelnya.
@@ -66,8 +67,17 @@
 		document.documentElement.lang = language.current;
 	});
 
-	function toggle(id: MenuGroup['id']) {
+	function toggle(id: OpenMenu) {
 		open = open === id ? null : id;
+	}
+
+	// keepInside menggeser menu ke kiri bila tepi kanannya keluar dari layar,
+	// misalnya Master data yang isinya tiga kolom.
+	function keepInside(node: HTMLElement) {
+		const over = node.getBoundingClientRect().right - (document.documentElement.clientWidth - 16);
+		if (over > 0) {
+			node.style.left = `${-over}px`;
+		}
 	}
 
 	// Escape menutup kelompok yang terbuka lebih dulu, lalu panel menu, dan
@@ -77,7 +87,7 @@
 			return;
 		}
 		if (open) {
-			const button = nav?.querySelector<HTMLButtonElement>(`#menu-button-${open}`);
+			const button = document.querySelector<HTMLButtonElement>(`#menu-button-${open}`);
 			open = null;
 			button?.focus();
 		} else if (panelOpen) {
@@ -86,9 +96,11 @@
 		}
 	}
 
-	// Klik di luar menu menutup kelompok yang terbuka.
+	// Klik di luar menu menutup menu yang terbuka. Klik pada tautan di dalamnya
+	// juga menutup, termasuk bila halamannya sudah terbuka.
 	function onWindowClick(event: MouseEvent) {
-		if (open && nav && !nav.contains(event.target as Node)) {
+		const target = event.target as Element;
+		if (open && (!target.closest('.group') || target.closest('.popup a'))) {
 			open = null;
 		}
 	}
@@ -149,7 +161,7 @@
 			{#if showMenu}
 				<!-- Menu atas berkelompok (D-127). Menu hanya menyembunyikan halaman yang
 				     pasti ditolak; server tetap memeriksa setiap operasi (M1.2). -->
-				<nav bind:this={nav} aria-label={t('navMain')}>
+				<nav aria-label={t('navMain')}>
 					<ul class="groups">
 						{#each menu as group (group.id)}
 							<li class="group">
@@ -166,18 +178,28 @@
 										onclick={() => toggle(group.id)}
 									>
 										{t(group.label)}
-										<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-											<path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-										</svg>
+										<Icon name="chevron" size={14} />
 									</button>
 									{#if open === group.id}
-										<ul class="popup" id="menu-{group.id}">
-											{#each group.items as item (item.href)}
-												<li>
-													<a href={item.href} aria-current={page.url.pathname === item.href ? 'page' : undefined}>{t(item.label)}</a>
-												</li>
+										<!-- Kelompok yang panjang dibagi menjadi bagian berjudul (D-246). Nama
+										     tautan hanya nama halamannya; keterangannya dibacakan sesudahnya. -->
+										<div class="popup" id="menu-{group.id}" {@attach keepInside}>
+											{#each group.sections as section, i (i)}
+												<div class="section">
+													{#if section.label}<p class="section-title" id="menu-{group.id}-{i}">{t(section.label)}</p>{/if}
+													<ul aria-labelledby={section.label ? `menu-${group.id}-${i}` : undefined}>
+														{#each section.items as item (item.href)}
+															<li>
+																<a href={item.href} aria-label={t(item.label)} aria-describedby={item.hint ? `hint-${item.label}` : undefined} aria-current={page.url.pathname === item.href ? 'page' : undefined}>
+																	{t(item.label)}
+																	{#if item.hint}<small id="hint-{item.label}">{t(item.hint)}</small>{/if}
+																</a>
+															</li>
+														{/each}
+													</ul>
+												</div>
 											{/each}
-										</ul>
+										</div>
 									{/if}
 								{/if}
 							</li>
@@ -186,16 +208,37 @@
 				</nav>
 			{/if}
 			<div class="account">
-				<span class="who">
-					{t('loggedInAs', { name: session.current.person.name, login: session.current.account.login })}
-					{#if session.current.account.kind === 'admin'}
-						<em class="badge">{t('accountKindAdmin')}</em>
-					{/if}
-				</span>
-				<a href="/account/password">{t('navAccount')}</a>
-				<a href="/help">{t('navHelp')}</a>
+				<a class="button" href="/help"><Icon name="help" />{t('navHelp')}</a>
+				<!-- Laporan masalah tetap terlihat di setiap halaman (D-205). -->
 				<ReportProblem />
-				<a href="/about">{t('navAbout')}</a>
+				<!-- Menu akun: siapa yang masuk, kata sandi, dan Tentang (D-246). -->
+				<div class="group">
+					<button
+						type="button"
+						id="menu-button-account"
+						class="who"
+						aria-expanded={open === 'account'}
+						aria-controls="menu-account"
+						title={t('loggedInAs', { name: session.current.person.name, login: session.current.account.login })}
+						onclick={() => toggle('account')}
+					>
+						<Icon name="user" />
+						<span class="name">{session.current.person.name}</span>
+						<Icon name="chevron" size={14} />
+					</button>
+					{#if open === 'account'}
+						<div class="popup" id="menu-account" {@attach keepInside}>
+							<p class="signed-in">{t('loggedInAs', { name: session.current.person.name, login: session.current.account.login })}</p>
+							<ul>
+								<li><a href="/account/password" aria-current={page.url.pathname === '/account/password' ? 'page' : undefined}>{t('navAccount')}</a></li>
+								<li><a href="/about" aria-current={page.url.pathname === '/about' ? 'page' : undefined}>{t('navAbout')}</a></li>
+							</ul>
+						</div>
+					{/if}
+				</div>
+				{#if session.current.account.kind === 'admin'}
+					<span class="badge">{t('accountKindAdmin')}</span>
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -254,9 +297,6 @@
 		gap: 10px;
 		color: var(--ink);
 		font-weight: 600;
-	}
-
-	.brand:hover {
 		text-decoration: none;
 	}
 
@@ -307,11 +347,11 @@
 		background: transparent;
 		color: var(--text-2);
 		font-weight: 500;
+		text-decoration: none;
 	}
 
 	.entry:hover {
 		background: #f2f4f7;
-		text-decoration: none;
 	}
 
 	.entry[data-active='true'],
@@ -324,28 +364,71 @@
 		position: absolute;
 		top: calc(100% + 6px);
 		left: 0;
-		z-index: 10;
+		z-index: 40;
+		display: flex;
+		width: max-content;
 		min-width: 220px;
-		margin: 0;
-		padding: 6px;
-		list-style: none;
+		padding: 8px;
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: 12px;
 		box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
 	}
 
+	.popup:has(> .signed-in) {
+		flex-direction: column;
+	}
+
+	.popup ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Bagian berjudul berjajar sebagai kolom. */
+	.section {
+		width: 236px;
+	}
+
+	.section + .section {
+		margin-left: 6px;
+		padding-left: 6px;
+		border-left: 1px solid var(--border-soft);
+	}
+
+	.section-title,
+	.signed-in {
+		margin: 0;
+		padding: 6px 12px 4px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.signed-in {
+		font-weight: 400;
+	}
+
 	.popup a {
 		display: block;
-		padding: 9px 12px;
+		padding: 8px 12px;
 		border-radius: var(--radius);
-		color: var(--text-2);
-		white-space: nowrap;
+		color: var(--ink);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.popup a small {
+		display: block;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 1.4;
 	}
 
 	.popup a:hover {
-		background: #f2f4f7;
-		text-decoration: none;
+		background: var(--accent-weak);
+		color: var(--accent-ink);
 	}
 
 	.popup a[aria-current='page'] {
@@ -357,18 +440,22 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px 16px;
+		gap: 8px;
 		margin-left: auto;
 		font-size: 14px;
 	}
 
+	.account .button,
+	.account :global(> button),
 	.who {
-		color: var(--text-3);
+		min-height: 36px;
+		padding: 0 12px;
 	}
 
-	.who em {
-		margin-left: 6px;
-		font-style: normal;
+	.name {
+		max-width: 180px;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.tools {
@@ -406,11 +493,6 @@
 			flex-wrap: nowrap;
 			min-width: 0;
 			white-space: nowrap;
-		}
-
-		.who {
-			overflow: hidden;
-			text-overflow: ellipsis;
 		}
 
 		.tools {
@@ -470,6 +552,8 @@
 		/* Isi kelompok tampil di dalam panel, bukan melayang. */
 		.panel.open .popup {
 			position: static;
+			flex-direction: column;
+			width: auto;
 			min-width: 0;
 			margin: 2px 0 6px 12px;
 			border: 0;
@@ -480,6 +564,17 @@
 
 		.panel.open .popup a {
 			padding: 12px;
+		}
+
+		.section {
+			width: auto;
+		}
+
+		.section + .section {
+			margin: 6px 0 0;
+			padding: 6px 0 0;
+			border-left: 0;
+			border-top: 1px solid var(--border-soft);
 		}
 
 		.account {

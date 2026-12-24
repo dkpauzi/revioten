@@ -20,7 +20,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	test.slow();
 	// Admin menyalakan mode migrasi dan membuat dua petugas migrasi.
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 	await page.getByLabel(en.settingsMigration, { exact: true }).check();
 	await page.getByRole('button', { name: en.settingsSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.settingsSaved);
@@ -34,7 +34,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 
 	// Petugas pertama membuka menu Legacy documents (D-215) dan memasukkan CP lama di revisi 4.
 	await logInFirstTime(page, 'migrasi1.e2e', first, 'dokumen lama masuk apa adanya');
-	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await openFromMenu(page, 'navLegacy');
 	await expect(page.getByRole('heading', { name: en.legacyTitle, level: 1 })).toBeVisible();
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	// Lima langkah prasyarat berurutan (Tahap D2); nomor lama opsional.
@@ -181,7 +181,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await page.goto('/');
 	const returnedTask = page.locator('.tasks li', { hasText: `${number.number} rev 04` });
 	await expect(returnedTask).toContainText(en.homeTaskLegacyReturned.replace('{note}', note));
-	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await openFromMenu(page, 'navLegacy');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(en.legacyStateReturned);
 	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(note);
@@ -213,7 +213,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 
 	// PFD lama yang belum diisi tidak bisa ditandai siap, jadi juga tidak bisa
 	// diverifikasi (D-229, E-151); server menolaknya juga.
-	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await openFromMenu(page, 'navLegacy');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(en.documentStatusReleasedMigrated);
 	await page.getByTestId('migration-board').getByRole('link', { name: 'SH-CH-060' }).click();
@@ -223,7 +223,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await expect(page.locator('.wb-sub .badge[data-status]')).toHaveText(en.versionStatusDraft);
 
 	// Dasbor menghitung dokumen migrasi dan menitnya.
-	await openFromMenu(page, en.navGroupDocuments, en.navDashboard);
+	await openFromMenu(page, 'navDashboard');
 	await expect(page.getByRole('heading', { name: en.dashboardTitle, level: 1 })).toBeVisible();
 	const migration = page.locator('section', { has: page.getByRole('heading', { name: en.dashboardMigration, exact: true }) });
 	await expect(migration).toContainText(en.dashboardMinutes.replace('{minutes}', '30'));

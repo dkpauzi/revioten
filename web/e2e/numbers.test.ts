@@ -41,7 +41,7 @@ async function logInAuthor(page: Page, login: string, roles: string[], customer 
 
 test('Penyusun mendaftarkan nomor CP dan mendapat nomor berurutan', async ({ page }) => {
 	await logInAuthor(page, 'penyusun.nomor', ['ppap_engineer']);
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 
 	// Satu nomor, bukan set. .first(): formulir pendaftaran ada di atas
 	// saringan register yang berlabel sama.
@@ -62,7 +62,7 @@ test('Penyusun mendaftarkan nomor CP dan mendapat nomor berurutan', async ({ pag
 
 test('Viewer tidak mendapat formulir pendaftaran', async ({ page }) => {
 	await logInAuthor(page, 'viewer.nomor', []);
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 	await expect(page.getByRole('heading', { name: en.numbersTitle })).toBeVisible();
 	await expect(page.getByRole('button', { name: en.numberRegister, exact: true })).toHaveCount(0);
 });
@@ -70,7 +70,7 @@ test('Viewer tidak mendapat formulir pendaftaran', async ({ page }) => {
 test('PPAP Engineer mengubah pola nomor di master data', async ({ page }) => {
 	// Pola nomor adalah master data PPAP Engineer (E-11, D-209).
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navDocumentTypes);
+	await openFromMenu(page, 'navDocumentTypes');
 	const pattern = page.getByLabel(en.numberPattern, { exact: true });
 	await expect(pattern).toHaveValue('{prefix}-{customer}-{seq}');
 
@@ -87,7 +87,7 @@ test('PPAP Engineer mengubah pola nomor di master data', async ({ page }) => {
 test('dokumen kontrol membatalkan nomor dengan alasan, dan nomornya tetap di register', async ({ page }) => {
 	// Seperti PPAP Engineer: Penyusun sekaligus Dokumen kontrol (U3 bagian 2).
 	await logInAuthor(page, 'ppap.nomor', ['ppap_engineer']);
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 	await page.getByLabel(en.numberAsSet).uncheck();
 	// Tunggu formulir daftar tampil dulu: saringan register juga punya kotak "Customer".
 	await expect(page.getByRole('button', { name: en.numberRegister, exact: true })).toBeVisible();
@@ -117,7 +117,7 @@ test('dokumen kontrol membatalkan nomor dengan alasan, dan nomornya tetap di reg
 
 test('Penyusun mendaftarkan set dengan revisi awal -04, dan nomor yang dilewati tercatat', async ({ page }) => {
 	await logInAuthor(page, 'penyusun.set', ['ppap_engineer']);
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 	await expect(page.getByLabel(en.numberAsSet)).toBeChecked();
 	// Tunggu formulir daftar tampil dulu: saringan register juga punya kotak "Customer".
 	await expect(page.getByRole('button', { name: en.numberRegister, exact: true })).toBeVisible();
@@ -138,7 +138,7 @@ test('Penyusun mendaftarkan set dengan revisi awal -04, dan nomor yang dilewati 
 
 test('dokumen kontrol mengimpor nomor lama: pratinjau, laporan, lalu impor', async ({ page }) => {
 	await logInAuthor(page, 'dokumen.impor', ['ppap_engineer'], 'LG');
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 	await page.getByRole('link', { name: en.numberImportLink }).click();
 	await expect(page.getByRole('heading', { name: en.numberImportTitle })).toBeVisible();
 

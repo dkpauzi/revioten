@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../src/lib/i18n/en.ts';
-import { logInAsMaster, openFromMenu } from './helpers.ts';
+import { logInAsMaster, openImport } from './helpers.ts';
 
 const fixture = fileURLToPath(new URL('./fixtures/master-import.xlsx', import.meta.url));
 
@@ -15,7 +15,7 @@ function counts(text: string, n: string, existing: string, invalid: string): str
 
 test('I5: PPAP Engineer mengimpor customer dan model dari Excel', async ({ page }) => {
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navMasterImport);
+	await openImport(page, 'navCustomers', 'customersImportLink');
 	await expect(page.getByRole('heading', { name: en.masterImportTitle, level: 1 })).toBeVisible();
 	const download = page.waitForEvent('download');
 	await page.getByRole('link', { name: en.masterImportTemplate }).click();

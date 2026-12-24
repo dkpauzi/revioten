@@ -14,7 +14,7 @@ test('fase 4: pengguna melaporkan masalah, admin menanganinya di dasbor kesehata
 	await logOut(page);
 
 	await logInFirstTime(page, 'pelapor.e2e', temporary, 'laporan masalah yang jelas');
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 	await page.getByRole('button', { name: en.reportProblem }).click();
 	const dialog = page.getByRole('dialog', { name: en.reportProblemTitle });
 	await dialog.getByLabel(en.reportProblemText).fill('Daftar nomor tidak bisa disaring per customer');
@@ -25,7 +25,7 @@ test('fase 4: pengguna melaporkan masalah, admin menanganinya di dasbor kesehata
 	await logIn(page);
 	await expect(page.getByRole('heading', { name: en.adminLatestProblems })).toBeVisible();
 	await expect(page.getByText('Daftar nomor tidak bisa disaring per customer')).toBeVisible();
-	await openFromMenu(page, en.navGroupAdmin, en.navAdminHealth);
+	await openFromMenu(page, 'navAdminHealth');
 	await page.getByRole('button', { name: en.adminHealthTabProblems.replace('{count}', '1') }).click();
 	const row = page.getByRole('row', { name: /tidak bisa disaring/ });
 	await expect(row).toContainText('/numbers');

@@ -19,7 +19,7 @@ test('D-195: akun Viewer membaca revisi terbit, bukan draft, tanpa tombol ubah',
 	await logInFirstTime(page, 'audit.e2e', temporary, 'audit internal setiap bulan');
 
 	// Viewer melihat dokumen terbit (menu draft tidak ada, diperiksa di akhir).
-	await openFromMenu(page, en.navGroupDocuments, en.navReleasedDocuments);
+	await openFromMenu(page, 'navReleasedDocuments');
 	await chooseCH(page, en.documentCustomer);
 	const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: /^SC-CH-/ }) }).first();
 	await expect(row).toBeVisible();
@@ -31,7 +31,7 @@ test('D-195: akun Viewer membaca revisi terbit, bukan draft, tanpa tombol ubah',
 	await expect(page.getByRole('button', { name: en.documentRowAdd })).toHaveCount(0);
 
 	// Daftar review berkala: dokumen baru terbit belum jatuh tempo.
-	await openFromMenu(page, en.navGroupDocuments, en.navPeriodicReviews);
+	await openFromMenu(page, 'navPeriodicReviews');
 	await page.getByRole('button', { name: en.reviewTabAll, exact: true }).click();
 	await expect(page.getByRole('link', { name: /SC-CH-/ }).first()).toBeVisible();
 	await expect(page.getByRole('button', { name: en.reviewStart })).toHaveCount(0);
@@ -59,7 +59,7 @@ test('D-197: PPAP Engineer membaca laporan kinerja minggu ini dan tahun ini', as
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
 
-	await openFromMenu(page, en.navGroupDocuments, en.navPerformance);
+	await openFromMenu(page, 'navPerformance');
 	await expect(page.getByRole('heading', { name: en.performanceReceived, exact: true })).toBeVisible();
 	await page.getByRole('button', { name: en.performanceYear, exact: true }).click();
 	// Perubahan di m5-changes diajukan tahun ini oleh orang ini.

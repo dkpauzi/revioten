@@ -19,7 +19,7 @@ test('D-194: admin mengisi email, mengirim email uji, dan melihatnya terkirim di
 	await page.getByRole('button', { name: en.accountEmailSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.accountEmailSaved);
 
-	await openFromMenu(page, en.navGroupAdmin, en.navNotifications);
+	await openFromMenu(page, 'navNotifications');
 	await expect(page.getByRole('heading', { name: en.notifyTitle, level: 1 })).toBeVisible();
 	await expect(page.getByText(en.notifyProvider_log)).toBeVisible();
 	// Perubahan dari test sebelumnya sudah menulis email; penerimanya belum punya alamat.
@@ -43,7 +43,7 @@ test('D-194: admin mengisi email, mengirim email uji, dan melihatnya terkirim di
 	await expect(submitted).toBeChecked();
 
 	// Admin juga bisa mengisi email akun lain di halaman Accounts.
-	await openFromMenu(page, en.navGroupAdmin, en.navAccounts);
+	await openFromMenu(page, 'navAccounts');
 	page.once('dialog', (dialog) => dialog.accept('pemohon.e2e@contoh.test'));
 	await page.getByRole('row', { name: /pemohon\.e2e/ }).getByRole('button', { name: en.accountEmail, exact: true }).click();
 	await expect(page.getByRole('row', { name: /pemohon\.e2e/ })).toContainText('pemohon.e2e@contoh.test');

@@ -28,7 +28,7 @@ async function ensureCustomer(page: Page, code: string): Promise<void> {
 test('PPAP Engineer mengatur rute default customer lewat layar', async ({ page }) => {
 	await logInAsMaster(page);
 	await ensureCustomer(page, 'RT');
-	await openFromMenu(page, en.navGroupMaster, en.navApprovalRoutes);
+	await openFromMenu(page, 'navApprovalRoutes');
 
 	const select = page.getByLabel(en.defaultRouteChoose.replace('{code}', 'RT'));
 	await expect(select.locator('option:checked')).toHaveText(en.defaultRouteNone);
@@ -51,7 +51,7 @@ test('PPAP Engineer mengatur rute default customer lewat layar', async ({ page }
 
 test('slot GM dipindah dari Advisor ke Factory Manager lewat master data', async ({ page }) => {
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navApprovalRoutes);
+	await openFromMenu(page, 'navApprovalRoutes');
 	const section = page.locator('section', { has: page.getByRole('heading', { name: 'Up to GM', exact: true }) });
 	await section.getByRole('button', { name: en.routeEdit }).click();
 
@@ -78,7 +78,7 @@ test('Project Leader dipegang satu orang per Project Group', async ({ page }) =>
 	await logOut(page);
 	await logInAsMaster(page);
 	await ensureProjectGroup(page, 'GR1');
-	await openFromMenu(page, en.navGroupMaster, en.navPositions);
+	await openFromMenu(page, 'navPositions');
 
 	await page.getByLabel(en.positionName, { exact: true }).selectOption({ label: 'Project Leader' });
 	await page.getByLabel(en.holderPerson, { exact: true }).selectOption({ label: 'Project Leader E2E' });
@@ -104,7 +104,7 @@ test('NPI Manager dipegang satu orang', async ({ page }) => {
 	await createWorkAccount(page, 'NPI Manager E2E', 'npi.e2e', []);
 	await logOut(page);
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navPositions);
+	await openFromMenu(page, 'navPositions');
 	await expect(page.getByRole('row', { name: /^NPI Manager / })).toContainText(en.positionSingleHolder);
 
 	await page.getByLabel(en.positionName, { exact: true }).selectOption({ label: 'NPI Manager' });
@@ -123,7 +123,7 @@ test('NPI Manager dipegang satu orang', async ({ page }) => {
 test('tanggal tanda tangan per slot mati, dan bisa dinyalakan PPAP Engineer di Document settings', async ({ page }) => {
 	// Sejak D-209 saklar ini pengaturan dokumen (E-11); admin hanya memegang pengaman.
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navDocumentSettings);
+	await openFromMenu(page, 'navDocumentSettings');
 	const signDates = page.getByLabel(en.settingsSignDates);
 	await expect(signDates).not.toBeChecked();
 

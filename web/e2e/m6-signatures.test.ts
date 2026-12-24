@@ -8,7 +8,7 @@
 // pemegang jabatan per Project Group tidak bentrok dengan test lain.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
-import { asMaster, createWorkAccount, ensureProjectGroup, logIn, logInFirstTime, logOut, openFromMenu, openTool } from './helpers.ts';
+import { asMaster, createWorkAccount, ensureProjectGroup, logIn, logInFirstTime, logOut, openFromMenu, wrongShapes, openTool } from './helpers.ts';
 
 const people = {
 	engineer: { name: 'Engineer TTD', login: 'eng.ttd.e2e', password: 'tanda tangan digital satu' },
@@ -69,13 +69,15 @@ async function setupAsMaster(names: { ids: Record<string, string>; engineer: str
 	}
 }
 
-// signNext membuka Documents → Signatures sebagai akun yang ditunggu, lalu menandatangani.
+// signNext membuka Changes → Signatures sebagai akun yang ditunggu, lalu menandatangani.
 async function signNext(page: Page, who: { login: string; password: string }, temporary: string, slot: string): Promise<void> {
 	await logOut(page);
 	await logInFirstTime(page, who.login, temporary, who.password);
-	await openFromMenu(page, en.navGroupDocuments, en.navSignatures);
+	await openFromMenu(page, 'navSignatures');
 	await page.getByRole('link', { name: en.sigOpenSign }).first().click();
 	await expect(page.getByRole('heading', { name: en.signAs.replace('{slot}', slot) })).toBeVisible();
+	// Halaman tanda tangan mengikuti aturan bentuk tombol (D-246).
+	expect(await wrongShapes(page)).toEqual([]);
 	await page.locator('#sign-password').fill(who.password);
 	await page.getByRole('button', { name: en.signButton, exact: true }).click();
 	await expect(page.getByRole('status')).toHaveText(en.signDone.replace('{slot}', slot));
@@ -129,7 +131,7 @@ test('fase 3: kirim untuk tanda tangan digital, tanda tangan berurutan, lalu ril
 	// PPAP Engineer lain mencatat rilis tanpa scan.
 	await logOut(page);
 	await logInFirstTime(page, people.recorder.login, temporary.recorder, people.recorder.password);
-	await openFromMenu(page, en.navGroupDocuments, en.navSignatures);
+	await openFromMenu(page, 'navSignatures');
 	await page.getByRole('button', { name: en.signaturesTabRelease.replace('{count}', '1') }).click();
 	await page.getByRole('link', { name: en.signaturesOpenDocument }).first().click();
 	// Langkah berikutnya di kepala workbook (C1): catat rilis, membuka laci Revisions.

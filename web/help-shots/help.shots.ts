@@ -64,7 +64,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 
 	// Akun kerja: kotak kata sandi sementara ikut terpotret, isinya ditutup.
 	// Master data dikerjakan PPAP Engineer sesudah ini (D-209).
-	await openFromMenu(page, en.navGroupAdmin, en.navAccounts);
+	await openFromMenu(page, 'navAccounts');
 	const form = page.locator('main form').first();
 	await form.getByLabel(en.accountPersonNew).check();
 	await form.getByLabel(en.accountPersonName).fill(engineer.name);
@@ -103,7 +103,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await page.evaluate(() =>
 		fetch('/api/v1/system-settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ migration_mode: true }) })
 	);
-	await openFromMenu(page, en.navGroupAdmin, en.navRoles);
+	await openFromMenu(page, 'navRoles');
 	await expect(page.getByRole('heading', { name: en.rolesTitle, level: 1 })).toBeVisible();
 	await expect(page.getByRole('row').nth(3)).toBeVisible();
 	await shot(page, 'roles');
@@ -118,7 +118,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await page.getByRole('button', { name: en.passwordSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.passwordChanged);
 
-	await openFromMenu(page, en.navGroupMaster, en.navCustomers);
+	await openFromMenu(page, 'navCustomers');
 	await page.getByLabel(en.projectGroupCode, { exact: true }).fill('GR1');
 	await page.getByLabel(en.projectGroupName, { exact: true }).fill('Group 1');
 	await page.getByRole('button', { name: en.projectGroupAdd }).click();
@@ -135,7 +135,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	}
 	await shot(page, 'customers');
 
-	await openFromMenu(page, en.navGroupMaster, en.navModels);
+	await openFromMenu(page, 'navModels');
 	await page.getByLabel(en.modelsCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await page.getByLabel(en.modelGroupName, { exact: true }).fill('Seri K');
 	await page.getByRole('button', { name: en.modelGroupAdd }).click();
@@ -145,7 +145,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await page.getByRole('button', { name: en.modelAdd, exact: true }).click();
 	await expect(page.getByRole('row', { name: 'K-125 Seri K' })).toBeVisible();
 
-	await openFromMenu(page, en.navGroupMaster, en.navPositions);
+	await openFromMenu(page, 'navPositions');
 	await page.getByLabel(en.positionName, { exact: true }).selectOption({ label: 'PPAP Engineer' });
 	await page.getByLabel(en.holderPerson, { exact: true }).selectOption({ label: engineer.name });
 	await page.getByRole('button', { name: en.holderAdd }).click();
@@ -179,22 +179,22 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 		}
 	}, signers);
 
-	await openFromMenu(page, en.navGroupMaster, en.navDocumentSettings);
+	await openFromMenu(page, 'navDocumentSettings');
 	await expect(page.getByLabel(en.settingsSubmissionFormNumber)).toBeVisible();
 	await shot(page, 'document-settings');
 
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	await page.getByLabel(en.formatChoose).selectOption({ index: 2 });
 	const columns = page.getByRole('heading', { name: en.formatColumns });
 	await expect(columns).toBeVisible();
 	await shot(page, 'format-templates', columns);
 
-	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
+	await openFromMenu(page, 'navFormSets');
 	await expect(page.getByRole('heading', { name: en.formSetCustomersTitle })).toBeVisible();
 	await shot(page, 'form-sets');
 
 	// Persiapan untuk gambar Tahap 4 sampai 8: format terbit.
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	for (const name of ['PFD v1 · PFD', 'PFMEA v1 · PFMEA', 'Control Plan v1 · CP']) {
 		await page.getByLabel(en.formatChoose, { exact: true }).selectOption({ label: name });
 		page.once('dialog', (dialog) => dialog.accept());
@@ -207,7 +207,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await logInAs(page, admin.login, admin.password);
 	await expect(page.getByRole('heading', { name: en.adminHomeTitle, level: 1 })).toBeVisible();
 	// Service account API integrasi (Tahap 9), dengan satu token aktif.
-	await openFromMenu(page, en.navGroupAdmin, en.navServiceAccounts);
+	await openFromMenu(page, 'navServiceAccounts');
 	await page.getByLabel(en.serviceAccountName, { exact: true }).fill('Contoh MES');
 	await page.getByLabel(en.serviceAccountTeam, { exact: true }).fill('Tim MES');
 	await page.getByLabel(en.serviceAccountContact, { exact: true }).fill('mes@contoh.test');
@@ -229,7 +229,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await page.getByLabel(en.accountEmail, { exact: true }).fill('admin@contoh.test');
 	await page.getByRole('button', { name: en.accountEmailSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.accountEmailSaved);
-	await openFromMenu(page, en.navGroupAdmin, en.navNotifications);
+	await openFromMenu(page, 'navNotifications');
 	await page.getByRole('button', { name: en.notifyTest }).click();
 	await expect(page.getByRole('status')).toHaveText(en.notifyTestQueued);
 	await shot(page, 'notifications');
@@ -245,7 +245,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(page.getByTestId('home-cards').getByRole('link', { name: en.navLegacy })).toBeVisible();
 	await shot(page, 'home');
 
-	await openFromMenu(page, en.navGroupTemplates, en.navProcesses);
+	await openFromMenu(page, 'navProcesses');
 	for (const [name, aliases] of [
 		['Laser marking', 'Laser mark\nLM marking'],
 		['Manual soldering', 'Hand soldering']
@@ -257,7 +257,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	}
 	await shot(page, 'processes');
 
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessTemplates);
+	await openFromMenu(page, 'navProcessTemplates');
 	await expect(page.getByRole('heading', { name: en.processTemplateTitle, exact: true })).toBeVisible();
 	await page.getByLabel(en.processTemplateChoose, { exact: true }).selectOption({ label: 'Laser marking' });
 	await page.getByRole('button', { name: en.processTemplateCreate }).click();
@@ -283,7 +283,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(page.getByRole('status')).toHaveText(en.versionPublished.replace('{version}', '1'));
 	await shot(page, 'versions');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navNumbers);
+	await openFromMenu(page, 'navNumbers');
 	// Tunggu formulir daftar tampil dulu: saringan register juga punya kotak "Customer".
 	await expect(page.getByRole('button', { name: en.numberRegister, exact: true })).toBeVisible();
 	await page.getByLabel(en.numberCustomer, { exact: true }).first().selectOption({ label: 'LM · Contoh Customer LM' });
@@ -292,12 +292,12 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await shot(page, 'numbers');
 
 	// Dokumen: form set terbit, dokumen PFD dibuat dan dirakit (poin contoh tadi poin PFD).
-	await openFromMenu(page, en.navGroupTemplates, en.navFormSets);
+	await openFromMenu(page, 'navFormSets');
 	const formSet = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG 4th set/ }) });
 	page.once('dialog', (dialog) => dialog.accept());
 	await formSet.getByRole('button', { name: en.versionPublish.replace('{version}', '1') }).click();
 	await expect(page.getByRole('status')).toHaveText(en.formSetPublished.replace('{version}', '1').replace('{name}', 'AIAG 4th set'));
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await page.getByLabel(en.documentNumber, { exact: true }).selectOption({ label: 'SH-LM-001 · PFD' });
 	await page.getByLabel('K-125').first().check();
@@ -352,7 +352,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await logOut(page);
 	await logInAs(page, engineer.login, engineer.password);
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await page.getByLabel(en.changeTrigger, { exact: true }).selectOption({ label: 'Customer claim' });
 	await page.getByLabel(en.changeType, { exact: true }).selectOption({ index: 1 });
@@ -363,7 +363,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(page.getByRole('status')).toHaveText(en.changeCreated.replace('{ref}', 'CHG-0001'));
 	await shot(page, 'changes');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navLegacy);
+	await openFromMenu(page, 'navLegacy');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await page.getByRole('checkbox', { name: en.legacyOneSet }).uncheck();
 	const cpRow = page.getByTestId('migration-set').locator('tr').filter({ has: page.getByRole('rowheader', { name: 'CP', exact: true }) });
@@ -398,22 +398,22 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(baseline.getByRole('status')).toHaveText(en.legacyMarkDone.replace('{number}', 'SC-LM-001'));
 	const legacyURL = page.url();
 
-	await openFromMenu(page, en.navGroupDocuments, en.navDashboard);
+	await openFromMenu(page, 'navDashboard');
 	await expect(page.getByRole('heading', { name: en.dashboardRows })).toBeVisible();
 	await shot(page, 'dashboard');
 
 	// Dokumen terbit (D-195), review berkala (D-196), dan laporan kinerja (D-197).
-	await openFromMenu(page, en.navGroupDocuments, en.navReleasedDocuments);
+	await openFromMenu(page, 'navReleasedDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await expect(page.getByRole('link', { name: 'SH-LM-001', exact: true })).toBeVisible();
 	await shot(page, 'released-documents');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navPeriodicReviews);
+	await openFromMenu(page, 'navPeriodicReviews');
 	await page.getByRole('button', { name: en.reviewTabAll, exact: true }).click();
 	await expect(page.getByRole('link', { name: 'SH-LM-001', exact: true })).toBeVisible();
 	await shot(page, 'periodic-review');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navPerformance);
+	await openFromMenu(page, 'navPerformance');
 	await expect(page.getByRole('heading', { name: en.performanceReceived, exact: true })).toBeVisible();
 	await shot(page, 'performance');
 
@@ -467,7 +467,7 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await logOut(page);
 	await logInAs(page, admin.login, admin.password);
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupAdmin, en.navAuditLog);
+	await openFromMenu(page, 'navAuditLog');
 	await expect(page.getByRole('heading', { name: en.auditTitle, exact: true })).toBeVisible();
 	await expect(page.getByRole('row').nth(3)).toBeVisible();
 	await shot(page, 'audit');

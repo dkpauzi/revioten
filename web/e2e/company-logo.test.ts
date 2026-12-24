@@ -8,7 +8,7 @@ import { logIn, openFromMenu, tinyPNG } from './helpers.ts';
 
 test('admin mengganti nama perusahaan dan logo cetakan, lalu kembali ke logo bawaan', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 	const company = page.locator('section', { has: page.getByRole('heading', { name: en.companyTitle }) });
 	await expect(company.getByText(en.companyLogoDefault)).toBeVisible();
 	await expect(company.getByRole('img', { name: en.companyLogoAlt })).toBeVisible();

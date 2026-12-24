@@ -51,7 +51,7 @@ function acceptNextDialog(page: Page): Promise<string> {
 
 test('akun baru wajib ganti password, lalu hanya mendapat hak dari perannya', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navAccounts);
+	await openFromMenu(page, 'navAccounts');
 	await expect(page.getByRole('heading', { name: en.accountsTitle, exact: true })).toBeVisible();
 
 	// Project Leader, bawaannya dibatasi ke Project Group sendiri (D-71, D-199).
@@ -98,7 +98,7 @@ test('akun baru wajib ganti password, lalu hanya mendapat hak dari perannya', as
 	// Kelompok menu Admin (D-127) tidak tampil sama sekali bila tidak ada hak admin.
 	await expect(mainMenu(page).getByRole('button', { name: en.navGroupMaster })).toBeVisible();
 	await expect(mainMenu(page).getByRole('button', { name: en.navGroupAdmin, exact: true })).toHaveCount(0);
-	await openFromMenu(page, en.navGroupMaster, en.navCustomers);
+	await openFromMenu(page, 'navCustomers');
 	await expect(page.getByRole('heading', { name: en.customersListTitle })).toBeVisible();
 	await expect(page.getByRole('heading', { name: en.customerAddTitle })).toHaveCount(0);
 

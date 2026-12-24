@@ -13,7 +13,7 @@ function field(page: Page, label: string) {
 test('PPAP Engineer mengubah kode pabrik, jenis dokumen, dan kode khusus', async ({ page }) => {
 	// Master data diurus PPAP Engineer (E-11, D-209).
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navDocumentTypes);
+	await openFromMenu(page, 'navDocumentTypes');
 	await expect(page.getByRole('row', { name: /^PFD/ })).toContainText('SH');
 
 	// Kode pabrik diganti: semua awalan ikut berubah. Lalu dikembalikan ke S.
@@ -49,7 +49,7 @@ test('PPAP Engineer mengubah kode pabrik, jenis dokumen, dan kode khusus', async
 
 	// Customer tidak bisa memakai kode khusus, juga yang baru ditambah (E-37, D-114).
 	await ensureProjectGroup(page, 'GR1');
-	await openFromMenu(page, en.navGroupMaster, en.navCustomers);
+	await openFromMenu(page, 'navCustomers');
 	await field(page, en.customerCode).fill('qx');
 	await field(page, en.customerName).fill('Customer QX');
 	await field(page, en.customerProjectGroup).selectOption({ index: 1 });
@@ -60,7 +60,7 @@ test('PPAP Engineer mengubah kode pabrik, jenis dokumen, dan kode khusus', async
 test('PPAP Engineer mengubah jenis perubahan, sumber perubahan, dan kategori 4M', async ({ page }) => {
 	// Master data diurus PPAP Engineer (E-11, D-209).
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupMaster, en.navChangeTypes);
+	await openFromMenu(page, 'navChangeTypes');
 
 	// Jenis perubahan diganti nama.
 	await page.getByRole('row', { name: /^Layout only/ }).getByRole('button', { name: en.changeListRename }).click();

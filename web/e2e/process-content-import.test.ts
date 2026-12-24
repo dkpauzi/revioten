@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../src/lib/i18n/en.ts';
-import { logInAsMaster, openFromMenu } from './helpers.ts';
+import { logInAsMaster, openImport } from './helpers.ts';
 
 const processFixture = fileURLToPath(new URL('./fixtures/process-content-processes.xlsx', import.meta.url));
 const fixture = fileURLToPath(new URL('./fixtures/process-content-import.xlsx', import.meta.url));
@@ -12,7 +12,7 @@ const fixture = fileURLToPath(new URL('./fixtures/process-content-import.xlsx', 
 test('I3: isi process template dari Excel masuk ke versi draft, lalu unggah ulang melewati semuanya', async ({ page }) => {
 	await logInAsMaster(page);
 	// Pastikan proses IMP3 Final inspection ada.
-	await openFromMenu(page, en.navGroupTemplates, en.navProcessImport);
+	await openImport(page, 'navProcesses', 'processesImportLink');
 	await page.getByLabel(en.processImportFile).setInputFiles(processFixture);
 	await page.getByRole('button', { name: en.processImportPreview, exact: true }).click();
 	await expect(page.getByRole('status')).toBeVisible();
@@ -21,7 +21,7 @@ test('I3: isi process template dari Excel masuk ke versi draft, lalu unggah ulan
 		await expect(page.getByRole('status')).toContainText(en.processImportDoneSummary.split(' ')[1]);
 	}
 
-	await openFromMenu(page, en.navGroupTemplates, en.navContentImport);
+	await openImport(page, 'navProcessTemplates', 'processTemplateImportLink');
 	const download = page.waitForEvent('download');
 	await page.getByRole('link', { name: en.contentImportTemplate }).click();
 	expect((await download).suggestedFilename()).toBe('process-template-content-import-template.xlsx');

@@ -8,7 +8,7 @@ import { createWorkAccount, logIn, logInAsMaster, logInFirstTime, logOut, openFr
 test('PPAP Engineer mengganti label kolom PFMEA, menyembunyikan kolom, dan mengisi kriteria skala', async ({ page }) => {
 	// Format template diurus PPAP Engineer (E-11, D-209).
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	await page.getByLabel(en.formatChoose).selectOption({ label: 'PFMEA v1 · PFMEA' });
 
 	// Ganti label: kolom ke-3 tetap di tempatnya dengan nama baru.
@@ -47,7 +47,7 @@ test('akun tanpa hak E-11 hanya melihat format template', async ({ page }) => {
 	await logOut(page);
 	await logInFirstTime(page, 'penyusun.format', temporary, 'kolom punya ID yang tetap selamanya');
 
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	await expect(page.getByText(en.formatReadOnly)).toBeVisible();
 	await page.getByLabel(en.formatChoose).selectOption({ label: 'Control Plan v1 · CP' });
 	await expect(page.getByRole('row', { name: /^11 Special Characteristics / })).toBeVisible();
@@ -76,7 +76,7 @@ test('akun tanpa hak E-11 hanya melihat format template', async ({ page }) => {
 
 test('Tahap C (D-238): keterangan dan jenis kolom mengikuti jenis dokumen, dan form tambah punya halaman sendiri', async ({ page }) => {
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	const choose = page.getByLabel(en.formatChoose);
 	const pick = async (name: string) => choose.selectOption((await choose.locator('option', { hasText: name }).getAttribute('value')) ?? '');
 	const kinds = page.getByLabel(en.formatKind, { exact: true }).locator('option');
@@ -114,7 +114,7 @@ test('Tahap C (D-238): keterangan dan jenis kolom mengikuti jenis dokumen, dan f
 
 test('PPAP Engineer menyalin format template CP lalu menambah kolom pilihan', async ({ page }) => {
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('CP with phase');
 	await page.getByLabel(en.formatDocumentType, { exact: true }).selectOption({ label: 'CP' });
@@ -135,7 +135,7 @@ test('PPAP Engineer menyalin format template CP lalu menambah kolom pilihan', as
 test('format template dengan metode AP menampilkan tabel Action Priority dan kalkulatornya', async ({ page }) => {
 	// Form set langkah A (D-134): versi baru bermetode AP mendapat tabel handbook.
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	await page.getByRole('link', { name: en.formatCreateTitle, exact: true }).click();
 	await page.getByLabel(en.formatName, { exact: true }).fill('PFMEA AP E2E');
 	// Jenis dokumen kedua (PFMEA) dipilih menurut urutan, karena test lain boleh mengganti namanya.
@@ -172,7 +172,7 @@ test('format template dengan metode AP menampilkan tabel Action Priority dan kal
 test('form PFMEA v2 dan Control Plan v2 tersedia sejak awal', async ({ page }) => {
 	// Form set langkah B dan C (D-133, D-135): isi awal kedua form baru.
 	await logInAsMaster(page);
-	await openFromMenu(page, en.navGroupTemplates, en.navFormatTemplates);
+	await openFromMenu(page, 'navFormatTemplates');
 	const choose = page.getByLabel(en.formatChoose);
 	// Pilihan dicari menurut nama template, karena nama jenis dokumennya boleh diganti test lain.
 	const pick = async (name: string) => {

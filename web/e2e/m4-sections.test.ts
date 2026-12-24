@@ -71,7 +71,7 @@ test('CP satu nomor dengan bagian per PCB: tambah bagian, rakit per bagian, dan 
 	});
 	expect(cpNumber).not.toBe('');
 
-	await openFromMenu(page, en.navGroupDocuments, en.navDocuments);
+	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'KT · PT. Indonesia Koito' });
 	await page.getByRole('link', { name: cpNumber, exact: true }).click();
 	await expect(page.getByRole('heading', { name: cpNumber, level: 1 })).toBeVisible();

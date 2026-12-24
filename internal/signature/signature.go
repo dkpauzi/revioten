@@ -710,7 +710,7 @@ func (s *Service) ForDocument(ctx context.Context, actor access.Actor, documentI
 	return s.list(ctx, ids)
 }
 
-// Overview adalah isi halaman Documents → Signatures.
+// Overview adalah isi halaman Changes → Signatures.
 type Overview struct {
 	Waiting   []Request // menunggu tanda tangan aktor sekarang
 	Sent      []Request // dikirim aktor, terbaru dulu

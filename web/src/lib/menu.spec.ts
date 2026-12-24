@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeGroup, buildMenu } from './menu.ts';
+import { activeGroup, buildMenu, menuGroupOf } from './menu.ts';
 
 // has membuat pemeriksa hak dari daftar kode hak, seperti can() di session.svelte.ts.
 function has(...permissions: string[]): (permission: string) => boolean {
@@ -14,59 +14,83 @@ function hrefs(permissions: string[]): Record<string, string[]> {
 }
 
 describe('buildMenu', () => {
-	it('menyusun kelompok menu D-127 untuk akun kerja tanpa hak admin', () => {
+	// D-246, susunan A: kelompok mengikuti pekerjaan. Tanpa L-4, kelompok
+	// Changes dan Reports masing-masing tinggal satu halaman.
+	it('menyusun kelompok menu D-246 untuk akun tanpa hak draft', () => {
 		expect(hrefs(['L-1', 'E-1'])).toEqual({
 			home: ['/'],
-			documents: ['/dashboard', '/documents/released', '/periodic-reviews', '/numbers'],
-			templates: ['/format-templates', '/process-templates', '/form-sets', '/processes', '/referenced-documents', '/print-layouts'],
+			documents: ['/numbers', '/documents/released'],
+			changes: ['/periodic-reviews'],
+			reports: ['/dashboard'],
+			templates: ['/format-templates', '/form-sets', '/print-layouts', '/processes', '/process-templates', '/referenced-documents'],
 			master: [
 				'/customers',
 				'/models',
 				'/document-types',
 				'/change-types',
+				'/document-settings',
 				'/positions',
-				'/approval-routes',
-				'/document-settings'
+				'/approval-routes'
 			]
 		});
 	});
 
-	it('menampilkan Documents hanya untuk akun yang melihat draft (L-4, M4.1)', () => {
-		expect(hrefs(['L-1', 'L-4']).documents).toEqual(['/documents', '/changes', '/yokoten', '/signatures', '/dashboard', '/documents/released', '/periodic-reviews', '/numbers']);
+	it('menampilkan dokumen draft dan perubahan hanya untuk pemegang L-4 (M4.1)', () => {
+		const menu = hrefs(['L-1', 'L-4']);
+		expect(menu.documents).toEqual(['/numbers', '/documents', '/documents/released']);
+		expect(menu.changes).toEqual(['/changes', '/yokoten', '/signatures', '/periodic-reviews']);
 	});
 
-	it('menampilkan import proses dan isi template hanya untuk pemegang E-6 (I2, I3)', () => {
-		expect(hrefs(['L-1', 'E-6']).templates).toEqual([
-			'/format-templates',
-			'/process-templates',
-			'/process-templates/import',
-			'/form-sets',
-			'/processes',
-			'/processes/import',
-			'/referenced-documents',
-			'/print-layouts'
-		]);
-	});
-
-	it('menampilkan impor nomor lama hanya untuk document control (E-8)', () => {
-		expect(hrefs(['L-1', 'E-8']).documents).toEqual(['/dashboard', '/documents/released', '/periodic-reviews', '/numbers', '/numbers/import']);
+	// Halaman import dibuka lewat tombol di halaman asalnya, bukan lewat menu.
+	it('tidak memuat halaman import, juga untuk akun yang boleh mengimpor', () => {
+		const all = Object.values(hrefs(['L-1', 'L-4', 'E-6', 'E-8', 'E-11', 'A-1', 'A-3', 'A-4'])).flat();
+		expect(all.filter((href) => href.includes('import'))).toEqual([]);
 	});
 
 	it('menampilkan laporan kinerja hanya untuk pemegang L-5 (D-197)', () => {
-		expect(hrefs(['L-1', 'L-5']).documents).toContain('/performance');
-		expect(hrefs(['L-1', 'L-4']).documents).not.toContain('/performance');
+		expect(hrefs(['L-1', 'L-5']).reports).toEqual(['/dashboard', '/performance']);
+		expect(hrefs(['L-1', 'L-4']).reports).toEqual(['/dashboard']);
+	});
+
+	// Kelompok yang isinya satu halaman menjadi tautan langsung bernama halamannya.
+	it('menjadikan kelompok berisi satu halaman tautan langsung', () => {
+		const viewer = buildMenu(has('L-1'));
+		expect(viewer.map((group) => [group.id, group.label, group.href])).toEqual([
+			['home', 'navHome', '/'],
+			['documents', 'navGroupDocuments', undefined],
+			['changes', 'navPeriodicReviews', '/periodic-reviews'],
+			['reports', 'navDashboard', '/dashboard'],
+			['templates', 'navGroupTemplates', undefined],
+			['master', 'navGroupMaster', undefined]
+		]);
+	});
+
+	it('membagi kelompok yang panjang menjadi bagian berjudul', () => {
+		const menu = buildMenu(has('L-1', 'A-1', 'A-3', 'A-4'));
+		const sections = (id: string) => menu.find((group) => group.id === id)?.sections.map((section) => [section.label, section.items.length]);
+		expect(sections('templates')).toEqual([['navSectionForms', 3], ['navSectionProcesses', 3]]);
+		expect(sections('master')).toEqual([['navSectionCustomers', 2], ['navSectionRules', 3], ['navSectionApproval', 2]]);
+		expect(sections('admin')).toEqual([['navSectionPeople', 3], ['navSectionSystem', 4]]);
+		expect(sections('documents')).toEqual([[undefined, 2]]);
+	});
+
+	it('memberi setiap halaman keterangan pendek', () => {
+		for (const group of buildMenu(has('L-1', 'L-4', 'L-5', 'E-10', 'A-1', 'A-3', 'A-4'), { migrationMode: true })) {
+			for (const item of group.items.filter((item) => item.href !== '/')) {
+				expect(item.hint, item.href).toBeTruthy();
+			}
+		}
 	});
 
 	it('menampilkan kelompok Admin sesuai hak admin yang dipegang', () => {
 		expect(hrefs(['A-1', 'A-3', 'A-4']).admin).toEqual([
-			'/admin/health',
 			'/admin/accounts',
-			'/admin/accounts/import',
 			'/admin/roles',
 			'/admin/service-accounts',
+			'/admin/health',
+			'/admin/notifications',
 			'/admin/audit',
-			'/admin/settings',
-			'/admin/notifications'
+			'/admin/settings'
 		]);
 		expect(hrefs(['A-4']).admin).toEqual(['/admin/audit']);
 	});
@@ -89,7 +113,7 @@ describe('buildMenu', () => {
 		expect(activeGroup(menu, '/requests/new')).toBe('requests');
 		expect(activeGroup(menu, '/documents/released/view')).toBe('documents');
 		// Akun dengan pekerjaan lain tetap mendapat menu lengkap.
-		expect(hrefs(['L-1', 'L-4', 'E-3']).documents).toContain('/changes');
+		expect(hrefs(['L-1', 'L-4', 'E-3']).changes).toContain('/changes');
 	});
 
 	// Kelompok tanpa isi tidak ditampilkan, supaya layar tidak menawarkan menu kosong.
@@ -99,16 +123,25 @@ describe('buildMenu', () => {
 });
 
 describe('activeGroup', () => {
-	const menu = buildMenu(has('E-8', 'A-1', 'A-3', 'A-4'));
+	const menu = buildMenu(has('L-1', 'L-4', 'L-5', 'A-1', 'A-3', 'A-4'));
 
 	it('menandai kelompok yang memuat halaman aktif', () => {
 		expect(activeGroup(menu, '/')).toBe('home');
 		expect(activeGroup(menu, '/customers')).toBe('master');
-		expect(activeGroup(menu, '/numbers/import')).toBe('documents');
+		expect(activeGroup(menu, '/documents/view')).toBe('documents');
+		expect(activeGroup(menu, '/signatures/sign')).toBe('changes');
+		expect(activeGroup(menu, '/performance')).toBe('reports');
 		expect(activeGroup(menu, '/admin/audit')).toBe('admin');
 	});
 
-	// /numbers/import tidak boleh ikut menandai kelompok lain hanya karena diawali /numbers.
+	// Halaman import tidak ada di menu, tetapi kelompok halaman asalnya tetap ditandai.
+	it('menandai kelompok halaman asal untuk halaman import', () => {
+		expect(activeGroup(menu, '/numbers/import')).toBe('documents');
+		expect(activeGroup(menu, '/customers/import')).toBe('master');
+		expect(activeGroup(menu, '/process-templates/import')).toBe('templates');
+		expect(activeGroup(menu, '/admin/accounts/import')).toBe('admin');
+	});
+
 	it('memilih alamat menu yang paling cocok', () => {
 		expect(activeGroup(menu, '/numbers')).toBe('documents');
 		expect(activeGroup(menu, '/processes')).toBe('templates');
@@ -118,5 +151,16 @@ describe('activeGroup', () => {
 	it('tidak menandai apa pun untuk halaman di luar menu', () => {
 		expect(activeGroup(menu, '/about')).toBeNull();
 		expect(activeGroup(menu, '/account/password')).toBeNull();
+	});
+});
+
+// menuGroupOf dipakai test E2E dan tur untuk membuka halaman lewat menu tanpa
+// menulis nama kelompoknya, supaya susunan menu hanya ditulis di menu.ts.
+describe('menuGroupOf', () => {
+	it('menemukan kelompok satu halaman', () => {
+		expect(menuGroupOf('navNumbers')).toBe('navGroupDocuments');
+		expect(menuGroupOf('navSignatures')).toBe('navGroupChanges');
+		expect(menuGroupOf('navDashboard')).toBe('navGroupReports');
+		expect(menuGroupOf('accountImportTitle')).toBeNull();
 	});
 });

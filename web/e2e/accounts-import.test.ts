@@ -5,12 +5,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../src/lib/i18n/en.ts';
-import { logIn, logInFirstTime, logOut, openFromMenu } from './helpers.ts';
+import { logIn, logInFirstTime, logOut, openFromMenu, openImport } from './helpers.ts';
 
 const fixture = fileURLToPath(new URL('./fixtures/accounts-import.xlsx', import.meta.url));
 
 async function setMigrationMode(page: Page, on: boolean) {
-	await openFromMenu(page, en.navGroupAdmin, en.navSettings);
+	await openFromMenu(page, 'navSettings');
 	const box = page.getByLabel(en.settingsMigration, { exact: true });
 	if (on) await box.check();
 	else await box.uncheck();
@@ -20,7 +20,7 @@ async function setMigrationMode(page: Page, on: boolean) {
 
 test('I1: admin mengimpor akun dari Excel, dan akun baru login dengan password123', async ({ page }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navAccountImport);
+	await openImport(page, 'navAccounts', 'accountsImportLink');
 	await expect(page.getByRole('heading', { name: en.accountImportTitle, level: 1 })).toBeVisible();
 	// Migration mode mati: Preview tetap bisa, tombol Import nonaktif.
 	await expect(page.getByText(en.accountImportMigrationOff)).toBeVisible();
@@ -36,7 +36,7 @@ test('I1: admin mengimpor akun dari Excel, dan akun baru login dengan password12
 	expect((await download).suggestedFilename()).toBe('accounts-import-template.xlsx');
 
 	await setMigrationMode(page, true);
-	await openFromMenu(page, en.navGroupAdmin, en.navAccountImport);
+	await openImport(page, 'navAccounts', 'accountsImportLink');
 	await page.getByLabel(en.accountImportFile).setInputFiles(fixture);
 	await page.getByRole('button', { name: en.accountImportPreview }).click();
 	const status = page.getByRole('status');
@@ -56,7 +56,7 @@ test('I1: admin mengimpor akun dari Excel, dan akun baru login dengan password12
 	await expect(row).toContainText(en.accountStatusTemporaryUntil.split('{time}')[0]);
 
 	// Berkas yang sama diunggah lagi: semua sudah ada.
-	await openFromMenu(page, en.navGroupAdmin, en.navAccountImport);
+	await openImport(page, 'navAccounts', 'accountsImportLink');
 	await page.getByLabel(en.accountImportFile).setInputFiles(fixture);
 	await page.getByRole('button', { name: en.accountImportPreview }).click();
 	await expect(status).toHaveText(en.accountImportPreviewSummary.replace('{new}', '0').replace('{existing}', '2').replace('{invalid}', '1'));

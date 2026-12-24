@@ -8,7 +8,7 @@ import { logIn, openFromMenu } from './helpers.ts';
 
 test('M9: token membaca dokumen terbit customer CH dan mengusulkan perubahan yang menunggu verifikasi', async ({ page, playwright }) => {
 	await logIn(page);
-	await openFromMenu(page, en.navGroupAdmin, en.navServiceAccounts);
+	await openFromMenu(page, 'navServiceAccounts');
 	await expect(page.getByRole('heading', { name: en.serviceAccountsTitle, level: 1 })).toBeVisible();
 
 	await page.getByLabel(en.serviceAccountName, { exact: true }).fill('MES E2E');
@@ -71,7 +71,7 @@ test('M9: token membaca dokumen terbit customer CH dan mengusulkan perubahan yan
 	await page.getByLabel(en.loginPassword).fill('perubahan selalu punya alasan');
 	await page.getByRole('button', { name: en.loginSubmit }).click();
 	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
-	await openFromMenu(page, en.navGroupDocuments, en.navChanges);
+	await openFromMenu(page, 'navChanges');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	const proposed = page.getByRole('row', { name: new RegExp(change.ref) });
 	await expect(proposed).toContainText('Batas SPI berubah di lini');

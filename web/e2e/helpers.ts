@@ -1,6 +1,8 @@
 // Langkah bersama untuk test E2E.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
+import { menuGroupOf } from '../src/lib/menu.ts';
+import type { MessageKey } from '../src/lib/i18n/index.ts';
 import { admin, master } from './account.mjs';
 import { deflateSync } from 'node:zlib';
 
@@ -29,21 +31,37 @@ export function mainMenu(page: Page) {
 	return page.getByRole('navigation', { name: en.navMain });
 }
 
-// openFromMenu membuka satu halaman lewat menu atas: klik nama kelompok,
-// misalnya en.navGroupMaster, lalu tautan halamannya, misalnya en.navCustomers.
-export async function openFromMenu(page: Page, group: string, item: string): Promise<void> {
+// openFromMenu membuka satu halaman lewat menu atas, misalnya 'navCustomers'.
+// Kelompoknya dicari dari susunan menu sendiri (menu.ts), jadi test tidak
+// berubah saat halaman pindah kelompok (D-246). Kelompok yang isinya tinggal
+// satu halaman untuk akun ini tampil sebagai tautan langsung.
+export async function openFromMenu(page: Page, item: MessageKey): Promise<void> {
+	const group = menuGroupOf(item);
+	if (!group) throw new Error(`${item} tidak ada di menu`);
 	// Tepat sesudah login, menu sudah tampil sebelum halaman berpindah ke Home.
 	// Perpindahan itu menutup menu yang baru dibuka, jadi ditunggu dulu.
 	await page.waitForURL((url) => url.pathname !== '/login');
 	const menu = mainMenu(page);
-	await menu.getByRole('button', { name: group, exact: true }).click();
-	const link = menu.getByRole('link', { name: item, exact: true });
+	const button = menu.getByRole('button', { name: en[group], exact: true });
+	const link = menu.getByRole('link', { name: en[item], exact: true });
+	await expect(button.or(link).first()).toBeVisible();
+	if (await button.isVisible()) {
+		await button.click();
+	}
 	const href = (await link.getAttribute('href')) ?? '';
 	await link.click();
 	// Tunggu sampai halaman tujuan benar-benar terbuka. Tanpa ini, langkah
 	// berikutnya bisa mengenai halaman lama yang punya label sama (misalnya
 	// pilihan Customer di Process templates dan di Documents).
 	await page.waitForURL((url) => url.pathname === href);
+}
+
+// openImport membuka halaman import lewat tombol di halaman asalnya, misalnya
+// openImport(page, 'navProcesses', 'processesImportLink') (D-246).
+export async function openImport(page: Page, from: MessageKey, link: MessageKey): Promise<void> {
+	await openFromMenu(page, from);
+	await page.getByRole('link', { name: en[link], exact: true }).click();
+	await page.waitForURL((url) => url.pathname.endsWith('/import'));
 }
 
 // ensureProjectGroup memastikan Project Group dengan kode itu ada, lewat API
