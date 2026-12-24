@@ -192,6 +192,12 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-174 | Di kode, SQAM, yokoten, logo, dan review berkala memakai hak E-3, sedangkan matriks hak menaruhnya di E-4 | Kontradiksi | R-SEC-10, D-199, D-244 | Tidak | Diputuskan (D-244) |
 | E-175 | Tombol, tautan, label status, dan teks biasa memakai bentuk dan warna yang sama | Ambigu | D-127, D-142, D-221 | Tidak | Diputuskan (D-246) |
 | E-176 | Kelompok menu tidak mengikuti pekerjaan, dan kelompok Dokumen berisi sampai 11 halaman | Ambigu | D-127, D-205, D-215 | Tidak | Diputuskan (D-246) |
+| E-177 | Bentuk form customer di repo public | Ambigu | D-234, D-235, E-161 | Ya, untuk sesi Q1 | Terbuka |
+| E-178 | Format dipilih per dokumen, tetapi form set mengikuti customer | Celah | D-133, D-139, D-148 | Ya, untuk sesi Q1 | Terbuka |
+| E-179 | Tempat memilih cover untuk format customer | Celah | R-PRT-02, R-PRT-05, R-PRT-07, D-241 | Ya, untuk sesi Q4 | Terbuka |
+| E-180 | Simbol PFD internal lebih sedikit daripada lambang QCPC | Celah | D-211, D-212, D-219, D-242 | Ya, untuk sesi Q3 | Terbuka |
+| E-181 | Rute approval lebih panjang daripada kotak persetujuan form customer | Kontradiksi | R-APR-08, R-APR-17, D-203 | Ya, untuk sesi Q2 | Terbuka |
+| E-182 | Beberapa isian form QCPC tidak dijelaskan manual | Ambigu | Q-07 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3031,6 +3037,85 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (a).
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-246, 24 Desember 2026): opsi (a), "Susunan A".
+
+### E-177 · Bentuk form customer di repo public
+
+- **Tanggal dan milestone:** 25 Desember 2026, rancangan format QCPC (`docs/rencana/format-qcpc.md`).
+- **Jenis:** Ambigu
+- **Rujukan:** D-234, D-235, E-161.
+- **Temuan:** D-234 melarang data customer baru di repo, termasuk contoh dan gambar. Form kosong yang digambar ulang tanpa nama customer belum disebut. Format QCPC tidak bisa dibangun tanpa menulis nama kolom dan susunan kotaknya di kode.
+- **Opsi:**
+  - **(a)** Bentuk form boleh ada di repo tanpa nama customer, nomor form, dan data asli. Ketiganya diisi di aplikasi.
+  - **(b)** Bentuk form tidak ada di repo. Fitur ini tidak bisa dibangun di repo ini.
+- **Rekomendasi Claude Code (usulan):** (a). Sampai diputuskan, mockup-nya hanya ada di `data/rencana/`.
+- **Menghambat milestone?** Ya, untuk sesi Q1.
+- **Status:** Terbuka.
+
+### E-178 · Format dipilih per dokumen, tetapi form set mengikuti customer
+
+- **Tanggal dan milestone:** 25 Desember 2026, rancangan format QCPC (`docs/rencana/format-qcpc.md`).
+- **Jenis:** Celah
+- **Rujukan:** D-133, D-139, D-148, `formSetOf` di `internal/document/document.go`.
+- **Temuan:** Pemilik ingin memilih format PFD, PFMEA, dan Control Plan saat bekerja. Sekarang dokumen baru selalu memakai form set customer, dan kombinasi baru harus disetujui dulu.
+- **Opsi:**
+  - **(a)** Tiga pilihan saat membuat dokumen. Kombinasi yang belum disetujui diajukan sekali sebagai form set.
+  - **(b)** Kombinasi bebas tanpa persetujuan (mengubah D-139).
+  - **(c)** Tetap per customer.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Ya, untuk sesi Q1.
+- **Status:** Terbuka.
+
+### E-179 · Tempat memilih cover untuk format customer
+
+- **Tanggal dan milestone:** 25 Desember 2026, rancangan format QCPC (`docs/rencana/format-qcpc.md`).
+- **Jenis:** Celah
+- **Rujukan:** R-PRT-02, R-PRT-05, R-PRT-07, D-241.
+- **Temuan:** Layout cetak hanya mengenal cover internal, menyala atau mati. Format customer butuh dua pilihan: cover internal ditambah cover customer, atau hanya cover customer.
+- **Opsi:**
+  - **(a)** Dipilih saat mencetak, dengan bawaan per customer di Print layouts, dan dicatat di log cetak.
+  - **(b)** Dipilih di dokumen dan dibekukan bersama revisinya.
+- **Rekomendasi Claude Code (usulan):** (a), karena revisi yang sama dipakai untuk arsip internal dan untuk dikirim ke customer.
+- **Menghambat milestone?** Ya, untuk sesi Q4.
+- **Status:** Terbuka.
+
+### E-180 · Simbol PFD internal lebih sedikit daripada lambang QCPC
+
+- **Tanggal dan milestone:** 25 Desember 2026, rancangan format QCPC (`docs/rencana/format-qcpc.md`).
+- **Jenis:** Celah
+- **Rujukan:** D-211, D-212, D-219, D-242.
+- **Temuan:** Form QCPC membedakan pemeriksaan mutu, pemeriksaan jumlah, penyimpanan, WIP, pengiriman, dan dua gabungan. PFD internal hanya membedakan proses dan keputusan, ditambah simbol sambungan. Lambang QCPC tidak bisa diturunkan seluruhnya dari PFD.
+- **Opsi:**
+  - **(a)** Lambang dipilih per langkah di dokumen QCPC, dengan isi awal dari simbol PFD.
+  - **(b)** Kolom lambang ditambahkan ke PFD internal.
+- **Rekomendasi Claude Code (usulan):** (a), supaya PFD internal tidak berubah.
+- **Menghambat milestone?** Ya, untuk sesi Q3.
+- **Status:** Terbuka.
+
+### E-181 · Rute approval lebih panjang daripada kotak persetujuan form customer
+
+- **Tanggal dan milestone:** 25 Desember 2026, rancangan format QCPC (`docs/rencana/format-qcpc.md`).
+- **Jenis:** Kontradiksi
+- **Rujukan:** R-APR-08, R-APR-17, D-203.
+- **Temuan:** Rute approval boleh berisi beberapa Approved, sedangkan form QCPC hanya punya satu kotak Disetujui. Bila hanya cover QCPC yang dicetak, sebagian penanda tangan tidak punya tempat.
+- **Opsi:**
+  - **(a)** Kotak Disetujui dibagi sebanyak Approved di rute.
+  - **(b)** Satu nama dipilih untuk form customer, dan nama lain hanya ada di cover internal.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Ya, untuk sesi Q2.
+- **Status:** Terbuka.
+
+### E-182 · Beberapa isian form QCPC tidak dijelaskan manual
+
+- **Tanggal dan milestone:** 25 Desember 2026, rancangan format QCPC (`docs/rencana/format-qcpc.md`).
+- **Jenis:** Ambigu
+- **Rujukan:** Q-07.
+- **Temuan:** Manual tidak menjelaskan arti TOT ITEM, INITIAL, REGULAR, PACKAGING, dan MARKING. Manual juga tidak menyebut apakah urutan tabel harus sama dengan diagram. Manual dan contoh ini menjawab sebagian Q-07 (bentuk nyata format SQAM); cara perubahan surut dan buktinya belum terjawab.
+- **Opsi:**
+  - **(a)** Pakai tafsiran di bagian 9 rancangan sampai customer menjawab.
+  - **(b)** Kosongkan isian itu sampai customer menjawab.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 
