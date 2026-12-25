@@ -2288,6 +2288,30 @@ paths:
                 $ref: '#/components/schemas/Document'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/documents/{documentId}/front-sheet:
+    put:
+      operationId: setFrontSheet
+      summary: Replace the front sheet content of a draft QCPC document (E-2, D-251)
+      description: >-
+        The steps come from the PFD of the set; only the symbol of a step and the part list are entered here. The
+        content replaces the content before it. A document in another format is refused with code not_allowed.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FrontSheetInput'
+      responses:
+        '200':
+          description: The document after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/documents/{documentId}/composition:
     get:
       operationId: getDocumentComposition
@@ -8982,6 +9006,8 @@ components:
             as a set of PFD, PFMEA, and CP know each other; a single number gives only this document.
           items:
             $ref: '#/components/schemas/DocumentSetMember'
+        front_sheet:
+          $ref: '#/components/schemas/FrontSheet'
         created_at:
           type: string
           format: date-time
@@ -8990,7 +9016,7 @@ components:
           format: date-time
     DocumentSetMember:
       type: object
-      required: [id, number, document_type]
+      required: [id, number, document_type, front_sheet]
       properties:
         id:
           type: string
@@ -8998,6 +9024,107 @@ components:
           type: string
         document_type:
           $ref: '#/components/schemas/DocumentTypeRef'
+        front_sheet:
+          type: boolean
+          description: True for a document in the QCPC format, which has a front sheet (D-251).
+    FrontSheet:
+      type: object
+      description: >-
+        The front sheet of a QCPC document (D-248, D-251); missing for other formats. The steps come from the PFD of the
+        set, or from the released revision for a released document.
+      required: [version, symbols, steps, parts]
+      properties:
+        version:
+          type: integer
+          description: Goes up by one each time the front sheet is saved. Send it back when saving (R-DOC-07).
+        symbols:
+          type: array
+          description: The eight symbols of the form, in the order of the form.
+          items:
+            $ref: '#/components/schemas/FrontSheetSymbol'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/FrontSheetStep'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FrontSheetPart'
+    FrontSheetSymbol:
+      type: object
+      required: [key, label, svg]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+          description: The text on the form; not translated.
+        svg:
+          type: string
+          description: The drawing of the symbol, the same as on the printed front sheet.
+    FrontSheetStep:
+      type: object
+      required: [row_id, section_key, operation, process_name, flow_symbol, symbol, chosen]
+      properties:
+        row_id:
+          type: string
+          description: The PFD row of the step. The symbol stays with this row when the step gets another number.
+        section_key:
+          type: string
+          description: The section per PCB; empty for a document without sections.
+        operation:
+          type: string
+        process_name:
+          type: string
+        flow_symbol:
+          type: string
+          description: The flow symbol of the step on the PFD, for example decision; empty when the PFD has none.
+        symbol:
+          type: string
+          description: The key of the symbol that applies.
+        chosen:
+          type: boolean
+          description: False when the symbol follows the flow symbol of the PFD.
+    FrontSheetPart:
+      type: object
+      properties:
+        section_key:
+          type: string
+          description: The section per PCB. Required when the document has sections.
+        number:
+          type: string
+        name:
+          type: string
+        material:
+          type: string
+        sourcing:
+          type: string
+          description: in_plant or out_plant. Missing when not chosen yet.
+        supplier:
+          type: string
+    FrontSheetInput:
+      type: object
+      required: [version, symbols, parts]
+      properties:
+        version:
+          type: integer
+          description: The version that was read. A different value on the server gives 409 with code changed (R-DOC-07).
+        symbols:
+          type: array
+          description: The symbols that were chosen. A step that is left out follows the flow symbol of the PFD.
+          items:
+            type: object
+            required: [row_id, symbol]
+            properties:
+              row_id:
+                type: string
+              symbol:
+                type: string
+        parts:
+          type: array
+          description: The whole part list, at most 300 parts. Empty lines are left out.
+          items:
+            $ref: '#/components/schemas/FrontSheetPart'
     NamedRef:
       type: object
       required: [id, name]
@@ -9864,7 +9991,7 @@ components:
     DocumentDiff:
       type: object
       description: The changes between two revisions, row by row and cell by cell (R-REV-03).
-      required: [from, to_draft, header, rows]
+      required: [from, to_draft, header, rows, front_sheet]
       properties:
         from:
           type: integer
@@ -9883,6 +10010,34 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentRowChange'
+        front_sheet:
+          type: array
+          description: The steps and parts of the QCPC front sheet that changed (D-251). Empty for other formats.
+          items:
+            $ref: '#/components/schemas/FrontSheetChange'
+    FrontSheetChange:
+      type: object
+      required: [kind, status, cells]
+      properties:
+        kind:
+          type: string
+          enum: [symbol, part]
+        status:
+          type: string
+          enum: [added, removed, changed, moved]
+        section:
+          type: string
+          description: The name of the section per PCB.
+        number:
+          type: string
+          description: The step number or the part number.
+        name:
+          type: string
+          description: The process name or the part name.
+        cells:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentCellChange'
     DocumentRowChange:
       type: object
       required: [row_id, status, cells]

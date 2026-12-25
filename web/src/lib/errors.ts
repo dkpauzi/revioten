@@ -107,6 +107,13 @@ const problemKeys: Record<string, MessageKey> = {
 	'ready_for_check:required': 'legacyNotReady',
 	'route:required': 'printRouteRequired',
 	'purpose:not_allowed': 'printPurposeNotAllowed',
+	// Daftar part di lembar depan QCPC (sesi Q3).
+	'part.number:required': 'frontPartRequired',
+	'part.number:too_long': 'frontPartNumberTooLong',
+	'part.name:too_long': 'frontPartTooLong',
+	'part.material:too_long': 'frontPartTooLong',
+	'part.supplier:too_long': 'frontPartTooLong',
+	'parts:not_allowed': 'frontPartsTooMany',
 	'sqam_reference:required': 'sqamReferenceRequired',
 	'effective_date:required': 'sqamDateRequired'
 };

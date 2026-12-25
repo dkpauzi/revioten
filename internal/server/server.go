@@ -191,6 +191,7 @@ type DocumentService interface {
 	// MarkReady memberi tanda siap cetak pada draft (D-202).
 	MarkReady(ctx context.Context, actor access.Actor, id string) ([]document.Revision, error)
 	SetHeader(ctx context.Context, actor access.Actor, id string, header map[string]any, version int) (document.Document, error)
+	SetFrontSheet(ctx context.Context, actor access.Actor, id string, in document.FrontSheetInput) (document.Document, error)
 	AddRow(ctx context.Context, actor access.Actor, id string, in document.NewRow) (document.Document, error)
 	AddRows(ctx context.Context, actor access.Actor, id string, rows []document.NewRow) (document.Document, error)
 	Composition(ctx context.Context, actor access.Actor, id, versionID, sectionKey string) (document.Composition, error)

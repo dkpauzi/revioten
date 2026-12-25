@@ -176,6 +176,9 @@ func TestSendSignRelease(t *testing.T) {
 	if _, err := w.Pool.Exec(ctx, `UPDATE document_rows SET content = '{}' WHERE document_id = $1`, w.cp.ID); err == nil {
 		t.Error("database mengizinkan edit draft yang sedang ditandatangani")
 	}
+	if _, err := w.Pool.Exec(ctx, `UPDATE documents SET front_sheet = '{}' WHERE id = $1`, w.cp.ID); err == nil {
+		t.Error("database mengizinkan lembar depan diubah selama ditandatangani (sesi Q3)")
+	}
 	if _, err := w.svc.Send(ctx, w.sender, w.cp.ID, signature.SendInput{Signers: signers, Password: "benar"}); codeOf(t, err) != "status:not_allowed" {
 		t.Errorf("kirim dua kali: %v", err)
 	}

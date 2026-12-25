@@ -13,7 +13,7 @@
 		onimport,
 		oncancel
 	}: {
-		format: FormatVersion;
+		format: Pick<FormatVersion, 'fields' | 'symbols'>;
 		processes: Process[];
 		// onimport menyimpan baris; true bila berhasil.
 		onimport: (rows: DocumentRowInput[]) => Promise<boolean>;

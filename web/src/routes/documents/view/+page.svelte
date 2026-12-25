@@ -30,6 +30,7 @@
 	import RowCountBar from '#lib/documents/RowCountBar.svelte';
 	import SectionBar from '#lib/documents/SectionBar.svelte';
 	import Drawer from '#lib/documents/Drawer.svelte';
+	import FrontSheet from '#lib/documents/FrontSheet.svelte';
 	import SheetTabs from '#lib/documents/SheetTabs.svelte';
 	import { drawerTitle, legacyCheckState, nextStep, openBaseline, type DrawerId } from '#lib/documents/frame.ts';
 	import PreviewSheet from '#lib/documents/PreviewSheet.svelte';
@@ -57,8 +58,15 @@
 	// drawer: panel yang sedang terbuka di laci samping (C1), misalnya
 	// perakitan (M4.5), urutan (M4.6), cetak, atau revisi. Satu per satu.
 	let drawer = $state<DrawerId | null>(null);
-	// sheet: 'cover' untuk sheet Cover; kosong untuk lembar dokumen.
+	// sheet: 'cover' untuk sheet Cover, 'front' untuk lembar depan QCPC (sesi
+	// Q3); kosong untuk lembar dokumen. onTable: tabel dokumen sedang tampil.
 	let sheet = $derived(page.url.searchParams.get('sheet') ?? '');
+	let front = $derived(sheet === 'front' ? doc?.front_sheet : undefined);
+	let onTable = $derived(sheet !== 'cover' && !front);
+	// Panel yang mengubah baris tabel ditutup saat tabelnya tidak tampil.
+	$effect(() => {
+		if (!onTable) untrack(() => (drawer = drawer === 'paste' || drawer === 'order' ? null : drawer));
+	});
 	// Pratinjau lembar (C2, C3): baca saja, per halaman seperti cetakan. Rencana
 	// halamannya dari server, sama dengan PDF dan Excel. Dimuat ulang setiap
 	// kali tombol Preview ditekan, supaya baris terbaru ikut.
@@ -113,10 +121,10 @@
 	}
 
 	// showPreview membuka atau memperbarui pratinjau dari panel baseline (Tahap
-	// D2). Di sheet Cover, lembar dokumennya dibuka dulu.
+	// D2). Di sheet lain, lembar dokumennya dibuka dulu.
 	async function showPreview() {
 		reset();
-		if (doc && sheet === 'cover') {
+		if (doc && !onTable) {
 			await goto(`/documents/view?id=${encodeURIComponent(doc.id)}`, { reset: false });
 		}
 		previewing = true;
@@ -559,7 +567,7 @@
 	{/snippet}
 	<!-- Toolbar berkelompok (D-145): setiap tombol membuka panel di laci samping atau langsung bekerja. -->
 	<div class="wb-toolbar" role="toolbar" aria-label={t('wbToolbar')}>
-		{#if canEdit && sheet !== 'cover'}
+		{#if canEdit && onTable}
 			<div class="wb-group" role="group" aria-labelledby="wb-rows">
 				<div class="wb-buttons">
 					<button type="button" onclick={addRow}><Icon name="add" />{t('documentRowAdd')}</button>
@@ -588,10 +596,10 @@
 		{/if}
 		<div class="wb-group" role="group" aria-labelledby="wb-review">
 			<div class="wb-buttons">
-				{#if isPfd && sheet !== 'cover'}
+				{#if isPfd && onTable}
 					<button type="button" aria-pressed={showDiagram} title={showDiagram ? t('diagramClose') : t('diagramOpen')} onclick={() => (showDiagram = !showDiagram)}><Icon name="diagram" /><span aria-hidden="true">{t('wbShortDiagram')}</span><span class="visually-hidden">{showDiagram ? t('diagramClose') : t('diagramOpen')}</span></button>
 				{/if}
-				{#if sheet !== 'cover'}
+				{#if onTable}
 					<button type="button" aria-pressed={previewing} title={t('previewOpen')} onclick={togglePreview}><Icon name="preview" /><span aria-hidden="true">{t('wbShortPreview')}</span><span class="visually-hidden">{t('previewOpen')}</span></button>
 				{/if}
 				{@render drawerButton('revisions', 'wbShortRevisions', 'history')}
@@ -655,6 +663,26 @@
 					<dd>{doc.released_revision}</dd>
 				{/if}
 			</dl>
+			{#if doc.status === 'released'}<p class="hint">{t('documentNoDraft')}</p>{/if}
+		</section>
+	{:else if front}
+		<!-- Lembar depan QCPC (sesi Q3): lambang setiap langkah dan daftar part. -->
+		<section>
+			{#if doc.sections.length > 0}<SectionBar {doc} current={section} canEdit={false} onselect={(key) => (sectionKey = key)} onchanged={sectionChanged} />{/if}
+			<FrontSheet
+				{doc}
+				{front}
+				{section}
+				{canEdit}
+				pfdHref={pfdMember ? `/documents/view?id=${pfdMember.id}` : undefined}
+				onsection={(key) => (sectionKey = key)}
+				onsaving={reset}
+				onsaved={(d, text) => {
+					use(d);
+					message = text;
+				}}
+				onconflict={() => reloadAfterConflict(t('frontChanged'))}
+			/>
 			{#if doc.status === 'released'}<p class="hint">{t('documentNoDraft')}</p>{/if}
 		</section>
 	{:else if previewing}
@@ -772,7 +800,7 @@
 	{/if}
 	</div>
 
-	<SheetTabs set={doc.set} documentId={doc.id} current={sheet === 'cover' ? 'cover' : doc.id} />
+	<SheetTabs set={doc.set} documentId={doc.id} current={sheet === 'cover' ? 'cover' : front ? 'front' : doc.id} />
 {/if}
 
 <style>

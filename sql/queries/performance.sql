@@ -55,7 +55,7 @@ SELECT r.id, n.number, t.key AS type_key, r.revision, d.customer_id,
        coalesce((SELECT min(a.occurred_at) FROM audit_log a
                  WHERE a.target_id = r.document_id AND a.occurred_at >= r.created_at
                    AND a.action IN ('document.row_added', 'document.rows_pasted', 'document.row_count_set', 'document.row_changed', 'document.row_removed', 'document.row_detached',
-                                    'document.header_changed', 'document.composed', 'document.copied', 'document.rows_reordered',
+                                    'document.header_changed', 'document.front_sheet_changed', 'document.composed', 'document.copied', 'document.rows_reordered',
                                     'document.references_filled', 'document.section_added', 'document.section_changed')),
                 r.created_at)::timestamptz AS first_edit_at,
        coalesce((SELECT src.name FROM change_documents cd JOIN changes c ON c.id = cd.change_id

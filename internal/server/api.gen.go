@@ -1112,6 +1112,48 @@ func (e FourMCategoryKey) Valid() bool {
 	}
 }
 
+// Defines values for FrontSheetChangeKind.
+const (
+	FrontSheetChangeKindPart   FrontSheetChangeKind = "part"
+	FrontSheetChangeKindSymbol FrontSheetChangeKind = "symbol"
+)
+
+// Valid indicates whether the value is a known member of the FrontSheetChangeKind enum.
+func (e FrontSheetChangeKind) Valid() bool {
+	switch e {
+	case FrontSheetChangeKindPart:
+		return true
+	case FrontSheetChangeKindSymbol:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FrontSheetChangeStatus.
+const (
+	FrontSheetChangeStatusAdded   FrontSheetChangeStatus = "added"
+	FrontSheetChangeStatusChanged FrontSheetChangeStatus = "changed"
+	FrontSheetChangeStatusMoved   FrontSheetChangeStatus = "moved"
+	FrontSheetChangeStatusRemoved FrontSheetChangeStatus = "removed"
+)
+
+// Valid indicates whether the value is a known member of the FrontSheetChangeStatus enum.
+func (e FrontSheetChangeStatus) Valid() bool {
+	switch e {
+	case FrontSheetChangeStatusAdded:
+		return true
+	case FrontSheetChangeStatusChanged:
+		return true
+	case FrontSheetChangeStatusMoved:
+		return true
+	case FrontSheetChangeStatusRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthDatabase.
 const (
 	HealthDatabaseOk          HealthDatabase = "ok"
@@ -3533,6 +3575,9 @@ type Document struct {
 	// FormatVersionId The format template version of the sheet of this document.
 	FormatVersionId string `json:"format_version_id"`
 
+	// FrontSheet The front sheet of a QCPC document (D-248, D-251); missing for other formats. The steps come from the PFD of the set, or from the released revision for a released document.
+	FrontSheet *FrontSheet `json:"front_sheet,omitempty"`
+
 	// Header Header content keyed by header field ID.
 	Header map[string]interface{} `json:"header"`
 
@@ -3620,10 +3665,13 @@ type DocumentCopy struct {
 
 // DocumentDiff The changes between two revisions, row by row and cell by cell (R-REV-03).
 type DocumentDiff struct {
-	From      int                  `json:"from"`
-	Header    []DocumentCellChange `json:"header"`
-	ProcessId *string              `json:"process_id,omitempty"`
-	Rows      []DocumentRowChange  `json:"rows"`
+	From int `json:"from"`
+
+	// FrontSheet The steps and parts of the QCPC front sheet that changed (D-251). Empty for other formats.
+	FrontSheet []FrontSheetChange   `json:"front_sheet"`
+	Header     []DocumentCellChange `json:"header"`
+	ProcessId  *string              `json:"process_id,omitempty"`
+	Rows       []DocumentRowChange  `json:"rows"`
 
 	// To Missing when the comparison is with the open draft.
 	To      *int `json:"to,omitempty"`
@@ -3840,8 +3888,11 @@ type DocumentSectionUpdate struct {
 // DocumentSetMember defines model for DocumentSetMember.
 type DocumentSetMember struct {
 	DocumentType DocumentTypeRef `json:"document_type"`
-	Id           string          `json:"id"`
-	Number       string          `json:"number"`
+
+	// FrontSheet True for a document in the QCPC format, which has a front sheet (D-251).
+	FrontSheet bool   `json:"front_sheet"`
+	Id         string `json:"id"`
+	Number     string `json:"number"`
 }
 
 // DocumentSummary defines model for DocumentSummary.
@@ -4295,6 +4346,100 @@ type FourMCategoryKey string
 // FourMCategoryList defines model for FourMCategoryList.
 type FourMCategoryList struct {
 	Items []FourMCategory `json:"items"`
+}
+
+// FrontSheet The front sheet of a QCPC document (D-248, D-251); missing for other formats. The steps come from the PFD of the set, or from the released revision for a released document.
+type FrontSheet struct {
+	Parts []FrontSheetPart `json:"parts"`
+	Steps []FrontSheetStep `json:"steps"`
+
+	// Symbols The eight symbols of the form, in the order of the form.
+	Symbols []FrontSheetSymbol `json:"symbols"`
+
+	// Version Goes up by one each time the front sheet is saved. Send it back when saving (R-DOC-07).
+	Version int `json:"version"`
+}
+
+// FrontSheetChange defines model for FrontSheetChange.
+type FrontSheetChange struct {
+	Cells []DocumentCellChange `json:"cells"`
+	Kind  FrontSheetChangeKind `json:"kind"`
+
+	// Name The process name or the part name.
+	Name *string `json:"name,omitempty"`
+
+	// Number The step number or the part number.
+	Number *string `json:"number,omitempty"`
+
+	// Section The name of the section per PCB.
+	Section *string                `json:"section,omitempty"`
+	Status  FrontSheetChangeStatus `json:"status"`
+}
+
+// FrontSheetChangeKind defines model for FrontSheetChange.Kind.
+type FrontSheetChangeKind string
+
+// FrontSheetChangeStatus defines model for FrontSheetChange.Status.
+type FrontSheetChangeStatus string
+
+// FrontSheetInput defines model for FrontSheetInput.
+type FrontSheetInput struct {
+	// Parts The whole part list, at most 300 parts. Empty lines are left out.
+	Parts []FrontSheetPart `json:"parts"`
+
+	// Symbols The symbols that were chosen. A step that is left out follows the flow symbol of the PFD.
+	Symbols []struct {
+		RowId  string `json:"row_id"`
+		Symbol string `json:"symbol"`
+	} `json:"symbols"`
+
+	// Version The version that was read. A different value on the server gives 409 with code changed (R-DOC-07).
+	Version int `json:"version"`
+}
+
+// FrontSheetPart defines model for FrontSheetPart.
+type FrontSheetPart struct {
+	Material *string `json:"material,omitempty"`
+	Name     *string `json:"name,omitempty"`
+	Number   *string `json:"number,omitempty"`
+
+	// SectionKey The section per PCB. Required when the document has sections.
+	SectionKey *string `json:"section_key,omitempty"`
+
+	// Sourcing in_plant or out_plant. Missing when not chosen yet.
+	Sourcing *string `json:"sourcing,omitempty"`
+	Supplier *string `json:"supplier,omitempty"`
+}
+
+// FrontSheetStep defines model for FrontSheetStep.
+type FrontSheetStep struct {
+	// Chosen False when the symbol follows the flow symbol of the PFD.
+	Chosen bool `json:"chosen"`
+
+	// FlowSymbol The flow symbol of the step on the PFD, for example decision; empty when the PFD has none.
+	FlowSymbol  string `json:"flow_symbol"`
+	Operation   string `json:"operation"`
+	ProcessName string `json:"process_name"`
+
+	// RowId The PFD row of the step. The symbol stays with this row when the step gets another number.
+	RowId string `json:"row_id"`
+
+	// SectionKey The section per PCB; empty for a document without sections.
+	SectionKey string `json:"section_key"`
+
+	// Symbol The key of the symbol that applies.
+	Symbol string `json:"symbol"`
+}
+
+// FrontSheetSymbol defines model for FrontSheetSymbol.
+type FrontSheetSymbol struct {
+	Key string `json:"key"`
+
+	// Label The text on the form; not translated.
+	Label string `json:"label"`
+
+	// Svg The drawing of the symbol, the same as on the printed front sheet.
+	Svg string `json:"svg"`
 }
 
 // Health defines model for Health.
@@ -7486,6 +7631,9 @@ type CopyDocumentCompositionJSONRequestBody = DocumentCopy
 // CompareDocumentWithExcelMultipartRequestBody defines body for CompareDocumentWithExcel for multipart/form-data ContentType.
 type CompareDocumentWithExcelMultipartRequestBody CompareDocumentWithExcelMultipartBody
 
+// SetFrontSheetJSONRequestBody defines body for SetFrontSheet for application/json ContentType.
+type SetFrontSheetJSONRequestBody = FrontSheetInput
+
 // SetDocumentHeaderJSONRequestBody defines body for SetDocumentHeader for application/json ContentType.
 type SetDocumentHeaderJSONRequestBody = DocumentHeader
 
@@ -7986,6 +8134,9 @@ type ServerInterface interface {
 	// CompareDocumentWithExcel Compare a document with a legacy Excel sheet (L-4, M7.3)
 	// (POST /api/v1/documents/{documentId}/excel-comparison)
 	CompareDocumentWithExcel(w http.ResponseWriter, r *http.Request, documentId DocumentId)
+	// SetFrontSheet Replace the front sheet content of a draft QCPC document (E-2, D-251)
+	// (PUT /api/v1/documents/{documentId}/front-sheet)
+	SetFrontSheet(w http.ResponseWriter, r *http.Request, documentId DocumentId)
 	// SetDocumentHeader Replace the header content of a draft document (E-2)
 	// (PUT /api/v1/documents/{documentId}/header)
 	SetDocumentHeader(w http.ResponseWriter, r *http.Request, documentId DocumentId)
@@ -10482,6 +10633,32 @@ func (siw *ServerInterfaceWrapper) CompareDocumentWithExcel(w http.ResponseWrite
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CompareDocumentWithExcel(w, r, documentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetFrontSheet operation middleware
+func (siw *ServerInterfaceWrapper) SetFrontSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetFrontSheet(w, r, documentId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15059,6 +15236,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents", wrapper.CreateDocument)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}", wrapper.GetDocument)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/header", wrapper.SetDocumentHeader)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/front-sheet", wrapper.SetFrontSheet)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/composition", wrapper.GetDocumentComposition)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/composition", wrapper.ComposeDocument)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/pfd-composition", wrapper.GetPfdComposition)
@@ -18384,6 +18562,46 @@ type CompareDocumentWithExceldefaultJSONResponse struct {
 }
 
 func (response CompareDocumentWithExceldefaultJSONResponse) VisitCompareDocumentWithExcelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetFrontSheetRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+	Body       *SetFrontSheetJSONRequestBody
+}
+
+type SetFrontSheetResponseObject interface {
+	VisitSetFrontSheetResponse(w http.ResponseWriter) error
+}
+
+type SetFrontSheet200JSONResponse Document
+
+func (response SetFrontSheet200JSONResponse) VisitSetFrontSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetFrontSheetdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response SetFrontSheetdefaultJSONResponse) VisitSetFrontSheetResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -25448,6 +25666,9 @@ type StrictServerInterface interface {
 	// CompareDocumentWithExcel Compare a document with a legacy Excel sheet (L-4, M7.3)
 	// (POST /api/v1/documents/{documentId}/excel-comparison)
 	CompareDocumentWithExcel(ctx context.Context, request CompareDocumentWithExcelRequestObject) (CompareDocumentWithExcelResponseObject, error)
+	// SetFrontSheet Replace the front sheet content of a draft QCPC document (E-2, D-251)
+	// (PUT /api/v1/documents/{documentId}/front-sheet)
+	SetFrontSheet(ctx context.Context, request SetFrontSheetRequestObject) (SetFrontSheetResponseObject, error)
 	// SetDocumentHeader Replace the header content of a draft document (E-2)
 	// (PUT /api/v1/documents/{documentId}/header)
 	SetDocumentHeader(ctx context.Context, request SetDocumentHeaderRequestObject) (SetDocumentHeaderResponseObject, error)
@@ -28250,6 +28471,39 @@ func (sh *strictHandler) CompareDocumentWithExcel(w http.ResponseWriter, r *http
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CompareDocumentWithExcelResponseObject); ok {
 		if err := validResponse.VisitCompareDocumentWithExcelResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetFrontSheet operation middleware
+func (sh *strictHandler) SetFrontSheet(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request SetFrontSheetRequestObject
+
+	request.DocumentId = documentId
+
+	var body SetFrontSheetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetFrontSheet(ctx, request.(SetFrontSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetFrontSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetFrontSheetResponseObject); ok {
+		if err := validResponse.VisitSetFrontSheetResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

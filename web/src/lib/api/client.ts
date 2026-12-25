@@ -96,6 +96,7 @@ import type {
 	FormatTemplate,
 	FormatTemplateList,
 	FormatVersion,
+	FrontSheetInput,
 	NewFormatField,
 	NewFormatTemplate,
 	NewSubprocess,
@@ -762,6 +763,12 @@ export function getDocument(id: string, fetchFn: typeof fetch = fetch): Promise<
 // headerVersion adalah versi header yang dibaca (M4.3).
 export function setDocumentHeader(id: string, header: Record<string, unknown>, headerVersion: number, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
 	return call<Document>(fetchFn, itemPath('documents', id) + '/header', jsonRequest('PUT', { header, header_version: headerVersion }));
+}
+
+// setFrontSheet memanggil PUT /api/v1/documents/{id}/front-sheet (E-2, sesi Q3).
+// input.version adalah versi lembar depan yang dibaca.
+export function setFrontSheet(id: string, input: FrontSheetInput, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
+	return call<Document>(fetchFn, itemPath('documents', id) + '/front-sheet', jsonRequest('PUT', input));
 }
 
 // addDocumentRow memanggil POST /api/v1/documents/{id}/rows (E-2).

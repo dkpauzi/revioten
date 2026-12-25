@@ -111,6 +111,7 @@ const (
 	// Dokumen (M4.1).
 	ActionDocumentCreated             = "document.created"
 	ActionDocumentHeaderChanged       = "document.header_changed"
+	ActionDocumentFrontSheetChanged   = "document.front_sheet_changed" // sesi Q3
 	ActionDocumentRowAdded            = "document.row_added"
 	ActionDocumentRowsPasted          = "document.rows_pasted"           // M4.4
 	ActionDocumentRowCountSet         = "document.row_count_set"         // D-243

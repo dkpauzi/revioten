@@ -2428,6 +2428,7 @@ export type Document = {
      * The documents of the same set, this one included, by document type (M4.2). Documents from numbers registered as a set of PFD, PFMEA, and CP know each other; a single number gives only this document.
      */
     set: Array<DocumentSetMember>;
+    front_sheet?: FrontSheet;
     created_at: string;
     updated_at: string;
 };
@@ -2436,6 +2437,96 @@ export type DocumentSetMember = {
     id: string;
     number: string;
     document_type: DocumentTypeRef;
+    /**
+     * True for a document in the QCPC format, which has a front sheet (D-251).
+     */
+    front_sheet: boolean;
+};
+
+/**
+ * The front sheet of a QCPC document (D-248, D-251); missing for other formats. The steps come from the PFD of the set, or from the released revision for a released document.
+ */
+export type FrontSheet = {
+    /**
+     * Goes up by one each time the front sheet is saved. Send it back when saving (R-DOC-07).
+     */
+    version: number;
+    /**
+     * The eight symbols of the form, in the order of the form.
+     */
+    symbols: Array<FrontSheetSymbol>;
+    steps: Array<FrontSheetStep>;
+    parts: Array<FrontSheetPart>;
+};
+
+export type FrontSheetSymbol = {
+    key: string;
+    /**
+     * The text on the form; not translated.
+     */
+    label: string;
+    /**
+     * The drawing of the symbol, the same as on the printed front sheet.
+     */
+    svg: string;
+};
+
+export type FrontSheetStep = {
+    /**
+     * The PFD row of the step. The symbol stays with this row when the step gets another number.
+     */
+    row_id: string;
+    /**
+     * The section per PCB; empty for a document without sections.
+     */
+    section_key: string;
+    operation: string;
+    process_name: string;
+    /**
+     * The flow symbol of the step on the PFD, for example decision; empty when the PFD has none.
+     */
+    flow_symbol: string;
+    /**
+     * The key of the symbol that applies.
+     */
+    symbol: string;
+    /**
+     * False when the symbol follows the flow symbol of the PFD.
+     */
+    chosen: boolean;
+};
+
+export type FrontSheetPart = {
+    /**
+     * The section per PCB. Required when the document has sections.
+     */
+    section_key?: string;
+    number?: string;
+    name?: string;
+    material?: string;
+    /**
+     * in_plant or out_plant. Missing when not chosen yet.
+     */
+    sourcing?: string;
+    supplier?: string;
+};
+
+export type FrontSheetInput = {
+    /**
+     * The version that was read. A different value on the server gives 409 with code changed (R-DOC-07).
+     */
+    version: number;
+    /**
+     * The symbols that were chosen. A step that is left out follows the flow symbol of the PFD.
+     */
+    symbols: Array<{
+        row_id: string;
+        symbol: string;
+    }>;
+    /**
+     * The whole part list, at most 300 parts. Empty lines are left out.
+     */
+    parts: Array<FrontSheetPart>;
 };
 
 export type NamedRef = {
@@ -3065,6 +3156,28 @@ export type DocumentDiff = {
     process_id?: string;
     header: Array<DocumentCellChange>;
     rows: Array<DocumentRowChange>;
+    /**
+     * The steps and parts of the QCPC front sheet that changed (D-251). Empty for other formats.
+     */
+    front_sheet: Array<FrontSheetChange>;
+};
+
+export type FrontSheetChange = {
+    kind: 'symbol' | 'part';
+    status: 'added' | 'removed' | 'changed' | 'moved';
+    /**
+     * The name of the section per PCB.
+     */
+    section?: string;
+    /**
+     * The step number or the part number.
+     */
+    number?: string;
+    /**
+     * The process name or the part name.
+     */
+    name?: string;
+    cells: Array<DocumentCellChange>;
 };
 
 export type DocumentRowChange = {
@@ -8120,6 +8233,41 @@ export type SetDocumentHeaderResponses = {
 };
 
 export type SetDocumentHeaderResponse = SetDocumentHeaderResponses[keyof SetDocumentHeaderResponses];
+
+export type SetFrontSheetData = {
+    body: FrontSheetInput;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{documentId}/front-sheet';
+};
+
+export type SetFrontSheetErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type SetFrontSheetError = SetFrontSheetErrors[keyof SetFrontSheetErrors];
+
+export type SetFrontSheetResponses = {
+    /**
+     * The document after the change.
+     */
+    200: Document;
+};
+
+export type SetFrontSheetResponse = SetFrontSheetResponses[keyof SetFrontSheetResponses];
 
 export type GetDocumentCompositionData = {
     body?: never;

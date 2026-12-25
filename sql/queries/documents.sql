@@ -91,11 +91,12 @@ SELECT d.id, d.document_number_id, n.number, d.customer_id, c.code AS customer_c
        t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status, d.released_revision,
        d.form_set_version_id, s.name AS form_set_name, d.format_version_id,
        d.approval_route_id, r.name AS route_name, d.route_reason, d.header, d.header_version, d.created_at, d.updated_at,
-       d.origin,
+       d.origin, d.front_sheet, d.front_sheet_version, f.print_form,
        -- Revisi yang berlaku terbit lewat verifikasi hardcopy (R-MIG-06).
        coalesce((SELECT rr.migrated FROM document_revisions rr WHERE rr.document_id = d.id AND rr.revision = d.released_revision), false)::boolean AS released_migrated
 FROM documents d
 JOIN document_numbers n ON n.id = d.document_number_id
+JOIN format_template_versions f ON f.id = d.format_version_id
 JOIN customers c ON c.id = d.customer_id
 JOIN document_types t ON t.id = d.document_type_id
 JOIN form_set_versions fv ON fv.id = d.form_set_version_id
@@ -195,6 +196,13 @@ UPDATE documents SET header = $2, header_version = header_version + 1, updated_a
 WHERE id = $1 AND header_version = sqlc.arg(expected_version);
 
 
+-- name: SetDocumentFrontSheet :execrows
+-- SetDocumentFrontSheet mengganti isi lembar depan QCPC (sesi Q3) bila
+-- versinya masih sama dengan yang dibaca.
+UPDATE documents SET front_sheet = $2, front_sheet_version = front_sheet_version + 1, updated_at = now()
+WHERE id = $1 AND front_sheet_version = sqlc.arg(expected_version);
+
+
 -- name: TouchDocument :exec
 UPDATE documents SET updated_at = now() WHERE id = $1;
 
@@ -232,10 +240,11 @@ WHERE document_id = $1 AND position > $2;
 -- name: ListDocumentSet :many
 -- ListDocumentSet mengambil dokumen yang nomornya didaftarkan dalam satu
 -- pendaftaran (set PFD, PFMEA, CP, M2.4), menurut urutan jenis dokumen.
-SELECT d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name
+SELECT d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name, f.print_form
 FROM documents d
 JOIN document_numbers n ON n.id = d.document_number_id
 JOIN document_types t ON t.id = d.document_type_id
+JOIN format_template_versions f ON f.id = d.format_version_id
 WHERE n.batch_id = (SELECT n2.batch_id FROM documents d2 JOIN document_numbers n2 ON n2.id = d2.document_number_id WHERE d2.id = $1)
 ORDER BY t.position, n.number;
 

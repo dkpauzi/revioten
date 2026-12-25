@@ -215,6 +215,8 @@ type Document struct {
 	HeaderVersion     int32
 	ReleasedRevision  *int16
 	Origin            string
+	FrontSheet        []byte
+	FrontSheetVersion int32
 }
 
 type DocumentBaseline struct {

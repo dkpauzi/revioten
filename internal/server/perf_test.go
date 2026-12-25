@@ -363,6 +363,27 @@ func TestPerformance(t *testing.T) {
 	}
 	qs, qb := newSet(4, 0, 22)["cp"].ID, newSet(40, 0, 220)["cp"].ID
 	compare("Pratinjau QCPC", "/api/v1/documents/"+qs+"/page-preview", "/api/v1/documents/"+qb+"/page-preview")
+	// Lembar depan (sesi Q3): 40 langkah dan daftar part terpanjang.
+	{
+		d, err := docs.Get(ctx, engineer, qb)
+		if err != nil {
+			t.Fatal(err)
+		}
+		in := document.FrontSheetInput{Version: d.FrontSheet.Version, Symbols: map[string]string{}}
+		for _, s := range d.Flow {
+			in.Symbols[s.RowID] = "storage"
+		}
+		for i := range 300 {
+			in.Parts = append(in.Parts, document.FrontPart{Number: fmt.Sprintf("PART-%04d", i), Name: "Part", Sourcing: document.SourcingOut, Supplier: "PT. CONTOH"})
+		}
+		cctx, n := dbtest.CountQueries(ctx)
+		start := time.Now()
+		if _, err := docs.SetFrontSheet(cctx, engineer, qb, in); err != nil {
+			t.Fatal(err)
+		}
+		writes = append(writes, write{fmt.Sprintf("Simpan lembar depan, %d langkah dan %d part", len(in.Symbols), len(in.Parts)), n.Load(), time.Since(start)})
+	}
+	compare("Buka dokumen QCPC", "/api/v1/documents/"+qs, "/api/v1/documents/"+qb)
 
 	var b strings.Builder
 	b.WriteString("| Endpoint | Query kecil | Query besar | Waktu kecil | Waktu besar |\n|---|---|---|---|---|\n")

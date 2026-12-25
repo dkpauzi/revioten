@@ -134,6 +134,16 @@ func (s *Service) AddSection(ctx context.Context, actor access.Actor, id string,
 				if err := q.AssignExclusionsToSection(ctx, db.AssignExclusionsToSectionParams{DocumentID: doc.ID, SectionID: &sectionID}); err != nil {
 					return "", nil, err
 				}
+				// Daftar part lembar depan (sesi Q3) ikut masuk ke bagian pertama.
+				if doc.FrontSheet != nil && len(doc.FrontSheet.Parts) > 0 {
+					front := *doc.FrontSheet
+					for i := range front.Parts {
+						front.Parts[i].SectionKey = key
+					}
+					if err := saveFrontSheet(ctx, q, doc.ID, front); err != nil {
+						return "", nil, err
+					}
+				}
 			}
 		}
 		for _, pid := range parts {
@@ -221,6 +231,11 @@ func (s *Service) RemoveSection(ctx context.Context, actor access.Actor, id, sec
 		}
 		if n > 0 {
 			return "", nil, problems(invalid("section", problem.NotAllowed, "Move or remove the rows of this section first."))
+		}
+		for _, doc := range set {
+			if doc.FrontSheet != nil && slices.ContainsFunc(doc.FrontSheet.Parts, func(p FrontPart) bool { return p.SectionKey == section.Key }) {
+				return "", nil, problems(invalid("section", problem.NotAllowed, "Remove the parts of this section from the front sheet first."))
+			}
 		}
 		if err := q.DeleteSectionExclusions(ctx, section.Key); err != nil {
 			return "", nil, err

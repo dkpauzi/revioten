@@ -71,6 +71,9 @@ type Snapshot struct {
 	// Flow: langkah PFD yang dipakai menggambar Process Flow CP (D-212).
 	// Kosong di snapshot lama dan di dokumen selain CP.
 	Flow []FlowStep `json:"flow,omitempty"`
+	// Parts: daftar part di lembar depan QCPC (sesi Q3). Lambang langkahnya ada
+	// di Flow. Kosong di dokumen lain dan di snapshot lama.
+	Parts []FrontPart `json:"parts,omitempty"`
 }
 
 // SnapshotSection adalah satu bagian per PCB di snapshot.
@@ -114,6 +117,9 @@ func buildSnapshot(d Document) Snapshot {
 	}
 	if s.Header == nil {
 		s.Header = map[string]any{}
+	}
+	if d.FrontSheet != nil {
+		s.Parts = d.FrontSheet.Parts
 	}
 	if d.Route != nil {
 		s.RouteID, s.RouteName = d.Route.ID, d.Route.Name

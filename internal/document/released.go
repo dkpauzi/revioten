@@ -117,6 +117,15 @@ func (s *Service) releasedDocument(ctx context.Context, d Document) (Document, e
 			OperationNumber: r.OperationNumber, TemplatePointID: r.TemplatePointID, Content: r.Content,
 		})
 	}
+	// Langkah PFD dan lembar depan (sesi Q3) dari snapshot, bukan dari PFD yang
+	// mungkin sedang diubah.
+	out.Flow = releasedFlow(snap)
+	if d.FrontSheet != nil {
+		out.FrontSheet = &FrontSheet{Symbols: map[string]string{}, Parts: snap.Parts}
+		if snap.Parts == nil {
+			out.FrontSheet.Parts = []FrontPart{}
+		}
+	}
 	// Set hanya berisi dokumen yang juga punya revisi berlaku.
 	set := make([]SetMember, 0, len(d.Set))
 	for _, m := range d.Set {
@@ -189,4 +198,17 @@ func (s *Service) ReleasedComparison(ctx context.Context, actor access.Actor, id
 func pairLive(ctx context.Context, q *db.Queries, d Document) ([2]Document, error) {
 	pfmea, cp, err := pair(ctx, q, d)
 	return [2]Document{pfmea, cp}, err
+}
+
+// releasedFlow memberi langkah alur satu revisi terbit. Snapshot sebelum
+// sesi Q3 belum memuat lambang QCPC, jadi lambang bawaannya dipakai.
+func releasedFlow(snap Snapshot) []FlowStep {
+	out := []FlowStep{}
+	for _, s := range snap.Flow {
+		if s.QCPCSymbol == "" {
+			s.QCPCSymbol = defaultSymbol(s.Symbol)
+		}
+		out = append(out, s)
+	}
+	return out
 }

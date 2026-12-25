@@ -30,6 +30,11 @@ type FlowStep struct {
 	// omitempty: snapshot lama tanpa lompatan tetap sama isinya.
 	Jump      string `json:"jump,omitempty"`
 	JumpLabel string `json:"jump_label,omitempty"`
+	// Lembar depan QCPC (sesi Q3): ID baris PFD pertama langkah ini dan
+	// lambangnya di form. Kosong untuk Control Plan lain, supaya snapshot-nya
+	// tidak berubah.
+	RowID      string `json:"pfd_row_id,omitempty"`
+	QCPCSymbol string `json:"qcpc_symbol,omitempty"`
 }
 
 // key menandai satu langkah di dalam bagiannya.
@@ -64,7 +69,7 @@ func loadFlow(ctx context.Context, q *db.Queries, d Document) ([]FlowStep, error
 	if err != nil {
 		return nil, fmt.Errorf("membaca format PFD: %w", err)
 	}
-	return StepsOfPFD(pfd, format), nil
+	return frontFlow(StepsOfPFD(pfd, format), d.FrontSheet), nil
 }
 
 // StepsOfPFD menyusun langkah dari baris PFD: baris berurutan dengan nomor
@@ -96,7 +101,7 @@ func StepsOfPFD(pfd Document, format template.FormatVersion) []FlowStep {
 		if op == "" {
 			continue
 		}
-		step := FlowStep{SectionKey: keys[r.SectionID], Operation: op, ProcessID: r.ProcessID, ProcessName: r.ProcessName,
+		step := FlowStep{SectionKey: keys[r.SectionID], Operation: op, ProcessID: r.ProcessID, ProcessName: r.ProcessName, RowID: r.ID,
 			Symbol: cellText(r.Content[symbol]), NG: cellText(r.Content[ng]),
 			Jump: cellText(r.Content[jump]), JumpLabel: cellText(r.Content[label])}
 		if seen[step.key()] {

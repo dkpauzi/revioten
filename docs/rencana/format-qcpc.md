@@ -1,7 +1,7 @@
 # Rancangan · Format QCPC Koito untuk Control Plan
 
 - **Dibuat:** 25 Desember 2026, atas permintaan pemilik.
-- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Sesi Q1 dan Q2 dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md` dan `docs/catatan/Q2-cetakan-qcpc.md`); Q3 dan Q4 belum. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
+- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Sesi Q1, Q2, dan Q3 dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md`, `docs/catatan/Q2-cetakan-qcpc.md`, dan `docs/catatan/Q3-lembar-depan-qcpc.md`); Q4 belum. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
 - **Mockup:** `docs/rencana/mockup-qcpc.html`.
 - **Sumber bentuk form:** manual kualitas PT Indonesia Koito edisi 2026 (Lampiran 10, form F-PIK-QA-022) dan satu contoh form terisi. Keduanya tidak ada di repo.
 
@@ -121,14 +121,14 @@ Setiap sesi ditutup dengan test, catatan, Help dua bahasa, dan commit sendiri.
 |---|---|---|
 | Q1 (selesai) | Format QCPC Koito, kolom baru, kunci cadangan, rute QCPC Koito, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC Koito bisa dibuat, diisi, dan dirakit dari process template; Control Plan-nya memakai rute QCPC Koito |
 | Q2 (selesai) | Lembar tabel di pratinjau, PDF, dan Excel | Bentuknya sama dengan mockup, dan Control Plan v1 dan v2 tidak berubah |
-| Q3 | Tab Lembar depan: lambang per langkah dan daftar part, ikut snapshot, diff, dan salin model | Revisi terbit tidak berubah walaupun PFD atau daftar part diubah |
+| Q3 (selesai) | Tab Lembar depan: lambang per langkah dan daftar part, ikut snapshot dan perbandingan revisi; lambangnya ikut saat menyalin model | Revisi terbit tidak berubah walaupun PFD atau daftar part diubah |
 | Q4 | Cetakan lembar depan dan pilihan cover | Dua pilihan cover benar di PDF dan Excel, tanpa garis yang bertabrakan |
 
 Yang dijaga di semua sesi:
 
 - Snapshot mendapat field baru yang boleh kosong, jadi hash revisi lama tidak berubah (R-REV-02).
 - Tab Check, tanda tangan digital, submission, yokoten, dan pencatatan dokumen lama tetap berjalan untuk QCPC.
-- Daftar part tidak ikut disalin dari model lain, karena part-nya milik model asal **(usulan)**.
+- Daftar part tidak ikut disalin dari model lain, karena part-nya milik model asal (D-251).
 
 ## 8. Keputusan pemilik (25 Desember 2026)
 

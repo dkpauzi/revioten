@@ -59,6 +59,22 @@ func TestDocumentEndpoints(t *testing.T) {
 		t.Errorf("header: status %d, %+v, versi %d", rec.Code, fake.header, fake.headerVersion)
 	}
 
+	// Sesi Q3: lembar depan QCPC. Dokumen biasa tidak punya front_sheet (lihat want di atas).
+	rec = srv.do(http.MethodPut, "/api/v1/documents/d-1/front-sheet", `{"version":3,"symbols":[{"row_id":"r-1","symbol":"storage"}],"parts":[{"number":"PCB-0001","sourcing":"out_plant"}]}`)
+	wantFront := document.FrontSheetInput{Version: 3, Symbols: map[string]string{"r-1": "storage"}, Parts: []document.FrontPart{{Number: "PCB-0001", Sourcing: "out_plant"}}}
+	if rec.Code != http.StatusOK || fake.got != (called{method: "SetFrontSheet", id: "d-1"}) || !reflect.DeepEqual(fake.gotFront, wantFront) {
+		t.Errorf("lembar depan: status %d, %+v", rec.Code, fake.gotFront)
+	}
+	front := toAPIDocument(document.Document{
+		FrontSheet: &document.FrontSheet{Version: 3, Symbols: map[string]string{"r-1": "storage"}, Parts: []document.FrontPart{{Number: "PCB-0001"}}},
+		Flow:       []document.FlowStep{{Operation: "1", ProcessName: "Receiving", Symbol: "process", RowID: "r-1", QCPCSymbol: "storage"}, {Operation: "2", RowID: "r-2", QCPCSymbol: "process"}},
+		Set:        []document.SetMember{{ID: "d-1", FrontSheet: true}},
+	})
+	if f := front.FrontSheet; f == nil || f.Version != 3 || len(f.Symbols) != 8 || !strings.HasPrefix(f.Symbols[3].Svg, "<svg") || len(f.Parts) != 1 || !front.Set[0].FrontSheet ||
+		f.Steps[0] != (FrontSheetStep{RowId: "r-1", Operation: "1", ProcessName: "Receiving", FlowSymbol: "process", Symbol: "storage", Chosen: true}) || f.Steps[1].Chosen {
+		t.Errorf("jawaban lembar depan: %+v", front.FrontSheet)
+	}
+
 	// M4.3 (R-DOC-07): konflik dari layanan menjadi 409 dengan kode changed.
 	fake.err = &problem.ConflictError{Problems: []problem.Problem{{Field: "version", Code: problem.Changed, Message: "changed"}}}
 	rec = srv.do(http.MethodPut, "/api/v1/documents/d-1/rows/row-1", `{"content":{},"version":1}`)

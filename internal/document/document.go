@@ -144,6 +144,9 @@ type Document struct {
 	// Flow adalah langkah PFD satu set, hanya untuk CP (C4, D-212): ikut
 	// snapshot supaya alur cetakan revisi terbit tidak berubah. Tidak pernah nil.
 	Flow []FlowStep
+	// FrontSheet adalah isi lembar depan (sesi Q3); nil bila format dokumen
+	// bukan QCPC. Lambang setiap langkah sudah tertulis di Flow.
+	FrontSheet *FrontSheet
 	// LogoSHA256 adalah logo perusahaan yang berlaku sekarang (D-223). Ikut
 	// dibekukan di snapshot saat rilis.
 	LogoSHA256 string
@@ -156,6 +159,7 @@ type SetMember struct {
 	ID           string
 	Number       string
 	DocumentType TypeRef
+	FrontSheet   bool // punya lembar depan: berformat QCPC (sesi Q3)
 }
 
 // Summary adalah satu dokumen di daftar.
@@ -528,6 +532,15 @@ func (s *Service) Get(ctx context.Context, actor access.Actor, id string) (Docum
 	if err := s.authz.Authorize(ctx, actor, access.ViewDrafts, access.Resource{CustomerID: d.CustomerID}); err != nil {
 		return Document{}, err
 	}
+	// Tanpa draft terbuka, lembar depan menampilkan alur revisi yang terbit,
+	// bukan PFD yang mungkin sedang diubah untuk revisi berikutnya (sesi Q3).
+	if d.FrontSheet != nil && d.Status == StatusReleased && d.ReleasedRevision != nil {
+		snap, err := s.releasedSnapshot(ctx, d.ID, *d.ReleasedRevision, "revision")
+		if err != nil {
+			return Document{}, err
+		}
+		d.Flow = releasedFlow(snap)
+	}
 	return d, nil
 }
 
@@ -877,7 +890,7 @@ func getDocument(ctx context.Context, q *db.Queries, id string) (Document, error
 	}
 	d.Set = make([]SetMember, 0, len(members))
 	for _, m := range members {
-		d.Set = append(d.Set, SetMember{ID: m.ID, Number: m.Number, DocumentType: TypeRef{ID: m.DocumentTypeID, Key: deref(m.DocumentTypeKey), Name: m.DocumentTypeName}})
+		d.Set = append(d.Set, SetMember{ID: m.ID, Number: m.Number, DocumentType: TypeRef{ID: m.DocumentTypeID, Key: deref(m.DocumentTypeKey), Name: m.DocumentTypeName}, FrontSheet: m.PrintForm == template.PrintQCPC})
 	}
 	sections, err := q.ListDocumentSections(ctx, id)
 	if err != nil {
@@ -906,6 +919,9 @@ func getDocument(ctx context.Context, q *db.Queries, id string) (Document, error
 	}
 	d.Flow = []FlowStep{}
 	if carriesFlow(d.DocumentType.Key) {
+		if d.FrontSheet, err = readFrontSheet(r.PrintForm, r.FrontSheetVersion, r.FrontSheet); err != nil {
+			return Document{}, err
+		}
 		if d.Flow, err = loadFlow(ctx, q, d); err != nil {
 			return Document{}, err
 		}

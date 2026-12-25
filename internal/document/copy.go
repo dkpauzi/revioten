@@ -130,6 +130,14 @@ func (s *Service) CopyFrom(ctx context.Context, actor access.Actor, id, sourceID
 				return err
 			}
 		}
+		for _, p := range pairs {
+			if p.source.FrontSheet == nil || p.target.FrontSheet == nil || len(p.source.FrontSheet.Symbols) == 0 {
+				continue
+			}
+			if err := copySymbols(ctx, q, p.target, p.source); err != nil {
+				return err
+			}
+		}
 		return audit.Record(ctx, q, actor, audit.Event{
 			Action: audit.ActionDocumentCopied, TargetType: audit.TargetDocument, TargetID: id,
 			Details: map[string]string{"source": source.Number, "rows": strconv.Itoa(total)},
@@ -139,4 +147,35 @@ func (s *Service) CopyFrom(ctx context.Context, actor access.Actor, id, sourceID
 		return Document{}, result(err, "menyalin komposisi")
 	}
 	return getDocument(ctx, s.q, id)
+}
+
+// copySymbols membawa lambang lembar depan QCPC ke salinannya (sesi Q3).
+// Baris PFD salinan punya ID baru dengan urutan yang sama, jadi lambang
+// dipetakan lewat urutannya. Daftar part tidak disalin, karena milik model
+// sumber, sama seperti part number bagian.
+func copySymbols(ctx context.Context, q *db.Queries, target, source Document) error {
+	from, to := pfdOf(source), pfdOf(target)
+	if from == "" || to == "" {
+		return nil
+	}
+	old, err := q.ListDocumentRows(ctx, from)
+	if err != nil {
+		return err
+	}
+	copied, err := q.ListDocumentRows(ctx, to)
+	if err != nil {
+		return err
+	}
+	ids := map[int32]string{}
+	for _, r := range copied {
+		ids[r.Position] = r.ID
+	}
+	front := *target.FrontSheet
+	front.Symbols = map[string]string{}
+	for _, r := range old {
+		if symbol, ok := source.FrontSheet.Symbols[r.ID]; ok && ids[r.Position] != "" {
+			front.Symbols[ids[r.Position]] = symbol
+		}
+	}
+	return saveFrontSheet(ctx, q, target.ID, front)
 }

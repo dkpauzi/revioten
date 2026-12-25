@@ -643,6 +643,7 @@ type fakeDocuments struct {
 	header        map[string]any
 	// headerVersion adalah versi header yang dikirim klien (M4.3).
 	headerVersion int
+	gotFront      document.FrontSheetInput
 }
 
 func (f *fakeDocuments) List(_ context.Context, _ access.Actor, customerID string) ([]document.Summary, error) {
@@ -682,6 +683,11 @@ func (f *fakeDocuments) Get(_ context.Context, _ access.Actor, id string) (docum
 
 func (f *fakeDocuments) SetHeader(_ context.Context, _ access.Actor, id string, header map[string]any, version int) (document.Document, error) {
 	f.got, f.header, f.headerVersion = called{method: "SetHeader", id: id}, header, version
+	return f.doc, f.err
+}
+
+func (f *fakeDocuments) SetFrontSheet(_ context.Context, _ access.Actor, id string, in document.FrontSheetInput) (document.Document, error) {
+	f.got, f.gotFront = called{method: "SetFrontSheet", id: id}, in
 	return f.doc, f.err
 }
 

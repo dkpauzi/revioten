@@ -75,7 +75,7 @@
 	</form>
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	{#if diff}
-		{#if diff.header.length === 0 && diff.rows.length === 0}
+		{#if diff.header.length === 0 && diff.rows.length === 0 && diff.front_sheet.length === 0}
 			<p role="status">{t('diffNone')}</p>
 		{:else}
 			<table class="diff">
@@ -117,6 +117,19 @@
 								</tr>
 							{/each}
 						{/if}
+					{/each}
+					<!-- Lembar depan QCPC (sesi Q3): langkah alur dan daftar part. -->
+					{#each diff.front_sheet as c, i (i)}
+						{@const where = `${t('frontTab')}: ${[c.section, c.number, c.name].filter(Boolean).join(' ')}`}
+						{#each c.cells.length > 0 ? c.cells : [null] as cell, n (n)}
+							<tr data-diff={c.status}>
+								<td>{t(`diff_${c.status}` as 'diff_added')}</td>
+								<td>{where}</td>
+								<td>{cell?.label ?? ''}</td>
+								<td class="old">{value(cell?.old)}</td>
+								<td class="new">{value(cell?.new)}</td>
+							</tr>
+						{/each}
 					{/each}
 				</tbody>
 			</table>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Tab sheet di bawah layar (D-145, C1), seperti tab sheet Excel: Cover,
 	// dokumen satu set (PFD, PFMEA, CP), lalu Check bila set punya PFMEA dan CP.
+	// Dokumen berformat QCPC punya tab Front sheet di depan tabnya (sesi Q3).
 	// Tab adalah tautan biasa; halaman dokumen memuat dokumennya dari ?id=.
 	import type { DocumentSetMember } from '#lib/api/gen/index.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -15,7 +16,7 @@
 		set: DocumentSetMember[];
 		// documentId: dokumen yang sedang dibuka, untuk tab Cover dan Check.
 		documentId: string;
-		// current: 'cover', 'check', atau ID dokumen yang sheet-nya sedang tampil.
+		// current: 'cover', 'front', 'check', atau ID dokumen yang sheet-nya sedang tampil.
 		current: string;
 		viewPath?: string;
 		released?: boolean;
@@ -29,6 +30,9 @@
 		<a href="{viewPath}?id={documentId}&sheet=cover" data-sveltekit-noscroll aria-current={current === 'cover' ? 'page' : undefined}>{t('sheetCover')}</a>
 	{/if}
 	{#each set as m (m.id)}
+		{#if m.front_sheet}
+			<a href="{viewPath}?id={m.id}&sheet=front" data-sveltekit-noscroll aria-current={current === 'front' ? 'page' : undefined}>{t('frontTab')}</a>
+		{/if}
 		<a href="{viewPath}?id={m.id}" data-sveltekit-noscroll aria-current={current === m.id ? 'page' : undefined}>{m.document_type.name}</a>
 	{/each}
 	{#if hasCheck}

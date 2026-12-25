@@ -672,11 +672,12 @@ SELECT d.id, d.document_number_id, n.number, d.customer_id, c.code AS customer_c
        t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status, d.released_revision,
        d.form_set_version_id, s.name AS form_set_name, d.format_version_id,
        d.approval_route_id, r.name AS route_name, d.route_reason, d.header, d.header_version, d.created_at, d.updated_at,
-       d.origin,
+       d.origin, d.front_sheet, d.front_sheet_version, f.print_form,
        -- Revisi yang berlaku terbit lewat verifikasi hardcopy (R-MIG-06).
        coalesce((SELECT rr.migrated FROM document_revisions rr WHERE rr.document_id = d.id AND rr.revision = d.released_revision), false)::boolean AS released_migrated
 FROM documents d
 JOIN document_numbers n ON n.id = d.document_number_id
+JOIN format_template_versions f ON f.id = d.format_version_id
 JOIN customers c ON c.id = d.customer_id
 JOIN document_types t ON t.id = d.document_type_id
 JOIN form_set_versions fv ON fv.id = d.form_set_version_id
@@ -686,29 +687,32 @@ WHERE d.id = $1
 `
 
 type GetDocumentRow struct {
-	ID               string
-	DocumentNumberID string
-	Number           string
-	CustomerID       string
-	CustomerCode     string
-	DocumentTypeID   string
-	DocumentTypeKey  *string
-	DocumentTypeName string
-	Revision         int16
-	Status           string
-	ReleasedRevision *int16
-	FormSetVersionID string
-	FormSetName      string
-	FormatVersionID  string
-	ApprovalRouteID  *string
-	RouteName        *string
-	RouteReason      *string
-	Header           []byte
-	HeaderVersion    int32
-	CreatedAt        time.Time
-	UpdatedAt        time.Time
-	Origin           string
-	ReleasedMigrated bool
+	ID                string
+	DocumentNumberID  string
+	Number            string
+	CustomerID        string
+	CustomerCode      string
+	DocumentTypeID    string
+	DocumentTypeKey   *string
+	DocumentTypeName  string
+	Revision          int16
+	Status            string
+	ReleasedRevision  *int16
+	FormSetVersionID  string
+	FormSetName       string
+	FormatVersionID   string
+	ApprovalRouteID   *string
+	RouteName         *string
+	RouteReason       *string
+	Header            []byte
+	HeaderVersion     int32
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	Origin            string
+	FrontSheet        []byte
+	FrontSheetVersion int32
+	PrintForm         string
+	ReleasedMigrated  bool
 }
 
 func (q *Queries) GetDocument(ctx context.Context, id string) (GetDocumentRow, error) {
@@ -737,6 +741,9 @@ func (q *Queries) GetDocument(ctx context.Context, id string) (GetDocumentRow, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Origin,
+		&i.FrontSheet,
+		&i.FrontSheetVersion,
+		&i.PrintForm,
 		&i.ReleasedMigrated,
 	)
 	return i, err
@@ -1098,10 +1105,11 @@ func (q *Queries) ListDocumentSections(ctx context.Context, documentID string) (
 }
 
 const listDocumentSet = `-- name: ListDocumentSet :many
-SELECT d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name
+SELECT d.id, n.number, t.id AS document_type_id, t.key AS document_type_key, t.name AS document_type_name, f.print_form
 FROM documents d
 JOIN document_numbers n ON n.id = d.document_number_id
 JOIN document_types t ON t.id = d.document_type_id
+JOIN format_template_versions f ON f.id = d.format_version_id
 WHERE n.batch_id = (SELECT n2.batch_id FROM documents d2 JOIN document_numbers n2 ON n2.id = d2.document_number_id WHERE d2.id = $1)
 ORDER BY t.position, n.number
 `
@@ -1112,6 +1120,7 @@ type ListDocumentSetRow struct {
 	DocumentTypeID   string
 	DocumentTypeKey  *string
 	DocumentTypeName string
+	PrintForm        string
 }
 
 // ListDocumentSet mengambil dokumen yang nomornya didaftarkan dalam satu
@@ -1131,6 +1140,7 @@ func (q *Queries) ListDocumentSet(ctx context.Context, id string) ([]ListDocumen
 			&i.DocumentTypeID,
 			&i.DocumentTypeKey,
 			&i.DocumentTypeName,
+			&i.PrintForm,
 		); err != nil {
 			return nil, err
 		}
@@ -1422,6 +1432,27 @@ func (q *Queries) RouteOfFormatVersion(ctx context.Context, id string) (*string,
 	var approval_route_id *string
 	err := row.Scan(&approval_route_id)
 	return approval_route_id, err
+}
+
+const setDocumentFrontSheet = `-- name: SetDocumentFrontSheet :execrows
+UPDATE documents SET front_sheet = $2, front_sheet_version = front_sheet_version + 1, updated_at = now()
+WHERE id = $1 AND front_sheet_version = $3
+`
+
+type SetDocumentFrontSheetParams struct {
+	ID              string
+	FrontSheet      []byte
+	ExpectedVersion int32
+}
+
+// SetDocumentFrontSheet mengganti isi lembar depan QCPC (sesi Q3) bila
+// versinya masih sama dengan yang dibaca.
+func (q *Queries) SetDocumentFrontSheet(ctx context.Context, arg SetDocumentFrontSheetParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setDocumentFrontSheet, arg.ID, arg.FrontSheet, arg.ExpectedVersion)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const setDocumentHeader = `-- name: SetDocumentHeader :execrows

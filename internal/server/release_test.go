@@ -37,12 +37,16 @@ func TestDiffEndpoint(t *testing.T) {
 		{RowID: "row-1", Status: document.RowChanged, OldPosition: 1, NewPosition: 1, ProcessName: "SMT Printing",
 			Cells: []document.CellChange{{FieldID: "f-1", Label: "Method", New: "SPI"}}},
 		{RowID: "row-2", Status: document.RowAdded, NewPosition: 2, Cells: []document.CellChange{}},
+	}, FrontSheet: []document.FrontChange{
+		// Lembar depan QCPC (sesi Q3).
+		{Kind: document.FrontSymbol, Status: document.RowChanged, Section: "PCB A", Number: "10", Name: "IQC", Cells: []document.CellChange{{FieldID: "symbol", Label: "Symbol", Old: "PROSES", New: "STORAGE"}}},
 	}}}
 	srv := newTestServer(t, nil, Deps{Documents: fake})
 	rec := srv.do(http.MethodGet, "/api/v1/documents/d-1/diff?from=0&process_id=p-1", "")
 	want := `{"from":0,"to_draft":true,"header":[],"rows":[` +
 		`{"row_id":"row-1","status":"changed","old_position":1,"new_position":1,"process_name":"SMT Printing","cells":[{"field_id":"f-1","label":"Method","new":"SPI"}]},` +
-		`{"row_id":"row-2","status":"added","new_position":2,"cells":[]}]}`
+		`{"row_id":"row-2","status":"added","new_position":2,"cells":[]}],` +
+		`"front_sheet":[{"kind":"symbol","status":"changed","section":"PCB A","number":"10","name":"IQC","cells":[{"field_id":"symbol","label":"Symbol","old":"PROSES","new":"STORAGE"}]}]}`
 	if rec.Code != http.StatusOK || !sameJSON(t, rec.Body.String(), want) || fake.got != (called{method: "Diff", id: "d-1", input: "0:false:p-1"}) {
 		t.Errorf("diff: status %d, %+v\n%s", rec.Code, fake.got, rec.Body.String())
 	}

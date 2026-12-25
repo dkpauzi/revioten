@@ -101,6 +101,7 @@ const actionKeys: Record<string, MessageKey> = {
 	'form_set.version_approved': 'auditActionFormSetVersionApproved',
 	'document.created': 'auditActionDocumentCreated',
 	'document.header_changed': 'auditActionDocumentHeaderChanged',
+	'document.front_sheet_changed': 'auditActionDocumentFrontSheetChanged',
 	'document.row_added': 'auditActionDocumentRowAdded',
 	'document.rows_pasted': 'auditActionDocumentRowsPasted',
 	'document.row_count_set': 'auditActionDocumentRowCountSet',

@@ -37,6 +37,8 @@ type Diff struct {
 	ProcessID string // "" berarti semua proses
 	Header    []CellChange
 	Rows      []RowChange
+	// FrontSheet: perubahan lembar depan QCPC (sesi Q3); kosong untuk format lain.
+	FrontSheet []FrontChange
 }
 
 // CellChange adalah satu sel atau field header yang berubah.
@@ -97,6 +99,10 @@ func (s *Service) Diff(ctx context.Context, actor access.Actor, id string, from 
 		out.Header = []CellChange{}
 	}
 	out.Rows = rowChanges(old.Rows, cur.Rows, labels, processID)
+	out.FrontSheet = []FrontChange{}
+	if d.FrontSheet != nil {
+		out.FrontSheet = frontChanges(old, cur, d.Sections, processID)
+	}
 	return out, nil
 }
 

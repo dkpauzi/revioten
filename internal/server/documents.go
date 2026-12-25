@@ -10,6 +10,7 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"github.com/dkpauzi/revioten/internal/document"
+	"github.com/dkpauzi/revioten/internal/printout"
 )
 
 // ListDocuments menjawab GET /api/v1/documents?customer_id=.
@@ -62,6 +63,53 @@ func (a *apiServer) SetDocumentHeader(ctx context.Context, req SetDocumentHeader
 		return nil, err
 	}
 	return SetDocumentHeader200JSONResponse(toAPIDocument(d)), nil
+}
+
+// SetFrontSheet menjawab PUT /api/v1/documents/{documentId}/front-sheet (sesi Q3).
+func (a *apiServer) SetFrontSheet(ctx context.Context, req SetFrontSheetRequestObject) (SetFrontSheetResponseObject, error) {
+	in := document.FrontSheetInput{Version: req.Body.Version, Symbols: map[string]string{}, Parts: make([]document.FrontPart, 0, len(req.Body.Parts))}
+	for _, s := range req.Body.Symbols {
+		in.Symbols[s.RowId] = s.Symbol
+	}
+	for _, p := range req.Body.Parts {
+		in.Parts = append(in.Parts, document.FrontPart{
+			SectionKey: deref(p.SectionKey), Number: deref(p.Number), Name: deref(p.Name), Material: deref(p.Material),
+			Sourcing: deref(p.Sourcing), Supplier: deref(p.Supplier),
+		})
+	}
+	d, err := a.documents.SetFrontSheet(ctx, actorFrom(ctx), req.DocumentId, in)
+	if err != nil {
+		return nil, err
+	}
+	return SetFrontSheet200JSONResponse(toAPIDocument(d)), nil
+}
+
+// toAPIFrontSheet menulis lembar depan beserta gambar kedelapan lambangnya;
+// nil untuk dokumen tanpa lembar depan.
+func toAPIFrontSheet(d document.Document) *FrontSheet {
+	if d.FrontSheet == nil {
+		return nil
+	}
+	out := FrontSheet{
+		Version: d.FrontSheet.Version, Symbols: make([]FrontSheetSymbol, 0, len(document.FlowSymbols)),
+		Steps: make([]FrontSheetStep, 0, len(d.Flow)), Parts: make([]FrontSheetPart, 0, len(d.FrontSheet.Parts)),
+	}
+	for _, s := range document.FlowSymbols {
+		out.Symbols = append(out.Symbols, FrontSheetSymbol{Key: s.Key, Label: s.Label, Svg: printout.FrontSymbolSVG(s.Key)})
+	}
+	for _, s := range d.Flow {
+		_, chosen := d.FrontSheet.Symbols[s.RowID]
+		out.Steps = append(out.Steps, FrontSheetStep{
+			RowId: s.RowID, SectionKey: s.SectionKey, Operation: s.Operation, ProcessName: s.ProcessName, FlowSymbol: s.Symbol, Symbol: s.QCPCSymbol, Chosen: chosen,
+		})
+	}
+	for _, p := range d.FrontSheet.Parts {
+		out.Parts = append(out.Parts, FrontSheetPart{
+			SectionKey: optional(p.SectionKey), Number: optional(p.Number), Name: optional(p.Name), Material: optional(p.Material),
+			Sourcing: optional(p.Sourcing), Supplier: optional(p.Supplier),
+		})
+	}
+	return &out
 }
 
 // AddDocumentRow menjawab POST /api/v1/documents/{documentId}/rows.
@@ -140,6 +188,7 @@ func toAPIDocument(d document.Document) Document {
 		Rows: make([]DocumentRow, 0, len(d.Rows)), RouteReason: optional(d.RouteReason),
 		Set: make([]DocumentSetMember, 0, len(d.Set)), Sections: make([]DocumentSection, 0, len(d.Sections)),
 		Origin: DocumentOrigin(orNew(d.Origin)), ReleasedMigrated: d.ReleasedMigrated, Baseline: toAPIBaseline(d.Baseline),
+		FrontSheet: toAPIFrontSheet(d),
 	}
 	if d.Signing != "" {
 		signing := DocumentSigning(d.Signing)
@@ -153,7 +202,7 @@ func toAPIDocument(d document.Document) Document {
 		out.Sections = append(out.Sections, section)
 	}
 	for _, m := range d.Set {
-		out.Set = append(out.Set, DocumentSetMember{Id: m.ID, Number: m.Number, DocumentType: DocumentTypeRef{Id: m.DocumentType.ID, Key: DocumentTypeRefKey(m.DocumentType.Key), Name: m.DocumentType.Name}})
+		out.Set = append(out.Set, DocumentSetMember{Id: m.ID, Number: m.Number, DocumentType: DocumentTypeRef{Id: m.DocumentType.ID, Key: DocumentTypeRefKey(m.DocumentType.Key), Name: m.DocumentType.Name}, FrontSheet: m.FrontSheet})
 	}
 	if out.Header == nil {
 		out.Header = map[string]any{}
@@ -395,7 +444,14 @@ func (a *apiServer) GetDocumentDiff(ctx context.Context, req GetDocumentDiffRequ
 		}
 		return out
 	}
-	out := DocumentDiff{From: d.From, To: d.To, ToDraft: d.ToDraft, ProcessId: optional(d.ProcessID), Header: cells(d.Header), Rows: make([]DocumentRowChange, 0, len(d.Rows))}
+	out := DocumentDiff{From: d.From, To: d.To, ToDraft: d.ToDraft, ProcessId: optional(d.ProcessID), Header: cells(d.Header), Rows: make([]DocumentRowChange, 0, len(d.Rows)),
+		FrontSheet: make([]FrontSheetChange, 0, len(d.FrontSheet))}
+	for _, c := range d.FrontSheet {
+		out.FrontSheet = append(out.FrontSheet, FrontSheetChange{
+			Kind: FrontSheetChangeKind(c.Kind), Status: FrontSheetChangeStatus(c.Status), Section: optional(c.Section),
+			Number: optional(c.Number), Name: optional(c.Name), Cells: cells(c.Cells),
+		})
+	}
 	for _, r := range d.Rows {
 		item := DocumentRowChange{
 			RowId: r.RowID, Status: DocumentRowChangeStatus(r.Status), ProcessId: optional(r.ProcessID), ProcessName: optional(r.ProcessName),

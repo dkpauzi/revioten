@@ -204,6 +204,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-186 | Bentuk cetakan dan layout milik format belum bisa diganti lewat layar | Celah | R-PRT-02, D-248 | Tidak | Terbuka |
 | E-187 | Blok kepala QCPC di Excel tidak bisa selebar di PDF | Sulit dibangun | R-PRT-01, D-250 | Tidak | Terbuka |
 | E-188 | Lebar kolom Excel saat dicetak berbeda dari hitungan, dan bisa berbeda per printer | Sulit dibangun | R-PRT-01, E-164 | Tidak | Terbuka |
+| E-189 | Batas jumlah part di lembar depan QCPC belum ditetapkan | Celah | D-251 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3203,6 +3204,20 @@ Salin blok ini untuk setiap temuan baru.
 - **Dipakai sekarang (asumsi):** (a). Jumlah halaman contoh sama dengan PDF: 2, 2, dan 5.
 - **Belum diperiksa:** printer kertas A3 yang sungguhan. Driver lain bisa memberi lebar yang berbeda.
 - **Rekomendasi Claude Code (usulan):** (a), lalu dicoba sekali di printer A3 yang dipakai.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-189 · Batas jumlah part di lembar depan QCPC belum ditetapkan
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q3.
+- **Jenis:** Celah
+- **Rujukan:** D-251.
+- **Temuan:** Rancangan menyebut form memuat 39 baris part per halaman dan sisanya berlanjut di lembar lanjutan, tetapi tidak menyebut batasnya. Tanpa batas, satu tempelan yang salah dari Excel bisa mengisi ribuan baris.
+- **Opsi:**
+  - **(a)** Paling banyak 300 part per dokumen, dihitung bersama untuk semua bagian per PCB (sekitar delapan lembar).
+  - **(b)** Batas lain menurut dokumen QCPC terbesar yang ada.
+- **Dipakai sekarang (asumsi):** (a), konstanta `maxFrontParts` di `internal/document/frontsheet.go`.
+- **Rekomendasi Claude Code (usulan):** (a), kecuali ada produk dengan part lebih banyak.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
 

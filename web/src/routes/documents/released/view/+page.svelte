@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import { getFormatVersion, getReleasedDocument } from '#lib/api/client.ts';
 	import type { Document, FormatVersion } from '#lib/api/gen/index.ts';
+	import FrontSheet from '#lib/documents/FrontSheet.svelte';
 	import Workbook from '#lib/documents/Workbook.svelte';
 	import ReviewBanner from '#lib/ReviewBanner.svelte';
 	import { rememberRecent } from '#lib/recent.ts';
@@ -20,6 +21,8 @@
 	let sectionKey = $state('');
 	let section = $derived(doc?.sections.find((s) => s.key === sectionKey) ?? doc?.sections[0] ?? null);
 	let shown = $derived(doc ? { ...doc, rows: rowsOfSection(doc.rows, section?.id ?? '') } : null);
+	// Lembar depan QCPC revisi yang berlaku (sesi Q3), dibuka lewat ?sheet=front.
+	let front = $derived(page.url.searchParams.get('sheet') === 'front' ? doc?.front_sheet : undefined);
 	let hasPair = $derived(doc !== null && doc.set.some((m) => m.document_type.key === 'pfmea') && doc.set.some((m) => m.document_type.key === 'cp'));
 
 	let currentId = $derived(page.url.searchParams.get('id') ?? '');
@@ -91,13 +94,16 @@
 	<section>
 		<nav class="sheets" aria-label={t('documentSheets')}>
 			{#each doc.set as m (m.id)}
-				<a href="/documents/released/view?id={m.id}" data-sveltekit-noscroll aria-current={m.id === doc.id ? 'page' : undefined}>{m.document_type.name}</a>
+				{#if m.front_sheet}
+					<a href="/documents/released/view?id={m.id}&sheet=front" data-sveltekit-noscroll aria-current={front ? 'page' : undefined}>{t('frontTab')}</a>
+				{/if}
+				<a href="/documents/released/view?id={m.id}" data-sveltekit-noscroll aria-current={m.id === doc.id && !front ? 'page' : undefined}>{m.document_type.name}</a>
 			{/each}
 			{#if hasPair}
 				<a href="/documents/check?id={doc.id}&released=1">{t('checkTab')}</a>
 			{/if}
 		</nav>
-		<h2>{t('documentRowsTitle')}</h2>
+		{#if !front}<h2>{t('documentRowsTitle')}</h2>{/if}
 		{#if doc.sections.length > 1}
 			<div class="field section-choice">
 				<label for="released-section">{t('releasedSection')}</label>
@@ -106,9 +112,13 @@
 				</select>
 			</div>
 		{/if}
-		{#key doc.id + (section?.id ?? '')}
-			<Workbook doc={shown} {format} processes={[]} canEdit={false} onsave={async () => null} ondelete={() => {}} />
-		{/key}
+		{#if front}
+			<FrontSheet {doc} {front} {section} />
+		{:else}
+			{#key doc.id + (section?.id ?? '')}
+				<Workbook doc={shown} {format} processes={[]} canEdit={false} onsave={async () => null} ondelete={() => {}} />
+			{/key}
+		{/if}
 	</section>
 {/if}
 
