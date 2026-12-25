@@ -192,11 +192,11 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-174 | Di kode, SQAM, yokoten, logo, dan review berkala memakai hak E-3, sedangkan matriks hak menaruhnya di E-4 | Kontradiksi | R-SEC-10, D-199, D-244 | Tidak | Diputuskan (D-244) |
 | E-175 | Tombol, tautan, label status, dan teks biasa memakai bentuk dan warna yang sama | Ambigu | D-127, D-142, D-221 | Tidak | Diputuskan (D-246) |
 | E-176 | Kelompok menu tidak mengikuti pekerjaan, dan kelompok Dokumen berisi sampai 11 halaman | Ambigu | D-127, D-205, D-215 | Tidak | Diputuskan (D-246) |
-| E-177 | Bentuk form customer di repo public | Ambigu | D-234, D-235, E-161 | Ya, untuk sesi Q1 | Terbuka |
-| E-178 | Format dipilih per dokumen, tetapi form set mengikuti customer | Celah | D-133, D-139, D-148 | Ya, untuk sesi Q1 | Terbuka |
-| E-179 | Tempat memilih cover untuk format customer | Celah | R-PRT-02, R-PRT-05, R-PRT-07, D-241 | Ya, untuk sesi Q4 | Terbuka |
-| E-180 | Simbol PFD internal lebih sedikit daripada lambang QCPC | Celah | D-211, D-212, D-219, D-242 | Ya, untuk sesi Q3 | Terbuka |
-| E-181 | Rute approval lebih panjang daripada kotak persetujuan form customer | Kontradiksi | R-APR-08, R-APR-17, D-203 | Ya, untuk sesi Q2 | Terbuka |
+| E-177 | Bentuk form customer di repo public | Ambigu | D-234, D-235, E-161 | Ya, untuk sesi Q1 | Diputuskan (D-247) |
+| E-178 | Format dipilih per dokumen, tetapi form set mengikuti customer | Celah | D-133, D-139, D-148 | Ya, untuk sesi Q1 | Diputuskan (D-248) |
+| E-179 | Tempat memilih cover untuk format customer | Celah | R-PRT-02, R-PRT-05, R-PRT-07, D-241 | Ya, untuk sesi Q4 | Diputuskan (D-248) |
+| E-180 | Simbol PFD internal lebih sedikit daripada lambang QCPC | Celah | D-211, D-212, D-219, D-242 | Ya, untuk sesi Q3 | Diputuskan (D-248) |
+| E-181 | Rute approval lebih panjang daripada kotak persetujuan form customer | Kontradiksi | R-APR-08, R-APR-17, D-203 | Ya, untuk sesi Q2 | Diputuskan (D-249) |
 | E-182 | Beberapa isian form QCPC tidak dijelaskan manual | Ambigu | Q-07 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
@@ -3049,7 +3049,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Bentuk form tidak ada di repo. Fitur ini tidak bisa dibangun di repo ini.
 - **Rekomendasi Claude Code (usulan):** (a). Sampai diputuskan, mockup-nya hanya ada di `data/rencana/`.
 - **Menghambat milestone?** Ya, untuk sesi Q1.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-247, 25 Desember 2026): opsi (a), dan nama customer serta nomor form juga boleh ditulis di repo.
 
 ### E-178 · Format dipilih per dokumen, tetapi form set mengikuti customer
 
@@ -3063,7 +3063,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Tetap per customer.
 - **Rekomendasi Claude Code (usulan):** (a).
 - **Menghambat milestone?** Ya, untuk sesi Q1.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-248, 25 Desember 2026): opsi (a).
 
 ### E-179 · Tempat memilih cover untuk format customer
 
@@ -3076,7 +3076,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Dipilih di dokumen dan dibekukan bersama revisinya.
 - **Rekomendasi Claude Code (usulan):** (a), karena revisi yang sama dipakai untuk arsip internal dan untuk dikirim ke customer.
 - **Menghambat milestone?** Ya, untuk sesi Q4.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-248, 25 Desember 2026): opsi (a).
 
 ### E-180 · Simbol PFD internal lebih sedikit daripada lambang QCPC
 
@@ -3089,7 +3089,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Kolom lambang ditambahkan ke PFD internal.
 - **Rekomendasi Claude Code (usulan):** (a), supaya PFD internal tidak berubah.
 - **Menghambat milestone?** Ya, untuk sesi Q3.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-248, 25 Desember 2026): opsi (a).
 
 ### E-181 · Rute approval lebih panjang daripada kotak persetujuan form customer
 
@@ -3102,7 +3102,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Satu nama dipilih untuk form customer, dan nama lain hanya ada di cover internal.
 - **Rekomendasi Claude Code (usulan):** (a).
 - **Menghambat milestone?** Ya, untuk sesi Q2.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-249, 25 Desember 2026): bukan opsi (a) atau (b): dibuat rute baru "QCPC Koito" dengan satu Dibuat, satu Diperiksa, dan satu Disetujui.
 
 ### E-182 · Beberapa isian form QCPC tidak dijelaskan manual
 

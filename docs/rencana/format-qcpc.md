@@ -1,16 +1,16 @@
-# Rancangan · Format QCPC untuk Control Plan
+# Rancangan · Format QCPC Koito untuk Control Plan
 
 - **Dibuat:** 25 Desember 2026, atas permintaan pemilik.
-- **Status:** rancangan, **belum dibangun**. Menunggu keputusan K-1 sampai K-5 di bagian 8.
-- **Mockup:** `data/rencana/mockup-qcpc.html`, hanya di komputer pemilik (alasannya di K-1).
-- **Sumber bentuk form:** manual kualitas customer edisi 2026 dan satu contoh form terisi. Keduanya milik pemilik dan tidak ada di repo.
+- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249), **belum dibangun**. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
+- **Mockup:** `docs/rencana/mockup-qcpc.html`.
+- **Sumber bentuk form:** manual kualitas PT Indonesia Koito edisi 2026 (Lampiran 10, form F-PIK-QA-022) dan satu contoh form terisi. Keduanya tidak ada di repo.
 
-QCPC (Quality Control Process Chart) adalah bentuk Control Plan yang diminta satu customer. Isinya sama dengan Control Plan, tetapi kolom, cover, dan simbolnya mengikuti form customer itu.
+QCPC (Quality Control Process Chart) adalah bentuk Control Plan yang diminta PT Indonesia Koito. Isinya sama dengan Control Plan, tetapi kolom, cover, dan simbolnya mengikuti form customer itu.
 
 ## 1. Yang diminta
 
 1. Format QCPC bisa dipilih seperti format lain.
-2. Format dipilih per dokumen, misalnya PFD v1, PFMEA v2, dan QCPC untuk Control Plan.
+2. Format dipilih per dokumen, misalnya PFD v1, PFMEA v2, dan QCPC Koito untuk Control Plan.
 3. Untuk customer yang punya format sendiri, cover bisa dipilih: cover internal ditambah cover QCPC, atau hanya cover QCPC.
 4. Diagram alur di QCPC punya gaya sendiri dan tidak menggantikan PFD internal.
 
@@ -19,10 +19,11 @@ QCPC (Quality Control Process Chart) adalah bentuk Control Plan yang diminta sat
 | Bagian | Sekarang | Yang perlu dibangun |
 |---|---|---|
 | Kombinasi format | Form set sudah bisa berisi format apa saja per sheet (D-133) | Dokumen baru selalu memakai form set customer. Pilihan saat membuat dokumen belum ada |
-| Kolom tabel | Format template bisa diberi kolom baru | Format QCPC dan empat kunci kolom baru |
+| Kolom tabel | Format template bisa diberi kolom baru | Format QCPC Koito dan empat kunci kolom baru |
 | Kepala dan cover | Dipilih menurut jenis dokumen di kode | Dipilih menurut format |
 | Diagram alur | Langkah PFD sudah ikut dibekukan di snapshot Control Plan (D-212) | Gambar dengan lambang QCPC |
 | Daftar part | Belum ada | Data baru di dokumen |
+| Rute approval | Dua rute; bawaannya menurut customer | Rute QCPC Koito, dan format yang membawa rutenya sendiri |
 
 ## 3. Memilih format
 
@@ -70,9 +71,9 @@ A4 mendatar, mengikuti form. Aturan "semua cover A4 tegak" (D-241) tetap berlaku
 | Diagram alur | Langkah PFD internal satu set |
 | Daftar part (nomor, nama, material, in plant atau out plant, supplier) | Diketik atau ditempel dari Excel, disimpan per dokumen |
 | Catatan pengendalian dokumen | Riwayat revisi |
-| Persetujuan supplier | Rute approval; ruang di atas nama untuk tanda tangan dan stempel |
-| Persetujuan customer | Kosong, untuk diisi customer |
-| Nomor form customer | Diisi di Format templates, tidak ditulis di kode |
+| Persetujuan supplier | Rute approval QCPC Koito; ruang di atas nama untuk tanda tangan dan stempel |
+| Persetujuan customer | Judulnya nama customer dari master data; kotaknya kosong untuk diisi customer |
+| Nomor form customer | Bawaan format (F-PIK-QA-022), bisa diganti di Format templates |
 
 Diagramnya:
 
@@ -94,7 +95,21 @@ Pilihan ini tampil di panel **Cetak**, hanya untuk format yang punya cover sendi
 
 Isi awalnya diatur per customer di **Print layouts**. Pilihan yang dipakai dicatat di log cetak. Isi dokumen dan hash-nya sama untuk kedua pilihan, karena cover hanya cara mencetak.
 
-Rute approval bisa berisi beberapa Approved, sedangkan form QCPC hanya punya satu kotak Disetujui. Kotak itu dibagi sama rata, jadi tidak ada penanda tangan yang hilang saat hanya cover QCPC yang dicetak.
+### Rute approval QCPC Koito (D-249)
+
+Form QCPC punya tiga kotak untuk supplier, jadi dibuat rute dengan tepat tiga penanda tangan:
+
+| Kotak di form | Tahap | Judul cetak | Jabatan yang boleh |
+|---|---|---|---|
+| Dibuat (Prepared) | Prepared | Process. Eng | PPAP Engineer, PPAP Staff, Project Leader, Project Engineer |
+| Diperiksa (Checked) | Checked | Engineer | Project Engineer, Project Leader |
+| Disetujui (Approved) | Approved | NPI Manager | NPI Manager |
+
+- Judul dan jabatan mengikuti contoh QCPC terisi milik pemilik dan dua rute yang sudah ada. Akibatnya, QA QC Manager tidak menandatangani QCPC.
+- Rute ini terpasang sendiri pada Control Plan berformat QCPC Koito, tanpa mengisi alasan. PFD dan PFMEA di set yang sama tetap memakai rute bawaan customer (D-47).
+- Cover internal Control Plan itu memuat tiga penanda tangan yang sama, jadi kedua pilihan cover selalu cocok.
+- Rute adalah master data, jadi bisa diubah di **Approval routes**.
+- Bila rute lain dengan beberapa Approved tetap dipilih dengan alasan, pencetakan tanpa cover internal ditolak dengan pesan yang jelas **(usulan)**, supaya tidak ada penanda tangan yang hilang.
 
 ## 7. Urutan pembangunan
 
@@ -102,7 +117,7 @@ Setiap sesi ditutup dengan test, catatan, Help dua bahasa, dan commit sendiri.
 
 | Sesi | Isi | Selesai bila |
 |---|---|---|
-| Q1 | Format QCPC, kolom baru, kunci cadangan, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC bisa dibuat, diisi, dan dirakit dari process template |
+| Q1 | Format QCPC Koito, kolom baru, kunci cadangan, rute QCPC Koito, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC Koito bisa dibuat, diisi, dan dirakit dari process template; Control Plan-nya memakai rute QCPC Koito |
 | Q2 | Lembar tabel di pratinjau, PDF, dan Excel | Bentuknya sama dengan mockup, dan Control Plan v1 dan v2 tidak berubah |
 | Q3 | Tab Lembar depan: lambang per langkah dan daftar part, ikut snapshot, diff, dan salin model | Revisi terbit tidak berubah walaupun PFD atau daftar part diubah |
 | Q4 | Cetakan lembar depan dan pilihan cover | Dua pilihan cover benar di PDF dan Excel, tanpa garis yang bertabrakan |
@@ -113,15 +128,16 @@ Yang dijaga di semua sesi:
 - Tab Check, tanda tangan digital, submission, yokoten, dan pencatatan dokumen lama tetap berjalan untuk QCPC.
 - Daftar part tidak ikut disalin dari model lain, karena part-nya milik model asal **(usulan)**.
 
-## 8. Keputusan yang diminta
+## 8. Keputusan pemilik (25 Desember 2026)
 
-| ID | Pertanyaan | Rekomendasi | Pilihan lain |
-|---|---|---|---|
-| K-1 (E-177) | Bolehkah bentuk form QCPC ada di repo public? | Boleh, tanpa nama customer, nomor form, dan data asli. Ketiganya diisi di aplikasi | Bentuk form hanya ada di komputer Anda. Fitur ini lalu tidak bisa dibangun di repo ini |
-| K-2 (E-178) | Kombinasi format baru perlu persetujuan? | Ya, sekali per kombinasi, sesuai D-139 | Bebas tanpa persetujuan (mengubah D-139) |
-| K-3 (E-179) | Cover dipilih di mana? | Saat mencetak, dengan bawaan per customer | Di dokumen, lalu dibekukan bersama revisinya |
-| K-4 (E-180) | Lambang QCPC disimpan di mana? | Di dokumen QCPC, jadi PFD internal tidak berubah | Kolom baru di PFD internal |
-| K-5 (E-181) | Beberapa Approved, satu kotak Disetujui | Kotaknya dibagi | Pilih satu nama saja, nama lain hanya di cover internal |
+| ID | Pertanyaan | Keputusan |
+|---|---|---|
+| K-1 (E-177) | Bentuk form QCPC di repo public | Boleh, dengan nama customer dan nomor form (D-247) |
+| K-2 (E-178) | Persetujuan kombinasi format baru | Ya, sekali per kombinasi (D-248) |
+| K-3 (E-179) | Tempat memilih cover | Saat mencetak, dengan bawaan per customer (D-248) |
+| K-4 (E-180) | Tempat menyimpan lambang QCPC | Di dokumen QCPC; PFD internal tidak berubah (D-248) |
+| K-5 (E-181) | Kotak Disetujui hanya satu | Dibuat rute baru **QCPC Koito** (D-249) |
+| Nama | QCPC v1 | Diganti menjadi **QCPC Koito** (D-248) |
 
 ## 9. Tafsiran yang perlu ditanyakan ke customer
 
