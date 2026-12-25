@@ -72,7 +72,7 @@ A4 mendatar, mengikuti form. Aturan "semua cover A4 tegak" (D-241) tetap berlaku
 | Customer, part number, part name | Dokumen |
 | Diagram alur | Langkah PFD internal satu set |
 | Daftar part (nomor, nama, material, in plant atau out plant, supplier) | Diketik atau ditempel dari Excel, disimpan per dokumen |
-| Catatan pengendalian dokumen | Riwayat revisi |
+| Catatan pengendalian dokumen | Riwayat revisi, 11 baris; revisi lama yang tidak muat ditunjuk ke cover internal (D-253) |
 | Persetujuan supplier | Rute approval QCPC Koito; ruang di atas nama untuk tanda tangan dan stempel |
 | Persetujuan customer | Judulnya nama customer dari master data; kotaknya kosong untuk diisi customer |
 | Nomor form customer | Bawaan format (F-PIK-QA-022), bisa diganti di Format templates |

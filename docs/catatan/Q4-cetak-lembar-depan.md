@@ -44,7 +44,7 @@ Dengan sesi ini, keempat sesi format QCPC Koito selesai.
 ## 4. Asumsi
 
 - QR, bila dinyalakan, dicetak di kanan atas lembar depan hanya bila cover internal tidak dicetak (E-190).
-- Riwayat yang tidak muat di 11 baris tidak dicetak; yang terbaru didahulukan (E-191).
+- Riwayat yang tidak muat di 11 baris tidak dicetak; yang terbaru didahulukan. Sejak D-253 baris pertamanya menyebut revisi mana yang tidak tertulis, misalnya "Revisions 0 to 2: see the internal cover".
 - Lembar tambahan yang hanya berisi lanjutan daftar part menulis "See page N" di panel alurnya, supaya panel yang kosong tidak dikira hilang.
 - Tulisan yang terlalu panjang untuk kotaknya dibagi beberapa baris atau dikecilkan. Nama yang tetap tidak muat dipotong dengan tanda "…".
 - Lembar depan di Excel 7% lebih kecil dari PDF, karena Excel bisa mengganti A4 dengan Letter menurut printernya (E-164).
@@ -53,7 +53,7 @@ Dengan sesi ini, keempat sesi format QCPC Koito selesai.
 ## 5. Temuan desain
 
 - **E-190** (terbuka): form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak.
-- **E-191** (terbuka): riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih.
+- **E-191** (diputuskan pemilik di hari yang sama, D-253): riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih. Lembar depan sekarang menulis petunjuk ke cover internal (`frontNotes` di `internal/printout/qcpcfront.go`, dijaga `TestFrontNotes`).
 - Usulan di rancangan untuk menolak cetakan tanpa cover internal pada rute dengan lebih dari tiga penanda tangan tidak dipakai. Kotak SUPPLIER dibagi menurut jumlah penanda tangan (D-252).
 
 ## 6. Status test

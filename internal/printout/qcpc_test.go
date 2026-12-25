@@ -626,6 +626,11 @@ func TestSampleQCPC(t *testing.T) {
 	for i := range 60 {
 		sheets.Snapshot.Parts = append(sheets.Snapshot.Parts, document.FrontPart{Number: fmt.Sprintf("PN-%03d", i), Name: "Chip capacitor 100 nF 50 V X7R 0603 automotive grade", Sourcing: document.SourcingOut, Supplier: "PT. PABRIK CONTOH"})
 	}
+	// Riwayat yang tidak muat (D-253).
+	sheets.History = nil
+	for i := range 13 {
+		sheets.History = append(sheets.History, HistoryRow{No: i + 1, Date: "2026-10-23", Revision: fmt.Sprintf("-%02d", i), Description: "Change SPI solder volume limit"})
+	}
 	for name, in := range map[string]Input{"qcpc": front, "qcpc-pcb": boards, "qcpc-panjang": long, "qcpc-24": three, "qcpc-38": sheets, "qcpc-depan-pcb": boardsInput()} {
 		sh := Build(in)
 		page, err := HTML(sh)

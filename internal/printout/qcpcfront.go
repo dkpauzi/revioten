@@ -251,7 +251,8 @@ func frontInfo(customer, no, name string) []frontCell {
 
 // frontNotes menulis catatan pengendalian dokumen: revisi terbaru paling
 // bawah, seperti di form. Keterangan panjang memakai lebih dari satu baris;
-// revisi lama yang tidak muat tidak ditulis.
+// bila revisi lama tidak muat, baris pertama menunjuk ke cover internal, yang
+// memuat riwayat lengkapnya (D-253).
 func (q qcpcSheet) frontNotes() []frontCell {
 	const pt, no, date = 6.0, 10.0, 13.0
 	top := frontH - (frontNoteRows+1)*frontBlockMM
@@ -260,18 +261,31 @@ func (q qcpcSheet) frontNotes() []frontCell {
 		no, date string
 		lines    []string
 	}
-	var notes []note
-	left := frontNoteRows
-	for i := len(q.History) - 1; i >= 0; i-- {
-		h := q.History[i]
-		lines := wrapped(h.Description, frontNotesW-no-date-1.6, pt, 3)
-		if len(lines) > left {
-			break
+	// fit memilih revisi terbaru yang muat di rows baris: catatannya, revisi
+	// tertua yang masih ikut, dan baris yang tersisa.
+	fit := func(rows int) (notes []note, first, left int) {
+		first, left = len(q.History), rows
+		for ; first > 0; first-- {
+			h := q.History[first-1]
+			lines := wrapped(h.Description, frontNotesW-no-date-1.6, pt, 3)
+			if len(lines) > left {
+				break
+			}
+			left -= len(lines)
+			notes = append(notes, note{qcpcNumber(h.Revision), formDate(h.Date), lines})
 		}
-		left -= len(lines)
-		notes = append(notes, note{qcpcNumber(h.Revision), formDate(h.Date), lines})
+		slices.Reverse(notes)
+		return notes, first, left
 	}
-	slices.Reverse(notes)
+	notes, first, left := fit(frontNoteRows)
+	if first > 0 {
+		notes, first, left = fit(frontNoteRows - 1)
+		which := "Revision " + qcpcNumber(q.History[0].Revision)
+		if first > 1 {
+			which = "Revisions " + qcpcNumber(q.History[0].Revision) + " to " + qcpcNumber(q.History[first-1].Revision)
+		}
+		notes = slices.Insert(notes, 0, note{lines: wrapped(which+": see the internal cover", frontNotesW-no-date-1.6, pt, 1)})
+	}
 	for range left {
 		notes = append(notes, note{lines: []string{""}})
 	}

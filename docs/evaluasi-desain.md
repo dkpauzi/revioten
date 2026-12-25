@@ -206,7 +206,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-188 | Lebar kolom Excel saat dicetak berbeda dari hitungan, dan bisa berbeda per printer | Sulit dibangun | R-PRT-01, E-164 | Tidak | Terbuka |
 | E-189 | Batas jumlah part di lembar depan QCPC belum ditetapkan | Celah | D-251 | Tidak | Terbuka |
 | E-190 | Form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak | Celah | D-252, D-62 | Tidak | Terbuka |
-| E-191 | Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih | Celah | D-250, D-252 | Tidak | Terbuka |
+| E-191 | Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih | Celah | D-250, D-252 | Tidak | Diputuskan (D-253) |
 
 ## Keputusan 4 November 2026
 
@@ -3247,10 +3247,10 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** Biarkan: yang tercetak revisi terbaru.
   - **(b)** Tulis di baris pertama bahwa revisi sebelumnya ada di cover internal.
   - **(c)** Lanjutkan riwayat di lembar depan berikutnya.
-- **Dipakai sekarang (asumsi):** (a).
+- **Dipakai semula (asumsi):** (a).
 - **Rekomendasi Claude Code (usulan):** (b), karena murah dan pembaca kertas tahu ada revisi yang tidak tertulis.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-253, 25 Desember 2026): opsi (b), dan sudah dibangun.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

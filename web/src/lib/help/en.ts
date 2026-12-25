@@ -296,7 +296,8 @@ export const helpEn: HelpContent = {
 				'A set with QCPC Koito has one more tab, {frontTab}, for the first page of the customer form. Fill in the PFD first: its steps are listed there with a symbol of the form. A step starts with the symbol that fits the PFD; choose another one under {frontSymbol} when needed. The PFD itself does not change.',
 				'Under {frontParts} you add one line per part with {frontPartAdd}, or press {pasteOpen} and paste the columns NOMOR PART to SUPPLIER of the customer form. Press {frontSave} when you are done; the part lines you paste are saved at once. With sections per PCB, each PCB has its own steps and parts. {copyOpen} takes the symbols along, but not the part list.',
 				'The front sheet is printed in front of the table, also in {previewOpen}. In {printTitle} you choose the {printCover}: {printCover_internal_qcpc} or {printCover_qcpc}. The first choice of a customer is set under {navPrintLayouts}, in {layoutQcpcCover}. The choice changes only the print, not the document, and is shown in the {printLog}.',
-				'A flow of more than 30 steps, or more than 39 part lines, continues on a second front sheet. A jump is drawn as a line when its way is free; otherwise it is written beside the symbol, for example OK → 12. A step or part that changed since the revision before has a red triangle.'
+				'A flow of more than 30 steps, or more than 39 part lines, continues on a second front sheet. A jump is drawn as a line when its way is free; otherwise it is written beside the symbol, for example OK → 12. A step or part that changed since the revision before has a red triangle.',
+				'The front sheet has 11 lines for the revision history. When older revisions do not fit, the first line says where to find them, for example “Revisions 0 to 2: see the internal cover”.'
 			]
 		},
 		{

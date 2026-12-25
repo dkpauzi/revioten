@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -168,7 +169,8 @@ func TestFrontCells(t *testing.T) {
 }
 
 // TestFrontNotes: catatan pengendalian dokumen selalu mengisi kotaknya sampai
-// bawah. Bila riwayatnya tidak muat, revisi terbaru yang ditulis.
+// bawah. Bila riwayatnya tidak muat, revisi terbaru yang ditulis, dan baris
+// pertama menyebut revisi mana yang hanya ada di cover internal (D-253).
 func TestFrontNotes(t *testing.T) {
 	for n := range 14 {
 		in := frontInput()
@@ -176,14 +178,37 @@ func TestFrontNotes(t *testing.T) {
 		for i := range n {
 			in.History = append(in.History, HistoryRow{Revision: fmt.Sprintf("%02d", i), Date: "2026-10-23", Description: strings.Repeat("Change the storage humidity limit. ", 1+i%3)})
 		}
-		height, last := 0.0, ""
+		height, last, first, notices := 0.0, "", "", []string(nil)
 		for _, c := range fronts(t, in)[0].Cells {
 			if c.X == frontLeftW && c.W == 10 {
 				height += c.H
 				if c.Text != "" {
 					last = c.Text
+					if first == "" {
+						first = c.Text
+					}
 				}
 			}
+			if strings.Contains(c.Text, "see the internal cover") {
+				notices = append(notices, c.Text)
+				if c.Y > frontH-frontNoteRows*frontBlockMM+0.01 || strings.Contains(c.Text, "\n") {
+					t.Errorf("%d revisi: %q bukan satu baris di paling atas", n, c.Text)
+				}
+			}
+		}
+		var want []string
+		switch {
+		case first == "1":
+			want = []string{"Revision 0: see the internal cover"}
+		case n > 0 && first != "0":
+			oldest, _ := strconv.Atoi(first)
+			want = []string{fmt.Sprintf("Revisions 0 to %d: see the internal cover", oldest-1)}
+		}
+		if !slices.Equal(notices, want) {
+			t.Errorf("%d revisi mulai dari %q: keterangan %q, ingin %q", n, first, notices, want)
+		}
+		if n == 13 && len(notices) == 0 {
+			t.Error("13 revisi: tidak ada keterangan bahwa riwayatnya tidak lengkap")
 		}
 		if want := frontNoteRows * frontBlockMM; height < want-0.01 || height > want+0.01 {
 			t.Errorf("%d revisi: tinggi catatan %.2f mm, ingin %.2f", n, height, want)

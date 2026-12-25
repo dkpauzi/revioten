@@ -296,7 +296,8 @@ export const helpId: HelpContent = {
 				'Set dengan QCPC Koito punya satu tab lagi, {frontTab}, untuk halaman pertama form customer. Isi PFD dulu: langkahnya tampil di sana dengan lambang form. Setiap langkah mulai dengan lambang yang cocok dengan PFD; pilih yang lain di {frontSymbol} bila perlu. PFD-nya sendiri tidak berubah.',
 				'Di {frontParts}, tambahkan satu baris per part dengan {frontPartAdd}, atau tekan {pasteOpen} dan tempel kolom NOMOR PART sampai SUPPLIER dari form customer. Tekan {frontSave} bila sudah selesai; baris part yang ditempel langsung disimpan. Dengan bagian per PCB, setiap PCB punya langkah dan part sendiri. {copyOpen} membawa lambangnya, tetapi tidak membawa daftar part.',
 				'Lembar depan dicetak di depan tabelnya, juga di {previewOpen}. Di {printTitle}, pilih {printCover}: {printCover_internal_qcpc} atau {printCover_qcpc}. Pilihan awal setiap customer diatur di {navPrintLayouts}, pada {layoutQcpcCover}. Pilihan ini hanya mengubah cetakannya, bukan dokumennya, dan tampil di {printLog}.',
-				'Alur yang lebih dari 30 langkah, atau daftar part yang lebih dari 39 baris, berlanjut di lembar depan kedua. Lompatan digambar sebagai garis bila jalurnya bebas; selain itu ditulis di samping lambangnya, misalnya OK → 12. Langkah atau part yang berubah sejak revisi sebelumnya diberi segitiga merah.'
+				'Alur yang lebih dari 30 langkah, atau daftar part yang lebih dari 39 baris, berlanjut di lembar depan kedua. Lompatan digambar sebagai garis bila jalurnya bebas; selain itu ditulis di samping lambangnya, misalnya OK → 12. Langkah atau part yang berubah sejak revisi sebelumnya diberi segitiga merah.',
+				'Lembar depan punya 11 baris untuk riwayat revisi. Bila revisi lama tidak muat, baris pertamanya menyebut tempat mencarinya, misalnya “Revisions 0 to 2: see the internal cover”.'
 			]
 		},
 		{
