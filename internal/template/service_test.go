@@ -149,7 +149,7 @@ func TestSeededTemplates(t *testing.T) {
 	}
 	// Sejak migrasi 00018 ada dua form baru: PFMEA v2 dan Control Plan v2 (D-133).
 	// Sejak migrasi 00054 namanya v1 dan v2 (D-218), diurutkan menurut nama.
-	want := []string{"PFD v1:pfd:", "PFMEA v1:pfmea:aiag_4th", "PFMEA v2:pfmea:aiag_vda", "Control Plan v1:cp:", "Control Plan v2:cp:aiag_cp_2024"}
+	want := []string{"PFD v1:pfd:", "PFMEA v1:pfmea:aiag_4th", "PFMEA v2:pfmea:aiag_vda", "Control Plan v1:cp:", "Control Plan v2:cp:aiag_cp_2024", "QCPC Koito:cp:sqam"}
 	if !slices.Equal(names, want) {
 		t.Errorf("format template = %v, ingin %v", names, want)
 	}

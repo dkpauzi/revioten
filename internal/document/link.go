@@ -230,6 +230,10 @@ func (s *Service) LinkRows(ctx context.Context, actor access.Actor, id string, l
 		if err := requireDraft(d); err != nil {
 			return err
 		}
+		format, err := template.LoadFormatVersion(ctx, q, d.FormatVersionID)
+		if err != nil {
+			return err
+		}
 		usedPoint := map[string]bool{}
 		for _, r := range d.Rows {
 			if r.TemplatePointID != "" {
@@ -260,8 +264,8 @@ func (s *Service) LinkRows(ctx context.Context, actor access.Actor, id string, l
 				v = version{id: vid, points: points}
 				versions[r.ProcessID] = v
 			}
-			known := slices.ContainsFunc(v.points, func(p template.ResolvedPoint) bool { return p.OriginID == l.PointID })
-			if !known || l.VersionID != v.id {
+			p := slices.IndexFunc(v.points, func(p template.ResolvedPoint) bool { return p.OriginID == l.PointID })
+			if p < 0 || l.VersionID != v.id {
 				return problems(invalid(field+".point_id", problem.InvalidFormat, "Choose a point of the latest published process template of the row's process."))
 			}
 			key := r.SectionID + "/" + l.PointID
@@ -269,7 +273,8 @@ func (s *Service) LinkRows(ctx context.Context, actor access.Actor, id string, l
 				return problems(invalid(field+".point_id", problem.NotAllowed, "Another row is already linked to this point."))
 			}
 			usedPoint[key] = true
-			n, err := q.LinkDocumentRow(ctx, db.LinkDocumentRowParams{ID: r.ID, DocumentID: id, TemplatePointID: &l.PointID, TemplateVersionID: &l.VersionID})
+			n, err := q.LinkDocumentRow(ctx, db.LinkDocumentRowParams{ID: r.ID, DocumentID: id, TemplatePointID: &l.PointID, TemplateVersionID: &l.VersionID,
+				TemplatePart: int16(closestPart(format, v.points[p].Content, r.Content))})
 			if err != nil {
 				return err
 			}

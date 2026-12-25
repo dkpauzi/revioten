@@ -121,7 +121,9 @@ type FormatTemplate struct {
 	Methodology      string // "" untuk form yang dipakai sekarang
 	CustomerID       string // "" untuk template umum
 	CustomerCode     string
-	Hidden           bool             // D-218: tidak ditawarkan untuk pilihan baru
+	Hidden           bool   // D-218: tidak ditawarkan untuk pilihan baru
+	RouteID          string // rute milik format (D-249); "" berarti rute bawaan customer
+	RouteName        string
 	Versions         []VersionSummary // menurut nomor versi, tidak pernah nil
 	CreatedAt        time.Time        // selalu UTC
 }

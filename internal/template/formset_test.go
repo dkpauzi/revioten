@@ -60,15 +60,15 @@ func sheetNames(v FormSetVersion) []string {
 	return []string{v.PFD.TemplateName, v.PFMEA.TemplateName, v.CP.TemplateName}
 }
 
-// TestSeededFormSets: dua set bawaan, PFD dipakai bersama.
+// TestSeededFormSets: dua set bawaan dan Koito set (TestSeededQCPC), PFD dipakai bersama.
 func TestSeededFormSets(t *testing.T) {
 	f := newFormSetFixture(t)
 	list, err := f.s.ListFormSets(t.Context(), f.author)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(list.Sets) != 2 {
-		t.Fatalf("%d form set, ingin 2", len(list.Sets))
+	if len(list.Sets) != 3 {
+		t.Fatalf("%d form set, ingin 3", len(list.Sets))
 	}
 	old, vda := f.set(t, "aiag_4th"), f.set(t, "aiag_vda")
 	if old.Name != "AIAG 4th set" || !old.Default || vda.Name != "AIAG-VDA set" || vda.Default {

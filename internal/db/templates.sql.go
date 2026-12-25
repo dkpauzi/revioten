@@ -173,24 +173,27 @@ func (q *Queries) CreateFormatField(ctx context.Context, arg CreateFormatFieldPa
 }
 
 const createFormatTemplate = `-- name: CreateFormatTemplate :one
-INSERT INTO format_templates (name, document_type_id, methodology, customer_id)
-VALUES ($1, $2, $3, $4)
+INSERT INTO format_templates (name, document_type_id, methodology, customer_id, approval_route_id)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING id
 `
 
 type CreateFormatTemplateParams struct {
-	Name           string
-	DocumentTypeID string
-	Methodology    *string
-	CustomerID     *string
+	Name            string
+	DocumentTypeID  string
+	Methodology     *string
+	CustomerID      *string
+	ApprovalRouteID *string
 }
 
+// Rute format ikut disalin dari template sumber (D-249).
 func (q *Queries) CreateFormatTemplate(ctx context.Context, arg CreateFormatTemplateParams) (string, error) {
 	row := q.db.QueryRow(ctx, createFormatTemplate,
 		arg.Name,
 		arg.DocumentTypeID,
 		arg.Methodology,
 		arg.CustomerID,
+		arg.ApprovalRouteID,
 	)
 	var id string
 	err := row.Scan(&id)
@@ -230,24 +233,28 @@ func (q *Queries) CreateFormatVersion(ctx context.Context, arg CreateFormatVersi
 
 const getFormatTemplate = `-- name: GetFormatTemplate :one
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
-       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden
+       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
+       t.approval_route_id, r.name AS approval_route_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
+LEFT JOIN approval_routes r ON r.id = t.approval_route_id
 WHERE t.id = $1
 `
 
 type GetFormatTemplateRow struct {
-	ID               string
-	Name             string
-	DocumentTypeID   string
-	DocumentTypeKey  *string
-	DocumentTypeName string
-	Methodology      *string
-	CustomerID       *string
-	CustomerCode     *string
-	CreatedAt        time.Time
-	Hidden           bool
+	ID                string
+	Name              string
+	DocumentTypeID    string
+	DocumentTypeKey   *string
+	DocumentTypeName  string
+	Methodology       *string
+	CustomerID        *string
+	CustomerCode      *string
+	CreatedAt         time.Time
+	Hidden            bool
+	ApprovalRouteID   *string
+	ApprovalRouteName *string
 }
 
 func (q *Queries) GetFormatTemplate(ctx context.Context, id string) (GetFormatTemplateRow, error) {
@@ -264,6 +271,8 @@ func (q *Queries) GetFormatTemplate(ctx context.Context, id string) (GetFormatTe
 		&i.CustomerCode,
 		&i.CreatedAt,
 		&i.Hidden,
+		&i.ApprovalRouteID,
+		&i.ApprovalRouteName,
 	)
 	return i, err
 }
@@ -352,24 +361,28 @@ func (q *Queries) ListFormatSymbols(ctx context.Context, versionID string) ([]Li
 
 const listFormatTemplates = `-- name: ListFormatTemplates :many
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
-       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden
+       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
+       t.approval_route_id, r.name AS approval_route_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
+LEFT JOIN approval_routes r ON r.id = t.approval_route_id
 ORDER BY d.position, lower(t.name)
 `
 
 type ListFormatTemplatesRow struct {
-	ID               string
-	Name             string
-	DocumentTypeID   string
-	DocumentTypeKey  *string
-	DocumentTypeName string
-	Methodology      *string
-	CustomerID       *string
-	CustomerCode     *string
-	CreatedAt        time.Time
-	Hidden           bool
+	ID                string
+	Name              string
+	DocumentTypeID    string
+	DocumentTypeKey   *string
+	DocumentTypeName  string
+	Methodology       *string
+	CustomerID        *string
+	CustomerCode      *string
+	CreatedAt         time.Time
+	Hidden            bool
+	ApprovalRouteID   *string
+	ApprovalRouteName *string
 }
 
 // ListFormatTemplates mengambil semua format template, menurut urutan jenis
@@ -394,6 +407,8 @@ func (q *Queries) ListFormatTemplates(ctx context.Context) ([]ListFormatTemplate
 			&i.CustomerCode,
 			&i.CreatedAt,
 			&i.Hidden,
+			&i.ApprovalRouteID,
+			&i.ApprovalRouteName,
 		); err != nil {
 			return nil, err
 		}

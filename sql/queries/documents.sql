@@ -9,6 +9,38 @@ WHERE n.id = $1
 FOR NO KEY UPDATE OF n;
 
 
+-- name: LockNumberSet :exec
+-- LockNumberSet mengunci semua nomor satu pendaftaran, menurut urutan ID.
+-- Tanpa kunci ini dua dokumen satu set yang dibuat bersamaan bisa memakai
+-- form set yang berbeda (D-248).
+SELECT id FROM document_numbers
+WHERE batch_id = (SELECT n.batch_id FROM document_numbers n WHERE n.id = $1)
+ORDER BY id
+FOR NO KEY UPDATE;
+
+
+-- name: FormSetOfNumberSet :one
+-- FormSetOfNumberSet memberi versi form set yang sudah dipakai dokumen lain
+-- dari pendaftaran nomor yang sama (D-248).
+SELECT v.id, v.form_set_id, s.name, v.pfd_format_version_id, v.pfmea_format_version_id, v.cp_format_version_id
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN form_set_versions v ON v.id = d.form_set_version_id
+JOIN form_sets s ON s.id = v.form_set_id
+WHERE n.batch_id = (SELECT n2.batch_id FROM document_numbers n2 WHERE n2.id = $1)
+ORDER BY d.created_at, d.id
+LIMIT 1;
+
+
+-- name: RouteOfFormatVersion :one
+-- RouteOfFormatVersion memberi rute milik format, atau NULL bila format itu
+-- memakai rute bawaan customer (D-249).
+SELECT t.approval_route_id
+FROM format_template_versions v
+JOIN format_templates t ON t.id = v.template_id
+WHERE v.id = $1;
+
+
 -- name: DocumentExistsForNumber :one
 SELECT EXISTS (SELECT 1 FROM documents WHERE document_number_id = $1);
 
@@ -19,7 +51,7 @@ SELECT id, default_route_id, default_form_set_id FROM customers WHERE id = $1;
 
 -- name: LatestPublishedFormSetVersion :one
 -- Versi terbit terakhir satu form set, beserta nama set dan versi format ketiga sheet.
-SELECT v.id, s.name, v.pfd_format_version_id, v.pfmea_format_version_id, v.cp_format_version_id
+SELECT v.id, v.form_set_id, s.name, v.pfd_format_version_id, v.pfmea_format_version_id, v.cp_format_version_id
 FROM form_set_versions v
 JOIN form_sets s ON s.id = v.form_set_id
 WHERE v.form_set_id = $1 AND v.status = 'published'
@@ -78,7 +110,7 @@ SELECT id FROM documents WHERE id = $1 FOR NO KEY UPDATE;
 
 -- name: ListDocuments :many
 SELECT d.id, n.number, t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status,
-       s.name AS form_set_name, d.updated_at,
+       s.name AS form_set_name, d.form_set_version_id, n.batch_id, d.updated_at,
        (SELECT count(*) FROM document_rows r WHERE r.document_id = d.id)::int AS row_count,
        -- Nama model dokumen, menurut abjad (M4.7).
        (SELECT coalesce(array_agg(m.name ORDER BY m.name), '{}')::text[]
@@ -111,7 +143,7 @@ ORDER BY p.number;
 
 -- name: ListDocumentRows :many
 SELECT r.id, r.position, r.process_id, n.name AS process_name, r.operation_number, r.content, r.version,
-       r.template_point_id, r.template_version_id, r.operation_manual, r.detached_at, r.detach_reason, r.section_id
+       r.template_point_id, r.template_version_id, r.operation_manual, r.detached_at, r.detach_reason, r.section_id, r.template_part
 FROM document_rows r
 LEFT JOIN process_names n ON n.process_id = r.process_id AND n.kind = 'display'
 WHERE r.document_id = $1
@@ -213,8 +245,8 @@ ORDER BY t.position, n.number;
 -- name: AddComposedRow :one
 -- AddComposedRow menambah baris hasil perakitan di akhir dokumen, tertaut ke
 -- poin asalnya dan versi template yang dipakai (R-CMP-04).
-INSERT INTO document_rows (document_id, position, process_id, content, template_point_id, template_version_id, section_id)
-VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE document_id = $1), $2, $3, $4, $5, sqlc.narg(section_id))
+INSERT INTO document_rows (document_id, position, process_id, content, template_point_id, template_version_id, section_id, template_part)
+VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE document_id = $1), $2, $3, $4, $5, sqlc.narg(section_id), sqlc.arg(template_part))
 RETURNING id, position;
 
 
@@ -259,8 +291,8 @@ WHERE id = $1 AND document_id = $2;
 -- CopyDocumentRows menyalin semua baris satu dokumen ke dokumen lain dengan
 -- ID baru. Urutan, proses, nomor operasi, isi, dan tautan template ikut.
 -- Bagian dipetakan menurut namanya: bagian tujuan dibuat lebih dulu dengan nama yang sama (D-155).
-INSERT INTO document_rows (document_id, position, process_id, operation_number, operation_manual, content, template_point_id, template_version_id, detached_at, detach_reason, section_id)
-SELECT sqlc.arg(target_id)::uuid, s.position, s.process_id, s.operation_number, s.operation_manual, s.content, s.template_point_id, s.template_version_id, s.detached_at, s.detach_reason, ts.id
+INSERT INTO document_rows (document_id, position, process_id, operation_number, operation_manual, content, template_point_id, template_version_id, detached_at, detach_reason, section_id, template_part)
+SELECT sqlc.arg(target_id)::uuid, s.position, s.process_id, s.operation_number, s.operation_manual, s.content, s.template_point_id, s.template_version_id, s.detached_at, s.detach_reason, ts.id, s.template_part
 FROM document_rows s
 LEFT JOIN document_sections ss ON ss.id = s.section_id
 LEFT JOIN document_sections ts ON ts.document_id = sqlc.arg(target_id)::uuid AND ts.name = ss.name
@@ -424,7 +456,7 @@ WHERE d.id = $1 AND n.status <> 'void';
 -- langkah dan proses dari PFD. Nomornya ditandai manual, supaya penomoran
 -- otomatis tidak menggesernya dari nomor di PFD. Tautan ke poin boleh kosong.
 INSERT INTO document_rows (document_id, position, process_id, operation_number, operation_manual, content,
-                           template_point_id, template_version_id, section_id)
+                           template_point_id, template_version_id, section_id, template_part)
 VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE document_id = $1), sqlc.narg(process_id), $2, true, $3,
-        sqlc.narg(template_point_id), sqlc.narg(template_version_id), sqlc.narg(section_id))
+        sqlc.narg(template_point_id), sqlc.narg(template_version_id), sqlc.narg(section_id), sqlc.arg(template_part))
 RETURNING id, position;

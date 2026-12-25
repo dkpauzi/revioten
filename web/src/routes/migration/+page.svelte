@@ -8,6 +8,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getMigrationOverview, listCustomers, listDocumentTypes, listFormSets, listMigratableNumbers, listModels, listPartNumbers, migrateSet } from '#lib/api/client.ts';
+	import FormatChoice from '#lib/documents/FormatChoice.svelte';
 	import type { Customer, MigrationOverview, Model, PartNumber } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { formatDateTime } from '#lib/format.ts';
@@ -33,6 +34,8 @@
 	let oneSet = $state(true);
 	let rows = $state<SetRow[]>(emptyRows());
 	let modelIds = $state<string[]>([]);
+	// Form set yang boleh dipakai (D-248); null selama kombinasinya belum terbit.
+	let formSetId = $state<string | null>(null);
 	let partIds = $state<string[]>([]);
 	let errors = $state<Record<string, string>>({});
 	let failure = $state('');
@@ -79,6 +82,7 @@
 	async function chooseCustomer() {
 		overview = null;
 		gap = null;
+		formSetId = null;
 		failure = '';
 		resetForm();
 		// Pilihan ikut di alamat, supaya tombol Back browser kembali ke customer yang sama.
@@ -177,6 +181,7 @@
 		const input = {
 			customer_id: customerId,
 			one_set: oneSet,
+			form_set_id: formSetId ?? undefined,
 			documents: setDocuments(rows, oneSet),
 			model_ids: modelIds,
 			part_number_ids: partIds.filter((id) => partChoices.some((p) => p.id === id))
@@ -187,7 +192,7 @@
 		if (!result.ok) {
 			const details = result.error.body?.details ?? [];
 			errors = Object.fromEntries(details.map((d) => [d.field, problemText(d)]));
-			const shown = details.some((d) => d.field.startsWith('documents.') || d.field === 'model_ids' || d.field === 'part_number_ids');
+			const shown = details.some((d) => d.field.startsWith('documents.') || d.field === 'model_ids' || d.field === 'form_set' || d.field === 'part_number_ids');
 			if (!shown) {
 				failure = details.length > 0 ? problemText(details[0]) : failureText(result.error);
 			}
@@ -325,6 +330,7 @@
 				</div>
 				<p class="hint">{t('legacyNamesHint')}</p>
 				{#if errors.documents}<p class="error">{errors.documents}</p>{/if}
+				<FormatChoice {customerId} error={errors.form_set} onchange={(id) => (formSetId = id)} />
 				<fieldset>
 					<legend>{t('documentModels')}</legend>
 					{#each models as m (m.id)}
@@ -342,7 +348,7 @@
 						{#if errors.part_number_ids}<p class="error">{errors.part_number_ids}</p>{/if}
 					</fieldset>
 				{/if}
-				<p><button type="submit" class="primary" disabled={busy}>{t('legacySetSubmit')}</button></p>
+				<p><button type="submit" class="primary" disabled={busy || formSetId === null}>{t('legacySetSubmit')}</button></p>
 			</form>
 		</section>
 

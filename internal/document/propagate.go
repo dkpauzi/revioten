@@ -144,10 +144,14 @@ func planTemplate(ctx context.Context, q *db.Queries, docID, versionID string) (
 		}
 		before, after := o.points[r.TemplatePointID], newPoints[r.TemplatePointID]
 		item := planned{row: r}
+		// Satu poin bisa punya dua baris (rowContents); setiap baris
+		// dibandingkan dengan bagiannya sendiri.
+		oldContent, _ := rowPart(format, before.Content, r.TemplatePart)
+		newContent, kept := rowPart(format, after.Content, r.TemplatePart)
 		switch {
-		case after.OriginID == "":
+		case after.OriginID == "" || !kept:
 			item.status = PlanRemoved
-		case sameValue(rowContent(format, before.Content), rowContent(format, after.Content)):
+		case sameValue(oldContent, newContent):
 			item.status = PlanSame
 		case len(compare(format, o.v.Process, before, r)) > 0:
 			item.status = PlanConflict
@@ -155,7 +159,7 @@ func planTemplate(ctx context.Context, q *db.Queries, docID, versionID string) (
 			item.status = PlanUpdate
 		}
 		if item.status != PlanRemoved {
-			item.content = withTemplate(format, r.Content, rowContent(format, after.Content))
+			item.content = withTemplate(format, r.Content, newContent)
 		}
 		rows = append(rows, item)
 		if item.status == PlanSame {

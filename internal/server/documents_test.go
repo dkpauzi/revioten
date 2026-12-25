@@ -37,8 +37,8 @@ func TestDocumentEndpoints(t *testing.T) {
 		t.Errorf("baca: status %d\n%s\ningin\n%s", rec.Code, rec.Body.String(), want)
 	}
 
-	rec = srv.do(http.MethodPost, "/api/v1/documents", `{"document_number_id":"n-1","model_ids":["m-1"],"route_id":"r-2","route_reason":"Customer"}`)
-	wantNew := document.NewDocument{NumberID: "n-1", ModelIDs: []string{"m-1"}, RouteID: "r-2", RouteReason: "Customer"}
+	rec = srv.do(http.MethodPost, "/api/v1/documents", `{"document_number_id":"n-1","model_ids":["m-1"],"form_set_id":"fs-1","route_id":"r-2","route_reason":"Customer"}`)
+	wantNew := document.NewDocument{NumberID: "n-1", ModelIDs: []string{"m-1"}, FormSetID: "fs-1", RouteID: "r-2", RouteReason: "Customer"}
 	if rec.Code != http.StatusCreated || !reflect.DeepEqual(fake.gotNew, wantNew) {
 		t.Errorf("buat: status %d, %+v", rec.Code, fake.gotNew)
 	}

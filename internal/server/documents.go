@@ -22,7 +22,7 @@ func (a *apiServer) ListDocuments(ctx context.Context, req ListDocumentsRequestO
 	for _, d := range list {
 		out.Items = append(out.Items, DocumentSummary{
 			Id: d.ID, Number: d.Number, DocumentType: DocumentTypeRef{Id: d.DocumentType.ID, Key: DocumentTypeRefKey(d.DocumentType.Key), Name: d.DocumentType.Name},
-			Revision: d.Revision, Status: DocumentSummaryStatus(d.Status), FormSetName: d.FormSetName, RowCount: d.RowCount, UpdatedAt: d.UpdatedAt, Models: orEmpty(d.Models),
+			Revision: d.Revision, Status: DocumentSummaryStatus(d.Status), FormSetName: d.FormSetName, FormSetVersionId: d.FormSetVersionID, BatchId: d.BatchID, RowCount: d.RowCount, UpdatedAt: d.UpdatedAt, Models: orEmpty(d.Models),
 			Origin: DocumentSummaryOrigin(orNew(d.Origin)), ReleasedMigrated: d.ReleasedMigrated,
 		})
 	}
@@ -38,7 +38,7 @@ func (a *apiServer) CreateDocument(ctx context.Context, req CreateDocumentReques
 	}
 	d, err := a.documents.Create(ctx, actorFrom(ctx), document.NewDocument{
 		NumberID: b.DocumentNumberId, ModelIDs: b.ModelIds, PartNumberIDs: parts,
-		RouteID: deref(b.RouteId), RouteReason: deref(b.RouteReason),
+		FormSetID: deref(b.FormSetId), RouteID: deref(b.RouteId), RouteReason: deref(b.RouteReason),
 	})
 	if err != nil {
 		return nil, err

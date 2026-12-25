@@ -236,7 +236,7 @@ export const helpId: HelpContent = {
 			id: 'form-sets',
 			title: 'Form set',
 			who: 'PPAP Engineer, dan PPAP Engineer Supervisor untuk menerbitkan',
-			intro: 'Form set adalah satu paket form untuk PFD, PFMEA, dan Control Plan. Sistem punya dua: set AIAG 4th (PFD v1, PFMEA v1, Control Plan v1) dan set AIAG-VDA (PFD v1, PFMEA v2, Control Plan v2). Keduanya bisa dipilih untuk customer. Setiap customer memakai satu form set untuk dokumen barunya.',
+			intro: 'Form set adalah satu paket form untuk PFD, PFMEA, dan Control Plan. Sistem punya tiga: set AIAG 4th (PFD v1, PFMEA v1, Control Plan v1), set AIAG-VDA (PFD v1, PFMEA v2, Control Plan v2), dan Koito set (PFD v1, PFMEA v2, QCPC Koito). Dokumen baru satu customer mulai dengan form set yang dipilih untuk customer itu.',
 			steps: [
 				'Buka {navGroupTemplates}, lalu {navFormSets}.',
 				'Setiap form set menampilkan tiga sheet-nya: {formSetSheetPfd}, {formSetSheetPfmea}, dan {formSetSheetCp}. PPAP Engineer mengganti sheet versi draft dan menekan {formSetSaveSheets}.',
@@ -247,7 +247,7 @@ export const helpId: HelpContent = {
 				'Form set yang tersembunyi tidak bisa dipilih untuk customer. Centang {showHidden} untuk melihatnya, lalu tekan tombol tampilkan. Form set bawaan dan form set yang dipakai customer tidak bisa disembunyikan.'
 			],
 			image: 'form-sets',
-			imageAlt: 'Halaman Form set dengan dua form set dan form set per customer.',
+			imageAlt: 'Halaman Form set dengan form set dan form set per customer.',
 			tips: [
 				'Format PFMEA dengan Action Priority juga diterbitkan penyetuju form, karena tabel AP-nya menentukan prioritas tindakan.',
 				'PPAP Engineer bisa mengubah tabel AP versi draft: tekan {apEdit} di format template, klik satu prioritas untuk mengubahnya, lalu tekan {apSave}.',
@@ -274,6 +274,27 @@ export const helpId: HelpContent = {
 			]
 		},
 		{
+			id: 'format-choice',
+			title: 'Memilih format satu set',
+			who: 'PPAP Engineer, dan PPAP Engineer Supervisor untuk menerbitkan',
+			intro: 'PFD, PFMEA, dan Control Plan satu set memakai satu kombinasi format, misalnya PFD v1, PFMEA v2, dan QCPC Koito. Kombinasinya dipilih saat membuat dokumen pertama set itu.',
+			steps: [
+				'Buka {navGroupDocuments}, lalu {navDocuments}, dan pilih {documentCustomer}. Di bagian {documentCreateTitle}, {formatChoiceTitle} berisi satu pilihan masing-masing untuk {formSetSheetPfd}, {formSetSheetPfmea}, dan {formSetSheetCp}. Isi awalnya form set customer.',
+				'Ganti salah satunya bila set ini butuh format lain, misalnya QCPC Koito di {formSetSheetCp}. Baris di bawah pilihan menyebut apakah kombinasinya sudah terbit. {documentCreate} baru bisa ditekan bila sudah.',
+				'Bila satu format belum punya versi terbit, namanya tampil sebagai tautan. Buka dan terbitkan dulu.',
+				'Bila belum ada form set dengan kombinasi itu, tekan {formatChoicePropose}. Kombinasinya menjadi form set baru, dan penyetuju form selain Anda menerbitkannya di {navFormSets}. Ini cukup sekali per kombinasi.',
+				'Buat dokumennya. Dokumen lain di set yang sama mengikuti formatnya, jadi tidak ditanya lagi.',
+				'Dokumen lama punya tiga pilihan yang sama di {legacySetTitle}.'
+			],
+			image: 'format-choice',
+			imageAlt: 'Formulir dokumen baru dengan pilihan format untuk PFD, PFMEA, dan Control Plan.',
+			tips: [
+				'QCPC Koito adalah Control Plan dengan kolom milik customer: satu kolom POINT dan satu kolom STANDARD. Saat Anda merakit, isinya diambil dari karakteristik produk atau proses beserta spesifikasinya di process template. Poin yang berisi kedua karakteristik menjadi dua baris.',
+				'QCPC Koito punya rute approval sendiri dengan tiga penanda tangan, seperti kotak di form customer. PFD dan PFMEA set itu tetap memakai rute customer. Penanda tangannya diatur di {navApprovalRoutes}.',
+				'Untuk sementara QCPC Koito dicetak dalam bentuk Control Plan internal. Tabel dan cover milik customer belum dibangun.'
+			]
+		},
+		{
 			id: 'documents',
 			title: 'Dokumen',
 			who: 'PPAP Engineer, Project Leader',
@@ -281,7 +302,7 @@ export const helpId: HelpContent = {
 			steps: [
 				'Daftarkan dulu nomornya di {navNumbers}. Dokumen butuh nomor berstatus {numberStatusReserved}.',
 				'Buka {navGroupDocuments}, lalu {navDocuments}, dan pilih {documentCustomer}.',
-				'Di bagian {documentCreateTitle}, pilih {documentNumber}, centang {documentModels} yang dicakup dokumen, lalu tekan {documentCreate}. Nomornya menjadi In use.',
+				'Di bagian {documentCreateTitle}, pilih {documentNumber}, periksa {formatChoiceTitle}, centang {documentModels} yang dicakup dokumen, lalu tekan {documentCreate}. Nomornya menjadi In use.',
 				'Buka dokumen itu dari daftar. Dokumen tampil sebagai workbook: kotak {nextStepTitle} menunjukkan satu hal yang perlu dikerjakan berikutnya, kelompok toolbar ({wbGroupRows}, {wbGroupTemplate}, {wbGroupReview}, {wbGroupOutput}) membuka panelnya di samping lembar, dan tab di bawah berpindah antara {sheetCover}, PFD, PFMEA, Control Plan, dan {checkTab}.',
 				'Isi field header dan tekan {documentHeaderSave}.',
 				'Tekan {wbShortPreview} di toolbar untuk melihat dokumen per halaman seperti cetakannya. Di Control Plan, kolom {previewFlow} digambar dari PFD: satu simbol per langkah dengan nomornya, panah antar langkah, dan konektor A, B, C di tempat alur berlanjut ke halaman berikutnya. NG lurus ke kiri, ke sebuah kotak: SCRAP dan NCP berbentuk predefined process (kotak bergaris ganda di sisi kiri dan kanan), REWORK kotak biasa. OK hanya ditulis di bawah inspeksi (belah ketupat). Lompatan digambar di kanan: lompatan maju di halaman yang sama berupa garis yang bergabung ke alur tepat di atas langkah tujuannya; lompatan mundur, lompatan ke halaman lain, atau lompatan yang garisnya akan memotong konektor atau garis lain, memakai konektor berhuruf. Beberapa lompatan ke langkah yang sama memakai satu huruf. Konektor halaman dan konektor lompatan mengambil hurufnya dari satu urutan A, B, C. Bila ada beberapa PCB, setiap PCB punya alurnya sendiri di bawah judulnya. Menambah atau menghapus baris menggesernya sendiri. PDF dan Excel mencetak halaman yang persis sama; di Excel alurnya digambar sebagai shape.',

@@ -85,8 +85,18 @@ func (s *Service) CreateFormatTemplate(ctx context.Context, actor access.Actor, 
 	err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		var err error
+		// Salinan format membawa rute milik sumbernya (D-249).
+		var route *string
+		if source != nil {
+			from, err := q.GetFormatTemplate(ctx, source.TemplateID)
+			if err != nil {
+				return err
+			}
+			route = from.ApprovalRouteID
+		}
 		id, err = q.CreateFormatTemplate(ctx, db.CreateFormatTemplateParams{
 			Name: in.Name, DocumentTypeID: in.DocumentTypeID, Methodology: optional(in.Methodology), CustomerID: optional(in.CustomerID),
+			ApprovalRouteID: route,
 		})
 		if err != nil {
 			return err
@@ -677,7 +687,8 @@ func fromTemplate(r db.GetFormatTemplateRow, versions []VersionSummary) FormatTe
 	return FormatTemplate{
 		ID: r.ID, Name: r.Name, DocumentTypeID: r.DocumentTypeID, DocumentTypeKey: derefText(r.DocumentTypeKey),
 		DocumentTypeName: r.DocumentTypeName, Methodology: derefText(r.Methodology), CustomerID: derefText(r.CustomerID),
-		CustomerCode: derefText(r.CustomerCode), Hidden: r.Hidden, Versions: versions, CreatedAt: r.CreatedAt.UTC(),
+		CustomerCode: derefText(r.CustomerCode), Hidden: r.Hidden, Versions: versions,
+		RouteID: derefText(r.ApprovalRouteID), RouteName: derefText(r.ApprovalRouteName), CreatedAt: r.CreatedAt.UTC(),
 	}
 }
 

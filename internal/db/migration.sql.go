@@ -167,7 +167,7 @@ func (q *Queries) LatestPublishedProcessVersion(ctx context.Context, processID s
 
 const linkDocumentRow = `-- name: LinkDocumentRow :execrows
 UPDATE document_rows
-SET template_point_id = $3, template_version_id = $4, version = version + 1, updated_at = now()
+SET template_point_id = $3, template_version_id = $4, template_part = $5, version = version + 1, updated_at = now()
 WHERE id = $1 AND document_id = $2 AND template_point_id IS NULL
 `
 
@@ -176,6 +176,7 @@ type LinkDocumentRowParams struct {
 	DocumentID        string
 	TemplatePointID   *string
 	TemplateVersionID *string
+	TemplatePart      int16
 }
 
 // LinkDocumentRow menautkan baris yang belum tertaut ke satu poin template
@@ -186,6 +187,7 @@ func (q *Queries) LinkDocumentRow(ctx context.Context, arg LinkDocumentRowParams
 		arg.DocumentID,
 		arg.TemplatePointID,
 		arg.TemplateVersionID,
+		arg.TemplatePart,
 	)
 	if err != nil {
 		return 0, err

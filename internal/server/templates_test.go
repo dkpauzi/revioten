@@ -19,7 +19,7 @@ func TestFormatTemplateEndpoints(t *testing.T) {
 	fake := &fakeTemplates{
 		templates: []template.FormatTemplate{{
 			ID: "ft-1", Name: "PFMEA v1", DocumentTypeID: "dt-2", DocumentTypeKey: "pfmea", DocumentTypeName: "PFMEA",
-			Methodology: template.MethodAIAG4th, CreatedAt: created,
+			Methodology: template.MethodAIAG4th, RouteID: "r-1", RouteName: "QCPC Koito", CreatedAt: created,
 			Versions: []template.VersionSummary{{ID: "v-1", Version: 1, Status: template.StatusDraft, RiskMethod: template.RiskRPN}},
 		}},
 		version: template.FormatVersion{
@@ -32,7 +32,7 @@ func TestFormatTemplateEndpoints(t *testing.T) {
 	srv := newTestServer(t, nil, Deps{Templates: fake})
 
 	rec := srv.do(http.MethodGet, "/api/v1/format-templates", "")
-	want := `{"items":[{"created_at":"2026-10-31T08:00:00Z","document_type":{"id":"dt-2","key":"pfmea","name":"PFMEA"},` +
+	want := `{"items":[{"approval_route":{"id":"r-1","name":"QCPC Koito"},"created_at":"2026-10-31T08:00:00Z","document_type":{"id":"dt-2","key":"pfmea","name":"PFMEA"},` +
 		`"hidden":false,"id":"ft-1","methodology":"aiag_4th","name":"PFMEA v1","versions":[{"id":"v-1","risk_method":"rpn","status":"draft","version":1}]}]}` + "\n"
 	if rec.Code != http.StatusOK || rec.Body.String() != want {
 		t.Errorf("daftar: status %d\n%s\ningin\n%s", rec.Code, rec.Body.String(), want)

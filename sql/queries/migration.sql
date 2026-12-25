@@ -60,7 +60,7 @@ ORDER BY version DESC LIMIT 1;
 -- LinkDocumentRow menautkan baris yang belum tertaut ke satu poin template
 -- (R-MIG-05). Hasil 0 baris berarti baris itu sudah tertaut.
 UPDATE document_rows
-SET template_point_id = $3, template_version_id = $4, version = version + 1, updated_at = now()
+SET template_point_id = $3, template_version_id = $4, template_part = sqlc.arg(template_part), version = version + 1, updated_at = now()
 WHERE id = $1 AND document_id = $2 AND template_point_id IS NULL;
 
 -- M7.7: dasbor ukuran. Semua angka dihitung dari data, tidak ada yang diketik.

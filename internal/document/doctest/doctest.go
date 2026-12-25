@@ -26,10 +26,11 @@ type Env struct {
 	Docs    *document.Service
 	Numbers *numbering.Service
 
-	Admin  access.Actor
-	Master access.Actor // PPAP Engineer: master data dan format template (E-11, D-209)
-	Author access.Actor // Penyusun untuk semua customer
-	Viewer access.Actor // akun kerja tanpa peran
+	Admin    access.Actor
+	Master   access.Actor // PPAP Engineer: master data dan format template (E-11, D-209)
+	Author   access.Actor // Penyusun untuk semua customer
+	Viewer   access.Actor // akun kerja tanpa peran
+	Approver access.Actor // penyetuju form (V-3)
 
 	GroupID      string
 	CustomerAB   string
@@ -82,7 +83,7 @@ func Setup(t *testing.T) Env {
 	e.Master = NewActor(t, pool, "ppap.master", access.AccountWork, All(access.RolePPAPEngineer))
 	e.Author = NewActor(t, pool, "penyusun.uji", access.AccountWork, All(access.RoleAuthor))
 	e.Viewer = NewActor(t, pool, "viewer.uji", access.AccountWork)
-	approver := NewActor(t, pool, "ppap.supervisor", access.AccountWork, All(access.RoleFormApprover))
+	e.Approver = NewActor(t, pool, "ppap.supervisor", access.AccountWork, All(access.RoleFormApprover))
 
 	customers := customer.NewService(pool, checker)
 	group, err := customers.CreateProjectGroup(ctx, e.Master, customer.ProjectGroupInput{Code: "GR1", Name: "Project Group 1"})
@@ -125,7 +126,7 @@ func Setup(t *testing.T) Env {
 			t.Fatal(err)
 		}
 	}
-	if _, err := templates.PublishFormSetVersion(ctx, approver, v1.ID); err != nil {
+	if _, err := templates.PublishFormSetVersion(ctx, e.Approver, v1.ID); err != nil {
 		t.Fatal(err)
 	}
 	if e.CPFormat, err = templates.GetFormatVersion(ctx, e.Admin, v1.CP.FormatVersionID); err != nil {

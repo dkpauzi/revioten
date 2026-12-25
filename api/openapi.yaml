@@ -7325,6 +7325,8 @@ components:
           description: Missing for a general format template; set for a customer SQAM format.
         customer_code:
           type: string
+        approval_route:
+          $ref: '#/components/schemas/ApprovalRouteRef'
         versions:
           type: array
           items:
@@ -7433,6 +7435,9 @@ components:
         one_set:
           type: boolean
           description: True when the empty numbers follow the running number of the number given (D-216).
+        form_set_id:
+          type: string
+          description: The combination of formats of the set (D-248). Leave it out to use the form set of the customer.
         documents:
           type: array
           items:
@@ -7548,6 +7553,9 @@ components:
           type: array
           items:
             type: string
+        form_set_id:
+          type: string
+          description: The combination of formats (D-248). Leave it out to use the form set of the customer.
         route_id:
           type: string
         route_reason:
@@ -8795,8 +8803,13 @@ components:
               type: number
     DocumentSummary:
       type: object
-      required: [id, number, document_type, revision, status, form_set_name, row_count, models, updated_at, origin, released_migrated]
+      required: [id, number, document_type, revision, status, form_set_name, form_set_version_id, batch_id, row_count, models, updated_at, origin, released_migrated]
       properties:
+        form_set_version_id:
+          type: string
+        batch_id:
+          type: string
+          description: The registration of the number. Documents with the same batch_id are one set and use one form set (D-248).
         origin:
           type: string
           enum: [new, migrated]
@@ -8842,12 +8855,17 @@ components:
           type: array
           items:
             type: string
+        form_set_id:
+          type: string
+          description: >-
+            The combination of formats of the set (D-248). Leave it out to follow the other documents of the same set,
+            or the form set of the customer. A form set other than the one the set already uses is refused.
         route_id:
           type: string
-          description: Leave it out to use the default route of the customer.
+          description: Leave it out to use the default route, which is the route of the format (D-249) or of the customer.
         route_reason:
           type: string
-          description: Required when route_id is not the default route of the customer (D-47).
+          description: Required when route_id is not the default route (D-47, D-249).
     Document:
       type: object
       required: [id, document_number_id, number, customer_id, customer_code, document_type, revision, status, form_set_version_id, form_set_name, format_version_id, models, part_numbers, header, header_version, rows, sections, set, created_at, updated_at, origin, released_migrated]

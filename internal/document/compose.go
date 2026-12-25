@@ -17,8 +17,10 @@ package document
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 
@@ -268,8 +270,12 @@ func (s *Service) Compose(ctx context.Context, actor access.Actor, id string, in
 				return err
 			}
 			section := rowsIn(t.doc, sections[t.doc.ID])
-			if i := slices.IndexFunc(section, func(r Row) bool { return r.TemplatePointID == e.PointID }); i >= 0 {
-				if err := removeRow(ctx, q, t.doc.ID, section[i].ID); err != nil {
+			// Satu poin bisa punya dua baris (rowContents); keduanya dicoret.
+			for _, r := range section {
+				if r.TemplatePointID != e.PointID {
+					continue
+				}
+				if err := removeRow(ctx, q, t.doc.ID, r.ID); err != nil {
 					return err
 				}
 				removed++
@@ -294,21 +300,23 @@ func (s *Service) Compose(ctx context.Context, actor access.Actor, id string, in
 			if slices.ContainsFunc(rowsIn(t.doc, sections[t.doc.ID]), func(r Row) bool { return r.TemplatePointID == pointID }) {
 				continue // sudah punya baris di bagian ini; perubahan lokalnya dibiarkan
 			}
-			if rowCount[t.doc.ID] >= maxRows {
-				return problems(invalid("include", problem.NotAllowed, "A document has at most 1000 rows."))
+			for _, piece := range rowContents(formats[t.doc.ID], t.point.Content) {
+				if rowCount[t.doc.ID] >= maxRows {
+					return problems(invalid("include", problem.NotAllowed, "A document has at most 1000 rows."))
+				}
+				content, err := json.Marshal(piece.Content)
+				if err != nil {
+					return err
+				}
+				if _, err := q.AddComposedRow(ctx, db.AddComposedRowParams{
+					DocumentID: t.doc.ID, ProcessID: optional(v.Process.ID), Content: content,
+					TemplatePointID: &pointID, TemplateVersionID: &v.ID, SectionID: optional(sections[t.doc.ID]), TemplatePart: int16(piece.Part),
+				}); err != nil {
+					return err
+				}
+				added++
+				rowCount[t.doc.ID]++
 			}
-			content, err := json.Marshal(rowContent(formats[t.doc.ID], t.point.Content))
-			if err != nil {
-				return err
-			}
-			if _, err := q.AddComposedRow(ctx, db.AddComposedRowParams{
-				DocumentID: t.doc.ID, ProcessID: optional(v.Process.ID), Content: content,
-				TemplatePointID: &pointID, TemplateVersionID: &v.ID, SectionID: optional(sections[t.doc.ID]),
-			}); err != nil {
-				return err
-			}
-			added++
-			rowCount[t.doc.ID]++
 		}
 
 		for docID := range touched {
@@ -345,6 +353,84 @@ func removeRow(ctx context.Context, q *db.Queries, documentID, rowID string) err
 		return err
 	}
 	return q.ShiftRowsUp(ctx, db.ShiftRowsUpParams{DocumentID: documentID, Position: gone.Position})
+}
+
+// rowContents menyusun isi baris-baris satu poin: biasanya satu baris.
+//
+// Format dengan kolom POINT (QCPC, D-248) punya satu kolom untuk
+// karakteristik produk dan proses. Bila poin tidak mengisi POINT sendiri,
+// isinya diambil dari karakteristik yang ada, dan STANDARD dari spesifikasi
+// karakteristik yang sama. Poin yang berisi keduanya menjadi dua baris:
+// produk dulu, lalu proses.
+//
+// Nomor bagiannya tetap: 1 untuk produk (dan semua baris biasa), 2 untuk
+// proses. Nomor menurut urutan tidak aman: bila versi template berikutnya
+// menambah karakteristik produk, baris proses akan berubah menjadi produk.
+func rowContents(format template.FormatVersion, point map[string]any) []rowPiece {
+	hasPoint := slices.ContainsFunc(format.Fields, func(f template.Field) bool {
+		return f.Area == template.AreaRow && f.Key == template.KeyControlPoint
+	})
+	if !hasPoint || filled(point, template.KeyControlPoint) {
+		return []rowPiece{{1, rowContent(format, point)}}
+	}
+	var out []rowPiece
+	for i, side := range template.CharacteristicSides {
+		if !filled(point, side.Characteristic) {
+			continue
+		}
+		content := maps.Clone(point)
+		content[template.KeyControlPoint] = point[side.Characteristic]
+		if filled(point, side.Specification) {
+			content[template.KeySpecification] = point[side.Specification]
+		}
+		out = append(out, rowPiece{i + 1, rowContent(format, content)})
+	}
+	if len(out) == 0 {
+		out = append(out, rowPiece{1, rowContent(format, point)})
+	}
+	return out
+}
+
+// rowPiece adalah isi satu baris dari satu poin beserta nomor bagiannya
+// (document_rows.template_part).
+type rowPiece struct {
+	Part    int
+	Content map[string]any
+}
+
+// rowPart memberi isi satu bagian poin; false bila poin itu tidak punya
+// bagian itu, misalnya karena versi baru hanya berisi satu karakteristik.
+func rowPart(format template.FormatVersion, point map[string]any, part int) (map[string]any, bool) {
+	for _, piece := range rowContents(format, point) {
+		if piece.Part == part {
+			return piece.Content, true
+		}
+	}
+	return map[string]any{}, false
+}
+
+// closestPart memilih bagian poin untuk baris yang ditautkan dengan tangan:
+// yang isinya paling mirip baris itu. Seri dimenangkan bagian pertama.
+func closestPart(format template.FormatVersion, point, row map[string]any) int {
+	part, best := 1, -1
+	for _, piece := range rowContents(format, point) {
+		score := 0
+		for id, value := range piece.Content {
+			a, _ := value.(string)
+			b, _ := row[id].(string)
+			score += similarity(a, b)
+		}
+		if score > best {
+			part, best = piece.Part, score
+		}
+	}
+	return part
+}
+
+// filled melihat apakah kunci key di isi poin berisi teks.
+func filled(point map[string]any, key string) bool {
+	s, ok := point[key].(string)
+	return ok && strings.TrimSpace(s) != ""
 }
 
 // rowContent menyusun isi baris dari isi poin (D-146): setiap kolom format

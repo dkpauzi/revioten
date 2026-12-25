@@ -377,3 +377,80 @@ func TestLogoFrozenAtRelease(t *testing.T) {
 		t.Error("revisi 0 tidak dicetak dengan logo saat rilisnya")
 	}
 }
+
+// TestPrintQCPC: dokumen QCPC Koito (D-247, D-248) bisa dipratinjau dan
+// dicetak. Bentuknya masih seperti Control Plan internal sampai Q2; yang
+// diperiksa di sini hanya judul kolom, isi, dan PDF yang tidak gagal.
+func TestPrintQCPC(t *testing.T) {
+	e := doctest.Setup(t)
+	ctx := t.Context()
+	store, err := storage.New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := printout.NewService(e.Pool, e.Checker, e.Docs, store, "")
+	templates := template.NewService(e.Pool, e.Checker)
+	list, err := templates.ListFormatTemplates(ctx, e.Master)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sheets := template.FormSetSheets{}
+	for _, ft := range list {
+		switch v := ft.Versions[0].ID; ft.Name {
+		case "PFD v1":
+			sheets.PFD = v
+		case "PFMEA v1":
+			sheets.PFMEA = v
+		case "QCPC Koito":
+			sheets.CP = v
+		}
+	}
+	format, err := templates.PublishFormatVersion(ctx, e.Master, sheets.CP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := templates.CreateFormSet(ctx, e.Master, template.NewFormSet{Name: "PFD v1 + PFMEA v1 + QCPC Koito", Sheets: sheets})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := templates.PublishFormSetVersion(ctx, e.Approver, set.Versions[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	reg, err := e.Numbers.RegisterSet(ctx, e.Author, numbering.NewSet{CustomerID: e.CustomerAB, IdempotencyKey: t.Name()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cp document.Document
+	for _, n := range reg.Numbers {
+		if n.DocumentTypeKey != "cp" {
+			continue
+		}
+		if cp, err = e.Docs.Create(ctx, e.Author, document.NewDocument{NumberID: n.ID, ModelIDs: []string{e.ModelK125}, FormSetID: set.ID}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	point, standard := doctest.FieldID(t, format, "POINT"), doctest.FieldID(t, format, "STANDARD")
+	if _, err := e.Docs.AddRow(ctx, e.Author, cp.ID, document.NewRow{ProcessID: e.ProcessSMT, Content: map[string]any{point: "Paste height", standard: "120 to 180 um"}}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := s.Preview(ctx, e.Author, cp.ID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"POINT", "STANDARD", "DATA RECORD", "Paste height", "120 to 180 um"} {
+		if !strings.Contains(string(body), want) {
+			t.Errorf("pratinjau tanpa %q", want)
+		}
+	}
+	f, err := s.Print(ctx, e.Author, cp.ID, printout.Request{Purpose: printout.PurposeDraft, Format: "xlsx"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(f.Name, "-00-draft.xlsx") || pageSize(t, f.Body, "CP") != 8 {
+		t.Errorf("cetak draft: %s", f.Name)
+	}
+}

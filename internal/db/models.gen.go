@@ -317,6 +317,7 @@ type DocumentRow struct {
 	DetachedAt        *time.Time
 	DetachReason      *string
 	SectionID         *string
+	TemplatePart      int16
 }
 
 type DocumentSection struct {
@@ -453,13 +454,14 @@ type FormatSymbol struct {
 }
 
 type FormatTemplate struct {
-	ID             string
-	Name           string
-	DocumentTypeID string
-	Methodology    *string
-	CustomerID     *string
-	CreatedAt      time.Time
-	Hidden         bool
+	ID              string
+	Name            string
+	DocumentTypeID  string
+	Methodology     *string
+	CustomerID      *string
+	CreatedAt       time.Time
+	Hidden          bool
+	ApprovalRouteID *string
 }
 
 type FormatTemplateVersion struct {

@@ -2,18 +2,22 @@
 -- ListFormatTemplates mengambil semua format template, menurut urutan jenis
 -- dokumen lalu nama (M3.1).
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
-       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden
+       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
+       t.approval_route_id, r.name AS approval_route_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
+LEFT JOIN approval_routes r ON r.id = t.approval_route_id
 ORDER BY d.position, lower(t.name);
 
 -- name: GetFormatTemplate :one
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
-       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden
+       t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
+       t.approval_route_id, r.name AS approval_route_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
+LEFT JOIN approval_routes r ON r.id = t.approval_route_id
 WHERE t.id = $1;
 
 -- name: LockFormatTemplate :exec
@@ -22,8 +26,9 @@ WHERE t.id = $1;
 SELECT id FROM format_templates WHERE id = $1 FOR NO KEY UPDATE;
 
 -- name: CreateFormatTemplate :one
-INSERT INTO format_templates (name, document_type_id, methodology, customer_id)
-VALUES ($1, $2, $3, $4)
+-- Rute format ikut disalin dari template sumber (D-249).
+INSERT INTO format_templates (name, document_type_id, methodology, customer_id, approval_route_id)
+VALUES ($1, $2, $3, $4, sqlc.narg(approval_route_id))
 RETURNING id;
 
 -- name: RenameFormatTemplate :exec

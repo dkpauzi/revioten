@@ -300,6 +300,21 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await openFromMenu(page, 'navDocuments');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await page.getByLabel(en.documentNumber, { exact: true }).selectOption({ label: 'SH-LM-001 · PFD' });
+	// Pilihan format (D-248): QCPC Koito diterbitkan dulu, lalu kombinasi yang
+	// belum ada bisa diajukan. Sesudah gambarnya, pilihan dikembalikan.
+	await page.evaluate(async () => {
+		const list = await (await fetch('/api/v1/format-templates')).json();
+		const qcpc = list.items.find((f: { name: string }) => f.name === 'QCPC Koito');
+		await fetch(`/api/v1/format-template-versions/${qcpc.versions[0].id}/publish`, { method: 'POST' });
+	});
+	await openFromMenu(page, 'navHome');
+	await openFromMenu(page, 'navDocuments');
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
+	await page.getByLabel(en.documentNumber, { exact: true }).selectOption({ label: 'SH-LM-001 · PFD' });
+	await page.getByLabel(en.formSetSheetCp, { exact: true }).selectOption({ label: 'QCPC Koito' });
+	await expect(page.getByTestId('format-choice-state')).toHaveAttribute('data-state', 'propose');
+	await shot(page, 'format-choice', page.getByRole('heading', { name: en.documentCreateTitle, exact: true }));
+	await page.getByLabel(en.formSetSheetCp, { exact: true }).selectOption({ label: 'Control Plan v1' });
 	await page.getByLabel('K-125').first().check();
 	await page.getByRole('button', { name: en.documentCreate }).click();
 	await expect(page.getByRole('status')).toHaveText(en.documentCreated.replace('{number}', 'SH-LM-001'));

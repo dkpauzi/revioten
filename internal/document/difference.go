@@ -122,7 +122,7 @@ func compare(format template.FormatVersion, process template.ProcessRef, point t
 		}
 		out = append(out, FieldDifference{Label: label, Template: process.Name, Row: r.ProcessName})
 	}
-	expected := rowContent(format, point.Content)
+	expected, _ := rowPart(format, point.Content, r.TemplatePart)
 	for _, f := range format.Fields {
 		// Relevant Document diisi dari master dokumen terkait, bukan dari template (D-130).
 		if f.Area != template.AreaRow || f.Key == "" || f.Hidden || f.Key == template.KeyRelevantDocument {

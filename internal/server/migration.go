@@ -54,7 +54,7 @@ func (a *apiServer) ListMigratableNumbers(ctx context.Context, req ListMigratabl
 func (a *apiServer) MigrateDocument(ctx context.Context, req MigrateDocumentRequestObject) (MigrateDocumentResponseObject, error) {
 	b := req.Body
 	in := document.LegacyDocument{
-		NewDocument: document.NewDocument{NumberID: b.DocumentNumberId, ModelIDs: b.ModelIds, RouteID: deref(b.RouteId), RouteReason: deref(b.RouteReason)},
+		NewDocument: document.NewDocument{NumberID: b.DocumentNumberId, ModelIDs: b.ModelIds, FormSetID: deref(b.FormSetId), RouteID: deref(b.RouteId), RouteReason: deref(b.RouteReason)},
 		Revision:    b.Revision, EffectiveDate: b.EffectiveDate, PreparedBy: b.PreparedBy, ApprovedBy: b.ApprovedBy,
 	}
 	if b.PartNumberIds != nil {
@@ -98,7 +98,7 @@ func (a *apiServer) GetMigrationOverview(ctx context.Context, req GetMigrationOv
 // MigrateSet menjawab POST /api/v1/migration/sets (D-215, D-216).
 func (a *apiServer) MigrateSet(ctx context.Context, req MigrateSetRequestObject) (MigrateSetResponseObject, error) {
 	b := req.Body
-	in := document.LegacySet{CustomerID: b.CustomerId, OneSet: b.OneSet, ModelIDs: b.ModelIds}
+	in := document.LegacySet{CustomerID: b.CustomerId, OneSet: b.OneSet, ModelIDs: b.ModelIds, FormSetID: deref(b.FormSetId)}
 	if b.PartNumberIds != nil {
 		in.PartNumberIDs = *b.PartNumberIds
 	}

@@ -398,6 +398,9 @@
 				<dd>{methodologyText(selected.methodology) || t('formatMethodologyNone')}</dd>
 				<dt>{t('formatCustomer')}</dt>
 				<dd>{selected.customer_code ?? t('formatCustomerAll')}</dd>
+				<!-- Format dengan kotak persetujuannya sendiri membawa rutenya (D-249). -->
+				<dt>{t('formatRoute')}</dt>
+				<dd>{selected.approval_route?.name ?? t('formatRouteCustomer')}</dd>
 				<!-- PFD tidak punya rating risiko (K-8), jadi barisnya tidak ditulis. -->
 				{#if selected.document_type.key !== 'pfd' || version.risk_method !== 'none'}
 					<dt>{t('formatRiskMethod')}</dt>

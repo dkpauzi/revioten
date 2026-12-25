@@ -325,7 +325,7 @@ func (s *Service) ComposeFromPFD(ctx context.Context, actor access.Actor, id str
 					continue // bagian ini tidak ada di dokumen tujuan
 				}
 				op := st.Operation
-				add := func(content map[string]any, pointID, versionID string) error {
+				add := func(content map[string]any, pointID, versionID string, part int) error {
 					if count >= maxRows {
 						return problems(invalid("steps", problem.NotAllowed, "A document has at most 1000 rows."))
 					}
@@ -335,7 +335,7 @@ func (s *Service) ComposeFromPFD(ctx context.Context, actor access.Actor, id str
 					}
 					if _, err := q.AddStepRow(ctx, db.AddStepRowParams{
 						DocumentID: t.ID, OperationNumber: &op, Content: data, ProcessID: optional(st.ProcessID),
-						TemplatePointID: optional(pointID), TemplateVersionID: optional(versionID), SectionID: optional(section),
+						TemplatePointID: optional(pointID), TemplateVersionID: optional(versionID), SectionID: optional(section), TemplatePart: int16(part),
 					}); err != nil {
 						return err
 					}
@@ -345,7 +345,7 @@ func (s *Service) ComposeFromPFD(ctx context.Context, actor access.Actor, id str
 				}
 				points := p.pointsFor(st.ProcessID, t.DocumentType.Key)
 				if len(points) == 0 {
-					if err := add(placeholderContent(format), "", ""); err != nil {
+					if err := add(placeholderContent(format), "", "", 1); err != nil {
 						return err
 					}
 					empty++
@@ -362,10 +362,12 @@ func (s *Service) ComposeFromPFD(ctx context.Context, actor access.Actor, id str
 					} else {
 						linked[section+"\x00"+pt.OriginID] = true
 					}
-					if err := add(rowContent(format, pt.Content), pointID, versionID); err != nil {
-						return err
+					for _, piece := range rowContents(format, pt.Content) {
+						if err := add(piece.Content, pointID, versionID, piece.Part); err != nil {
+							return err
+						}
+						added++
 					}
-					added++
 				}
 			}
 			if !touched {

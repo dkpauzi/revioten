@@ -91,6 +91,9 @@ type Row struct {
 	// OperationManual: nomor operasi diketik atau ditempel penyusun, jadi
 	// penomoran otomatis tidak menimpanya (M4.6).
 	OperationManual bool
+	// TemplatePart: 2 untuk baris QCPC dari karakteristik proses satu poin,
+	// selain itu 1 (rowContents, D-248).
+	TemplatePart int
 	// Detached: tautan ke poin template diputus, dengan alasan (M4.8, R-CMP-04).
 	Detached     bool
 	DetachReason string
@@ -163,9 +166,13 @@ type Summary struct {
 	Revision     int
 	Status       string
 	FormSetName  string
-	RowCount     int
-	Models       []string // nama model, menurut abjad (M4.7); tidak pernah nil
-	Origin       string
+	// FormSetVersionID dan BatchID dipakai layar untuk mengikuti format
+	// dokumen lain di pendaftaran nomor yang sama (D-248).
+	FormSetVersionID string
+	BatchID          string
+	RowCount         int
+	Models           []string // nama model, menurut abjad (M4.7); tidak pernah nil
+	Origin           string
 	// ReleasedMigrated: lihat Document.
 	ReleasedMigrated bool
 	UpdatedAt        time.Time
@@ -176,7 +183,11 @@ type NewDocument struct {
 	NumberID      string
 	ModelIDs      []string
 	PartNumberIDs []string
-	// RouteID kosong berarti rute bawaan customer. Rute lain butuh alasan (D-47).
+	// FormSetID adalah kombinasi format yang dipilih (D-248). Kosong berarti
+	// mengikuti dokumen lain di set yang sama, atau form set customer.
+	FormSetID string
+	// RouteID kosong berarti rute bawaan: milik formatnya (D-249), atau milik
+	// customer. Rute lain butuh alasan (D-47).
 	RouteID     string
 	RouteReason string
 }
@@ -271,6 +282,10 @@ func (s *Service) Create(ctx context.Context, actor access.Actor, in NewDocument
 	err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		// Nomor dikunci, supaya dua permintaan tidak memakai nomor yang sama.
+		// Nomor lain di set-nya ikut dikunci, supaya formatnya tidak berbeda.
+		if err := q.LockNumberSet(ctx, in.NumberID); err != nil {
+			return err
+		}
 		number, err := q.GetNumberForDocument(ctx, in.NumberID)
 		if err != nil {
 			return err
@@ -287,17 +302,14 @@ func (s *Service) Create(ctx context.Context, actor access.Actor, in NewDocument
 			return err
 		}
 		list := s.checkScope(ctx, q, number.CustomerID, in)
-		route, reason, routeProblem := checkRoute(ctx, q, customer.DefaultRouteID, in)
-		list = append(list, routeProblem)
-		set, setProblem := formSetOf(ctx, q, customer.DefaultFormSetID)
-		list = append(list, setProblem)
-		if err := problems(list...); err != nil {
+		choice, choiceProblems, err := chooseFormat(ctx, q, number, customer, in)
+		if err != nil {
 			return err
 		}
-		formatID := map[string]string{"pfd": set.PfdFormatVersionID, "pfmea": set.PfmeaFormatVersionID, "cp": set.CpFormatVersionID}[deref(number.DocumentTypeKey)]
-		if formatID == "" {
-			return problems(invalid("document_number_id", problem.NotAllowed, "Only PFD, PFMEA, and CP numbers make documents."))
+		if err := problems(append(list, choiceProblems...)...); err != nil {
+			return err
 		}
+		set, formatID, route, reason := choice.set, choice.formatID, choice.route, choice.reason
 
 		id, err = q.CreateDocument(ctx, db.CreateDocumentParams{
 			DocumentNumberID: number.ID, CustomerID: number.CustomerID, DocumentTypeID: number.DocumentTypeID,
@@ -362,7 +374,92 @@ func (s *Service) checkScope(ctx context.Context, q *db.Queries, customerID stri
 	return list
 }
 
-// checkRoute menentukan rute: bawaan customer, atau rute lain dengan alasan (D-47).
+// formatChoice adalah format dan rute satu dokumen baru.
+type formatChoice struct {
+	set      db.LatestPublishedFormSetVersionRow
+	formatID string
+	route    *string
+	reason   string
+}
+
+// chooseFormat menentukan form set, format, dan rute dokumen baru (D-248,
+// D-249). Dipakai dokumen baru dan dokumen lama. Nomor di set yang sama harus
+// sudah dikunci (LockNumberSet).
+func chooseFormat(ctx context.Context, q *db.Queries, number db.GetNumberForDocumentRow, customer db.GetCustomerForDocumentRow, in NewDocument) (formatChoice, []*problem.Problem, error) {
+	set, setProblem, err := chooseFormSet(ctx, q, number.ID, in.FormSetID, customer.DefaultFormSetID)
+	if err != nil {
+		return formatChoice{}, nil, err
+	}
+	list := []*problem.Problem{setProblem}
+	c := formatChoice{set: set}
+	defaultRoute := customer.DefaultRouteID
+	if setProblem == nil {
+		c.formatID = map[string]string{"pfd": set.PfdFormatVersionID, "pfmea": set.PfmeaFormatVersionID, "cp": set.CpFormatVersionID}[deref(number.DocumentTypeKey)]
+		if c.formatID == "" {
+			return c, append(list, invalid("document_number_id", problem.NotAllowed, "Only PFD, PFMEA, and CP numbers make documents.")), nil
+		}
+		// Format dengan kotak persetujuannya sendiri membawa rutenya (D-249).
+		own, err := q.RouteOfFormatVersion(ctx, c.formatID)
+		if err != nil {
+			return c, nil, fmt.Errorf("membaca rute format: %w", err)
+		}
+		if own != nil {
+			defaultRoute = own
+		}
+	}
+	route, reason, routeProblem := checkRoute(ctx, q, defaultRoute, in)
+	c.route, c.reason = route, reason
+	return c, append(list, routeProblem), nil
+}
+
+// chooseFormSet memilih form set dokumen baru (D-248): versi yang sudah
+// dipakai dokumen lain di pendaftaran nomor yang sama, lalu pilihan penyusun,
+// lalu form set customer atau bawaan. Satu set dokumen tidak pernah memakai
+// dua kombinasi format.
+func chooseFormSet(ctx context.Context, q *db.Queries, numberID, chosen string, customerDefault *string) (db.LatestPublishedFormSetVersionRow, *problem.Problem, error) {
+	none := db.LatestPublishedFormSetVersionRow{}
+	used, err := q.FormSetOfNumberSet(ctx, numberID)
+	if err == nil {
+		if chosen != "" && chosen != used.FormSetID {
+			return none, invalid("form_set", problem.NotAllowed,
+				fmt.Sprintf("Another document of this set already uses the form set %s. The documents of one set use the same form set.", used.Name)), nil
+		}
+		return db.LatestPublishedFormSetVersionRow(used), nil, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return none, nil, fmt.Errorf("membaca form set dokumen satu set: %w", err)
+	}
+	if chosen == "" {
+		set, p := formSetOf(ctx, q, customerDefault)
+		return set, p, nil
+	}
+	if !db.IsUUID(chosen) {
+		return none, invalid("form_set", problem.InvalidFormat, "Choose an existing form set."), nil
+	}
+	fs, err := q.GetFormSet(ctx, chosen)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return none, invalid("form_set", problem.InvalidFormat, "Choose an existing form set."), nil
+	}
+	if err != nil {
+		return none, nil, fmt.Errorf("membaca form set: %w", err)
+	}
+	// D-218: set tersembunyi tidak ditawarkan untuk pilihan baru.
+	if fs.Hidden {
+		return none, invalid("form_set", problem.NotAllowed, "This form set is hidden. Show it on the Form sets page first."), nil
+	}
+	set, err := q.LatestPublishedFormSetVersion(ctx, chosen)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return none, invalid("form_set", problem.NotAllowed,
+			"This combination of formats is not published yet. Ask a form approver to publish the form set "+fs.Name+"."), nil
+	}
+	if err != nil {
+		return none, nil, fmt.Errorf("membaca versi form set: %w", err)
+	}
+	return set, nil, nil
+}
+
+// checkRoute menentukan rute: rute bawaan (milik format atau customer), atau
+// rute lain dengan alasan (D-47, D-249).
 func checkRoute(ctx context.Context, q *db.Queries, defaultRoute *string, in NewDocument) (*string, string, *problem.Problem) {
 	if in.RouteID == "" || (defaultRoute != nil && *defaultRoute == in.RouteID) {
 		return defaultRoute, "", nil
@@ -374,7 +471,7 @@ func checkRoute(ctx context.Context, q *db.Queries, defaultRoute *string, in New
 	reason, p := problem.Text("route_reason", in.RouteReason, true, maxRouteReason)
 	if p != nil {
 		if p.Code == problem.Required {
-			p.Message = "Give the reason for not using the default route of the customer."
+			p.Message = "Give the reason for not using the default route."
 		}
 		return nil, "", p
 	}
@@ -415,7 +512,7 @@ func (s *Service) List(ctx context.Context, actor access.Actor, customerID strin
 	for _, r := range rows {
 		out = append(out, Summary{
 			ID: r.ID, Number: r.Number, DocumentType: TypeRef{Key: deref(r.DocumentTypeKey), Name: r.DocumentTypeName},
-			Revision: int(r.Revision), Status: r.Status, FormSetName: r.FormSetName, RowCount: int(r.RowCount), UpdatedAt: r.UpdatedAt.UTC(), Models: r.ModelNames,
+			Revision: int(r.Revision), Status: r.Status, FormSetName: r.FormSetName, FormSetVersionID: r.FormSetVersionID, BatchID: r.BatchID, RowCount: int(r.RowCount), UpdatedAt: r.UpdatedAt.UTC(), Models: r.ModelNames,
 			Origin: r.Origin, ReleasedMigrated: r.ReleasedMigrated,
 		})
 	}
@@ -800,7 +897,7 @@ func getDocument(ctx context.Context, q *db.Queries, id string) (Document, error
 	}
 	for _, row := range rows {
 		item := Row{ID: row.ID, Position: int(row.Position), ProcessID: deref(row.ProcessID), ProcessName: deref(row.ProcessName), OperationNumber: deref(row.OperationNumber), Version: int(row.Version),
-			TemplatePointID: deref(row.TemplatePointID), TemplateVersionID: deref(row.TemplateVersionID), OperationManual: row.OperationManual,
+			TemplatePointID: deref(row.TemplatePointID), TemplateVersionID: deref(row.TemplateVersionID), OperationManual: row.OperationManual, TemplatePart: int(row.TemplatePart),
 			Detached: row.DetachedAt != nil, DetachReason: deref(row.DetachReason), SectionID: deref(row.SectionID)}
 		if err := json.Unmarshal(row.Content, &item.Content); err != nil {
 			return Document{}, fmt.Errorf("membaca baris: %w", err)

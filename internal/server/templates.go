@@ -194,6 +194,9 @@ func toAPIFormatTemplate(t template.FormatTemplate) FormatTemplate {
 	if t.CustomerID != "" {
 		out.CustomerId, out.CustomerCode = &t.CustomerID, &t.CustomerCode
 	}
+	if t.RouteID != "" {
+		out.ApprovalRoute = &ApprovalRouteRef{Id: t.RouteID, Name: t.RouteName}
+	}
 	for _, v := range t.Versions {
 		out.Versions = append(out.Versions, FormatVersionSummary{
 			Id: v.ID, Version: v.Version, Status: FormatVersionSummaryStatus(v.Status), RiskMethod: FormatVersionSummaryRiskMethod(v.RiskMethod), PublishedAt: v.PublishedAt,

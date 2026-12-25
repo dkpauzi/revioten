@@ -66,6 +66,7 @@ type fixture struct {
 	master   access.Actor
 	author   access.Actor
 	viewer   access.Actor
+	approver access.Actor // penyetuju form (V-3)
 	custAB   string
 	custCD   string
 	k125     string
@@ -87,7 +88,7 @@ func newFixture(t *testing.T) fixture {
 	f.master = newActor(t, pool, "ppap.master", access.AccountWork, all(access.RolePPAPEngineer))
 	f.author = newActor(t, pool, "penyusun.uji", access.AccountWork, all(access.RoleAuthor))
 	f.viewer = newActor(t, pool, "viewer.uji", access.AccountWork)
-	approver := newActor(t, pool, "ppap.supervisor", access.AccountWork, all(access.RoleFormApprover))
+	f.approver = newActor(t, pool, "ppap.supervisor", access.AccountWork, all(access.RoleFormApprover))
 
 	// Customer lewat layanannya, supaya kode customer untuk penomoran ikut tercatat.
 	customers := customer.NewService(pool, checker)
@@ -134,7 +135,7 @@ func newFixture(t *testing.T) fixture {
 			t.Fatal(err)
 		}
 	}
-	if _, err := templates.PublishFormSetVersion(ctx, approver, v1.ID); err != nil {
+	if _, err := templates.PublishFormSetVersion(ctx, f.approver, v1.ID); err != nil {
 		t.Fatal(err)
 	}
 	if f.cpFormat, err = templates.GetFormatVersion(ctx, f.master, v1.CP.FormatVersionID); err != nil {

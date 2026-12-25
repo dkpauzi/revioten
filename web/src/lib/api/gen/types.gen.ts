@@ -1446,6 +1446,7 @@ export type FormatTemplate = {
      */
     customer_id?: string;
     customer_code?: string;
+    approval_route?: ApprovalRouteRef;
     versions: Array<FormatVersionSummary>;
     created_at: string;
 };
@@ -1516,6 +1517,10 @@ export type LegacySet = {
      * True when the empty numbers follow the running number of the number given (D-216).
      */
     one_set: boolean;
+    /**
+     * The combination of formats of the set (D-248). Leave it out to use the form set of the customer.
+     */
+    form_set_id?: string;
     documents: Array<LegacySetDocument>;
     model_ids: Array<string>;
     part_number_ids?: Array<string>;
@@ -1586,6 +1591,10 @@ export type LegacyDocument = {
     document_number_id: string;
     model_ids: Array<string>;
     part_number_ids?: Array<string>;
+    /**
+     * The combination of formats (D-248). Leave it out to use the form set of the customer.
+     */
+    form_set_id?: string;
     route_id?: string;
     route_reason?: string;
     /**
@@ -2305,6 +2314,11 @@ export type Metrics = {
 };
 
 export type DocumentSummary = {
+    form_set_version_id: string;
+    /**
+     * The registration of the number. Documents with the same batch_id are one set and use one form set (D-248).
+     */
+    batch_id: string;
     /**
      * Migrated for a legacy document entered as a migration baseline (stage 7).
      */
@@ -2335,11 +2349,15 @@ export type NewDocument = {
     model_ids: Array<string>;
     part_number_ids?: Array<string>;
     /**
-     * Leave it out to use the default route of the customer.
+     * The combination of formats of the set (D-248). Leave it out to follow the other documents of the same set, or the form set of the customer. A form set other than the one the set already uses is refused.
+     */
+    form_set_id?: string;
+    /**
+     * Leave it out to use the default route, which is the route of the format (D-249) or of the customer.
      */
     route_id?: string;
     /**
-     * Required when route_id is not the default route of the customer (D-47).
+     * Required when route_id is not the default route (D-47, D-249).
      */
     route_reason?: string;
 };

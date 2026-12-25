@@ -3828,9 +3828,12 @@ type DocumentSetMember struct {
 
 // DocumentSummary defines model for DocumentSummary.
 type DocumentSummary struct {
-	DocumentType DocumentTypeRef `json:"document_type"`
-	FormSetName  string          `json:"form_set_name"`
-	Id           string          `json:"id"`
+	// BatchId The registration of the number. Documents with the same batch_id are one set and use one form set (D-248).
+	BatchId          string          `json:"batch_id"`
+	DocumentType     DocumentTypeRef `json:"document_type"`
+	FormSetName      string          `json:"form_set_name"`
+	FormSetVersionId string          `json:"form_set_version_id"`
+	Id               string          `json:"id"`
 
 	// Models The names of the models of the document, in alphabetical order (M4.7).
 	Models []string `json:"models"`
@@ -4161,8 +4164,9 @@ type FormatSymbolList struct {
 
 // FormatTemplate defines model for FormatTemplate.
 type FormatTemplate struct {
-	CreatedAt    time.Time `json:"created_at"`
-	CustomerCode *string   `json:"customer_code,omitempty"`
+	ApprovalRoute *ApprovalRouteRef `json:"approval_route,omitempty"`
+	CreatedAt     time.Time         `json:"created_at"`
+	CustomerCode  *string           `json:"customer_code,omitempty"`
 
 	// CustomerId Missing for a general format template; set for a customer SQAM format.
 	CustomerId   *string         `json:"customer_id,omitempty"`
@@ -4335,7 +4339,10 @@ type LegacyDocument struct {
 	DocumentNumberId string `json:"document_number_id"`
 
 	// EffectiveDate YYYY-MM-DD.
-	EffectiveDate string    `json:"effective_date"`
+	EffectiveDate string `json:"effective_date"`
+
+	// FormSetId The combination of formats (D-248). Leave it out to use the form set of the customer.
+	FormSetId     *string   `json:"form_set_id,omitempty"`
 	ModelIds      []string  `json:"model_ids"`
 	PartNumberIds *[]string `json:"part_number_ids,omitempty"`
 
@@ -4373,7 +4380,10 @@ type LegacyDocumentSummaryState string
 type LegacySet struct {
 	CustomerId string              `json:"customer_id"`
 	Documents  []LegacySetDocument `json:"documents"`
-	ModelIds   []string            `json:"model_ids"`
+
+	// FormSetId The combination of formats of the set (D-248). Leave it out to use the form set of the customer.
+	FormSetId *string  `json:"form_set_id,omitempty"`
+	ModelIds  []string `json:"model_ids"`
 
 	// OneSet True when the empty numbers follow the running number of the number given (D-216).
 	OneSet        bool      `json:"one_set"`
@@ -4663,14 +4673,17 @@ type NewCustomer struct {
 
 // NewDocument defines model for NewDocument.
 type NewDocument struct {
-	DocumentNumberId string    `json:"document_number_id"`
-	ModelIds         []string  `json:"model_ids"`
-	PartNumberIds    *[]string `json:"part_number_ids,omitempty"`
+	DocumentNumberId string `json:"document_number_id"`
 
-	// RouteId Leave it out to use the default route of the customer.
+	// FormSetId The combination of formats of the set (D-248). Leave it out to follow the other documents of the same set, or the form set of the customer. A form set other than the one the set already uses is refused.
+	FormSetId     *string   `json:"form_set_id,omitempty"`
+	ModelIds      []string  `json:"model_ids"`
+	PartNumberIds *[]string `json:"part_number_ids,omitempty"`
+
+	// RouteId Leave it out to use the default route, which is the route of the format (D-249) or of the customer.
 	RouteId *string `json:"route_id,omitempty"`
 
-	// RouteReason Required when route_id is not the default route of the customer (D-47).
+	// RouteReason Required when route_id is not the default route (D-47, D-249).
 	RouteReason *string `json:"route_reason,omitempty"`
 }
 

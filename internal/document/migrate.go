@@ -187,6 +187,9 @@ func (s *Service) Migrate(ctx context.Context, actor access.Actor, in LegacyDocu
 func (s *Service) migrateOne(ctx context.Context, q *db.Queries, actor access.Actor, in LegacyDocument) (string, error) {
 	var id string
 	err := func() error {
+		if err := q.LockNumberSet(ctx, in.NumberID); err != nil {
+			return err
+		}
 		number, err := q.GetNumberForDocument(ctx, in.NumberID)
 		if err != nil {
 			return err
@@ -203,10 +206,11 @@ func (s *Service) migrateOne(ctx context.Context, q *db.Queries, actor access.Ac
 			return err
 		}
 		list := s.checkScope(ctx, q, number.CustomerID, in.NewDocument)
-		route, reason, routeProblem := checkRoute(ctx, q, customer.DefaultRouteID, in.NewDocument)
-		list = append(list, routeProblem)
-		set, setProblem := formSetOf(ctx, q, customer.DefaultFormSetID)
-		list = append(list, setProblem)
+		choice, choiceProblems, err := chooseFormat(ctx, q, number, customer, in.NewDocument)
+		if err != nil {
+			return err
+		}
+		list = append(list, choiceProblems...)
 		if in.Revision < 0 || in.Revision > maxLegacyRevision {
 			list = append(list, invalid("revision", problem.InvalidFormat, fmt.Sprintf("Enter the current revision as a number from 0 to %d.", maxLegacyRevision)))
 		}
@@ -219,10 +223,7 @@ func (s *Service) migrateOne(ctx context.Context, q *db.Queries, actor access.Ac
 		if err := problems(list...); err != nil {
 			return err
 		}
-		formatID := map[string]string{"pfd": set.PfdFormatVersionID, "pfmea": set.PfmeaFormatVersionID, "cp": set.CpFormatVersionID}[deref(number.DocumentTypeKey)]
-		if formatID == "" {
-			return problems(invalid("document_number_id", problem.NotAllowed, "Only PFD, PFMEA, and CP numbers make documents."))
-		}
+		set, formatID, route, reason := choice.set, choice.formatID, choice.route, choice.reason
 
 		revision := int16(in.Revision)
 		id, err = q.CreateDocument(ctx, db.CreateDocumentParams{

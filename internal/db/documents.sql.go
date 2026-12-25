@@ -13,8 +13,8 @@ import (
 const addComposedRow = `-- name: AddComposedRow :one
 
 
-INSERT INTO document_rows (document_id, position, process_id, content, template_point_id, template_version_id, section_id)
-VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE document_id = $1), $2, $3, $4, $5, $6)
+INSERT INTO document_rows (document_id, position, process_id, content, template_point_id, template_version_id, section_id, template_part)
+VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE document_id = $1), $2, $3, $4, $5, $6, $7)
 RETURNING id, position
 `
 
@@ -25,6 +25,7 @@ type AddComposedRowParams struct {
 	TemplatePointID   *string
 	TemplateVersionID *string
 	SectionID         *string
+	TemplatePart      int16
 }
 
 type AddComposedRowRow struct {
@@ -43,6 +44,7 @@ func (q *Queries) AddComposedRow(ctx context.Context, arg AddComposedRowParams) 
 		arg.TemplatePointID,
 		arg.TemplateVersionID,
 		arg.SectionID,
+		arg.TemplatePart,
 	)
 	var i AddComposedRowRow
 	err := row.Scan(&i.ID, &i.Position)
@@ -249,9 +251,9 @@ func (q *Queries) AddSectionPartNumber(ctx context.Context, arg AddSectionPartNu
 
 const addStepRow = `-- name: AddStepRow :one
 INSERT INTO document_rows (document_id, position, process_id, operation_number, operation_manual, content,
-                           template_point_id, template_version_id, section_id)
+                           template_point_id, template_version_id, section_id, template_part)
 VALUES ($1, (SELECT coalesce(max(position), 0) + 1 FROM document_rows WHERE document_id = $1), $4, $2, true, $3,
-        $5, $6, $7)
+        $5, $6, $7, $8)
 RETURNING id, position
 `
 
@@ -263,6 +265,7 @@ type AddStepRowParams struct {
 	TemplatePointID   *string
 	TemplateVersionID *string
 	SectionID         *string
+	TemplatePart      int16
 }
 
 type AddStepRowRow struct {
@@ -282,6 +285,7 @@ func (q *Queries) AddStepRow(ctx context.Context, arg AddStepRowParams) (AddStep
 		arg.TemplatePointID,
 		arg.TemplateVersionID,
 		arg.SectionID,
+		arg.TemplatePart,
 	)
 	var i AddStepRowRow
 	err := row.Scan(&i.ID, &i.Position)
@@ -359,8 +363,8 @@ func (q *Queries) CloseRowGaps(ctx context.Context, documentID string) error {
 const copyDocumentRows = `-- name: CopyDocumentRows :execrows
 
 
-INSERT INTO document_rows (document_id, position, process_id, operation_number, operation_manual, content, template_point_id, template_version_id, detached_at, detach_reason, section_id)
-SELECT $1::uuid, s.position, s.process_id, s.operation_number, s.operation_manual, s.content, s.template_point_id, s.template_version_id, s.detached_at, s.detach_reason, ts.id
+INSERT INTO document_rows (document_id, position, process_id, operation_number, operation_manual, content, template_point_id, template_version_id, detached_at, detach_reason, section_id, template_part)
+SELECT $1::uuid, s.position, s.process_id, s.operation_number, s.operation_manual, s.content, s.template_point_id, s.template_version_id, s.detached_at, s.detach_reason, ts.id, s.template_part
 FROM document_rows s
 LEFT JOIN document_sections ss ON ss.id = s.section_id
 LEFT JOIN document_sections ts ON ts.document_id = $1::uuid AND ts.name = ss.name
@@ -610,6 +614,42 @@ func (q *Queries) ExcludePoint(ctx context.Context, arg ExcludePointParams) erro
 	return err
 }
 
+const formSetOfNumberSet = `-- name: FormSetOfNumberSet :one
+SELECT v.id, v.form_set_id, s.name, v.pfd_format_version_id, v.pfmea_format_version_id, v.cp_format_version_id
+FROM documents d
+JOIN document_numbers n ON n.id = d.document_number_id
+JOIN form_set_versions v ON v.id = d.form_set_version_id
+JOIN form_sets s ON s.id = v.form_set_id
+WHERE n.batch_id = (SELECT n2.batch_id FROM document_numbers n2 WHERE n2.id = $1)
+ORDER BY d.created_at, d.id
+LIMIT 1
+`
+
+type FormSetOfNumberSetRow struct {
+	ID                   string
+	FormSetID            string
+	Name                 string
+	PfdFormatVersionID   string
+	PfmeaFormatVersionID string
+	CpFormatVersionID    string
+}
+
+// FormSetOfNumberSet memberi versi form set yang sudah dipakai dokumen lain
+// dari pendaftaran nomor yang sama (D-248).
+func (q *Queries) FormSetOfNumberSet(ctx context.Context, id string) (FormSetOfNumberSetRow, error) {
+	row := q.db.QueryRow(ctx, formSetOfNumberSet, id)
+	var i FormSetOfNumberSetRow
+	err := row.Scan(
+		&i.ID,
+		&i.FormSetID,
+		&i.Name,
+		&i.PfdFormatVersionID,
+		&i.PfmeaFormatVersionID,
+		&i.CpFormatVersionID,
+	)
+	return i, err
+}
+
 const getCustomerForDocument = `-- name: GetCustomerForDocument :one
 SELECT id, default_route_id, default_form_set_id FROM customers WHERE id = $1
 `
@@ -777,7 +817,7 @@ func (q *Queries) GetProcessDisplayName(ctx context.Context, processID string) (
 }
 
 const latestPublishedFormSetVersion = `-- name: LatestPublishedFormSetVersion :one
-SELECT v.id, s.name, v.pfd_format_version_id, v.pfmea_format_version_id, v.cp_format_version_id
+SELECT v.id, v.form_set_id, s.name, v.pfd_format_version_id, v.pfmea_format_version_id, v.cp_format_version_id
 FROM form_set_versions v
 JOIN form_sets s ON s.id = v.form_set_id
 WHERE v.form_set_id = $1 AND v.status = 'published'
@@ -787,6 +827,7 @@ LIMIT 1
 
 type LatestPublishedFormSetVersionRow struct {
 	ID                   string
+	FormSetID            string
 	Name                 string
 	PfdFormatVersionID   string
 	PfmeaFormatVersionID string
@@ -799,6 +840,7 @@ func (q *Queries) LatestPublishedFormSetVersion(ctx context.Context, formSetID s
 	var i LatestPublishedFormSetVersionRow
 	err := row.Scan(
 		&i.ID,
+		&i.FormSetID,
 		&i.Name,
 		&i.PfdFormatVersionID,
 		&i.PfmeaFormatVersionID,
@@ -940,7 +982,7 @@ func (q *Queries) ListDocumentPartNumbers(ctx context.Context, documentID string
 
 const listDocumentRows = `-- name: ListDocumentRows :many
 SELECT r.id, r.position, r.process_id, n.name AS process_name, r.operation_number, r.content, r.version,
-       r.template_point_id, r.template_version_id, r.operation_manual, r.detached_at, r.detach_reason, r.section_id
+       r.template_point_id, r.template_version_id, r.operation_manual, r.detached_at, r.detach_reason, r.section_id, r.template_part
 FROM document_rows r
 LEFT JOIN process_names n ON n.process_id = r.process_id AND n.kind = 'display'
 WHERE r.document_id = $1
@@ -961,6 +1003,7 @@ type ListDocumentRowsRow struct {
 	DetachedAt        *time.Time
 	DetachReason      *string
 	SectionID         *string
+	TemplatePart      int16
 }
 
 func (q *Queries) ListDocumentRows(ctx context.Context, documentID string) ([]ListDocumentRowsRow, error) {
@@ -986,6 +1029,7 @@ func (q *Queries) ListDocumentRows(ctx context.Context, documentID string) ([]Li
 			&i.DetachedAt,
 			&i.DetachReason,
 			&i.SectionID,
+			&i.TemplatePart,
 		); err != nil {
 			return nil, err
 		}
@@ -1100,7 +1144,7 @@ func (q *Queries) ListDocumentSet(ctx context.Context, id string) ([]ListDocumen
 
 const listDocuments = `-- name: ListDocuments :many
 SELECT d.id, n.number, t.key AS document_type_key, t.name AS document_type_name, d.revision, d.status,
-       s.name AS form_set_name, d.updated_at,
+       s.name AS form_set_name, d.form_set_version_id, n.batch_id, d.updated_at,
        (SELECT count(*) FROM document_rows r WHERE r.document_id = d.id)::int AS row_count,
        -- Nama model dokumen, menurut abjad (M4.7).
        (SELECT coalesce(array_agg(m.name ORDER BY m.name), '{}')::text[]
@@ -1125,6 +1169,8 @@ type ListDocumentsRow struct {
 	Revision         int16
 	Status           string
 	FormSetName      string
+	FormSetVersionID string
+	BatchID          string
 	UpdatedAt        time.Time
 	RowCount         int32
 	ModelNames       []string
@@ -1149,6 +1195,8 @@ func (q *Queries) ListDocuments(ctx context.Context, customerID string) ([]ListD
 			&i.Revision,
 			&i.Status,
 			&i.FormSetName,
+			&i.FormSetVersionID,
+			&i.BatchID,
 			&i.UpdatedAt,
 			&i.RowCount,
 			&i.ModelNames,
@@ -1266,6 +1314,21 @@ func (q *Queries) LockDocument(ctx context.Context, id string) error {
 	return err
 }
 
+const lockNumberSet = `-- name: LockNumberSet :exec
+SELECT id FROM document_numbers
+WHERE batch_id = (SELECT n.batch_id FROM document_numbers n WHERE n.id = $1)
+ORDER BY id
+FOR NO KEY UPDATE
+`
+
+// LockNumberSet mengunci semua nomor satu pendaftaran, menurut urutan ID.
+// Tanpa kunci ini dua dokumen satu set yang dibuat bersamaan bisa memakai
+// form set yang berbeda (D-248).
+func (q *Queries) LockNumberSet(ctx context.Context, id string) error {
+	_, err := q.db.Exec(ctx, lockNumberSet, id)
+	return err
+}
+
 const newSectionKey = `-- name: NewSectionKey :one
 SELECT uuidv7()::uuid
 `
@@ -1343,6 +1406,22 @@ func (q *Queries) RouteExists(ctx context.Context, id string) (bool, error) {
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const routeOfFormatVersion = `-- name: RouteOfFormatVersion :one
+SELECT t.approval_route_id
+FROM format_template_versions v
+JOIN format_templates t ON t.id = v.template_id
+WHERE v.id = $1
+`
+
+// RouteOfFormatVersion memberi rute milik format, atau NULL bila format itu
+// memakai rute bawaan customer (D-249).
+func (q *Queries) RouteOfFormatVersion(ctx context.Context, id string) (*string, error) {
+	row := q.db.QueryRow(ctx, routeOfFormatVersion, id)
+	var approval_route_id *string
+	err := row.Scan(&approval_route_id)
+	return approval_route_id, err
 }
 
 const setDocumentHeader = `-- name: SetDocumentHeader :execrows

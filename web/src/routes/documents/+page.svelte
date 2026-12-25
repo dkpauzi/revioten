@@ -2,6 +2,7 @@
 	// Halaman Documents (M4.1): dokumen draft satu customer, dan membuat
 	// dokumen baru dari nomor Reserved. Melihat butuh L-4, membuat butuh E-2;
 	// server tetap memeriksa setiap operasi.
+	import FormatChoice from '#lib/documents/FormatChoice.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
@@ -31,6 +32,13 @@
 	let canPrint = $derived(can('E-5'));
 
 	let draft = $state<{ numberId: string; modelIds: string[]; partIds: string[] }>({ numberId: '', modelIds: [], partIds: [] });
+	// Form set yang boleh dipakai (D-248); null selama kombinasinya belum terbit.
+	let formSetId = $state<string | null>(null);
+	// Dokumen lain dari pendaftaran nomor yang sama menentukan formatnya.
+	let sameSet = $derived.by(() => {
+		const batch = numbers.find((n) => n.id === draft.numberId)?.batch_id;
+		return documents?.find((d) => d.batch_id === batch) ?? null;
+	});
 	let fieldErrors = $state<Record<string, string>>({});
 	let message = $state('');
 	let failure = $state('');
@@ -59,6 +67,7 @@
 		models = [];
 		parts = [];
 		draft = { numberId: '', modelIds: [], partIds: [] };
+		formSetId = null;
 		message = '';
 		failure = '';
 		if (customerId === '') {
@@ -100,6 +109,7 @@
 		const result = await createDocument({
 			document_number_id: draft.numberId,
 			model_ids: draft.modelIds,
+			form_set_id: sameSet ? undefined : (formSetId ?? undefined),
 			part_number_ids: draft.partIds.filter((id) => partChoices.some((p) => p.id === id))
 		});
 		if (!result.ok) {
@@ -189,8 +199,8 @@
 						{/each}
 					</select>
 					{#if fieldErrors.document_number_id}<p class="error">{fieldErrors.document_number_id}</p>{/if}
-					{#if fieldErrors.form_set}<p class="error">{fieldErrors.form_set}</p>{/if}
 				</div>
+				<FormatChoice {customerId} follow={sameSet} error={fieldErrors.form_set} onchange={(id) => (formSetId = id)} />
 				<fieldset>
 					<legend>{t('documentModels')}</legend>
 					{#each models as m (m.id)}
@@ -208,7 +218,7 @@
 						{#if fieldErrors.part_number_ids}<p class="error">{fieldErrors.part_number_ids}</p>{/if}
 					</fieldset>
 				{/if}
-				<p><button type="submit">{t('documentCreate')}</button></p>
+				<p><button type="submit" disabled={!sameSet && formSetId === null}>{t('documentCreate')}</button></p>
 			</form>
 		</section>
 	{/if}

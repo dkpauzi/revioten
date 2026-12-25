@@ -1,7 +1,7 @@
 # Rancangan · Format QCPC Koito untuk Control Plan
 
 - **Dibuat:** 25 Desember 2026, atas permintaan pemilik.
-- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249), **belum dibangun**. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
+- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Sesi Q1 dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md`); Q2 sampai Q4 belum. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
 - **Mockup:** `docs/rencana/mockup-qcpc.html`.
 - **Sumber bentuk form:** manual kualitas PT Indonesia Koito edisi 2026 (Lampiran 10, form F-PIK-QA-022) dan satu contoh form terisi. Keduanya tidak ada di repo.
 
@@ -53,7 +53,7 @@ A3 mendatar. Kolomnya:
 | REMARKS | `row_remarks` (baru) | Diketik |
 
 - Kunci yang sama membuat isi process template terpakai ulang (D-146). Kolom baru muncul sendiri di halaman Process templates, karena halaman itu menggabungkan kolom semua format.
-- POINT dan STANDARD butuh aturan baru: satu kolom bisa membaca beberapa kunci cadangan. Urutannya `control_point`, `product_characteristic`, lalu `process_characteristic`. STANDARD mengikuti sumber yang terpilih. Bila satu poin berisi karakteristik produk dan proses sekaligus, poin itu menjadi dua baris.
+- POINT dan STANDARD butuh aturan baru: satu kolom bisa membaca beberapa kunci cadangan. Urutannya `control_point`, `product_characteristic`, lalu `process_characteristic`. STANDARD mengikuti sumber yang terpilih. Bila satu poin berisi karakteristik produk dan proses sekaligus, poin itu menjadi dua baris. Keduanya tetap tertaut ke poinnya, supaya propagasi template menjangkau keduanya (kolom `template_part`, E-183).
 - Simbol penting dan simbol regulasi dipilih di kolom `special_char_class` yang sempit di layar, lalu dicetak di dalam kolom POINT.
 - Isi kepala: production code memakai kunci `phase` dengan dua pilihan (PRE LAUNCH dan MASS PRODUCTION), ditambah packaging dan marking. Berpindah ke MASS PRODUCTION adalah revisi biasa.
 - Sample size dan PIC tidak punya kolom di QCPC. Isinya tidak dipindah otomatis; penyusun menulisnya di REMARKS bila perlu.
@@ -117,7 +117,7 @@ Setiap sesi ditutup dengan test, catatan, Help dua bahasa, dan commit sendiri.
 
 | Sesi | Isi | Selesai bila |
 |---|---|---|
-| Q1 | Format QCPC Koito, kolom baru, kunci cadangan, rute QCPC Koito, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC Koito bisa dibuat, diisi, dan dirakit dari process template; Control Plan-nya memakai rute QCPC Koito |
+| Q1 (selesai) | Format QCPC Koito, kolom baru, kunci cadangan, rute QCPC Koito, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC Koito bisa dibuat, diisi, dan dirakit dari process template; Control Plan-nya memakai rute QCPC Koito |
 | Q2 | Lembar tabel di pratinjau, PDF, dan Excel | Bentuknya sama dengan mockup, dan Control Plan v1 dan v2 tidak berubah |
 | Q3 | Tab Lembar depan: lambang per langkah dan daftar part, ikut snapshot, diff, dan salin model | Revisi terbit tidak berubah walaupun PFD atau daftar part diubah |
 | Q4 | Cetakan lembar depan dan pilihan cover | Dua pilihan cover benar di PDF dan Excel, tanpa garis yang bertabrakan |

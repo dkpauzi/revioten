@@ -198,6 +198,9 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-180 | Simbol PFD internal lebih sedikit daripada lambang QCPC | Celah | D-211, D-212, D-219, D-242 | Ya, untuk sesi Q3 | Diputuskan (D-248) |
 | E-181 | Rute approval lebih panjang daripada kotak persetujuan form customer | Kontradiksi | R-APR-08, R-APR-17, D-203 | Ya, untuk sesi Q2 | Diputuskan (D-249) |
 | E-182 | Beberapa isian form QCPC tidak dijelaskan manual | Ambigu | Q-07 | Tidak | Terbuka |
+| E-183 | Satu poin template bisa menjadi dua baris QCPC, padahal satu poin dulu satu baris | Celah | R-CMP-04, D-146, D-248 | Tidak | Terbuka |
+| E-184 | Tautan format ke rute approval belum bisa diganti lewat layar | Celah | R-APR-08, D-249 | Tidak | Terbuka |
+| E-185 | Sebagian isi process template tidak punya kolom di QCPC Koito | Celah | D-146, D-248 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3114,6 +3117,47 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** Pakai tafsiran di bagian 9 rancangan sampai customer menjawab.
   - **(b)** Kosongkan isian itu sampai customer menjawab.
 - **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-183 · Satu poin template bisa menjadi dua baris QCPC, padahal satu poin dulu satu baris
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q1.
+- **Jenis:** Celah
+- **Rujukan:** R-CMP-04, D-146, D-248.
+- **Temuan:** Rancangan menyebut poin berisi karakteristik produk dan proses menjadi dua baris di QCPC. Database hanya mengizinkan satu baris per poin di satu dokumen, dan rancangan tidak menyebut apa yang terjadi saat template direvisi. Bila baris kedua tidak tertaut, propagasi akan memperbarui baris produk dan melewatkan baris proses.
+- **Opsi:**
+  - **(a)** Kedua baris tertaut ke poin yang sama, dibedakan oleh bagian 1 (produk) dan 2 (proses).
+  - **(b)** Hanya baris pertama yang tertaut.
+- **Dipakai sekarang (asumsi):** (a), kolom `document_rows.template_part`: 1 selalu produk dan 2 selalu proses, jadi baris proses tidak pernah berubah menjadi produk. Bila versi template baru menghapus salah satu karakteristik, barisnya ditandai dihapus.
+- **Batas yang tersisa:** bila versi baru menambah karakteristik kedua, baris keduanya tidak ditambahkan sendiri dan tidak diberi tanda; penyusun menambahkannya dengan tangan. Baris dokumen lama yang ditautkan dengan tangan juga hanya satu per poin.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-184 · Tautan format ke rute approval belum bisa diganti lewat layar
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q1.
+- **Jenis:** Celah
+- **Rujukan:** R-APR-08, D-249.
+- **Temuan:** Isi rute QCPC Koito bisa diubah di Approval routes, tetapi pilihan "format ini memakai rute itu" hanya diisi migrasi. Format yang disalin membawa rute sumbernya. Format baru milik customer lain dengan kotak persetujuannya sendiri belum bisa diberi rute lewat layar; halaman Format templates hanya menampilkannya.
+- **Opsi:**
+  - **(a)** Tambah pilihan rute di halaman Format templates untuk PPAP Engineer (E-11).
+  - **(b)** Biarkan sampai ada customer kedua yang membutuhkannya.
+- **Rekomendasi Claude Code (usulan):** (b).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-185 · Sebagian isi process template tidak punya kolom di QCPC Koito
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q1.
+- **Jenis:** Celah
+- **Rujukan:** D-146, D-248.
+- **Temuan:** Isi `control_method`, `owner`, `pokayoke`, dan simbol selain Important Point dan Customer Regulation tidak punya tempat di QCPC. Saat dirakit, isi itu dilewati tanpa pemberitahuan. Rancangan sudah menyebutnya untuk sample size dan PIC, tetapi belum untuk simbol dan Poka-Yoke.
+- **Opsi:**
+  - **(a)** Dilewati seperti sekarang; penyusun menulisnya di REMARKS bila perlu.
+  - **(b)** Panel rakit menampilkan isi yang tidak punya kolom di format dokumen itu.
+- **Rekomendasi Claude Code (usulan):** (b), sesudah Q4.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
 

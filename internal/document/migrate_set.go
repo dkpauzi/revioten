@@ -44,6 +44,9 @@ type LegacySet struct {
 	Documents     []LegacySetDocument // satu baris per dokumen yang dibuat
 	ModelIDs      []string
 	PartNumberIDs []string
+	// FormSetID adalah kombinasi format seluruh set (D-248); kosong berarti
+	// form set customer.
+	FormSetID string
 }
 
 // Keadaan dokumen lama di papan menu migrasi.
@@ -175,7 +178,7 @@ func (s *Service) MigrateSet(ctx context.Context, actor access.Actor, in LegacyS
 		for _, d := range docs {
 			n := numbers[d.TypeKey]
 			id, err := s.migrateOne(ctx, q, actor, LegacyDocument{
-				NewDocument:   NewDocument{NumberID: n.ID, ModelIDs: in.ModelIDs, PartNumberIDs: in.PartNumberIDs},
+				NewDocument:   NewDocument{NumberID: n.ID, ModelIDs: in.ModelIDs, PartNumberIDs: in.PartNumberIDs, FormSetID: in.FormSetID},
 				Revision:      d.Revision,
 				EffectiveDate: d.EffectiveDate,
 				PreparedBy:    d.PreparedBy,

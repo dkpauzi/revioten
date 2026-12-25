@@ -236,7 +236,7 @@ export const helpEn: HelpContent = {
 			id: 'form-sets',
 			title: 'Form sets',
 			who: 'PPAP Engineer, and the PPAP Engineer Supervisor to publish',
-			intro: 'A form set is one package of forms for PFD, PFMEA, and Control Plan. The system has two: the AIAG 4th set (PFD v1, PFMEA v1, Control Plan v1) and the AIAG-VDA set (PFD v1, PFMEA v2, Control Plan v2). Both can be chosen for a customer. Each customer uses one form set for its new documents.',
+			intro: 'A form set is one package of forms for PFD, PFMEA, and Control Plan. The system has three: the AIAG 4th set (PFD v1, PFMEA v1, Control Plan v1), the AIAG-VDA set (PFD v1, PFMEA v2, Control Plan v2), and the Koito set (PFD v1, PFMEA v2, QCPC Koito). New documents of a customer start with the form set chosen for that customer.',
 			steps: [
 				'Open {navGroupTemplates}, then {navFormSets}.',
 				'Each form set shows its three sheets: {formSetSheetPfd}, {formSetSheetPfmea}, and {formSetSheetCp}. The PPAP Engineer changes the sheets of a draft version and presses {formSetSaveSheets}.',
@@ -247,7 +247,7 @@ export const helpEn: HelpContent = {
 				'A hidden form set cannot be chosen for a customer. Tick {showHidden} to see it, then press its show button. The default form set and a form set that a customer uses cannot be hidden.'
 			],
 			image: 'form-sets',
-			imageAlt: 'The Form sets page with the two form sets and the form set per customer.',
+			imageAlt: 'The Form sets page with the form sets and the form set per customer.',
 			tips: [
 				'A PFMEA format with Action Priority is also published by the form approver, because its AP table decides the priority of actions.',
 				'The PPAP Engineer can change the AP table of a draft version: press {apEdit} on the format template, click a priority to change it, then press {apSave}.',
@@ -274,6 +274,27 @@ export const helpEn: HelpContent = {
 			]
 		},
 		{
+			id: 'format-choice',
+			title: 'Choose the formats of a set',
+			who: 'PPAP Engineer, and the PPAP Engineer Supervisor to publish',
+			intro: 'The PFD, PFMEA, and Control Plan of one set use one combination of formats, for example PFD v1, PFMEA v2, and QCPC Koito. You choose the combination when you make the first document of the set.',
+			steps: [
+				'Open {navGroupDocuments}, then {navDocuments}, and choose the {documentCustomer}. Under {documentCreateTitle}, {formatChoiceTitle} has one choice each for {formSetSheetPfd}, {formSetSheetPfmea}, and {formSetSheetCp}. They start with the form set of the customer.',
+				'Change one of them when this set needs another format, for example QCPC Koito under {formSetSheetCp}. The line below the choices says whether the combination is published. {documentCreate} can be pressed only when it is.',
+				'When a format has no published version yet, its name is listed as a link. Open it and publish it first.',
+				'When no form set has the combination yet, press {formatChoicePropose}. It becomes a new form set, and a form approver other than you publishes it under {navFormSets}. This is needed once per combination.',
+				'Make the document. The other documents of the same set follow its formats, so you are not asked again.',
+				'Legacy documents have the same three choices under {legacySetTitle}.'
+			],
+			image: 'format-choice',
+			imageAlt: 'The form for a new document with a choice of format for the PFD, the PFMEA, and the Control Plan.',
+			tips: [
+				'QCPC Koito is a Control Plan in the columns of the customer: one POINT column and one STANDARD column. When you compose, they are filled from the product or process characteristic and its specification in the process template. A point with both characteristics becomes two rows.',
+				'QCPC Koito has its own approval route with three signers, like the boxes on the form of the customer. The PFD and PFMEA of the set keep the route of the customer. The signers are set under {navApprovalRoutes}.',
+				'For now QCPC Koito prints in the shape of the internal Control Plan. The table and the cover of the customer are not built yet.'
+			]
+		},
+		{
 			id: 'documents',
 			title: 'Documents',
 			who: 'PPAP Engineer, Project Leader',
@@ -281,7 +302,7 @@ export const helpEn: HelpContent = {
 			steps: [
 				'Register the number first under {navNumbers}. A document needs a number with the status {numberStatusReserved}.',
 				'Open {navGroupDocuments}, then {navDocuments}, and choose the {documentCustomer}.',
-				'Under {documentCreateTitle}, choose the {documentNumber}, tick the {documentModels} the document covers, and press {documentCreate}. The number becomes In use.',
+				'Under {documentCreateTitle}, choose the {documentNumber}, check {formatChoiceTitle}, tick the {documentModels} the document covers, and press {documentCreate}. The number becomes In use.',
 				'Open the document from the list. It opens as a workbook: the {nextStepTitle} box shows the one thing to do next, the toolbar groups ({wbGroupRows}, {wbGroupTemplate}, {wbGroupReview}, {wbGroupOutput}) open their panel beside the sheet, and the tabs at the bottom switch between {sheetCover}, PFD, PFMEA, Control Plan, and {checkTab}.',
 				'Fill in the header fields and press {documentHeaderSave}.',
 				'Press {wbShortPreview} in the toolbar to see the document page by page as it prints. In a Control Plan the {previewFlow} column is drawn from the PFD: one symbol per step with its number, arrows between the steps, and connectors A, B, C where the flow continues on the next page. NG goes straight to the left, to a box: SCRAP and NCP as a predefined process (a box with double side lines), REWORK as a plain box. OK is written only under an inspection (diamond). Jumps are drawn on the right: a jump forward on the same page is a line that joins the flow just above the step it goes to; a jump back, one to another page, or one whose line would cross a connector or another line, gets connectors with a letter. Jumps to the same step share one letter. Page connectors and jump connectors take their letters from one series A, B, C. With several PCBs, each PCB has its own flow under its own title. Adding or removing rows moves them by itself. The PDF and the Excel file print exactly these pages; in Excel the flow is drawn as shapes.',
