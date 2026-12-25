@@ -173,8 +173,8 @@ func (q *Queries) CreateFormatField(ctx context.Context, arg CreateFormatFieldPa
 }
 
 const createFormatTemplate = `-- name: CreateFormatTemplate :one
-INSERT INTO format_templates (name, document_type_id, methodology, customer_id, approval_route_id)
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO format_templates (name, document_type_id, methodology, customer_id, approval_route_id, print_layout_id)
+VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING id
 `
 
@@ -184,9 +184,10 @@ type CreateFormatTemplateParams struct {
 	Methodology     *string
 	CustomerID      *string
 	ApprovalRouteID *string
+	PrintLayoutID   *string
 }
 
-// Rute format ikut disalin dari template sumber (D-249).
+// Rute dan layout cetak format ikut disalin dari template sumber (D-249).
 func (q *Queries) CreateFormatTemplate(ctx context.Context, arg CreateFormatTemplateParams) (string, error) {
 	row := q.db.QueryRow(ctx, createFormatTemplate,
 		arg.Name,
@@ -194,6 +195,7 @@ func (q *Queries) CreateFormatTemplate(ctx context.Context, arg CreateFormatTemp
 		arg.Methodology,
 		arg.CustomerID,
 		arg.ApprovalRouteID,
+		arg.PrintLayoutID,
 	)
 	var id string
 	err := row.Scan(&id)
@@ -201,8 +203,9 @@ func (q *Queries) CreateFormatTemplate(ctx context.Context, arg CreateFormatTemp
 }
 
 const createFormatVersion = `-- name: CreateFormatVersion :one
-INSERT INTO format_template_versions (template_id, version, risk_method, highlight_rpn_above, highlight_severity_at_least, ap_rules, changed_by_person_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO format_template_versions (template_id, version, risk_method, highlight_rpn_above, highlight_severity_at_least, ap_rules, changed_by_person_id,
+    print_form, form_number)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING id
 `
 
@@ -214,8 +217,11 @@ type CreateFormatVersionParams struct {
 	HighlightSeverityAtLeast *int16
 	ApRules                  []byte
 	ChangedByPersonID        *string
+	PrintForm                string
+	FormNumber               *string
 }
 
+// print_form dan form_number: bentuk cetak dan nomor form (sesi Q2).
 func (q *Queries) CreateFormatVersion(ctx context.Context, arg CreateFormatVersionParams) (string, error) {
 	row := q.db.QueryRow(ctx, createFormatVersion,
 		arg.TemplateID,
@@ -225,6 +231,8 @@ func (q *Queries) CreateFormatVersion(ctx context.Context, arg CreateFormatVersi
 		arg.HighlightSeverityAtLeast,
 		arg.ApRules,
 		arg.ChangedByPersonID,
+		arg.PrintForm,
+		arg.FormNumber,
 	)
 	var id string
 	err := row.Scan(&id)
@@ -234,11 +242,12 @@ func (q *Queries) CreateFormatVersion(ctx context.Context, arg CreateFormatVersi
 const getFormatTemplate = `-- name: GetFormatTemplate :one
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
        t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
-       t.approval_route_id, r.name AS approval_route_name
+       t.approval_route_id, r.name AS approval_route_name, t.print_layout_id, l.name AS print_layout_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
 LEFT JOIN approval_routes r ON r.id = t.approval_route_id
+LEFT JOIN print_layouts l ON l.id = t.print_layout_id
 WHERE t.id = $1
 `
 
@@ -255,6 +264,8 @@ type GetFormatTemplateRow struct {
 	Hidden            bool
 	ApprovalRouteID   *string
 	ApprovalRouteName *string
+	PrintLayoutID     *string
+	PrintLayoutName   *string
 }
 
 func (q *Queries) GetFormatTemplate(ctx context.Context, id string) (GetFormatTemplateRow, error) {
@@ -273,13 +284,15 @@ func (q *Queries) GetFormatTemplate(ctx context.Context, id string) (GetFormatTe
 		&i.Hidden,
 		&i.ApprovalRouteID,
 		&i.ApprovalRouteName,
+		&i.PrintLayoutID,
+		&i.PrintLayoutName,
 	)
 	return i, err
 }
 
 const getFormatVersion = `-- name: GetFormatVersion :one
 SELECT v.id, v.template_id, v.version, v.status, v.risk_method, v.highlight_rpn_above, v.highlight_severity_at_least,
-    v.created_at, v.published_at, v.ap_rules, v.changed_by_person_id, d.key AS document_type_key
+    v.created_at, v.published_at, v.ap_rules, v.changed_by_person_id, v.print_form, v.form_number, d.key AS document_type_key
 FROM format_template_versions v
 JOIN format_templates t ON t.id = v.template_id
 JOIN document_types d ON d.id = t.document_type_id
@@ -298,6 +311,8 @@ type GetFormatVersionRow struct {
 	PublishedAt              *time.Time
 	ApRules                  []byte
 	ChangedByPersonID        *string
+	PrintForm                string
+	FormNumber               *string
 	DocumentTypeKey          *string
 }
 
@@ -318,6 +333,8 @@ func (q *Queries) GetFormatVersion(ctx context.Context, id string) (GetFormatVer
 		&i.PublishedAt,
 		&i.ApRules,
 		&i.ChangedByPersonID,
+		&i.PrintForm,
+		&i.FormNumber,
 		&i.DocumentTypeKey,
 	)
 	return i, err
@@ -362,11 +379,12 @@ func (q *Queries) ListFormatSymbols(ctx context.Context, versionID string) ([]Li
 const listFormatTemplates = `-- name: ListFormatTemplates :many
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
        t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
-       t.approval_route_id, r.name AS approval_route_name
+       t.approval_route_id, r.name AS approval_route_name, t.print_layout_id, l.name AS print_layout_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
 LEFT JOIN approval_routes r ON r.id = t.approval_route_id
+LEFT JOIN print_layouts l ON l.id = t.print_layout_id
 ORDER BY d.position, lower(t.name)
 `
 
@@ -383,6 +401,8 @@ type ListFormatTemplatesRow struct {
 	Hidden            bool
 	ApprovalRouteID   *string
 	ApprovalRouteName *string
+	PrintLayoutID     *string
+	PrintLayoutName   *string
 }
 
 // ListFormatTemplates mengambil semua format template, menurut urutan jenis
@@ -409,6 +429,8 @@ func (q *Queries) ListFormatTemplates(ctx context.Context) ([]ListFormatTemplate
 			&i.Hidden,
 			&i.ApprovalRouteID,
 			&i.ApprovalRouteName,
+			&i.PrintLayoutID,
+			&i.PrintLayoutName,
 		); err != nil {
 			return nil, err
 		}
@@ -421,7 +443,8 @@ func (q *Queries) ListFormatTemplates(ctx context.Context) ([]ListFormatTemplate
 }
 
 const listFormatVersions = `-- name: ListFormatVersions :many
-SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id
+SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id,
+    print_form, form_number
 FROM format_template_versions
 ORDER BY template_id, version
 `
@@ -448,6 +471,8 @@ func (q *Queries) ListFormatVersions(ctx context.Context) ([]FormatTemplateVersi
 			&i.PublishedAt,
 			&i.ApRules,
 			&i.ChangedByPersonID,
+			&i.PrintForm,
+			&i.FormNumber,
 		); err != nil {
 			return nil, err
 		}
@@ -554,7 +579,8 @@ func (q *Queries) ListVersionFields(ctx context.Context, versionID string) ([]Li
 }
 
 const listVersionsOfTemplate = `-- name: ListVersionsOfTemplate :many
-SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id
+SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id,
+    print_form, form_number
 FROM format_template_versions
 WHERE template_id = $1
 ORDER BY version
@@ -581,6 +607,8 @@ func (q *Queries) ListVersionsOfTemplate(ctx context.Context, templateID string)
 			&i.PublishedAt,
 			&i.ApRules,
 			&i.ChangedByPersonID,
+			&i.PrintForm,
+			&i.FormNumber,
 		); err != nil {
 			return nil, err
 		}
@@ -688,6 +716,21 @@ type SetFormatAPRulesParams struct {
 // SetFormatAPRules mengganti tabel AP satu versi (langkah A form set, D-134).
 func (q *Queries) SetFormatAPRules(ctx context.Context, arg SetFormatAPRulesParams) error {
 	_, err := q.db.Exec(ctx, setFormatAPRules, arg.ID, arg.ApRules)
+	return err
+}
+
+const setFormatFormNumber = `-- name: SetFormatFormNumber :exec
+UPDATE format_template_versions SET form_number = $2 WHERE id = $1
+`
+
+type SetFormatFormNumberParams struct {
+	ID         string
+	FormNumber *string
+}
+
+// Nomor form yang tercetak di bawah tabel; kosong berarti tidak dicetak.
+func (q *Queries) SetFormatFormNumber(ctx context.Context, arg SetFormatFormNumberParams) error {
+	_, err := q.db.Exec(ctx, setFormatFormNumber, arg.ID, arg.FormNumber)
 	return err
 }
 

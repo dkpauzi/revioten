@@ -2,6 +2,7 @@ package template
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -85,7 +86,60 @@ func TestCopyKeepsRoute(t *testing.T) {
 	if got.RouteID != source.RouteID || got.RouteName != "QCPC Koito" {
 		t.Errorf("rute salinan: %q", got.RouteName)
 	}
-	if other := f.template(t, "Control Plan v1"); other.RouteID != "" {
-		t.Errorf("Control Plan v1 punya rute sendiri: %q", other.RouteName)
+	if got.LayoutID != source.LayoutID || got.LayoutName != "QCPC Koito" {
+		t.Errorf("layout salinan: %q", got.LayoutName)
+	}
+	v, err := f.s.GetFormatVersion(t.Context(), f.master, got.Versions[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.PrintForm != PrintQCPC || v.FormNumber != "F-PIK-QA-022" {
+		t.Errorf("bentuk cetak salinan: %q, nomor form %q", v.PrintForm, v.FormNumber)
+	}
+	if other := f.template(t, "Control Plan v1"); other.RouteID != "" || other.LayoutID != "" {
+		t.Errorf("Control Plan v1 punya rute atau layout sendiri: %q %q", other.RouteName, other.LayoutName)
+	}
+}
+
+// TestFormNumber (sesi Q2): nomor form QCPC diganti selama draft, ikut ke
+// versi berikutnya, dan tidak bisa diganti sesudah terbit. Bentuk cetak
+// standar tidak punya nomor form.
+func TestFormNumber(t *testing.T) {
+	f := newFixture(t)
+	ctx := t.Context()
+	draft := f.version(t, "QCPC Koito")
+	if draft.PrintForm != PrintQCPC || draft.FormNumber != "F-PIK-QA-022" {
+		t.Fatalf("isi awal: %q %q", draft.PrintForm, draft.FormNumber)
+	}
+	v, err := f.s.SetFormNumber(ctx, f.master, draft.ID, "  F-UJI-001 ")
+	if err != nil || v.FormNumber != "F-UJI-001" {
+		t.Fatalf("mengganti nomor form: %q %v", v.FormNumber, err)
+	}
+	if v, err = f.s.SetFormNumber(ctx, f.master, draft.ID, ""); err != nil || v.FormNumber != "" {
+		t.Errorf("mengosongkan nomor form: %q %v", v.FormNumber, err)
+	}
+	if _, err := f.s.SetFormNumber(ctx, f.master, draft.ID, strings.Repeat("F", 51)); err == nil {
+		t.Error("nomor form 51 huruf diterima")
+	}
+	if _, err := f.s.SetFormNumber(ctx, f.master, draft.ID, "F-UJI-002"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.PublishFormatVersion(ctx, f.master, draft.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.SetFormNumber(ctx, f.master, draft.ID, "F-UJI-003"); err == nil {
+		t.Error("nomor form versi terbit bisa diganti")
+	}
+	next, err := f.s.NewFormatVersion(ctx, f.master, draft.TemplateID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.PrintForm != PrintQCPC || next.FormNumber != "F-UJI-002" {
+		t.Errorf("versi berikutnya: %q %q", next.PrintForm, next.FormNumber)
+	}
+	if standard := f.version(t, "Control Plan v1"); standard.PrintForm != PrintStandard || standard.FormNumber != "" {
+		t.Errorf("Control Plan v1: %q %q", standard.PrintForm, standard.FormNumber)
+	} else if _, err := f.s.SetFormNumber(ctx, f.master, standard.ID, "F-01"); err == nil {
+		t.Error("bentuk standar menerima nomor form")
 	}
 }

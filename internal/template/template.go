@@ -66,6 +66,15 @@ const (
 	RiskNone = "none"
 )
 
+// Bentuk cetak lembar tabel satu versi format (sesi Q2).
+const (
+	PrintStandard = "standard" // kepala seperti form asli (D-220)
+	PrintQCPC     = "qcpc"     // Quality Control Process Chart (D-247)
+)
+
+// maxFormNumberLength: panjang nomor form yang dicetak di bawah tabel.
+const maxFormNumberLength = 50
+
 // Metodologi PFMEA (R-TPL-02). Kosong berarti form yang dipakai sekarang.
 const (
 	MethodAIAG4th = "aiag_4th"
@@ -124,6 +133,8 @@ type FormatTemplate struct {
 	Hidden           bool   // D-218: tidak ditawarkan untuk pilihan baru
 	RouteID          string // rute milik format (D-249); "" berarti rute bawaan customer
 	RouteName        string
+	LayoutID         string // layout cetak milik format (sesi Q2); "" berarti layout customer atau bawaan
+	LayoutName       string
 	Versions         []VersionSummary // menurut nomor versi, tidak pernah nil
 	CreatedAt        time.Time        // selalu UTC
 }
@@ -148,10 +159,14 @@ type FormatVersion struct {
 	// Aturan sorot (R-TPL-11): 0 berarti mati.
 	HighlightRPNAbove        int
 	HighlightSeverityAtLeast int
-	Fields                   []Field  // header dulu, lalu kolom baris, menurut urutan
-	Ratings                  []Rating // severity, occurrence, lalu detection, nilai 1 sampai 10
-	Symbols                  []Symbol
-	APRules                  []APRule // tabel AP; kosong kecuali metode risiko AP (D-134); tidak pernah nil
+	// PrintForm: bentuk cetak lembar tabelnya, PrintStandard atau PrintQCPC.
+	// FormNumber: nomor form di bawah tabel, hanya untuk PrintQCPC (sesi Q2).
+	PrintForm  string
+	FormNumber string
+	Fields     []Field  // header dulu, lalu kolom baris, menurut urutan
+	Ratings    []Rating // severity, occurrence, lalu detection, nilai 1 sampai 10
+	Symbols    []Symbol
+	APRules    []APRule // tabel AP; kosong kecuali metode risiko AP (D-134); tidak pernah nil
 	// ChangedByPersonID adalah orang yang terakhir mengubah isi versi ini;
 	// "" bila belum pernah diubah. Dipakai aturan D-139, tidak dikirim ke API.
 	ChangedByPersonID string

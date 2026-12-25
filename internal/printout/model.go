@@ -65,6 +65,10 @@ type HistoryRow struct {
 	Date        string
 	Revision    string
 	Description string
+	// Items dan Approval: jumlah baris yang berubah dan nama penyetuju, hanya
+	// untuk REVISION RECORD di QCPC (sesi Q2).
+	Items    string
+	Approval string
 }
 
 // Pair adalah satu isian header: label dan nilai.
@@ -124,6 +128,9 @@ func Build(in Input) Sheet {
 	}
 	if sh.Title == "" {
 		sh.Title = strings.ToUpper(s.DocumentType)
+	}
+	if isQCPC(sh) {
+		sh.Title = qcpcTitle
 	}
 	sh.Header = append(sh.Header,
 		Pair{"Customer", strings.TrimSpace(in.CustomerName + " (" + s.CustomerCode + ")")},

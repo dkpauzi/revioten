@@ -451,6 +451,8 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
 	await page.getByRole('link', { name: 'SH-LM-001', exact: true }).click();
 	await page.getByRole('link', { name: en.requestNew }).click();
+	// Tunggu dokumennya tercentang; sebelum itu permintaan ditolak.
+	await expect(page.getByRole('checkbox', { name: /SH-LM-001/ })).toBeChecked();
 	await page.getByLabel(en.changeTrigger, { exact: true }).selectOption({ label: 'Customer claim' });
 	await page.getByLabel(en.changeType, { exact: true }).selectOption({ index: 1 });
 	await page.getByLabel(en.changeReason, { exact: true }).fill('Contoh: tambah pemeriksaan posisi marking');

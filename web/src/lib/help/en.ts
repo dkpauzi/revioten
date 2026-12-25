@@ -291,7 +291,9 @@ export const helpEn: HelpContent = {
 			tips: [
 				'QCPC Koito is a Control Plan in the columns of the customer: one POINT column and one STANDARD column. When you compose, they are filled from the product or process characteristic and its specification in the process template. A point with both characteristics becomes two rows.',
 				'QCPC Koito has its own approval route with three signers, like the boxes on the form of the customer. The PFD and PFMEA of the set keep the route of the customer. The signers are set under {navApprovalRoutes}.',
-				'For now QCPC Koito prints in the shape of the internal Control Plan. The table and the cover of the customer are not built yet.'
+				'{previewOpen}, PDF, and Excel show QCPC Koito as the sheet of the customer: REVISION RECORD and the approval boxes on the first page, the symbols inside the POINT column, and the form number under the table. The form number can be changed under {navFormatTemplates} while the version is a draft.',
+				'In REVISION RECORD, TOT ITEM is the number of rows added, changed, or removed since the revision before. APPROVAL has a name only when that revision was signed digitally. The table shows the last four revisions; the internal cover shows all of them.',
+				'The front page of the customer is not built yet. For now the internal cover is printed in front of the sheet.'
 			]
 		},
 		{

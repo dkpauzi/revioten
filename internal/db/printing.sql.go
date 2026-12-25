@@ -94,13 +94,15 @@ const getDocumentLayout = `-- name: GetDocumentLayout :one
 SELECT l.id, l.name, l.document_type_id, l.is_default, l.layout, l.updated_at
 FROM print_layouts l
 WHERE l.id = coalesce(
-    (SELECT c.layout_id FROM customer_print_layouts c WHERE c.customer_id = $1 AND c.document_type_id = $2),
-    (SELECT d.id FROM print_layouts d WHERE d.document_type_id = $2 AND d.is_default))
+    (SELECT f.print_layout_id FROM format_template_versions v JOIN format_templates f ON f.id = v.template_id WHERE v.id = $1),
+    (SELECT c.layout_id FROM customer_print_layouts c WHERE c.customer_id = $2 AND c.document_type_id = $3),
+    (SELECT d.id FROM print_layouts d WHERE d.document_type_id = $3 AND d.is_default))
 `
 
 type GetDocumentLayoutParams struct {
-	CustomerID     string
-	DocumentTypeID string
+	FormatVersionID string
+	CustomerID      string
+	DocumentTypeID  string
 }
 
 type GetDocumentLayoutRow struct {
@@ -113,10 +115,11 @@ type GetDocumentLayoutRow struct {
 }
 
 // Tahap 6: cetak, layout, catatan cetak, scan, dan verifikasi.
-// GetDocumentLayout memberi layout yang dipakai customer untuk satu jenis
-// dokumen, atau layout bawaan jenis itu (M6.1).
+// GetDocumentLayout memberi layout milik format dokumen itu (sesi Q2), layout
+// yang dipakai customer untuk satu jenis dokumen, atau layout bawaan jenis itu
+// (M6.1).
 func (q *Queries) GetDocumentLayout(ctx context.Context, arg GetDocumentLayoutParams) (GetDocumentLayoutRow, error) {
-	row := q.db.QueryRow(ctx, getDocumentLayout, arg.CustomerID, arg.DocumentTypeID)
+	row := q.db.QueryRow(ctx, getDocumentLayout, arg.FormatVersionID, arg.CustomerID, arg.DocumentTypeID)
 	var i GetDocumentLayoutRow
 	err := row.Scan(
 		&i.ID,
@@ -492,6 +495,53 @@ func (q *Queries) ListRevisionHistory(ctx context.Context, documentID string) ([
 			&i.ReleasedAt,
 			&i.Description,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRevisionRecords = `-- name: ListRevisionRecords :many
+SELECT r.revision, r.snapshot,
+       coalesce((SELECT string_agg(s.person_name, ', ' ORDER BY s.slot_order)
+                 FROM signature_requests q JOIN signatures s ON s.request_id = q.id
+                 WHERE q.revision_id = r.id AND q.status = 'completed' AND s.stage = 'approved'), '')::text AS approved_by
+FROM document_revisions r
+WHERE r.document_id = $1 AND r.revision <= $2
+ORDER BY r.revision DESC
+LIMIT $3
+`
+
+type ListRevisionRecordsParams struct {
+	DocumentID string
+	Revision   int16
+	MaxRows    int32
+}
+
+type ListRevisionRecordsRow struct {
+	Revision   int16
+	Snapshot   *string
+	ApprovedBy string
+}
+
+// ListRevisionRecords memberi isi revisi terbit terakhir sampai revisi yang
+// dicetak dan nama penyetuju yang menandatanganinya digital (D-198), untuk
+// tabel REVISION RECORD di QCPC. Tanda tangan basah tidak punya nama, karena
+// penyetuju saat itu tidak tercatat. Satu query untuk semua revisi.
+func (q *Queries) ListRevisionRecords(ctx context.Context, arg ListRevisionRecordsParams) ([]ListRevisionRecordsRow, error) {
+	rows, err := q.db.Query(ctx, listRevisionRecords, arg.DocumentID, arg.Revision, arg.MaxRows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListRevisionRecordsRow{}
+	for rows.Next() {
+		var i ListRevisionRecordsRow
+		if err := rows.Scan(&i.Revision, &i.Snapshot, &i.ApprovedBy); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

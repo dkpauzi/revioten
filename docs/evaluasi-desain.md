@@ -201,6 +201,9 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-183 | Satu poin template bisa menjadi dua baris QCPC, padahal satu poin dulu satu baris | Celah | R-CMP-04, D-146, D-248 | Tidak | Terbuka |
 | E-184 | Tautan format ke rute approval belum bisa diganti lewat layar | Celah | R-APR-08, D-249 | Tidak | Terbuka |
 | E-185 | Sebagian isi process template tidak punya kolom di QCPC Koito | Celah | D-146, D-248 | Tidak | Terbuka |
+| E-186 | Bentuk cetakan dan layout milik format belum bisa diganti lewat layar | Celah | R-PRT-02, D-248 | Tidak | Terbuka |
+| E-187 | Blok kepala QCPC di Excel tidak bisa selebar di PDF | Sulit dibangun | R-PRT-01, D-250 | Tidak | Terbuka |
+| E-188 | Lebar kolom Excel saat dicetak berbeda dari hitungan, dan bisa berbeda per printer | Sulit dibangun | R-PRT-01, E-164 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3158,6 +3161,48 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** Dilewati seperti sekarang; penyusun menulisnya di REMARKS bila perlu.
   - **(b)** Panel rakit menampilkan isi yang tidak punya kolom di format dokumen itu.
 - **Rekomendasi Claude Code (usulan):** (b), sesudah Q4.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-186 · Bentuk cetakan dan layout milik format belum bisa diganti lewat layar
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q2.
+- **Jenis:** Celah
+- **Rujukan:** R-PRT-02, D-248.
+- **Temuan:** Format sekarang membawa bentuk cetakannya (standar atau QCPC) dan layout cetaknya sendiri, yang menang atas layout customer. Keduanya diisi migrasi 00066 dan ikut tersalin ke format salinan. Halaman Format templates hanya menampilkannya. Isi layout QCPC Koito, misalnya margin dan ukuran huruf, tetap bisa diubah di Print layouts.
+- **Opsi:**
+  - **(a)** Tambah pilihan bentuk cetakan dan layout di halaman Format templates, bersama pilihan rute dari E-184.
+  - **(b)** Biarkan sampai ada customer kedua dengan form sendiri.
+- **Rekomendasi Claude Code (usulan):** (b), sama dengan E-184.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-187 · Blok kepala QCPC di Excel tidak bisa selebar di PDF
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q2.
+- **Jenis:** Sulit dibangun
+- **Rujukan:** R-PRT-01, D-250.
+- **Temuan:** Satu lembar Excel hanya punya satu susunan kolom, sedangkan kotak customer, NUMBER, REVISION RECORD, dan kotak persetujuan punya batas yang berbeda dari kolom tabel. Bila setiap batas mendapat kolomnya sendiri, lembarnya berisi puluhan kolom sempit yang sulit diedit.
+- **Opsi:**
+  - **(a)** Batas yang jaraknya sampai 8 mm dari garis kolom tabel mengikuti garis itu. Kotaknya bergeser sedikit, dan lembarnya tetap 19 kolom.
+  - **(b)** Setiap batas tepat seperti PDF, dengan kolom yang jauh lebih banyak.
+- **Dipakai sekarang (asumsi):** (a). Lebar kotak persetujuan di Excel jadi tidak sama rata, sedangkan di PDF sama rata.
+- **Rekomendasi Claude Code (usulan):** (a).
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-188 · Lebar kolom Excel saat dicetak berbeda dari hitungan, dan bisa berbeda per printer
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q2.
+- **Jenis:** Sulit dibangun
+- **Rujukan:** R-PRT-01, E-164.
+- **Temuan:** Excel menghitung ulang lebar kolom menurut huruf bawaan di printer. Dengan Excel di komputer pemilik dan printer Microsoft Print to PDF, kolomnya sampai 6,7% lebih lebar dari hitungan di layar 100%. Lembar QCPC yang pas di hitungan meluber menjadi dua kali jumlah halamannya. Pengaturan "muat selebar kertas" tidak dipakai, karena mengubah skala dan membuat pemisah halaman manual bergeser.
+- **Opsi:**
+  - **(a)** Kolom dibuat 6,7% lebih sempit dari ruang cetak, dengan skala 100%.
+  - **(b)** Memakai "muat selebar kertas" dan menerima pembagian halaman yang bisa berbeda dari PDF.
+- **Dipakai sekarang (asumsi):** (a). Jumlah halaman contoh sama dengan PDF: 2, 2, dan 5.
+- **Belum diperiksa:** printer kertas A3 yang sungguhan. Driver lain bisa memberi lebar yang berbeda.
+- **Rekomendasi Claude Code (usulan):** (a), lalu dicoba sekali di printer A3 yang dipakai.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
 

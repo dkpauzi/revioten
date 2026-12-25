@@ -462,6 +462,7 @@ type FormatTemplate struct {
 	CreatedAt       time.Time
 	Hidden          bool
 	ApprovalRouteID *string
+	PrintLayoutID   *string
 }
 
 type FormatTemplateVersion struct {
@@ -476,6 +477,8 @@ type FormatTemplateVersion struct {
 	PublishedAt              *time.Time
 	ApRules                  []byte
 	ChangedByPersonID        *string
+	PrintForm                string
+	FormNumber               *string
 }
 
 type FormatVersionField struct {

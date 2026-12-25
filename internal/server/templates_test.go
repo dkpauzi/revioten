@@ -19,11 +19,12 @@ func TestFormatTemplateEndpoints(t *testing.T) {
 	fake := &fakeTemplates{
 		templates: []template.FormatTemplate{{
 			ID: "ft-1", Name: "PFMEA v1", DocumentTypeID: "dt-2", DocumentTypeKey: "pfmea", DocumentTypeName: "PFMEA",
-			Methodology: template.MethodAIAG4th, RouteID: "r-1", RouteName: "QCPC Koito", CreatedAt: created,
+			Methodology: template.MethodAIAG4th, RouteID: "r-1", RouteName: "QCPC Koito", LayoutID: "l-1", LayoutName: "Layout Koito", CreatedAt: created,
 			Versions: []template.VersionSummary{{ID: "v-1", Version: 1, Status: template.StatusDraft, RiskMethod: template.RiskRPN}},
 		}},
 		version: template.FormatVersion{
 			ID: "v-1", TemplateID: "ft-1", Version: 1, Status: template.StatusDraft, RiskMethod: template.RiskNone, CreatedAt: created,
+			PrintForm: template.PrintQCPC, FormNumber: "F-01",
 			Fields: []template.Field{{ID: "f-1", Area: template.AreaRow, Kind: template.KindSelect, Label: "Flow Symbol", Position: 1,
 				Options: []template.Option{{Key: "process", Label: "Process"}}}},
 			Symbols: []template.Symbol{{Key: "revision", Name: "Revision", Automatic: true}, {Key: "regulation", Name: "Regulation"}},
@@ -33,7 +34,7 @@ func TestFormatTemplateEndpoints(t *testing.T) {
 
 	rec := srv.do(http.MethodGet, "/api/v1/format-templates", "")
 	want := `{"items":[{"approval_route":{"id":"r-1","name":"QCPC Koito"},"created_at":"2026-10-31T08:00:00Z","document_type":{"id":"dt-2","key":"pfmea","name":"PFMEA"},` +
-		`"hidden":false,"id":"ft-1","methodology":"aiag_4th","name":"PFMEA v1","versions":[{"id":"v-1","risk_method":"rpn","status":"draft","version":1}]}]}` + "\n"
+		`"hidden":false,"id":"ft-1","methodology":"aiag_4th","name":"PFMEA v1","print_layout_name":"Layout Koito","versions":[{"id":"v-1","risk_method":"rpn","status":"draft","version":1}]}]}` + "\n"
 	if rec.Code != http.StatusOK || rec.Body.String() != want {
 		t.Errorf("daftar: status %d\n%s\ningin\n%s", rec.Code, rec.Body.String(), want)
 	}
@@ -43,7 +44,7 @@ func TestFormatTemplateEndpoints(t *testing.T) {
 		`"options":[{"key":"process","label":"Process"}],"position":1,"required":false,"area":"row"}],` +
 		`"ap_rules":[],"highlight_rpn_above":0,"highlight_severity_at_least":0,"id":"v-1","ratings":[],"risk_method":"none","status":"draft",` +
 		`"symbols":[{"automatic":true,"key":"revision","name":"Revision"},{"automatic":false,"key":"regulation","name":"Regulation"}],` +
-		`"template_id":"ft-1","version":1}` + "\n"
+		`"print_form":"qcpc","form_number":"F-01","template_id":"ft-1","version":1}` + "\n"
 	if rec.Code != http.StatusOK || fake.got != (called{method: "GetFormatVersion", id: "v-1"}) {
 		t.Errorf("versi: status %d, %+v", rec.Code, fake.got)
 	}
@@ -83,6 +84,11 @@ func TestFormatTemplateEndpoints(t *testing.T) {
 		`{"highlight_severity_at_least":0}`)
 	if rec.Code != http.StatusOK || fake.got != (called{method: "SetHighlights", id: "v-1", input: "-/0"}) {
 		t.Errorf("aturan sorot: status %d, %+v", rec.Code, fake.got)
+	}
+
+	rec = srv.do(http.MethodPut, "/api/v1/format-template-versions/v-1/form-number", `{"form_number":"F-02"}`)
+	if rec.Code != http.StatusOK || fake.got != (called{method: "SetFormNumber", id: "v-1", input: "F-02"}) {
+		t.Errorf("nomor form: status %d, %+v", rec.Code, fake.got)
 	}
 
 	// Item tanpa criteria dilewati (D-111).

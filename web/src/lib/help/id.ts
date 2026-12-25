@@ -291,7 +291,9 @@ export const helpId: HelpContent = {
 			tips: [
 				'QCPC Koito adalah Control Plan dengan kolom milik customer: satu kolom POINT dan satu kolom STANDARD. Saat Anda merakit, isinya diambil dari karakteristik produk atau proses beserta spesifikasinya di process template. Poin yang berisi kedua karakteristik menjadi dua baris.',
 				'QCPC Koito punya rute approval sendiri dengan tiga penanda tangan, seperti kotak di form customer. PFD dan PFMEA set itu tetap memakai rute customer. Penanda tangannya diatur di {navApprovalRoutes}.',
-				'Untuk sementara QCPC Koito dicetak dalam bentuk Control Plan internal. Tabel dan cover milik customer belum dibangun.'
+				'{previewOpen}, PDF, dan Excel menampilkan QCPC Koito sebagai lembar milik customer: REVISION RECORD dan kotak persetujuan di halaman pertama, simbol di dalam kolom POINT, dan nomor form di bawah tabel. Nomor form bisa diganti di {navFormatTemplates} selama versinya draft.',
+				'Di REVISION RECORD, TOT ITEM adalah jumlah baris yang ditambah, diubah, atau dihapus sejak revisi sebelumnya. APPROVAL hanya berisi nama bila revisi itu ditandatangani secara digital. Tabelnya memuat empat revisi terakhir; semuanya ada di cover internal.',
+				'Lembar depan milik customer belum dibangun. Untuk sementara cover internal dicetak di depan lembar ini.'
 			]
 		},
 		{

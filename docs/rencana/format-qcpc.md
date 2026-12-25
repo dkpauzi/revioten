@@ -1,7 +1,7 @@
 # Rancangan · Format QCPC Koito untuk Control Plan
 
 - **Dibuat:** 25 Desember 2026, atas permintaan pemilik.
-- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Sesi Q1 dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md`); Q2 sampai Q4 belum. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
+- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Sesi Q1 dan Q2 dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md` dan `docs/catatan/Q2-cetakan-qcpc.md`); Q3 dan Q4 belum. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
 - **Mockup:** `docs/rencana/mockup-qcpc.html`.
 - **Sumber bentuk form:** manual kualitas PT Indonesia Koito edisi 2026 (Lampiran 10, form F-PIK-QA-022) dan satu contoh form terisi. Keduanya tidak ada di repo.
 
@@ -57,7 +57,9 @@ A3 mendatar. Kolomnya:
 - Simbol penting dan simbol regulasi dipilih di kolom `special_char_class` yang sempit di layar, lalu dicetak di dalam kolom POINT.
 - Isi kepala: production code memakai kunci `phase` dengan dua pilihan (PRE LAUNCH dan MASS PRODUCTION), ditambah packaging dan marking. Berpindah ke MASS PRODUCTION adalah revisi biasa.
 - Sample size dan PIC tidak punya kolom di QCPC. Isinya tidak dipindah otomatis; penyusun menulisnya di REMARKS bila perlu.
-- Halaman pertama memuat kepala lengkap dengan revision record dan persetujuan. Halaman berikutnya hanya kepala atas, supaya baris lebih banyak **(usulan)**.
+- Halaman pertama memuat kepala lengkap dengan revision record dan persetujuan. Halaman berikutnya hanya kepala atas, supaya baris lebih banyak (D-250).
+- REVISION RECORD memuat empat revisi terakhir. TOT ITEM adalah jumlah baris yang ditambah, diubah, atau dihapus sejak revisi terbit sebelumnya. APPROVAL hanya terisi untuk revisi bertanda tangan digital (D-250).
+- FACILITIES dan STANDARD OPERATION satu langkah digabung bila isinya sama atau sel di bawahnya kosong (D-250).
 - Segitiga merah tanda revisi tetap dipakai seperti cetakan lain (D-241).
 
 ## 5. Lembar depan (cover QCPC)
@@ -118,7 +120,7 @@ Setiap sesi ditutup dengan test, catatan, Help dua bahasa, dan commit sendiri.
 | Sesi | Isi | Selesai bila |
 |---|---|---|
 | Q1 (selesai) | Format QCPC Koito, kolom baru, kunci cadangan, rute QCPC Koito, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC Koito bisa dibuat, diisi, dan dirakit dari process template; Control Plan-nya memakai rute QCPC Koito |
-| Q2 | Lembar tabel di pratinjau, PDF, dan Excel | Bentuknya sama dengan mockup, dan Control Plan v1 dan v2 tidak berubah |
+| Q2 (selesai) | Lembar tabel di pratinjau, PDF, dan Excel | Bentuknya sama dengan mockup, dan Control Plan v1 dan v2 tidak berubah |
 | Q3 | Tab Lembar depan: lambang per langkah dan daftar part, ikut snapshot, diff, dan salin model | Revisi terbit tidak berubah walaupun PFD atau daftar part diubah |
 | Q4 | Cetakan lembar depan dan pilihan cover | Dua pilihan cover benar di PDF dan Excel, tanpa garis yang bertabrakan |
 

@@ -62,6 +62,8 @@ describe('teks format template', () => {
 			version: 1,
 			status: 'draft',
 			risk_method: 'rpn',
+			print_form: 'standard',
+			form_number: '',
 			highlight_rpn_above: 100,
 			highlight_severity_at_least: 8,
 			fields: [field({ id: 'h', area: 'header' }), field({ id: 'r' })],

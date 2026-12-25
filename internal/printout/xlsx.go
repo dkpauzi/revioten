@@ -45,7 +45,10 @@ func XLSX(sh Sheet) ([]byte, error) {
 		}
 	}
 	write := writeData
-	if isDiagram(sh) {
+	switch {
+	case isQCPC(sh):
+		write = func(f *excelize.File, name string, sh Sheet, _ styles) error { return writeQCPC(f, name, sh) }
+	case isDiagram(sh):
 		write = writeDiagram
 	}
 	if err := write(f, data, sh, st); err != nil {
@@ -60,6 +63,9 @@ func XLSX(sh Sheet) ([]byte, error) {
 }
 
 func sheetName(sh Sheet) string {
+	if isQCPC(sh) {
+		return "QCPC"
+	}
 	switch sh.Snapshot.DocumentType {
 	case "pfd":
 		return "PFD"

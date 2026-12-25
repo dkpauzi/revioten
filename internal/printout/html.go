@@ -93,7 +93,8 @@ tr { break-inside: avoid; }
 {{if .Layout.Cover}}
 <section class="cover">{{.Cover}}{{template "marks" .}}</section>
 {{end}}
-{{range $pi, $pg := .Pages}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">
+{{range .Sheets}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">{{.}}</section>
+{{end}}{{range $pi, $pg := .Pages}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">
 <div class="pageno">Page {{inc $pi}} of {{len $.Pages}}</div>
 <div class="frame"{{if $pg.Diagram}} style="height:{{$.FrameMM}}mm"{{end}}>
 <div class="headbox" style="height:{{$.Plan.HeadMM}}mm">
@@ -148,6 +149,7 @@ type htmlView struct {
 	FrameMM     float64 // tinggi bingkai halaman diagram PFD; tabel setinggi isinya
 	Plan        planView
 	Pages       []htmlPage
+	Sheets      []template.HTML // halaman QCPC (qcpchtml.go); kosong untuk bentuk lain
 	FlowLeftMM  float64
 	Legend      template.HTML // legenda diagram PFD
 	Head        template.HTML // kepala lembar bentuk TR-020; kosong untuk kepala umum
@@ -266,12 +268,23 @@ func HTML(sh Sheet) ([]byte, error) {
 	plan := BuildPlan(sh)
 	v.Plan = planView{Plan: plan, ContentH: plan.PaperH - sh.Layout.MarginsMM.Top - sh.Layout.MarginsMM.Bottom}
 	v.FrameMM = v.Plan.ContentH - pageNoMM - footMM + 1
-	v.Pages = pagesOf(sh, plan)
+	if isQCPC(sh) {
+		sheets, err := qcpcPageHTML(sh)
+		if err != nil {
+			return nil, err
+		}
+		v.Sheets = sheets
+	} else {
+		v.Pages = pagesOf(sh, plan)
+	}
 	// Setengah milimeter lebih pendek dari area isi A4 tegak, supaya pembulatan
 	// browser tidak menambah halaman kosong.
 	_, coverH := paperMM(Layout{Paper: "A4", Orientation: "portrait"})
 	v.CoverMM = coverH - sh.Layout.MarginsMM.Top - sh.Layout.MarginsMM.Bottom - 0.5
 	v.Head, v.Cover, v.CSS = HeadHTML(sh), CoverHTML(sh), template.CSS(headCSS)
+	if isQCPC(sh) {
+		v.CSS += template.CSS(qcpcCSS(sh))
+	}
 	if len(plan.Diagram) > 0 {
 		v.Legend = template.HTML(DiagramLegendSVG(plan.DiagramW))
 	}

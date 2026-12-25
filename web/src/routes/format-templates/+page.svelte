@@ -24,6 +24,7 @@
 		saveFormatSymbols,
 		setFormatApRules,
 		setFormatRatingCriteria,
+		updateFormatFormNumber,
 		updateFormatHighlights,
 		type ApiFailure
 	} from '#lib/api/client.ts';
@@ -95,6 +96,7 @@
 	let symbolsText = $state('');
 	let rpnAbove = $state(0);
 	let severityAtLeast = $state(0);
+	let formNumber = $state('');
 
 	async function load() {
 		const result = await listFormatTemplates();
@@ -201,6 +203,7 @@
 		symbolsText = symbolLines(v.symbols);
 		rpnAbove = v.highlight_rpn_above;
 		severityAtLeast = v.highlight_severity_at_least;
+		formNumber = v.form_number;
 	}
 
 	function saved(v: FormatVersion, text: string) {
@@ -342,6 +345,20 @@
 		return true;
 	}
 
+	async function saveFormNumber(event: SubmitEvent) {
+		event.preventDefault();
+		reset();
+		if (version === null) {
+			return;
+		}
+		const result = await updateFormatFormNumber(version.id, formNumber);
+		if (!result.ok) {
+			showErrors(result.error);
+			return;
+		}
+		saved(result.data, t('formatFormNumberSaved'));
+	}
+
 	async function saveHighlights(event: SubmitEvent) {
 		event.preventDefault();
 		reset();
@@ -401,6 +418,15 @@
 				<!-- Format dengan kotak persetujuannya sendiri membawa rutenya (D-249). -->
 				<dt>{t('formatRoute')}</dt>
 				<dd>{selected.approval_route?.name ?? t('formatRouteCustomer')}</dd>
+				<!-- Bentuk cetak dan layout milik format (sesi Q2); nomor form hanya untuk QCPC. -->
+				<dt>{t('formatPrintForm')}</dt>
+				<dd>{t(version.print_form === 'qcpc' ? 'formatPrintFormQcpc' : 'formatPrintFormStandard')}</dd>
+				<dt>{t('formatPrintLayout')}</dt>
+				<dd>{selected.print_layout_name ?? t('formatPrintLayoutCustomer')}</dd>
+				{#if version.print_form === 'qcpc' && !editable}
+					<dt>{t('formatFormNumber')}</dt>
+					<dd>{version.form_number}</dd>
+				{/if}
 				<!-- PFD tidak punya rating risiko (K-8), jadi barisnya tidak ditulis. -->
 				{#if selected.document_type.key !== 'pfd' || version.risk_method !== 'none'}
 					<dt>{t('formatRiskMethod')}</dt>
@@ -433,6 +459,17 @@
 					<button type="button" onclick={() => setHidden(!selected?.hidden)}>{t(selected.hidden ? 'formatShow' : 'formatHide')}</button>
 				</p>
 				<p class="hint">{t('formatHiddenHint')}</p>
+			{/if}
+			{#if editable && version.print_form === 'qcpc'}
+				<form class="row" onsubmit={saveFormNumber} novalidate>
+					<div class="field">
+						<label for="format-form-number">{t('formatFormNumber')}</label>
+						<input id="format-form-number" bind:value={formNumber} autocomplete="off" maxlength="50" />
+						{#if fieldErrors.form_number}<p class="error">{fieldErrors.form_number}</p>{/if}
+					</div>
+					<button type="submit">{t('formatFormNumberSave')}</button>
+				</form>
+				<p class="hint">{t('formatFormNumberHint')}</p>
 			{/if}
 		</section>
 

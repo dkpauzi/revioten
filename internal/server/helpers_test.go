@@ -502,6 +502,11 @@ func (f *fakeTemplates) SaveSymbols(_ context.Context, _ access.Actor, versionID
 	return f.version, f.err
 }
 
+func (f *fakeTemplates) SetFormNumber(_ context.Context, _ access.Actor, versionID, number string) (template.FormatVersion, error) {
+	f.got = called{method: "SetFormNumber", id: versionID, input: number}
+	return f.version, f.err
+}
+
 func (f *fakeTemplates) SetHighlights(_ context.Context, _ access.Actor, versionID string, in template.HighlightSettings) (template.FormatVersion, error) {
 	f.got = called{method: "SetHighlights", id: versionID, input: highlightText(in)}
 	return f.version, f.err

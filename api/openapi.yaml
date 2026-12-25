@@ -2085,6 +2085,36 @@ paths:
                 $ref: '#/components/schemas/FormatVersion'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/format-template-versions/{formatVersionId}/form-number:
+    put:
+      operationId: updateFormatFormNumber
+      summary: Change the form number printed under the table of a draft version (E-11)
+      description: |
+        Only a version with print form qcpc prints a form number; any other
+        print form gives 422 with code not_allowed on field form_number. An
+        empty form number prints nothing.
+      parameters:
+        - $ref: '#/components/parameters/FormatVersionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [form_number]
+              properties:
+                form_number:
+                  type: string
+                  maxLength: 50
+      responses:
+        '200':
+          description: The version after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormatVersion'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/format-template-versions/{formatVersionId}/fields:
     post:
       operationId: addFormatField
@@ -6199,7 +6229,7 @@ components:
           description: Height of the legend; 0 for a table.
         head_html:
           type: string
-          description: Form head in the layout of the TR-020 documents (E-144), the same HTML as the PDF, with its style. Missing for other document types; the preview then draws the plain head from header.
+          description: Form head in the layout of the TR-020 documents (E-144), the same HTML as the PDF, with its style. For print form qcpc only the style of sheet_html, which holds the logo once. Missing for other document types; the preview then draws the plain head from header.
         warnings:
           type: array
           description: Things to check before printing (D-227). Empty when there is nothing to check.
@@ -6266,6 +6296,9 @@ components:
         diagram_svg:
           type: string
           description: A PFD prints as a diagram (E-144). SVG of the diagram of this page, in millimetres; missing for a table. The page then has no rows.
+        sheet_html:
+          type: string
+          description: The whole sheet inside the page margins, the same HTML as the PDF; its style is in head_html. Only for print form qcpc; the page then has no rows.
     PersonInfoList:
       type: object
       required: [items]
@@ -7327,6 +7360,9 @@ components:
           type: string
         approval_route:
           $ref: '#/components/schemas/ApprovalRouteRef'
+        print_layout_name:
+          type: string
+          description: The print layout of this format. Missing when documents print with the layout of the customer or the default layout.
         versions:
           type: array
           items:
@@ -10462,7 +10498,7 @@ components:
           enum: [H, M, L]
     FormatVersion:
       type: object
-      required: [id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, fields, ratings, symbols, ap_rules, created_at]
+      required: [id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, print_form, form_number, fields, ratings, symbols, ap_rules, created_at]
       properties:
         id:
           type: string
@@ -10482,6 +10518,13 @@ components:
         highlight_severity_at_least:
           type: integer
           description: Highlight a severity of at least this value; 0 means off.
+        print_form:
+          type: string
+          enum: [standard, qcpc]
+          description: How the sheet prints; qcpc is the Quality Control Process Chart.
+        form_number:
+          type: string
+          description: Form number printed under the table, only for print form qcpc; empty prints nothing.
         fields:
           type: array
           description: Header fields first, then columns, each by position.

@@ -283,7 +283,7 @@ var headTemplates = template.Must(template.New("heads").Funcs(template.FuncMap{"
 // umum di template halaman (string kosong).
 func HeadHTML(sh Sheet) template.HTML {
 	kind := sh.Snapshot.DocumentType
-	if _, ok := coverTitles[kind]; !ok {
+	if _, ok := coverTitles[kind]; !ok || isQCPC(sh) {
 		return ""
 	}
 	var buf bytes.Buffer

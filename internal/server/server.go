@@ -140,6 +140,7 @@ type TemplateService interface {
 	SetRatingCriteria(ctx context.Context, actor access.Actor, versionID string, ratings []template.Rating) (template.FormatVersion, error)
 	SaveSymbols(ctx context.Context, actor access.Actor, versionID string, symbols []template.Symbol) (template.FormatVersion, error)
 	SetHighlights(ctx context.Context, actor access.Actor, versionID string, in template.HighlightSettings) (template.FormatVersion, error)
+	SetFormNumber(ctx context.Context, actor access.Actor, versionID, number string) (template.FormatVersion, error)
 	// Form set (langkah D, D-133, D-139).
 	ListFormSets(ctx context.Context, actor access.Actor) (template.FormSetList, error)
 	CreateFormSet(ctx context.Context, actor access.Actor, in template.NewFormSet) (template.FormSet, error)

@@ -3,21 +3,23 @@
 -- dokumen lalu nama (M3.1).
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
        t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
-       t.approval_route_id, r.name AS approval_route_name
+       t.approval_route_id, r.name AS approval_route_name, t.print_layout_id, l.name AS print_layout_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
 LEFT JOIN approval_routes r ON r.id = t.approval_route_id
+LEFT JOIN print_layouts l ON l.id = t.print_layout_id
 ORDER BY d.position, lower(t.name);
 
 -- name: GetFormatTemplate :one
 SELECT t.id, t.name, t.document_type_id, d.key AS document_type_key, d.name AS document_type_name,
        t.methodology, t.customer_id, c.code AS customer_code, t.created_at, t.hidden,
-       t.approval_route_id, r.name AS approval_route_name
+       t.approval_route_id, r.name AS approval_route_name, t.print_layout_id, l.name AS print_layout_name
 FROM format_templates t
 JOIN document_types d ON d.id = t.document_type_id
 LEFT JOIN customers c ON c.id = t.customer_id
 LEFT JOIN approval_routes r ON r.id = t.approval_route_id
+LEFT JOIN print_layouts l ON l.id = t.print_layout_id
 WHERE t.id = $1;
 
 -- name: LockFormatTemplate :exec
@@ -26,9 +28,9 @@ WHERE t.id = $1;
 SELECT id FROM format_templates WHERE id = $1 FOR NO KEY UPDATE;
 
 -- name: CreateFormatTemplate :one
--- Rute format ikut disalin dari template sumber (D-249).
-INSERT INTO format_templates (name, document_type_id, methodology, customer_id, approval_route_id)
-VALUES ($1, $2, $3, $4, sqlc.narg(approval_route_id))
+-- Rute dan layout cetak format ikut disalin dari template sumber (D-249).
+INSERT INTO format_templates (name, document_type_id, methodology, customer_id, approval_route_id, print_layout_id)
+VALUES ($1, $2, $3, $4, sqlc.narg(approval_route_id), sqlc.narg(print_layout_id))
 RETURNING id;
 
 -- name: RenameFormatTemplate :exec
@@ -40,7 +42,8 @@ UPDATE format_templates SET hidden = $2 WHERE id = $1;
 
 -- name: ListFormatVersions :many
 -- ListFormatVersions mengambil semua versi semua template, untuk daftar template.
-SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id
+SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id,
+    print_form, form_number
 FROM format_template_versions
 ORDER BY template_id, version;
 
@@ -48,7 +51,7 @@ ORDER BY template_id, version;
 -- GetFormatVersion membaca satu versi beserta jenis dokumen template-nya, yang
 -- menentukan jenis kolom apa yang boleh ditambahkan (D-239).
 SELECT v.id, v.template_id, v.version, v.status, v.risk_method, v.highlight_rpn_above, v.highlight_severity_at_least,
-    v.created_at, v.published_at, v.ap_rules, v.changed_by_person_id, d.key AS document_type_key
+    v.created_at, v.published_at, v.ap_rules, v.changed_by_person_id, v.print_form, v.form_number, d.key AS document_type_key
 FROM format_template_versions v
 JOIN format_templates t ON t.id = v.template_id
 JOIN document_types d ON d.id = t.document_type_id
@@ -60,14 +63,20 @@ WHERE v.id = $1;
 SELECT id FROM format_template_versions WHERE id = $1 FOR NO KEY UPDATE;
 
 -- name: CreateFormatVersion :one
-INSERT INTO format_template_versions (template_id, version, risk_method, highlight_rpn_above, highlight_severity_at_least, ap_rules, changed_by_person_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+-- print_form dan form_number: bentuk cetak dan nomor form (sesi Q2).
+INSERT INTO format_template_versions (template_id, version, risk_method, highlight_rpn_above, highlight_severity_at_least, ap_rules, changed_by_person_id,
+    print_form, form_number)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING id;
 
 -- name: SetFormatHighlights :exec
 UPDATE format_template_versions
 SET highlight_rpn_above = $2, highlight_severity_at_least = $3
 WHERE id = $1;
+
+-- name: SetFormatFormNumber :exec
+-- Nomor form yang tercetak di bawah tabel; kosong berarti tidak dicetak.
+UPDATE format_template_versions SET form_number = $2 WHERE id = $1;
 
 -- name: CreateFormatField :one
 INSERT INTO format_fields (template_id, area, kind, rating_scale, rating_set, key)
@@ -131,7 +140,8 @@ INSERT INTO format_symbols (version_id, key, name, position, automatic) VALUES (
 UPDATE format_symbols SET name = $3 WHERE version_id = $1 AND key = $2;
 
 -- name: ListVersionsOfTemplate :many
-SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id
+SELECT id, template_id, version, status, risk_method, highlight_rpn_above, highlight_severity_at_least, created_at, published_at, ap_rules, changed_by_person_id,
+    print_form, form_number
 FROM format_template_versions
 WHERE template_id = $1
 ORDER BY version;

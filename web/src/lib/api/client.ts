@@ -1224,6 +1224,12 @@ export function updateFormatHighlights(
 	return call<FormatVersion>(fetchFn, itemPath('format-template-versions', id), jsonRequest('PUT', input));
 }
 
+// updateFormatFormNumber memanggil PUT .../format-template-versions/{id}/form-number
+// (E-11, sesi Q2): nomor form yang tercetak di bawah tabel QCPC.
+export function updateFormatFormNumber(id: string, formNumber: string, fetchFn: typeof fetch = fetch): Promise<ApiResult<FormatVersion>> {
+	return call<FormatVersion>(fetchFn, itemPath('format-template-versions', id) + '/form-number', jsonRequest('PUT', { form_number: formNumber }));
+}
+
 // addFormatField memanggil POST /api/v1/format-template-versions/{id}/fields (E-11).
 export function addFormatField(
 	versionId: string,

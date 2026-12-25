@@ -47,6 +47,8 @@
 
 <div class="preview" bind:clientWidth={areaWidth}>
 	<p class="hint">{t('previewHint')}</p>
+	<!-- QCPC (sesi Q2): halamannya utuh dari server (qcpchtml.go, isinya di-escape html/template), dan gayanya cukup sekali. -->
+	{#if plan.pages[0]?.sheet_html}{@html plan.head_html ?? ''}{/if}
 	{#each plan.pages as page, p (p)}
 		<div class="page-slot" style="height: {plan.paper_h_mm * pxPerMm * scale + 16}px">
 			<div
@@ -55,6 +57,9 @@
 				aria-label={t('previewPage', { page: String(p + 1), total: String(plan.pages.length) })}
 				style="width: {plan.paper_w_mm}mm; height: {plan.paper_h_mm}mm; padding: {plan.margins_mm.top}mm {plan.margins_mm.right}mm {plan.margins_mm.bottom}mm {plan.margins_mm.left}mm; font-size: {plan.font_size}pt; transform: scale({scale})"
 			>
+				{#if page.sheet_html}
+				<div class="sheet" data-testid="qcpc-sheet" style="height: {contentH}mm">{@html page.sheet_html}</div>
+				{:else}
 				<div class="sheet" style="height: {contentH}mm">
 					<p class="page-no">Page {p + 1} of {plan.pages.length}</p>
 					<!-- Diagram PFD dibingkai sampai bawah halaman, seperti FrameMM di html.go; tabel setinggi isinya. -->
@@ -134,6 +139,7 @@
 				<p class="page-foot">
 					<span>{plan.number} {plan.revision}</span>
 				</p>
+				{/if}
 			</div>
 		</div>
 	{/each}

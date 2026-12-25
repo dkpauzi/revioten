@@ -7,6 +7,7 @@ package printout
 import (
 	"fmt"
 	"html"
+	"slices"
 
 	"github.com/dkpauzi/revioten/internal/document"
 	"github.com/dkpauzi/revioten/internal/template"
@@ -47,7 +48,8 @@ func markPlace(widthMM float64) string {
 //     yang dihitung ulang. Nomor karakteristik tidak ditandai, karena ikut
 //     bergeser bila ada baris baru di atasnya (D-222).
 //   - Baris baru ditandai sekali, di isian pertamanya; langkah baru di nama
-//     prosesnya (ASUMSI E-168).
+//     prosesnya (ASUMSI E-168). Di QCPC mesin dan WI digabung dengan baris di
+//     atasnya, jadi baris baru ditandai di isian sesudahnya, yaitu POINT.
 func marks(in Input, fields []template.Field) map[string][]bool {
 	out := map[string][]bool{}
 	if !in.Layout.RevisionMarks || in.Previous == nil {
@@ -73,7 +75,8 @@ func marks(in Input, fields []template.Field) map[string][]bool {
 					row[i] = true
 				}
 			default:
-				if first < 0 && now != "" && now != "--" {
+				joined := in.Format.PrintForm == template.PrintQCPC && slices.Contains(qcpcJoined, f.Key)
+				if first < 0 && now != "" && now != "--" && !joined {
 					first = i
 				}
 			}

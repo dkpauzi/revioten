@@ -299,7 +299,7 @@ func tokairikaHead(sh *Sheet, kind, revision string, remark bool) {
 		{Title: "QA / QC Mgr.", Stage: "approved", Names: []string{"Carter S."}},
 		{Title: "General Mgr.", Stage: "approved", Names: []string{"Takagi T"}},
 	}
-	sh.History = []HistoryRow{{1, "2014-02-04", "00", "Initial Release"}, {2, "2026-10-23", revision, "Change False NG (Good Ratio) AOI process refer to SW-ZZ-116"}}
+	sh.History = []HistoryRow{{No: 1, Date: "2014-02-04", Revision: "00", Description: "Initial Release"}, {No: 2, Date: "2026-10-23", Revision: revision, Description: "Change False NG (Good Ratio) AOI process refer to SW-ZZ-116"}}
 	sh.Snapshot.Header = map[string]any{"h-line": "PCBA Line Process", "h-team": "Dimas K, Khury, Fikry(NPI), Vera(WH), Nugraha (IQC), Jefri(QA/QC)", "h-resp": "Process Engineering", "h-key": "2026-10-23"}
 	sh.Format.Fields = []template.Field{{ID: "h-line", Area: "header", Key: "process_line"}, {ID: "h-team", Area: "header", Key: "core_team"},
 		{ID: "h-resp", Area: "header", Key: "process_responsibility"}, {ID: "h-key", Area: "header", Key: "key_date"}}

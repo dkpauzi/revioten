@@ -566,7 +566,7 @@ export type PagePreview = {
      */
     legend_mm?: number;
     /**
-     * Form head in the layout of the TR-020 documents (E-144), the same HTML as the PDF, with its style. Missing for other document types; the preview then draws the plain head from header.
+     * Form head in the layout of the TR-020 documents (E-144), the same HTML as the PDF, with its style. For print form qcpc only the style of sheet_html, which holds the logo once. Missing for other document types; the preview then draws the plain head from header.
      */
     head_html?: string;
     /**
@@ -625,6 +625,10 @@ export type PreviewPage = {
      * A PFD prints as a diagram (E-144). SVG of the diagram of this page, in millimetres; missing for a table. The page then has no rows.
      */
     diagram_svg?: string;
+    /**
+     * The whole sheet inside the page margins, the same HTML as the PDF; its style is in head_html. Only for print form qcpc; the page then has no rows.
+     */
+    sheet_html?: string;
 };
 
 export type PersonInfoList = {
@@ -1447,6 +1451,10 @@ export type FormatTemplate = {
     customer_id?: string;
     customer_code?: string;
     approval_route?: ApprovalRouteRef;
+    /**
+     * The print layout of this format. Missing when documents print with the layout of the customer or the default layout.
+     */
+    print_layout_name?: string;
     versions: Array<FormatVersionSummary>;
     created_at: string;
 };
@@ -3492,6 +3500,14 @@ export type FormatVersion = {
      */
     highlight_severity_at_least: number;
     /**
+     * How the sheet prints; qcpc is the Quality Control Process Chart.
+     */
+    print_form: 'standard' | 'qcpc';
+    /**
+     * Form number printed under the table, only for print form qcpc; empty prints nothing.
+     */
+    form_number: string;
+    /**
      * Header fields first, then columns, each by position.
      */
     fields: Array<FormatField>;
@@ -3916,6 +3932,14 @@ export type FormatVersionWritable = {
      * Highlight a severity of at least this value; 0 means off.
      */
     highlight_severity_at_least: number;
+    /**
+     * How the sheet prints; qcpc is the Quality Control Process Chart.
+     */
+    print_form: 'standard' | 'qcpc';
+    /**
+     * Form number printed under the table, only for print form qcpc; empty prints nothing.
+     */
+    form_number: string;
     /**
      * Header fields first, then columns, each by position.
      */
@@ -7780,6 +7804,43 @@ export type UpdateFormatHighlightsResponses = {
 };
 
 export type UpdateFormatHighlightsResponse = UpdateFormatHighlightsResponses[keyof UpdateFormatHighlightsResponses];
+
+export type UpdateFormatFormNumberData = {
+    body: {
+        form_number: string;
+    };
+    path: {
+        formatVersionId: string;
+    };
+    query?: never;
+    url: '/api/v1/format-template-versions/{formatVersionId}/form-number';
+};
+
+export type UpdateFormatFormNumberErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type UpdateFormatFormNumberError = UpdateFormatFormNumberErrors[keyof UpdateFormatFormNumberErrors];
+
+export type UpdateFormatFormNumberResponses = {
+    /**
+     * The version after the change.
+     */
+    200: FormatVersion;
+};
+
+export type UpdateFormatFormNumberResponse = UpdateFormatFormNumberResponses[keyof UpdateFormatFormNumberResponses];
 
 export type AddFormatFieldData = {
     body: NewFormatField;

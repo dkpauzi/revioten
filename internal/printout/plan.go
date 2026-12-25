@@ -492,6 +492,9 @@ func jumpTarget(flowing []opGroup, k int, op string, sec []string) int {
 
 // BuildPlan menghitung rencana halaman satu model cetak.
 func BuildPlan(sh Sheet) Plan {
+	if isQCPC(sh) {
+		return qcpcPlan(sh)
+	}
 	l := sh.Layout
 	font := l.FontSize
 	if font <= 0 {

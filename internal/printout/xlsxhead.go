@@ -64,6 +64,7 @@ type cellStyle struct {
 	rel                      float64
 	bold, italic, underline  bool
 	color, fill              string
+	family                   string // "" berarti huruf form (formFont)
 	align, valign            string
 	wrap                     bool
 	indent                   int
@@ -85,6 +86,9 @@ func (h *headWriter) styled(c cellStyle) int {
 	font := &excelize.Font{Family: formFont, Size: math.Max(5, h.size*c.rel), Bold: c.bold, Italic: c.italic, Color: c.color}
 	if c.underline {
 		font.Underline = "single"
+	}
+	if c.family != "" {
+		font.Family = c.family
 	}
 	s := &excelize.Style{Font: font, Alignment: &excelize.Alignment{Horizontal: c.align, Vertical: c.valign, WrapText: c.wrap, Indent: c.indent}}
 	if c.fill != "" {

@@ -232,6 +232,19 @@ func rowChanges(old, cur []SnapshotRow, labels map[string]string, processID stri
 	return out
 }
 
+// ChangedRows menghitung baris yang ditambah, diubah, atau dihapus di antara
+// dua revisi, untuk kolom TOT ITEM di QCPC (sesi Q2). Baris yang hanya
+// berpindah urutan tidak dihitung.
+func ChangedRows(old, cur Snapshot) int {
+	n := 0
+	for _, r := range rowChanges(old.Rows, cur.Rows, nil, "") {
+		if r.Status != RowMoved {
+			n++
+		}
+	}
+	return n
+}
+
 func nilIfBlank(s string) any {
 	if s == "" {
 		return nil

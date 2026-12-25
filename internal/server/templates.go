@@ -119,6 +119,15 @@ func (a *apiServer) UpdateFormatHighlights(ctx context.Context, req UpdateFormat
 	return UpdateFormatHighlights200JSONResponse(toAPIFormatVersion(v)), nil
 }
 
+// UpdateFormatFormNumber menjawab PUT /api/v1/format-template-versions/{formatVersionId}/form-number (sesi Q2).
+func (a *apiServer) UpdateFormatFormNumber(ctx context.Context, req UpdateFormatFormNumberRequestObject) (UpdateFormatFormNumberResponseObject, error) {
+	v, err := a.templates.SetFormNumber(ctx, actorFrom(ctx), req.FormatVersionId, req.Body.FormNumber)
+	if err != nil {
+		return nil, err
+	}
+	return UpdateFormatFormNumber200JSONResponse(toAPIFormatVersion(v)), nil
+}
+
 // AddFormatField menjawab POST /api/v1/format-template-versions/{formatVersionId}/fields.
 func (a *apiServer) AddFormatField(ctx context.Context, req AddFormatFieldRequestObject) (AddFormatFieldResponseObject, error) {
 	b := req.Body
@@ -197,6 +206,9 @@ func toAPIFormatTemplate(t template.FormatTemplate) FormatTemplate {
 	if t.RouteID != "" {
 		out.ApprovalRoute = &ApprovalRouteRef{Id: t.RouteID, Name: t.RouteName}
 	}
+	if t.LayoutID != "" {
+		out.PrintLayoutName = &t.LayoutName
+	}
 	for _, v := range t.Versions {
 		out.Versions = append(out.Versions, FormatVersionSummary{
 			Id: v.ID, Version: v.Version, Status: FormatVersionSummaryStatus(v.Status), RiskMethod: FormatVersionSummaryRiskMethod(v.RiskMethod), PublishedAt: v.PublishedAt,
@@ -211,7 +223,7 @@ func toAPIFormatVersion(v template.FormatVersion) FormatVersion {
 	out := FormatVersion{
 		Id: v.ID, TemplateId: v.TemplateID, Version: v.Version, Status: FormatVersionStatus(v.Status),
 		RiskMethod: FormatVersionRiskMethod(v.RiskMethod), HighlightRpnAbove: v.HighlightRPNAbove,
-		HighlightSeverityAtLeast: v.HighlightSeverityAtLeast, CreatedAt: v.CreatedAt, PublishedAt: v.PublishedAt,
+		HighlightSeverityAtLeast: v.HighlightSeverityAtLeast, PrintForm: FormatVersionPrintForm(v.PrintForm), FormNumber: v.FormNumber, CreatedAt: v.CreatedAt, PublishedAt: v.PublishedAt,
 		Fields:  make([]FormatField, 0, len(v.Fields)),
 		Ratings: make([]RatingCriterion, 0, len(v.Ratings)),
 		Symbols: make([]FormatSymbol, 0, len(v.Symbols)),

@@ -244,6 +244,12 @@ func (a *apiServer) GetPagePreview(ctx context.Context, req GetPagePreviewReques
 			Vertical bool   `json:"vertical"`
 		}{c.Group, c.Label, c.Vertical})
 	}
+	for _, html := range v.Sheets {
+		// QCPC: satu halaman utuh dari server, tanpa baris (sesi Q2).
+		page := PreviewPage{SheetHtml: &html}
+		page.Rows = orEmpty(page.Rows)
+		out.Pages = append(out.Pages, page)
+	}
 	for _, p := range v.Pages {
 		page := PreviewPage{FlowSvg: string(p.Flow)}
 		if p.Diagram != "" {

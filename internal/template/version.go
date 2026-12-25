@@ -151,7 +151,7 @@ func (s *Service) NewFormatVersion(ctx context.Context, actor access.Actor, temp
 		newID, err = q.CreateFormatVersion(ctx, db.CreateFormatVersionParams{
 			TemplateID: templateID, Version: int32(last.Version + 1), RiskMethod: source.RiskMethod,
 			HighlightRpnAbove: optionalSmall(source.HighlightRPNAbove), HighlightSeverityAtLeast: optionalSmall(source.HighlightSeverityAtLeast),
-			ApRules: apRulesJSON(source.APRules),
+			ApRules: apRulesJSON(source.APRules), PrintForm: source.PrintForm, FormNumber: optional(source.FormNumber),
 		})
 		if err != nil {
 			return err

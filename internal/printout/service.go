@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -250,7 +251,7 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 	if err != nil {
 		return Input{}, err
 	}
-	row, err := s.q.GetDocumentLayout(ctx, db.GetDocumentLayoutParams{CustomerID: d.CustomerID, DocumentTypeID: d.DocumentType.ID})
+	row, err := s.q.GetDocumentLayout(ctx, db.GetDocumentLayoutParams{FormatVersionID: snap.FormatVersionID, CustomerID: d.CustomerID, DocumentTypeID: d.DocumentType.ID})
 	if err != nil {
 		return Input{}, fmt.Errorf("membaca layout: %w", err)
 	}
@@ -377,6 +378,11 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 		}
 		in.History = append(in.History, HistoryRow{No: len(in.History) + 1, Date: date, Revision: label(int(h.Revision)), Description: desc})
 	}
+	if format.PrintForm == template.PrintQCPC {
+		if err := s.fillRecords(ctx, d.ID, revision, label, &in); err != nil {
+			return Input{}, err
+		}
+	}
 	// QR menuju halaman verifikasi bila saklarnya menyala (M6.5, D-62).
 	if req.BaseURL == "" {
 		req.BaseURL = s.baseURL
@@ -388,6 +394,45 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 		}
 	}
 	return in, nil
+}
+
+// fillRecords mengisi TOT ITEM dan APPROVAL di REVISION RECORD QCPC (sesi Q2):
+// jumlah baris yang ditambah, diubah, atau dihapus sejak revisi sebelumnya, dan
+// nama penyetuju yang menandatangani secara digital. Revisi pertama dan riwayat
+// dari dokumen lama tidak punya pembanding, jadi TOT ITEM-nya "-".
+func (s *Service) fillRecords(ctx context.Context, documentID string, revision int, label func(int) string, in *Input) error {
+	for i := range in.History {
+		in.History[i].Items = "-"
+	}
+	// Satu revisi lebih banyak dari yang dicetak, sebagai pembanding yang tertua.
+	rows, err := s.q.ListRevisionRecords(ctx, db.ListRevisionRecordsParams{DocumentID: documentID, Revision: int16(revision), MaxRows: qcpcRecords + 1})
+	if err != nil {
+		return fmt.Errorf("membaca isi revisi: %w", err)
+	}
+	snaps := make([]*document.Snapshot, len(rows)) // yang terbaru dulu, sama dengan rows
+	for i, r := range rows {
+		switch {
+		case int(r.Revision) == revision:
+			snaps[i] = &in.Snapshot
+		case r.Snapshot != nil:
+			snap, err := document.ParseSnapshot(*r.Snapshot)
+			if err != nil {
+				return fmt.Errorf("membaca snapshot revisi %d: %w", r.Revision, err)
+			}
+			snaps[i] = &snap
+		}
+	}
+	for i, r := range rows {
+		at := slices.IndexFunc(in.History, func(h HistoryRow) bool { return h.Revision == label(int(r.Revision)) })
+		if at < 0 {
+			continue
+		}
+		in.History[at].Approval = r.ApprovedBy
+		if i+1 < len(rows) && snaps[i] != nil && snaps[i+1] != nil {
+			in.History[at].Items = strconv.Itoa(document.ChangedRows(*snaps[i+1], *snaps[i]))
+		}
+	}
+	return nil
 }
 
 // Logs memberi catatan cetak satu dokumen, yang terbaru dulu (L-4).
@@ -728,8 +773,10 @@ type PageView struct {
 	Pages                       []htmlPage
 	Legend                      string // legenda diagram PFD; "" untuk tabel
 	// HeadHTML: kepala lembar bentuk TR-020 beserta gayanya (head.go); ""
-	// untuk kepala umum.
+	// untuk kepala umum. Untuk QCPC hanya gayanya, yang dipakai Sheets.
 	HeadHTML string
+	// Sheets: isi setiap halaman QCPC, HTML yang sama dengan PDF (qcpchtml.go).
+	Sheets []string
 }
 
 // Preview menghitung rencana halaman satu revisi tanpa mencatat cetakan
@@ -778,7 +825,20 @@ func (s *Service) Preview(ctx context.Context, actor access.Actor, id string, re
 	v := PageView{Plan: plan, Title: sh.Title, Number: sh.Number, Revision: sh.RevisionLabel, Header: sh.Header, Columns: sh.Columns,
 		MarkBesideSVG: cellMarkSVG(sh.MarkLabel, MarkBeside), MarkBelowSVG: cellMarkSVG(sh.MarkLabel, MarkBelow), BoldHeads: boldHeads(sh),
 		FlowColumn: sh.FlowColumn, FontSize: sh.Layout.FontSize,
-		MarginsMM: sh.Layout.MarginsMM, Pages: pagesOf(sh, plan)}
+		MarginsMM: sh.Layout.MarginsMM}
+	if isQCPC(sh) {
+		sh.Watermark = "" // pratinjau tidak memakai watermark, sama dengan form lain
+		sheets, err := qcpcPageHTML(sh)
+		if err != nil {
+			return PageView{}, err
+		}
+		for _, page := range sheets {
+			v.Sheets = append(v.Sheets, string(page))
+		}
+		v.HeadHTML = "<style>" + qcpcCSS(sh) + "</style>"
+		return v, nil
+	}
+	v.Pages = pagesOf(sh, plan)
 	if len(plan.Diagram) > 0 {
 		v.Legend = DiagramLegendSVG(plan.DiagramW)
 	}

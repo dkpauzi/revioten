@@ -135,7 +135,7 @@ func TestPerformance(t *testing.T) {
 		took    time.Duration
 	}
 	var writes []write
-	setNo := 0
+	setNo, formSet := 0, "" // formSet "" berarti form set bawaan
 	newSet := func(steps, pfmeaRows, cpRows int) map[string]document.Document {
 		setNo++
 		reg, err := numbers.RegisterSet(ctx, engineer, numbering.NewSet{CustomerID: cust.ID, IdempotencyKey: fmt.Sprintf("perf-%d", setNo)})
@@ -147,7 +147,7 @@ func TestPerformance(t *testing.T) {
 			if n.Status != "reserved" {
 				continue
 			}
-			d, err := docs.Create(ctx, engineer, document.NewDocument{NumberID: n.ID, ModelIDs: []string{model.ID}})
+			d, err := docs.Create(ctx, engineer, document.NewDocument{NumberID: n.ID, ModelIDs: []string{model.ID}, FormSetID: formSet})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -194,6 +194,9 @@ func TestPerformance(t *testing.T) {
 			}
 		})
 		fill(out["cp"], cpRows, func(f map[string]string, i int) map[string]any {
+			if point := f["control_point"]; point != "" { // QCPC Koito
+				return map[string]any{point: fmt.Sprintf("Karakteristik %d", i), f["reaction_plan"]: "Stop, lapor leader"}
+			}
 			return map[string]any{
 				f["machine_tool"]: "Mesin", f["process_characteristic"]: fmt.Sprintf("Karakteristik %d", i),
 				f["process_specification"]: "Sesuai WI", f["sample_frequency"]: "Setiap lot", f["reaction_plan"]: "Stop, lapor leader",
@@ -338,6 +341,28 @@ func TestPerformance(t *testing.T) {
 		}
 		writes = append(writes, write{fmt.Sprintf("Rakit CP dari PFD, %d langkah", len(choices)), n.Load(), time.Since(start)})
 	}
+
+	// QCPC Koito (sesi Q2): halamannya disusun dan ditulis dengan jalur sendiri.
+	for _, fs := range sets.Sets {
+		if fs.Name != "Koito set" {
+			continue
+		}
+		v := fs.Versions[0]
+		for _, id := range []string{v.PFMEA.FormatVersionID, v.CP.FormatVersionID} {
+			if _, err := templates.PublishFormatVersion(ctx, engineer, id); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := templates.PublishFormSetVersion(ctx, engineer, v.ID); err != nil {
+			t.Fatal(err)
+		}
+		formSet = fs.ID
+	}
+	if formSet == "" {
+		t.Fatal("Koito set tidak ada")
+	}
+	qs, qb := newSet(4, 0, 22)["cp"].ID, newSet(40, 0, 220)["cp"].ID
+	compare("Pratinjau QCPC", "/api/v1/documents/"+qs+"/page-preview", "/api/v1/documents/"+qb+"/page-preview")
 
 	var b strings.Builder
 	b.WriteString("| Endpoint | Query kecil | Query besar | Waktu kecil | Waktu besar |\n|---|---|---|---|---|\n")

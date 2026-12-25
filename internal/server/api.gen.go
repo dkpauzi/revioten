@@ -992,6 +992,24 @@ func (e FormatTemplateMethodology) Valid() bool {
 	}
 }
 
+// Defines values for FormatVersionPrintForm.
+const (
+	FormatVersionPrintFormQcpc     FormatVersionPrintForm = "qcpc"
+	FormatVersionPrintFormStandard FormatVersionPrintForm = "standard"
+)
+
+// Valid indicates whether the value is a known member of the FormatVersionPrintForm enum.
+func (e FormatVersionPrintForm) Valid() bool {
+	switch e {
+	case FormatVersionPrintFormQcpc:
+		return true
+	case FormatVersionPrintFormStandard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FormatVersionRiskMethod.
 const (
 	FormatVersionRiskMethodAp   FormatVersionRiskMethod = "ap"
@@ -4179,7 +4197,10 @@ type FormatTemplate struct {
 	// Methodology Missing for the forms in use today (PFD, CP).
 	Methodology *FormatTemplateMethodology `json:"methodology,omitempty"`
 	Name        string                     `json:"name"`
-	Versions    []FormatVersionSummary     `json:"versions"`
+
+	// PrintLayoutName The print layout of this format. Missing when documents print with the layout of the customer or the default layout.
+	PrintLayoutName *string                `json:"print_layout_name,omitempty"`
+	Versions        []FormatVersionSummary `json:"versions"`
 }
 
 // FormatTemplateMethodology Missing for the forms in use today (PFD, CP).
@@ -4207,6 +4228,9 @@ type FormatVersion struct {
 	// Fields Header fields first, then columns, each by position.
 	Fields []FormatField `json:"fields"`
 
+	// FormNumber Form number printed under the table, only for print form qcpc; empty prints nothing.
+	FormNumber string `json:"form_number"`
+
 	// HighlightRpnAbove Highlight an RPN above this value; 0 means off.
 	HighlightRpnAbove int `json:"highlight_rpn_above"`
 
@@ -4216,6 +4240,9 @@ type FormatVersion struct {
 
 	// PendingApprovers Form approvers still needed before a draft is published, by the approval rule in the system settings.
 	PendingApprovers *[]FormApprover `json:"pending_approvers,omitempty"`
+
+	// PrintForm How the sheet prints; qcpc is the Quality Control Process Chart.
+	PrintForm FormatVersionPrintForm `json:"print_form"`
 
 	// PublishedAt When the version was published. Absent while it is a draft (M3.4).
 	PublishedAt *time.Time `json:"published_at,omitempty"`
@@ -4228,6 +4255,9 @@ type FormatVersion struct {
 	TemplateId string                  `json:"template_id"`
 	Version    int                     `json:"version"`
 }
+
+// FormatVersionPrintForm How the sheet prints; qcpc is the Quality Control Process Chart.
+type FormatVersionPrintForm string
 
 // FormatVersionRiskMethod defines model for FormatVersion.RiskMethod.
 type FormatVersionRiskMethod string
@@ -5125,7 +5155,7 @@ type PagePreview struct {
 	FontSize   float32 `json:"font_size"`
 	GroupRowMm float32 `json:"group_row_mm"`
 
-	// HeadHtml Form head in the layout of the TR-020 documents (E-144), the same HTML as the PDF, with its style. Missing for other document types; the preview then draws the plain head from header.
+	// HeadHtml Form head in the layout of the TR-020 documents (E-144), the same HTML as the PDF, with its style. For print form qcpc only the style of sheet_html, which holds the logo once. Missing for other document types; the preview then draws the plain head from header.
 	HeadHtml *string `json:"head_html,omitempty"`
 	HeadMm   float32 `json:"head_mm"`
 	Header   []struct {
@@ -5617,6 +5647,9 @@ type PreviewPage struct {
 		// Section Title of a section row (one PCB, D-155); empty for a content row.
 		Section string `json:"section"`
 	} `json:"rows"`
+
+	// SheetHtml The whole sheet inside the page margins, the same HTML as the PDF; its style is in head_html. Only for print form qcpc; the page then has no rows.
+	SheetHtml *string `json:"sheet_html,omitempty"`
 }
 
 // PreviewPageRowsCellsMark Where the revision triangle of a changed cell goes; empty for a cell that did not change.
@@ -7195,6 +7228,11 @@ type GetActionPriorityParams struct {
 	Detection  int `form:"detection" json:"detection"`
 }
 
+// UpdateFormatFormNumberJSONBody defines parameters for UpdateFormatFormNumber.
+type UpdateFormatFormNumberJSONBody struct {
+	FormNumber string `json:"form_number"`
+}
+
 // ImportMasterDataMultipartBody defines parameters for ImportMasterData.
 type ImportMasterDataMultipartBody struct {
 	File *openapi_types.File `json:"file,omitempty"`
@@ -7531,6 +7569,9 @@ type AddFormatFieldJSONRequestBody = NewFormatField
 
 // UpdateFormatFieldJSONRequestBody defines body for UpdateFormatField for application/json ContentType.
 type UpdateFormatFieldJSONRequestBody = FormatFieldUpdate
+
+// UpdateFormatFormNumberJSONRequestBody defines body for UpdateFormatFormNumber for application/json ContentType.
+type UpdateFormatFormNumberJSONRequestBody UpdateFormatFormNumberJSONBody
 
 // SetFormatRatingCriteriaJSONRequestBody defines body for SetFormatRatingCriteria for application/json ContentType.
 type SetFormatRatingCriteriaJSONRequestBody = RatingCriteriaUpdate
@@ -8101,6 +8142,9 @@ type ServerInterface interface {
 	// UpdateFormatField Change the label, required flag, hidden flag, position, or options of a field in a draft version (E-11, R-TPL-02)
 	// (PUT /api/v1/format-template-versions/{formatVersionId}/fields/{formatFieldId})
 	UpdateFormatField(w http.ResponseWriter, r *http.Request, formatVersionId FormatVersionId, formatFieldId FormatFieldId)
+	// UpdateFormatFormNumber Change the form number printed under the table of a draft version (E-11)
+	// (PUT /api/v1/format-template-versions/{formatVersionId}/form-number)
+	UpdateFormatFormNumber(w http.ResponseWriter, r *http.Request, formatVersionId FormatVersionId)
 	// PublishFormatVersion Publish a draft version of a format template (E-11, R-TPL-05)
 	// (POST /api/v1/format-template-versions/{formatVersionId}/publish)
 	PublishFormatVersion(w http.ResponseWriter, r *http.Request, formatVersionId FormatVersionId)
@@ -11948,6 +11992,32 @@ func (siw *ServerInterfaceWrapper) UpdateFormatField(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// UpdateFormatFormNumber operation middleware
+func (siw *ServerInterfaceWrapper) UpdateFormatFormNumber(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "formatVersionId" -------------
+	var formatVersionId FormatVersionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "formatVersionId", r.PathValue("formatVersionId"), &formatVersionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "formatVersionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateFormatFormNumber(w, r, formatVersionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // PublishFormatVersion operation middleware
 func (siw *ServerInterfaceWrapper) PublishFormatVersion(w http.ResponseWriter, r *http.Request) {
 
@@ -14980,6 +15050,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}/publish", wrapper.PublishFormatVersion)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}", wrapper.GetFormatVersion)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}", wrapper.UpdateFormatHighlights)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}/form-number", wrapper.UpdateFormatFormNumber)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}/fields", wrapper.AddFormatField)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}/fields/{formatFieldId}", wrapper.UpdateFormatField)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/format-template-versions/{formatVersionId}/rating-criteria", wrapper.SetFormatRatingCriteria)
@@ -20448,6 +20519,46 @@ func (response UpdateFormatFielddefaultJSONResponse) VisitUpdateFormatFieldRespo
 	return err
 }
 
+type UpdateFormatFormNumberRequestObject struct {
+	FormatVersionId FormatVersionId `json:"formatVersionId"`
+	Body            *UpdateFormatFormNumberJSONRequestBody
+}
+
+type UpdateFormatFormNumberResponseObject interface {
+	VisitUpdateFormatFormNumberResponse(w http.ResponseWriter) error
+}
+
+type UpdateFormatFormNumber200JSONResponse FormatVersion
+
+func (response UpdateFormatFormNumber200JSONResponse) VisitUpdateFormatFormNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFormatFormNumberdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UpdateFormatFormNumberdefaultJSONResponse) VisitUpdateFormatFormNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type PublishFormatVersionRequestObject struct {
 	FormatVersionId FormatVersionId `json:"formatVersionId"`
 }
@@ -25493,6 +25604,9 @@ type StrictServerInterface interface {
 	// UpdateFormatField Change the label, required flag, hidden flag, position, or options of a field in a draft version (E-11, R-TPL-02)
 	// (PUT /api/v1/format-template-versions/{formatVersionId}/fields/{formatFieldId})
 	UpdateFormatField(ctx context.Context, request UpdateFormatFieldRequestObject) (UpdateFormatFieldResponseObject, error)
+	// UpdateFormatFormNumber Change the form number printed under the table of a draft version (E-11)
+	// (PUT /api/v1/format-template-versions/{formatVersionId}/form-number)
+	UpdateFormatFormNumber(ctx context.Context, request UpdateFormatFormNumberRequestObject) (UpdateFormatFormNumberResponseObject, error)
 	// PublishFormatVersion Publish a draft version of a format template (E-11, R-TPL-05)
 	// (POST /api/v1/format-template-versions/{formatVersionId}/publish)
 	PublishFormatVersion(ctx context.Context, request PublishFormatVersionRequestObject) (PublishFormatVersionResponseObject, error)
@@ -29694,6 +29808,39 @@ func (sh *strictHandler) UpdateFormatField(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateFormatFieldResponseObject); ok {
 		if err := validResponse.VisitUpdateFormatFieldResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateFormatFormNumber operation middleware
+func (sh *strictHandler) UpdateFormatFormNumber(w http.ResponseWriter, r *http.Request, formatVersionId FormatVersionId) {
+	var request UpdateFormatFormNumberRequestObject
+
+	request.FormatVersionId = formatVersionId
+
+	var body UpdateFormatFormNumberJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateFormatFormNumber(ctx, request.(UpdateFormatFormNumberRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateFormatFormNumber")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateFormatFormNumberResponseObject); ok {
+		if err := validResponse.VisitUpdateFormatFormNumberResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

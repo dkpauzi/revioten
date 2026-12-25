@@ -1,7 +1,8 @@
 // Test E2E sesi Q1 (D-247 sampai D-249): PPAP Engineer memilih format setiap
 // dokumen. Kombinasi yang belum terbit diajukan sebagai form set, diterbitkan
 // penyetuju form, lalu dipakai. Dokumen kedua di set yang sama mengikuti
-// format dokumen pertama, dan QCPC Koito memakai rutenya sendiri.
+// format dokumen pertama, dan QCPC Koito memakai rutenya sendiri. Sejak sesi Q2
+// juga: nomor form diganti selama draft, dan pratinjau berbentuk lembar QCPC.
 //
 // Berjalan sesudah formsets.test.ts: PFD v1 dan PFMEA v1 sudah terbit.
 import { expect, test, type Page } from '@playwright/test';
@@ -77,9 +78,19 @@ test('Q1: kombinasi PFD v1, PFMEA v1, dan QCPC Koito diajukan, diterbitkan, lalu
 	await state.getByRole('link', { name: 'QCPC Koito' }).click();
 	await expect(page.getByLabel(en.formatChoose).locator('option:checked')).toHaveText(/^QCPC Koito/);
 	await expect(page.locator('dt', { hasText: en.formatRoute }).locator('+ dd')).toHaveText('QCPC Koito');
+	await expect(page.locator('dt', { hasText: en.formatPrintForm }).locator('+ dd')).toHaveText(en.formatPrintFormQcpc);
+	await expect(page.locator('dt', { hasText: en.formatPrintLayout }).locator('+ dd')).toHaveText('QCPC Koito');
+	// Nomor form bisa diganti selama versinya draft (sesi Q2).
+	await expect(page.getByLabel(en.formatFormNumber)).toHaveValue('F-PIK-QA-022');
+	await page.getByLabel(en.formatFormNumber).fill('F-UJI-001');
+	await page.getByRole('button', { name: en.formatFormNumberSave }).click();
+	await expect(page.getByRole('status')).toHaveText(en.formatFormNumberSaved);
+	await fitsPhone(page);
 	page.once('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: en.versionPublish.replace('{version}', '1') }).click();
 	await expect(page.getByRole('status')).toHaveText(en.versionPublished.replace('{version}', '1'));
+	await expect(page.getByLabel(en.formatFormNumber)).toHaveCount(0);
+	await expect(page.locator('dt', { hasText: en.formatFormNumber }).locator('+ dd')).toHaveText('F-UJI-001');
 
 	// Sekarang kombinasinya bisa diajukan, lalu menunggu penyetuju form.
 	await openForm();
@@ -137,6 +148,33 @@ test('Q1: kombinasi PFD v1, PFMEA v1, dan QCPC Koito diajukan, diterbitkan, lalu
 	expect(view.route.name).toBe('QCPC Koito');
 	await tool(page, en.documentRowAdd).click();
 	await expect(grid.locator('.tabulator-row')).toHaveCount(1);
+	await fitsPhone(page);
+
+	// Pratinjau berbentuk lembar QCPC (sesi Q2), dengan gaya yang sama dengan PDF.
+	const cp = view as { id: string; format_version_id: string; rows: { id: string; version: number }[] };
+	const fields = (await api(page, 'GET', `/format-template-versions/${cp.format_version_id}`)).data.fields as { id: string; label: string; key?: string }[];
+	const field = (key: string) => fields.find((f) => f.key === key)!.id;
+	const long = 'Same as the limit sample <b>and</b> the drawing';
+	await api(page, 'POST', `/documents/${cp.id}/rows/batch`, {
+		rows: Array.from({ length: 30 }, (_, i) => ({ operation_number: String(i + 1), content: { [field('control_point')]: `Point ${i + 1}`, [field('reaction_plan')]: long } }))
+	});
+	await page.reload();
+	await tool(page, en.previewOpen).click();
+	const sheets = page.getByTestId('qcpc-sheet');
+	await expect(sheets.first()).toBeVisible();
+	const total = await sheets.count();
+	expect(total).toBeGreaterThanOrEqual(2);
+	const first = sheets.first();
+	for (const text of ['QUALITY CONTROL PROCESS CHART', 'REVISION RECORD :', 'CHECK POINT', 'F-UJI-001', `Page 1 of ${total}`]) {
+		await expect(first.getByText(text, { exact: true })).toBeVisible();
+	}
+	await expect(first.getByText(long, { exact: true }).first()).toBeVisible();
+	await expect(sheets.nth(1).getByText('REVISION RECORD :', { exact: true })).toHaveCount(0);
+	const look = await first.evaluate((el) => {
+		const css = (selector: string) => getComputedStyle(el.querySelector(selector)!);
+		return { cell: css('.qc-t tbody tr:nth-child(2) td').borderTopStyle, head: css('.qc-t thead tr th.qc-d').borderBottomStyle, logo: css('.qc-logo').content.startsWith('url('), fits: el.scrollHeight <= el.clientHeight + 1 };
+	});
+	expect(look).toEqual({ cell: 'dotted', head: 'double', logo: true, fits: true });
 	await fitsPhone(page);
 	await logOut(page);
 

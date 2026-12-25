@@ -242,9 +242,9 @@ func (a *apiServer) CopyDocumentComposition(ctx context.Context, req CopyDocumen
 }
 
 // orEmpty mengganti daftar nil dengan daftar kosong, supaya JSON-nya [] dan bukan null.
-func orEmpty(list []string) []string {
+func orEmpty[T any](list []T) []T {
 	if list == nil {
-		return []string{}
+		return []T{}
 	}
 	return list
 }

@@ -1,11 +1,13 @@
 -- Tahap 6: cetak, layout, catatan cetak, scan, dan verifikasi.
 
 -- name: GetDocumentLayout :one
--- GetDocumentLayout memberi layout yang dipakai customer untuk satu jenis
--- dokumen, atau layout bawaan jenis itu (M6.1).
+-- GetDocumentLayout memberi layout milik format dokumen itu (sesi Q2), layout
+-- yang dipakai customer untuk satu jenis dokumen, atau layout bawaan jenis itu
+-- (M6.1).
 SELECT l.id, l.name, l.document_type_id, l.is_default, l.layout, l.updated_at
 FROM print_layouts l
 WHERE l.id = coalesce(
+    (SELECT f.print_layout_id FROM format_template_versions v JOIN format_templates f ON f.id = v.template_id WHERE v.id = sqlc.arg(format_version_id)),
     (SELECT c.layout_id FROM customer_print_layouts c WHERE c.customer_id = sqlc.arg(customer_id) AND c.document_type_id = sqlc.arg(document_type_id)),
     (SELECT d.id FROM print_layouts d WHERE d.document_type_id = sqlc.arg(document_type_id) AND d.is_default));
 
@@ -87,6 +89,20 @@ SELECT r.revision, r.status, r.release_date, r.released_at,
 FROM document_revisions r
 WHERE r.document_id = $1
 ORDER BY r.revision;
+
+-- name: ListRevisionRecords :many
+-- ListRevisionRecords memberi isi revisi terbit terakhir sampai revisi yang
+-- dicetak dan nama penyetuju yang menandatanganinya digital (D-198), untuk
+-- tabel REVISION RECORD di QCPC. Tanda tangan basah tidak punya nama, karena
+-- penyetuju saat itu tidak tercatat. Satu query untuk semua revisi.
+SELECT r.revision, r.snapshot,
+       coalesce((SELECT string_agg(s.person_name, ', ' ORDER BY s.slot_order)
+                 FROM signature_requests q JOIN signatures s ON s.request_id = q.id
+                 WHERE q.revision_id = r.id AND q.status = 'completed' AND s.stage = 'approved'), '')::text AS approved_by
+FROM document_revisions r
+WHERE r.document_id = sqlc.arg(document_id) AND r.revision <= sqlc.arg(revision)
+ORDER BY r.revision DESC
+LIMIT sqlc.arg(max_rows);
 
 -- name: ListRouteSlotHolders :many
 -- ListRouteSlotHolders memberi slot rute beserta nama pemegang jabatannya

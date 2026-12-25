@@ -60,6 +60,9 @@ var pfmeaWidths = map[string]float64{
 // columnWidth memberi lebar bawaan satu kolom. Format PFMEA lain (AIAG-VDA)
 // punya jauh lebih banyak kolom, jadi memakai lebar menurut jenis kolomnya.
 func columnWidth(in Input, f template.Field) float64 {
+	if in.Format.PrintForm == template.PrintQCPC {
+		return qcpcWidth(f)
+	}
 	if in.Snapshot.DocumentType == "pfmea" && in.Format.RiskMethod != template.RiskAP {
 		if w := pfmeaWidths[f.Key]; w != 0 {
 			return w

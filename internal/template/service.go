@@ -85,18 +85,18 @@ func (s *Service) CreateFormatTemplate(ctx context.Context, actor access.Actor, 
 	err = db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		var err error
-		// Salinan format membawa rute milik sumbernya (D-249).
-		var route *string
+		// Salinan format membawa rute dan layout cetak milik sumbernya (D-249).
+		var route, layout *string
 		if source != nil {
 			from, err := q.GetFormatTemplate(ctx, source.TemplateID)
 			if err != nil {
 				return err
 			}
-			route = from.ApprovalRouteID
+			route, layout = from.ApprovalRouteID, from.PrintLayoutID
 		}
 		id, err = q.CreateFormatTemplate(ctx, db.CreateFormatTemplateParams{
 			Name: in.Name, DocumentTypeID: in.DocumentTypeID, Methodology: optional(in.Methodology), CustomerID: optional(in.CustomerID),
-			ApprovalRouteID: route,
+			ApprovalRouteID: route, PrintLayoutID: layout,
 		})
 		if err != nil {
 			return err
@@ -352,6 +352,27 @@ func (s *Service) SetHighlights(ctx context.Context, actor access.Actor, version
 	})
 }
 
+// SetFormNumber mengganti nomor form yang tercetak di bawah tabel (sesi Q2);
+// kosong berarti tidak dicetak. Bentuk cetak standar tidak punya nomor form.
+func (s *Service) SetFormNumber(ctx context.Context, actor access.Actor, versionID, number string) (FormatVersion, error) {
+	return s.editVersion(ctx, actor, versionID, audit.ActionFormatSettingsChanged, func(q *db.Queries, v FormatVersion) (map[string]string, error) {
+		number, p := problem.Text("form_number", number, false, maxFormNumberLength)
+		if v.PrintForm != PrintQCPC {
+			p = &problem.Problem{Field: "form_number", Code: problem.NotAllowed, Message: "Only a QCPC format prints a form number."}
+		}
+		if err := problems(p); err != nil {
+			return nil, err
+		}
+		if number == v.FormNumber {
+			return nil, nil
+		}
+		if err := q.SetFormatFormNumber(ctx, db.SetFormatFormNumberParams{ID: v.ID, FormNumber: optional(number)}); err != nil {
+			return nil, err
+		}
+		return map[string]string{"form_number": audit.Change(v.FormNumber, number)}, nil
+	})
+}
+
 // editVersion menjalankan satu perubahan pada versi draft di dalam
 // transaksi: hak E-11, versi dikunci, versi published ditolak, lalu entri
 // audit bila ada yang berubah (details tidak kosong).
@@ -545,7 +566,7 @@ func emptyVersion(ctx context.Context, q *db.Queries, templateID, risk string) e
 	if risk == RiskAP {
 		apRules = apRulesJSON(DefaultAPRules())
 	}
-	versionID, err := q.CreateFormatVersion(ctx, db.CreateFormatVersionParams{TemplateID: templateID, Version: 1, RiskMethod: risk, ApRules: apRules})
+	versionID, err := q.CreateFormatVersion(ctx, db.CreateFormatVersionParams{TemplateID: templateID, Version: 1, RiskMethod: risk, ApRules: apRules, PrintForm: PrintStandard})
 	if err != nil || risk == RiskNone {
 		return err
 	}
@@ -566,7 +587,7 @@ func copyVersion(ctx context.Context, q *db.Queries, templateID string, source F
 	versionID, err := q.CreateFormatVersion(ctx, db.CreateFormatVersionParams{
 		TemplateID: templateID, Version: 1, RiskMethod: source.RiskMethod,
 		HighlightRpnAbove: optionalSmall(source.HighlightRPNAbove), HighlightSeverityAtLeast: optionalSmall(source.HighlightSeverityAtLeast),
-		ApRules: apRulesJSON(source.APRules),
+		ApRules: apRulesJSON(source.APRules), PrintForm: source.PrintForm, FormNumber: optional(source.FormNumber),
 	})
 	if err != nil {
 		return err
@@ -635,6 +656,7 @@ func getVersion(ctx context.Context, q *db.Queries, id string) (FormatVersion, e
 	v := FormatVersion{
 		ID: row.ID, TemplateID: row.TemplateID, DocumentTypeKey: derefText(row.DocumentTypeKey), Version: int(row.Version), Status: row.Status, RiskMethod: row.RiskMethod,
 		HighlightRPNAbove: deref(row.HighlightRpnAbove), HighlightSeverityAtLeast: deref(row.HighlightSeverityAtLeast),
+		PrintForm: row.PrintForm, FormNumber: derefText(row.FormNumber),
 		Fields: []Field{}, Ratings: []Rating{}, Symbols: []Symbol{}, CreatedAt: row.CreatedAt.UTC(), PublishedAt: utcTime(row.PublishedAt), ChangedByPersonID: derefText(row.ChangedByPersonID),
 	}
 	if v.APRules, err = parseAPRules(row.ApRules); err != nil {
@@ -688,7 +710,8 @@ func fromTemplate(r db.GetFormatTemplateRow, versions []VersionSummary) FormatTe
 		ID: r.ID, Name: r.Name, DocumentTypeID: r.DocumentTypeID, DocumentTypeKey: derefText(r.DocumentTypeKey),
 		DocumentTypeName: r.DocumentTypeName, Methodology: derefText(r.Methodology), CustomerID: derefText(r.CustomerID),
 		CustomerCode: derefText(r.CustomerCode), Hidden: r.Hidden, Versions: versions,
-		RouteID: derefText(r.ApprovalRouteID), RouteName: derefText(r.ApprovalRouteName), CreatedAt: r.CreatedAt.UTC(),
+		RouteID: derefText(r.ApprovalRouteID), RouteName: derefText(r.ApprovalRouteName),
+		LayoutID: derefText(r.PrintLayoutID), LayoutName: derefText(r.PrintLayoutName), CreatedAt: r.CreatedAt.UTC(),
 	}
 }
 

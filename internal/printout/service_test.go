@@ -11,6 +11,7 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -143,8 +144,10 @@ func TestPrintService(t *testing.T) {
 	}
 
 	// Layout lain untuk customer AB: CP dicetak A4 (M6.1), tanpa mengubah kode.
+	// Layout bawaan: satu per jenis dokumen, ditambah milik format QCPC Koito
+	// (sesi Q2).
 	layouts, err := s.Layouts(ctx, e.Author)
-	if err != nil || len(layouts) != 3 {
+	if err != nil || len(layouts) != 4 {
 		t.Fatalf("layout bawaan: %d, %v", len(layouts), err)
 	}
 	var cpType string
@@ -378,9 +381,9 @@ func TestLogoFrozenAtRelease(t *testing.T) {
 	}
 }
 
-// TestPrintQCPC: dokumen QCPC Koito (D-247, D-248) bisa dipratinjau dan
-// dicetak. Bentuknya masih seperti Control Plan internal sampai Q2; yang
-// diperiksa di sini hanya judul kolom, isi, dan PDF yang tidak gagal.
+// TestPrintQCPC: dokumen QCPC Koito (D-247, D-248) dipratinjau dan dicetak
+// dengan bentuk lembarnya sendiri (sesi Q2), beserta REVISION RECORD yang
+// jumlah perubahan dan nama penyetujunya dihitung dari revisi terbit.
 func TestPrintQCPC(t *testing.T) {
 	e := doctest.Setup(t)
 	ctx := t.Context()
@@ -430,27 +433,87 @@ func TestPrintQCPC(t *testing.T) {
 		}
 	}
 	point, standard := doctest.FieldID(t, format, "POINT"), doctest.FieldID(t, format, "STANDARD")
-	if _, err := e.Docs.AddRow(ctx, e.Author, cp.ID, document.NewRow{ProcessID: e.ProcessSMT, Content: map[string]any{point: "Paste height", standard: "120 to 180 um"}}); err != nil {
-		t.Fatal(err)
-	}
-	page, err := s.Preview(ctx, e.Author, cp.ID, nil)
+	draft, err := e.Docs.AddRow(ctx, e.Author, cp.ID, document.NewRow{ProcessID: e.ProcessSMT, Content: map[string]any{point: "Paste height", standard: "120 to 180 um"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	body, err := json.Marshal(page)
-	if err != nil {
-		t.Fatal(err)
+	preview := func(revision *int) string {
+		t.Helper()
+		view, err := s.Preview(ctx, e.Author, cp.ID, revision)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Layout milik format, bukan layout Control Plan (migrasi 00066).
+		if len(view.Sheets) != 1 || len(view.Pages) != 0 || view.FontSize != 9.5 || !strings.Contains(view.HeadHTML, ".qc-logo") {
+			t.Fatalf("pratinjau: %d lembar, %d halaman, huruf %v", len(view.Sheets), len(view.Pages), view.FontSize)
+		}
+		return view.Sheets[0]
 	}
-	for _, want := range []string{"POINT", "STANDARD", "DATA RECORD", "Paste height", "120 to 180 um"} {
-		if !strings.Contains(string(body), want) {
+	// records membaca baris REVISION RECORD yang terisi: NO, TOT ITEM, APPROVAL.
+	records := func(sheet string) string {
+		re := regexp.MustCompile(`<tr[^>]*><td>(\d+)</td><td>[^<]*</td><td>([^<]*)</td><td class="qc-s">.*?</td><td>([^<]*)</td></tr>`)
+		var out []string
+		for _, m := range re.FindAllStringSubmatch(sheet, -1) {
+			out = append(out, strings.Join(m[1:], "/"))
+		}
+		return strings.Join(out, " ")
+	}
+	sheet := preview(nil)
+	for _, want := range []string{"POINT", "STANDARD", "DATA RECORD", "Paste height", "120 to 180 um", "REVISION RECORD :", "F-PIK-QA-022", "Page 1 of 1"} {
+		if !strings.Contains(sheet, want) {
 			t.Errorf("pratinjau tanpa %q", want)
 		}
+	}
+	if strings.Contains(sheet, "UNCONTROLLED") {
+		t.Error("pratinjau memuat watermark")
+	}
+	if got := records(sheet); got != "0/-/" {
+		t.Errorf("REVISION RECORD draft pertama: %q", got)
 	}
 	f, err := s.Print(ctx, e.Author, cp.ID, printout.Request{Purpose: printout.PurposeDraft, Format: "xlsx"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasSuffix(f.Name, "-00-draft.xlsx") || pageSize(t, f.Body, "CP") != 8 {
+	if !strings.HasSuffix(f.Name, "-00-draft.xlsx") || pageSize(t, f.Body, "QCPC") != 8 {
 		t.Errorf("cetak draft: %s", f.Name)
+	}
+
+	// Revisi 0 terbit dengan tanda tangan digital, lalu revisi 1 mengubah satu
+	// baris dan menambah satu baris.
+	dcc := doctest.NewActor(t, e.Pool, "dcc.uji", "work", doctest.All(access.RoleDocumentControl))
+	doctest.AttachScan(t, e.Pool, cp.ID)
+	if _, err := e.Docs.Release(ctx, dcc, cp.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.Pool.Exec(ctx, `WITH q AS (
+			INSERT INTO signature_requests (document_id, revision_id, revision, customer_id, route_id, route_name, snapshot, content_sha256, release_date, status, sent_by_person_id, sent_by_account_id, closed_at)
+			SELECT r.document_id, r.id, 0, $2, (SELECT id FROM approval_routes ORDER BY name LIMIT 1), 'Uji', '{}', repeat('a', 64), current_date, 'completed', $3, $4, now()
+			FROM document_revisions r WHERE r.document_id = $1 RETURNING id),
+		s AS (
+			INSERT INTO signature_slots (request_id, slot_order, stage, print_title, position_name, person_id, person_name)
+			SELECT id, 1, 'approved', 'QA / QC Mgr.', 'QA QC Manager', $3, 'Citra' FROM q)
+		INSERT INTO signatures (request_id, slot_order, person_id, account_id, person_name, print_title, stage, content_sha256)
+		SELECT id, 1, $3, $4, 'Citra', 'QA / QC Mgr.', 'approved', repeat('a', 64) FROM q`, cp.ID, e.CustomerAB, dcc.PersonID, dcc.AccountID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.Pool.Exec(ctx, `INSERT INTO document_revisions (document_id, revision, created_by_person_id) VALUES ($1, 1, $2)`, cp.ID, dcc.PersonID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.Pool.Exec(ctx, `UPDATE documents SET status = 'draft', revision = 1 WHERE id = $1`, cp.ID); err != nil {
+		t.Fatal(err)
+	}
+	row := draft.Rows[0]
+	if _, err := e.Docs.UpdateRow(ctx, e.Author, cp.ID, row.ID, document.RowUpdate{ProcessID: e.ProcessSMT, Content: map[string]any{point: "Paste height", standard: "130 to 170 um"}, Version: row.Version}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.Docs.AddRow(ctx, e.Author, cp.ID, document.NewRow{ProcessID: e.ProcessSMT, Content: map[string]any{point: "Paste area"}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := records(preview(nil)); got != "0/-/Citra 1/2/" {
+		t.Errorf("REVISION RECORD revisi 1: %q", got)
+	}
+	zero := 0
+	if got := records(preview(&zero)); got != "0/-/Citra" {
+		t.Errorf("REVISION RECORD revisi 0: %q", got)
 	}
 }
