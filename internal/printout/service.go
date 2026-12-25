@@ -43,6 +43,12 @@ const (
 	PurposeControlled = "controlled" // salinan terkendali bernomor; CONTROLLED COPY No. n
 )
 
+// Pilihan cover cetakan QCPC (D-252). Form lain tidak punya pilihan ini.
+const (
+	CoverInternalQCPC = "internal_qcpc" // cover internal, lalu lembar depan QCPC
+	CoverQCPC         = "qcpc"          // hanya lembar depan QCPC
+)
+
 // MaxScanBytes adalah ukuran scan bertanda tangan paling besar (ASUMSI E-109).
 const MaxScanBytes = 30 << 20
 
@@ -51,6 +57,7 @@ type Request struct {
 	Revision *int   // nil berarti revisi yang dikerjakan atau yang berlaku
 	Purpose  string // draft, signature, reference, atau controlled
 	Format   string // xlsx atau pdf
+	Cover    string // CoverInternalQCPC atau CoverQCPC; kosong berarti bawaan customer
 	BaseURL  string // alamat aplikasi untuk QR, misalnya http://127.0.0.1:8080
 }
 
@@ -68,6 +75,7 @@ type Log struct {
 	Purpose    string
 	Format     string
 	CopyNumber *int
+	Cover      string // kosong untuk form selain QCPC
 	SHA256     string
 	PrintedBy  string
 	PrintedAt  time.Time
@@ -202,13 +210,16 @@ func (s *Service) Print(ctx context.Context, actor access.Actor, id string, req 
 		}
 		if _, err := q.AddPrintLog(ctx, db.AddPrintLogParams{
 			DocumentID: id, RevisionID: info.ID, Revision: int16(revision), Purpose: req.Purpose, Format: req.Format,
-			CopyNumber: copyNumber, ContentSha256: hash, PrintedByPersonID: actor.PersonID, PrintedByAccountID: actor.AccountID,
+			CopyNumber: copyNumber, ContentSha256: hash, PrintedByPersonID: actor.PersonID, PrintedByAccountID: actor.AccountID, Cover: optionalText(in.Cover),
 		}); err != nil {
 			return err
 		}
 		details := map[string]string{"number": d.Number, "revision": strconv.Itoa(revision), "purpose": req.Purpose, "format": req.Format}
 		if copyNumber != nil {
 			details["copy"] = strconv.Itoa(int(*copyNumber))
+		}
+		if in.Cover != "" {
+			details["cover"] = in.Cover
 		}
 		return audit.Record(ctx, q, actor, audit.Event{Action: audit.ActionDocumentPrinted, TargetType: audit.TargetDocument, TargetID: id, Details: details})
 	})
@@ -259,6 +270,13 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 	if err != nil {
 		return Input{}, err
 	}
+	cover, err := coverOf(format, req.Cover, deref(row.QcpcCover), layout)
+	if err != nil {
+		return Input{}, err
+	}
+	if cover != "" {
+		layout.Cover = cover == CoverInternalQCPC
+	}
 	customer, err := s.q.GetCustomer(ctx, d.CustomerID)
 	if err != nil {
 		return Input{}, err
@@ -270,7 +288,7 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 	label := func(n int) string { return fmt.Sprintf("-%0*d", digits, n) }
 
 	in := Input{
-		Snapshot: snap, Format: format, Layout: layout, CustomerName: customer.Name, RevisionLabel: label(revision),
+		Snapshot: snap, Format: format, Layout: layout, Cover: cover, CustomerName: customer.Name, RevisionLabel: label(revision),
 		ContentHash: hash, Watermark: "UNCONTROLLED COPY", Status: "DRAFT",
 	}
 	// Nama perusahaan dan logo di kepala dan cover (bagian C). Logo dibekukan
@@ -396,6 +414,52 @@ func (s *Service) input(ctx context.Context, d document.Document, snap document.
 	return in, nil
 }
 
+// coverOf memilih cover satu cetakan (D-252): pilihan saat mencetak, lalu
+// pilihan customer, lalu layout format. Hasilnya kosong untuk form selain
+// QCPC, yang covernya hanya diatur layout.
+func coverOf(format template.FormatVersion, asked, customer string, layout Layout) (string, error) {
+	if asked != "" && asked != CoverInternalQCPC && asked != CoverQCPC {
+		return "", invalid("cover", problem.InvalidFormat, "Choose the internal cover with the QCPC cover, or only the QCPC cover.")
+	}
+	if format.PrintForm != template.PrintQCPC {
+		if asked != "" {
+			return "", invalid("cover", problem.NotAllowed, "Only a QCPC form has a choice of cover.")
+		}
+		return "", nil
+	}
+	for _, cover := range []string{asked, customer} {
+		if cover != "" {
+			return cover, nil
+		}
+	}
+	if layout.Cover {
+		return CoverInternalQCPC, nil
+	}
+	return CoverQCPC, nil
+}
+
+// DefaultCover memberi cover yang dipakai satu dokumen bila tidak dipilih saat
+// mencetak (L-4); kosong untuk form selain QCPC.
+func (s *Service) DefaultCover(ctx context.Context, actor access.Actor, id string) (string, error) {
+	d, err := s.docs.Get(ctx, actor, id)
+	if err != nil {
+		return "", err
+	}
+	format, err := template.LoadFormatVersion(ctx, s.q, d.FormatVersionID)
+	if err != nil || format.PrintForm != template.PrintQCPC {
+		return "", err
+	}
+	row, err := s.q.GetDocumentLayout(ctx, db.GetDocumentLayoutParams{FormatVersionID: d.FormatVersionID, CustomerID: d.CustomerID, DocumentTypeID: d.DocumentType.ID})
+	if err != nil {
+		return "", fmt.Errorf("membaca layout: %w", err)
+	}
+	layout, err := ParseLayout(row.Layout)
+	if err != nil {
+		return "", err
+	}
+	return coverOf(format, "", deref(row.QcpcCover), layout)
+}
+
 // fillRecords mengisi TOT ITEM dan APPROVAL di REVISION RECORD QCPC (sesi Q2):
 // jumlah baris yang ditambah, diubah, atau dihapus sejak revisi sebelumnya, dan
 // nama penyetuju yang menandatangani secara digital. Revisi pertama dan riwayat
@@ -446,7 +510,7 @@ func (s *Service) Logs(ctx context.Context, actor access.Actor, id string) ([]Lo
 	}
 	out := make([]Log, 0, len(rows))
 	for _, r := range rows {
-		item := Log{ID: r.ID, Revision: int(r.Revision), Purpose: r.Purpose, Format: r.Format, SHA256: r.ContentSha256, PrintedBy: r.PrintedBy, PrintedAt: r.PrintedAt.UTC()}
+		item := Log{ID: r.ID, Revision: int(r.Revision), Purpose: r.Purpose, Format: r.Format, Cover: deref(r.Cover), SHA256: r.ContentSha256, PrintedBy: r.PrintedBy, PrintedAt: r.PrintedAt.UTC()}
 		if r.CopyNumber != nil {
 			n := int(*r.CopyNumber)
 			item.CopyNumber = &n
@@ -640,6 +704,14 @@ func invalid(field, code, message string) error {
 	return &problem.ValidationError{Problems: []problem.Problem{{Field: field, Code: code, Message: message}}}
 }
 
+// optionalText memberi NULL untuk teks kosong.
+func optionalText(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
 func deref(s *string) string {
 	if s == nil {
 		return ""
@@ -775,8 +847,17 @@ type PageView struct {
 	// HeadHTML: kepala lembar bentuk TR-020 beserta gayanya (head.go); ""
 	// untuk kepala umum. Untuk QCPC hanya gayanya, yang dipakai Sheets.
 	HeadHTML string
-	// Sheets: isi setiap halaman QCPC, HTML yang sama dengan PDF (qcpchtml.go).
-	Sheets []string
+	// Sheets: setiap halaman QCPC, HTML yang sama dengan PDF: lembar depan
+	// (qcpcfronthtml.go), lalu tabel (qcpchtml.go).
+	Sheets []PageSheet
+}
+
+// PageSheet adalah satu halaman QCPC di pratinjau beserta ukuran kertasnya:
+// lembar depan A4 mendatar, tabelnya menurut layout format.
+type PageSheet struct {
+	HTML                     string
+	PaperW, PaperH           float64
+	Top, Right, Bottom, Left float64 // margin
 }
 
 // Preview menghitung rencana halaman satu revisi tanpa mencatat cetakan
@@ -832,8 +913,12 @@ func (s *Service) Preview(ctx context.Context, actor access.Actor, id string, re
 		if err != nil {
 			return PageView{}, err
 		}
+		for _, page := range frontPageHTML(sh) {
+			v.Sheets = append(v.Sheets, PageSheet{string(page), frontPaperW, frontPaperH, frontMarginMM, frontMarginMM, frontMarginMM, frontMarginMM})
+		}
+		m := sh.Layout.MarginsMM
 		for _, page := range sheets {
-			v.Sheets = append(v.Sheets, string(page))
+			v.Sheets = append(v.Sheets, PageSheet{string(page), plan.PaperW, plan.PaperH, m.Top, m.Right, m.Bottom, m.Left})
 		}
 		v.HeadHTML = "<style>" + qcpcCSS(sh) + "</style>"
 		return v, nil

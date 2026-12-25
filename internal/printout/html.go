@@ -50,7 +50,9 @@ var page = template.Must(template.New("page").Funcs(template.FuncMap{
 <style>
 @page { size: {{.Layout.Paper}} {{.Layout.Orientation}}; margin: {{.Layout.MarginsMM.Top}}mm {{.Layout.MarginsMM.Right}}mm {{.Layout.MarginsMM.Bottom}}mm {{.Layout.MarginsMM.Left}}mm; }
 @page cover { size: A4 portrait; margin: {{.Layout.MarginsMM.Top}}mm {{.Layout.MarginsMM.Right}}mm {{.Layout.MarginsMM.Bottom}}mm {{.Layout.MarginsMM.Left}}mm; }
-* { box-sizing: border-box; }
+{{if .Fronts}}@page front { size: A4 landscape; margin: 5mm; }
+.front { page: front; position: relative; break-after: page; }
+{{end}}* { box-sizing: border-box; }
 body { margin: 0; font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, Helvetica, sans-serif; font-size: {{.Layout.FontSize}}pt; color: #000; }
 h1 { font-size: {{.Layout.FontSize}}pt; font-size: 1.8em; margin: 0 0 2mm; }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; }
@@ -93,7 +95,8 @@ tr { break-inside: avoid; }
 {{if .Layout.Cover}}
 <section class="cover">{{.Cover}}{{template "marks" .}}</section>
 {{end}}
-{{range .Sheets}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">{{.}}</section>
+{{range .Fronts}}<section class="front">{{.}}</section>
+{{end}}{{range .Sheets}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">{{.}}</section>
 {{end}}{{range $pi, $pg := .Pages}}<section class="sheet" style="height:{{$.Plan.ContentH}}mm">
 <div class="pageno">Page {{inc $pi}} of {{len $.Pages}}</div>
 <div class="frame"{{if $pg.Diagram}} style="height:{{$.FrameMM}}mm"{{end}}>
@@ -149,7 +152,8 @@ type htmlView struct {
 	FrameMM     float64 // tinggi bingkai halaman diagram PFD; tabel setinggi isinya
 	Plan        planView
 	Pages       []htmlPage
-	Sheets      []template.HTML // halaman QCPC (qcpchtml.go); kosong untuk bentuk lain
+	Fronts      []template.HTML // lembar depan QCPC (qcpcfronthtml.go); kosong untuk bentuk lain
+	Sheets      []template.HTML // halaman tabel QCPC (qcpchtml.go); kosong untuk bentuk lain
 	FlowLeftMM  float64
 	Legend      template.HTML // legenda diagram PFD
 	Head        template.HTML // kepala lembar bentuk TR-020; kosong untuk kepala umum
@@ -273,7 +277,7 @@ func HTML(sh Sheet) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		v.Sheets = sheets
+		v.Fronts, v.Sheets = frontPageHTML(sh), sheets
 	} else {
 		v.Pages = pagesOf(sh, plan)
 	}

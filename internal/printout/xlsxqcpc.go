@@ -153,14 +153,14 @@ func writeQCPC(f *excelize.File, name string, sh Sheet) error {
 	// dari ruang PDF karena watermark dan kaki halaman ada di margin.
 	w.k = (q.HeightMM - 2*marginExtraMM) * 0.99 / (q.InnerH + 2*(qcpcGapMM+qcpcPadYMM)) * mmPt
 
-	v := qcpcView{qcpcSheet: q, Count: len(q.Pages), Heads: q.heads(), MarkText: qcpcNumber(sh.MarkLabel)}
+	v := qcpcView{qcpcSheet: q, Count: q.Count(), Heads: q.heads(), MarkText: qcpcNumber(sh.MarkLabel)}
 	for i, page := range q.Pages {
 		if i > 0 {
 			if err := f.InsertPageBreak(name, cell(1, len(w.tops))); err != nil {
 				return err
 			}
 		}
-		v.No, v.Page = i+1, page
+		v.No, v.Page = len(q.Front)+i+1, page
 		if err := w.page(v); err != nil {
 			return err
 		}
@@ -170,21 +170,12 @@ func writeQCPC(f *excelize.File, name string, sh Sheet) error {
 	if err := pageSetup(f, name, sh, "", w.last, len(w.tops)-1, 0, 100); err != nil {
 		return err
 	}
-	first := uint(1)
+	first := uint(len(q.Front) + 1)
 	if err := f.SetPageLayout(name, &excelize.PageLayoutOptions{FirstPageNumber: &first}); err != nil {
 		return err
 	}
-	hash := sh.ContentHash
-	if len(hash) > 12 {
-		hash = hash[:12]
-	}
-	header := ""
-	if sh.Watermark != "" {
-		header = "&C&\"Arial,Bold\"&16&KC00000" + sh.Watermark
-	}
-	// Jumlah halaman ditulis dari hitungan, karena &N ikut menghitung cover.
-	return f.SetHeaderFooter(name, &excelize.HeaderFooterOptions{OddHeader: header,
-		OddFooter: fmt.Sprintf("&L&\"Arial\"&8%s%s · %s · SHA-256 %s&R&\"Arial\"&8Page &P of %d", sh.Number, sh.RevisionLabel, sh.Status, hash, len(q.Pages))})
+	return f.SetHeaderFooter(name, &excelize.HeaderFooterOptions{OddHeader: qcpcHeader(sh),
+		OddFooter: fmt.Sprintf("&L&\"Arial\"&8%s&R&\"Arial\"&8Page &P of %d", qcpcFooter(sh), q.Count())})
 }
 
 // setGrid menyusun garis tegak lembar dan lebar kolomnya.

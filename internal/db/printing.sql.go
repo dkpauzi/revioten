@@ -13,8 +13,8 @@ import (
 )
 
 const addPrintLog = `-- name: AddPrintLog :one
-INSERT INTO print_logs (document_id, revision_id, revision, purpose, format, copy_number, content_sha256, printed_by_person_id, printed_by_account_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+INSERT INTO print_logs (document_id, revision_id, revision, purpose, format, copy_number, content_sha256, printed_by_person_id, printed_by_account_id, cover)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING id, printed_at
 `
 
@@ -28,6 +28,7 @@ type AddPrintLogParams struct {
 	ContentSha256      string
 	PrintedByPersonID  string
 	PrintedByAccountID string
+	Cover              *string
 }
 
 type AddPrintLogRow struct {
@@ -46,6 +47,7 @@ func (q *Queries) AddPrintLog(ctx context.Context, arg AddPrintLogParams) (AddPr
 		arg.ContentSha256,
 		arg.PrintedByPersonID,
 		arg.PrintedByAccountID,
+		arg.Cover,
 	)
 	var i AddPrintLogRow
 	err := row.Scan(&i.ID, &i.PrintedAt)
@@ -89,19 +91,31 @@ func (q *Queries) CreatePrintLayout(ctx context.Context, arg CreatePrintLayoutPa
 	return id, err
 }
 
+const getCustomerQCPCCover = `-- name: GetCustomerQCPCCover :one
+SELECT qcpc_cover FROM customers WHERE id = $1
+`
+
+func (q *Queries) GetCustomerQCPCCover(ctx context.Context, id string) (*string, error) {
+	row := q.db.QueryRow(ctx, getCustomerQCPCCover, id)
+	var qcpc_cover *string
+	err := row.Scan(&qcpc_cover)
+	return qcpc_cover, err
+}
+
 const getDocumentLayout = `-- name: GetDocumentLayout :one
 
-SELECT l.id, l.name, l.document_type_id, l.is_default, l.layout, l.updated_at
+SELECT l.id, l.name, l.document_type_id, l.is_default, l.layout, l.updated_at,
+       (SELECT cu.qcpc_cover FROM customers cu WHERE cu.id = $1) AS qcpc_cover
 FROM print_layouts l
 WHERE l.id = coalesce(
-    (SELECT f.print_layout_id FROM format_template_versions v JOIN format_templates f ON f.id = v.template_id WHERE v.id = $1),
-    (SELECT c.layout_id FROM customer_print_layouts c WHERE c.customer_id = $2 AND c.document_type_id = $3),
+    (SELECT f.print_layout_id FROM format_template_versions v JOIN format_templates f ON f.id = v.template_id WHERE v.id = $2),
+    (SELECT c.layout_id FROM customer_print_layouts c WHERE c.customer_id = $1 AND c.document_type_id = $3),
     (SELECT d.id FROM print_layouts d WHERE d.document_type_id = $3 AND d.is_default))
 `
 
 type GetDocumentLayoutParams struct {
-	FormatVersionID string
 	CustomerID      string
+	FormatVersionID string
 	DocumentTypeID  string
 }
 
@@ -112,14 +126,15 @@ type GetDocumentLayoutRow struct {
 	IsDefault      bool
 	Layout         []byte
 	UpdatedAt      time.Time
+	QcpcCover      *string
 }
 
 // Tahap 6: cetak, layout, catatan cetak, scan, dan verifikasi.
 // GetDocumentLayout memberi layout milik format dokumen itu (sesi Q2), layout
 // yang dipakai customer untuk satu jenis dokumen, atau layout bawaan jenis itu
-// (M6.1).
+// (M6.1), beserta pilihan cover QCPC customer itu (D-252).
 func (q *Queries) GetDocumentLayout(ctx context.Context, arg GetDocumentLayoutParams) (GetDocumentLayoutRow, error) {
-	row := q.db.QueryRow(ctx, getDocumentLayout, arg.FormatVersionID, arg.CustomerID, arg.DocumentTypeID)
+	row := q.db.QueryRow(ctx, getDocumentLayout, arg.CustomerID, arg.FormatVersionID, arg.DocumentTypeID)
 	var i GetDocumentLayoutRow
 	err := row.Scan(
 		&i.ID,
@@ -128,6 +143,7 @@ func (q *Queries) GetDocumentLayout(ctx context.Context, arg GetDocumentLayoutPa
 		&i.IsDefault,
 		&i.Layout,
 		&i.UpdatedAt,
+		&i.QcpcCover,
 	)
 	return i, err
 }
@@ -412,7 +428,7 @@ func (q *Queries) ListPrintLayouts(ctx context.Context) ([]ListPrintLayoutsRow, 
 }
 
 const listPrintLogs = `-- name: ListPrintLogs :many
-SELECT l.id, l.revision, l.purpose, l.format, l.copy_number, l.content_sha256, p.name AS printed_by, l.printed_at
+SELECT l.id, l.revision, l.purpose, l.format, l.copy_number, l.content_sha256, p.name AS printed_by, l.printed_at, l.cover
 FROM print_logs l JOIN people p ON p.id = l.printed_by_person_id
 WHERE l.document_id = $1
 ORDER BY l.printed_at DESC
@@ -428,6 +444,7 @@ type ListPrintLogsRow struct {
 	ContentSha256 string
 	PrintedBy     string
 	PrintedAt     time.Time
+	Cover         *string
 }
 
 func (q *Queries) ListPrintLogs(ctx context.Context, documentID string) ([]ListPrintLogsRow, error) {
@@ -448,6 +465,7 @@ func (q *Queries) ListPrintLogs(ctx context.Context, documentID string) ([]ListP
 			&i.ContentSha256,
 			&i.PrintedBy,
 			&i.PrintedAt,
+			&i.Cover,
 		); err != nil {
 			return nil, err
 		}
@@ -630,6 +648,25 @@ type SetCustomerPrintLayoutParams struct {
 func (q *Queries) SetCustomerPrintLayout(ctx context.Context, arg SetCustomerPrintLayoutParams) error {
 	_, err := q.db.Exec(ctx, setCustomerPrintLayout, arg.CustomerID, arg.DocumentTypeID, arg.LayoutID)
 	return err
+}
+
+const setCustomerQCPCCover = `-- name: SetCustomerQCPCCover :execrows
+UPDATE customers SET qcpc_cover = $2 WHERE id = $1
+`
+
+type SetCustomerQCPCCoverParams struct {
+	ID    string
+	Cover *string
+}
+
+// SetCustomerQCPCCover menyimpan pilihan cover QCPC satu customer (D-252);
+// NULL kembali ke bawaan.
+func (q *Queries) SetCustomerQCPCCover(ctx context.Context, arg SetCustomerQCPCCoverParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setCustomerQCPCCover, arg.ID, arg.Cover)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const setRevisionReleaseDate = `-- name: SetRevisionReleaseDate :exec

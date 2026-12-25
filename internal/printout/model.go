@@ -18,6 +18,7 @@ type Input struct {
 	Previous      *document.Snapshot // revisi terbit sebelumnya, untuk tanda revisi; nil untuk revisi pertama
 	Format        template.FormatVersion
 	Layout        Layout
+	Cover         string // cover cetakan QCPC (D-252); "" untuk form lain
 	CustomerName  string
 	RevisionLabel string // misalnya -01
 	Status        string // DRAFT, EFFECTIVE, atau SUPERSEDED (M6.9)

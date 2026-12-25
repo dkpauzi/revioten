@@ -1,7 +1,7 @@
 # Rancangan · Format QCPC Koito untuk Control Plan
 
 - **Dibuat:** 25 Desember 2026, atas permintaan pemilik.
-- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Sesi Q1, Q2, dan Q3 dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md`, `docs/catatan/Q2-cetakan-qcpc.md`, dan `docs/catatan/Q3-lembar-depan-qcpc.md`); Q4 belum. Setiap sesi di bagian 7 dimulai sesudah pemilik menyetujui rencananya.
+- **Status:** disetujui pemilik pada hari yang sama (D-247 sampai D-249). **Keempat sesinya dibangun 25 Desember 2026** (catatan: `docs/catatan/Q1-format-qcpc-koito.md`, `Q2-cetakan-qcpc.md`, `Q3-lembar-depan-qcpc.md`, dan `Q4-cetak-lembar-depan.md`).
 - **Mockup:** `docs/rencana/mockup-qcpc.html`.
 - **Sumber bentuk form:** manual kualitas PT Indonesia Koito edisi 2026 (Lampiran 10, form F-PIK-QA-022) dan satu contoh form terisi. Keduanya tidak ada di repo.
 
@@ -81,10 +81,12 @@ Diagramnya:
 
 - **Satu sumber langkah.** PFD internal tetap dokumen sendiri dengan nomornya sendiri. QCPC menggambar langkah yang sama dengan delapan lambang form customer. Bila langkah di PFD berubah, diagram QCPC ikut berubah selama masih draft.
 - Lambang awal: Decision menjadi quality inspection, simbol lain menjadi proses. Penyusun menggantinya per langkah di tab **Lembar depan**.
-- Lompatan (D-227) digambar di kiri lambang, supaya tidak melewati nama proses. Aturan bentroknya diperiksa dengan test yang sama seperti D-242.
+- Lompatan (D-227) digambar di kiri lambang, supaya tidak melewati nama proses. Bila jalurnya tidak bebas, lompatan ditulis, misalnya "OK → 12" (D-252). Aturan bentroknya diperiksa dengan cara yang sama seperti D-242.
+- Sampai 14 langkah memakai dua kolom, sampai 30 langkah tiga kolom, dan sisanya di lembar depan berikutnya (D-252).
 - Pindah kolom memakai garis, bukan konektor huruf, karena lingkaran kecil di form ini berarti WIP stock station.
 - Kotak NCP, SCRAP, dan REWORK tidak digambar, karena form tidak punya simbolnya.
-- Bagian per PCB (D-155): setiap PCB mendapat lembar depan dan lembar tabelnya sendiri.
+- Bagian per PCB (D-155): setiap PCB mendapat lembar depan dan lembar tabelnya sendiri. Semua lembar depan ada di depan, lalu semua tabel (D-252).
+- Langkah atau part yang berubah sejak revisi sebelumnya mendapat segitiga merah (D-241, D-252).
 
 Daftar part yang lebih dari 39 baris berlanjut di lembar lanjutan. Hurufnya kecil (sekitar 6 pt) karena form memuat 39 baris di A4.
 
@@ -95,7 +97,7 @@ Pilihan ini tampil di panel **Cetak**, hanya untuk format yang punya cover sendi
 - **Cover internal + cover QCPC**
 - **Hanya cover QCPC**
 
-Isi awalnya diatur per customer di **Print layouts**. Pilihan yang dipakai dicatat di log cetak. Isi dokumen dan hash-nya sama untuk kedua pilihan, karena cover hanya cara mencetak.
+Isi awalnya diatur per customer di **Print layouts**; sebelum diatur, dipakai cover internal + cover QCPC (D-252). Pilihan yang dipakai dicatat di log cetak. Isi dokumen dan hash-nya sama untuk kedua pilihan, karena cover hanya cara mencetak.
 
 ### Rute approval QCPC Koito (D-249)
 
@@ -111,7 +113,7 @@ Form QCPC punya tiga kotak untuk supplier, jadi dibuat rute dengan tepat tiga pe
 - Rute ini terpasang sendiri pada Control Plan berformat QCPC Koito, tanpa mengisi alasan. PFD dan PFMEA di set yang sama tetap memakai rute bawaan customer (D-47).
 - Cover internal Control Plan itu memuat tiga penanda tangan yang sama, jadi kedua pilihan cover selalu cocok.
 - Rute adalah master data, jadi bisa diubah di **Approval routes**.
-- Bila rute lain dengan beberapa Approved tetap dipilih dengan alasan, pencetakan tanpa cover internal ditolak dengan pesan yang jelas **(usulan)**, supaya tidak ada penanda tangan yang hilang.
+- Bila rute lain dengan beberapa Approved tetap dipilih dengan alasan, kotak SUPPLIER di lembar depan dibagi menurut jumlah penanda tangan, sama seperti di tabel. Jadi tidak ada penanda tangan yang hilang, dan **Hanya cover QCPC** tidak perlu ditolak (D-252).
 
 ## 7. Urutan pembangunan
 
@@ -122,7 +124,7 @@ Setiap sesi ditutup dengan test, catatan, Help dua bahasa, dan commit sendiri.
 | Q1 (selesai) | Format QCPC Koito, kolom baru, kunci cadangan, rute QCPC Koito, dan pilihan format saat membuat dokumen | Satu set PFD v1, PFMEA v2, dan QCPC Koito bisa dibuat, diisi, dan dirakit dari process template; Control Plan-nya memakai rute QCPC Koito |
 | Q2 (selesai) | Lembar tabel di pratinjau, PDF, dan Excel | Bentuknya sama dengan mockup, dan Control Plan v1 dan v2 tidak berubah |
 | Q3 (selesai) | Tab Lembar depan: lambang per langkah dan daftar part, ikut snapshot dan perbandingan revisi; lambangnya ikut saat menyalin model | Revisi terbit tidak berubah walaupun PFD atau daftar part diubah |
-| Q4 | Cetakan lembar depan dan pilihan cover | Dua pilihan cover benar di PDF dan Excel, tanpa garis yang bertabrakan |
+| Q4 (selesai) | Cetakan lembar depan dan pilihan cover | Dua pilihan cover benar di PDF dan Excel, tanpa garis yang bertabrakan |
 
 Yang dijaga di semua sesi:
 

@@ -182,6 +182,7 @@ type Customer struct {
 	DefaultFormSetID   *string
 	SignatureMode      string
 	SubmissionRequired bool
+	QcpcCover          *string
 }
 
 type CustomerCode struct {
@@ -686,6 +687,7 @@ type PrintLog struct {
 	PrintedByPersonID  string
 	PrintedByAccountID string
 	PrintedAt          time.Time
+	Cover              *string
 }
 
 type ProblemReport struct {

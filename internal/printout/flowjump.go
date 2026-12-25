@@ -39,11 +39,12 @@ type jump struct{ From, To int }
 // jumpRoom adalah ruang garis lompatan di kanan alur, dalam milimeter dari
 // pusat alur.
 type jumpRoom struct {
-	Back  bool    // lompatan mundur boleh menjadi garis
-	Near  float64 // jalur pertama
-	Far   float64 // jalur pertama di luar konektor lompatan
-	Step  float64 // jarak antar jalur
-	Limit float64 // jalur terjauh
+	Back    bool    // lompatan mundur boleh menjadi garis
+	Written bool    // lompatan yang bukan garis ditulis di langkah asalnya, tanpa konektor di langkah tujuannya (lembar depan QCPC)
+	Near    float64 // jalur pertama
+	Far     float64 // jalur pertama di luar konektor lompatan
+	Step    float64 // jarak antar jalur
+	Limit   float64 // jalur terjauh
 }
 
 // jumpLanes memilih lompatan yang digambar sebagai garis dan memberi jarak
@@ -81,10 +82,10 @@ func jumpLanes(jumps []jump, group []int, room jumpRoom) map[int]float64 {
 			if !conn[c.From] {
 				continue
 			}
-			if c.To == j.To {
+			if c.To == j.To && !room.Written {
 				return l, false
 			}
-			if passes(c.From, float64(c.From)) || passes(c.To, enter(c.To)) {
+			if passes(c.From, float64(c.From)) || !room.Written && passes(c.To, enter(c.To)) {
 				l.x = max(l.x, room.Far)
 			}
 		}

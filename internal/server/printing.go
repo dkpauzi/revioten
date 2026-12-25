@@ -19,7 +19,7 @@ import (
 // PrintDocument menjawab POST /api/v1/documents/{documentId}/print.
 func (a *apiServer) PrintDocument(ctx context.Context, req PrintDocumentRequestObject) (PrintDocumentResponseObject, error) {
 	b := req.Body
-	f, err := a.printing.Print(ctx, actorFrom(ctx), req.DocumentId, printout.Request{Revision: b.Revision, Purpose: b.Purpose, Format: b.Format})
+	f, err := a.printing.Print(ctx, actorFrom(ctx), req.DocumentId, printout.Request{Revision: b.Revision, Purpose: b.Purpose, Format: b.Format, Cover: deref(b.Cover)})
 	if err != nil {
 		return nil, err
 	}
@@ -36,10 +36,14 @@ func (a *apiServer) ListDocumentPrints(ctx context.Context, req ListDocumentPrin
 	if err != nil {
 		return nil, err
 	}
-	out := PrintLogList{Items: make([]PrintLog, 0, len(logs))}
+	cover, err := a.printing.DefaultCover(ctx, actorFrom(ctx), req.DocumentId)
+	if err != nil {
+		return nil, err
+	}
+	out := PrintLogList{Items: make([]PrintLog, 0, len(logs)), DefaultCover: optionalCover(cover)}
 	for _, l := range logs {
 		out.Items = append(out.Items, PrintLog{Id: l.ID, Revision: l.Revision, Purpose: PrintLogPurpose(l.Purpose), Format: PrintLogFormat(l.Format),
-			CopyNumber: l.CopyNumber, Sha256: l.SHA256, PrintedBy: l.PrintedBy, PrintedAt: l.PrintedAt})
+			CopyNumber: l.CopyNumber, Cover: optionalCover(l.Cover), Sha256: l.SHA256, PrintedBy: l.PrintedBy, PrintedAt: l.PrintedAt})
 	}
 	return ListDocumentPrints200JSONResponse(out), nil
 }
@@ -160,9 +164,30 @@ func (a *apiServer) SetCustomerPrintLayout(ctx context.Context, req SetCustomerP
 	return SetCustomerPrintLayout200JSONResponse(toCustomerLayouts(m)), nil
 }
 
-func toCustomerLayouts(m map[string]string) CustomerPrintLayoutList {
-	out := CustomerPrintLayoutList{Items: make([]CustomerPrintLayout, 0, len(m))}
-	for t, l := range m {
+// SetCustomerQCPCCover menjawab PUT /api/v1/customers/{customerId}/qcpc-cover.
+func (a *apiServer) SetCustomerQCPCCover(ctx context.Context, req SetCustomerQCPCCoverRequestObject) (SetCustomerQCPCCoverResponseObject, error) {
+	if err := a.printing.SetCustomerCover(ctx, actorFrom(ctx), req.CustomerId, deref(req.Body.Cover)); err != nil {
+		return nil, err
+	}
+	m, err := a.printing.CustomerLayouts(ctx, actorFrom(ctx), req.CustomerId)
+	if err != nil {
+		return nil, err
+	}
+	return SetCustomerQCPCCover200JSONResponse(toCustomerLayouts(m)), nil
+}
+
+// optionalCover memberi pilihan cover QCPC, atau nil bila tidak ada (D-252).
+func optionalCover(cover string) *QCPCCover {
+	if cover == "" {
+		return nil
+	}
+	c := QCPCCover(cover)
+	return &c
+}
+
+func toCustomerLayouts(m printout.CustomerChoice) CustomerPrintLayoutList {
+	out := CustomerPrintLayoutList{Items: make([]CustomerPrintLayout, 0, len(m.Layouts)), QcpcCover: optionalCover(m.QCPCCover)}
+	for t, l := range m.Layouts {
 		out.Items = append(out.Items, CustomerPrintLayout{DocumentTypeId: t, LayoutId: l})
 	}
 	return out
@@ -244,9 +269,11 @@ func (a *apiServer) GetPagePreview(ctx context.Context, req GetPagePreviewReques
 			Vertical bool   `json:"vertical"`
 		}{c.Group, c.Label, c.Vertical})
 	}
-	for _, html := range v.Sheets {
-		// QCPC: satu halaman utuh dari server, tanpa baris (sesi Q2).
-		page := PreviewPage{SheetHtml: &html}
+	for _, sheet := range v.Sheets {
+		// QCPC: satu halaman utuh dari server, tanpa baris (sesi Q2), dengan
+		// ukuran kertasnya sendiri (lembar depan A4 mendatar, sesi Q4).
+		page := PreviewPage{SheetHtml: &sheet.HTML, Paper: &PreviewPaper{WMm: float32(sheet.PaperW), HMm: float32(sheet.PaperH),
+			TopMm: float32(sheet.Top), RightMm: float32(sheet.Right), BottomMm: float32(sheet.Bottom), LeftMm: float32(sheet.Left)}}
 		page.Rows = orEmpty(page.Rows)
 		out.Pages = append(out.Pages, page)
 	}

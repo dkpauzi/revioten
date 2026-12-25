@@ -30,17 +30,33 @@ func XLSX(sh Sheet) ([]byte, error) {
 	if err := f.SetSheetName("Sheet1", data); err != nil {
 		return nil, err
 	}
+	// Lembar di depan isi: cover, lalu lembar depan QCPC (sesi Q4). Semuanya
+	// dipindah sebelum ditulis, karena nama terdefinisi (area cetak) menyimpan
+	// nomor urut sheet.
+	type sheetWriter struct {
+		name  string
+		write func(*excelize.File, string, Sheet) error
+	}
+	var before []sheetWriter
 	if sh.Layout.Cover {
-		if _, err := f.NewSheet("Cover"); err != nil {
+		before = append(before, sheetWriter{"Cover", writeCover})
+	}
+	if isQCPC(sh) {
+		before = append(before, sheetWriter{frontSheetName, writeQCPCFront})
+	}
+	for _, s := range before {
+		if _, err := f.NewSheet(s.name); err != nil {
 			return nil, err
 		}
-		// Cover di depan. Dipindah sebelum ditulis, karena nama terdefinisi
-		// (area cetak) menyimpan nomor urut sheet.
-		if err := f.MoveSheet("Cover", data); err != nil {
+		if err := f.MoveSheet(s.name, data); err != nil {
 			return nil, err
 		}
+	}
+	if len(before) > 0 {
 		f.SetActiveSheet(0)
-		if err := writeCover(f, "Cover", sh); err != nil {
+	}
+	for _, s := range before {
+		if err := s.write(f, s.name, sh); err != nil {
 			return nil, err
 		}
 	}

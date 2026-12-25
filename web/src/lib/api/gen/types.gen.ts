@@ -629,6 +629,22 @@ export type PreviewPage = {
      * The whole sheet inside the page margins, the same HTML as the PDF; its style is in head_html. Only for print form qcpc; the page then has no rows.
      */
     sheet_html?: string;
+    paper?: PreviewPaper;
+};
+
+/**
+ * Paper of one page with sheet_html. The front sheet of a QCPC is A4 landscape, its table A3 (D-252).
+ */
+export type PreviewPaper = {
+    w_mm: number;
+    h_mm: number;
+    /**
+     * Page margin, like right_mm, bottom_mm, and left_mm.
+     */
+    top_mm: number;
+    right_mm: number;
+    bottom_mm: number;
+    left_mm: number;
 };
 
 export type PersonInfoList = {
@@ -3217,7 +3233,16 @@ export type PrintRequest = {
      * Leave out for the open draft, or the revision in force when there is no draft.
      */
     revision?: number;
+    /**
+     * internal_qcpc or qcpc, only for a QCPC form (D-252). Leave out for the default of the customer.
+     */
+    cover?: string;
 };
+
+/**
+ * Cover of a printed QCPC (D-252): internal_qcpc is the internal cover followed by the QCPC front sheet, qcpc is only the QCPC front sheet.
+ */
+export type QcpcCover = 'internal_qcpc' | 'qcpc';
 
 export type PrintLog = {
     id: string;
@@ -3225,6 +3250,7 @@ export type PrintLog = {
     purpose: 'draft' | 'signature' | 'reference' | 'controlled';
     format: 'xlsx' | 'pdf';
     copy_number?: number;
+    cover?: QcpcCover;
     /**
      * SHA-256 of the printed content.
      */
@@ -3235,6 +3261,7 @@ export type PrintLog = {
 
 export type PrintLogList = {
     items: Array<PrintLog>;
+    default_cover?: QcpcCover;
 };
 
 export type SignedScan = {
@@ -3314,6 +3341,14 @@ export type CustomerPrintLayout = {
 
 export type CustomerPrintLayoutList = {
     items: Array<CustomerPrintLayout>;
+    qcpc_cover?: QcpcCover;
+};
+
+export type CustomerQcpcCoverInput = {
+    /**
+     * internal_qcpc or qcpc; leave out to go back to the default of the form.
+     */
+    cover?: string;
 };
 
 export type CustomerPrintLayoutInput = {
@@ -11574,6 +11609,41 @@ export type SetCustomerPrintLayoutResponses = {
 };
 
 export type SetCustomerPrintLayoutResponse = SetCustomerPrintLayoutResponses[keyof SetCustomerPrintLayoutResponses];
+
+export type SetCustomerQcpcCoverData = {
+    body: CustomerQcpcCoverInput;
+    path: {
+        customerId: string;
+    };
+    query?: never;
+    url: '/api/v1/customers/{customerId}/qcpc-cover';
+};
+
+export type SetCustomerQcpcCoverErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type SetCustomerQcpcCoverError = SetCustomerQcpcCoverErrors[keyof SetCustomerQcpcCoverErrors];
+
+export type SetCustomerQcpcCoverResponses = {
+    /**
+     * The choices after the change.
+     */
+    200: CustomerPrintLayoutList;
+};
+
+export type SetCustomerQcpcCoverResponse = SetCustomerQcpcCoverResponses[keyof SetCustomerQcpcCoverResponses];
 
 export type ListDocumentTemplatesData = {
     body?: never;

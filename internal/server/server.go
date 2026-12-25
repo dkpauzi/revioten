@@ -232,7 +232,9 @@ type PrintService interface {
 	CreateLayout(ctx context.Context, actor access.Actor, in printout.LayoutInput) (printout.PrintLayout, error)
 	UpdateLayout(ctx context.Context, actor access.Actor, id string, in printout.LayoutInput) (printout.PrintLayout, error)
 	SetCustomerLayout(ctx context.Context, actor access.Actor, customerID, documentTypeID, layoutID string) error
-	CustomerLayouts(ctx context.Context, actor access.Actor, customerID string) (map[string]string, error)
+	CustomerLayouts(ctx context.Context, actor access.Actor, customerID string) (printout.CustomerChoice, error)
+	SetCustomerCover(ctx context.Context, actor access.Actor, customerID, cover string) error
+	DefaultCover(ctx context.Context, actor access.Actor, id string) (string, error)
 }
 
 type ChangeRequestService interface {

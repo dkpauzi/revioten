@@ -153,12 +153,16 @@ func TestQCPCSheet(t *testing.T) {
 	page := qcpcHTML(t, sh)
 	const pages = 2
 	wantCount(t, "halaman", page, `class="sheet"`, pages)
-	for _, s := range []string{"QUALITY CONTROL PROCESS CHART</", "NUMBER : SC-AB-001-02", ": PT. INDONESIA KOITO", ": 12A345-6789", ": MAIN BOARD LH",
+	// Judul, nomor form, dan watermark juga ada di lembar depan (sesi Q4).
+	for _, s := range []string{"QUALITY CONTROL PROCESS CHART</", "F-PIK-QA-022", `class="wm"`} {
+		wantCount(t, "setiap halaman", page, s, 1+pages)
+	}
+	for _, s := range []string{"NUMBER : SC-AB-001-02", ": PT. INDONESIA KOITO", ": 12A345-6789", ": MAIN BOARD LH",
 		": MASS PRODUCTION", ": Tray", ": Laser marking", "RE-ACTION PLAN", ">FREQUENCY<", ">INITIAL<", ">REGULAR<", ">CHECK POINT<",
-		"F-PIK-QA-022", "SYMBOL OF LEGEND", ": Important Point", ": Customer Regulation", `class="wm"`} {
+		"SYMBOL OF LEGEND", ": Important Point", ": Customer Regulation"} {
 		wantCount(t, "setiap halaman", page, s, pages)
 	}
-	for _, s := range []string{"REVISION RECORD :", "TOT ITEM", "APPROVED BY PT. INDONESIA KOITO", "SUPPLIER : PT. PABRIK CONTOH", ">Andi<", ">Budi<", "Page 1 of 2", "Page 2 of 2"} {
+	for _, s := range []string{"REVISION RECORD :", "TOT ITEM", "APPROVED BY PT. INDONESIA KOITO", "SUPPLIER : PT. PABRIK CONTOH", "<td>Andi<", "<td>Budi<", "Page 1 of 3", "Page 2 of 3", "Page 3 of 3"} {
 		wantCount(t, "halaman pertama", page, s, 1)
 	}
 	// Kolom simbol menjadi gambar di kolom POINT: empat bintang dan dua
@@ -484,9 +488,10 @@ func TestQCPCXLSX(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	name := f.GetSheetList()[0]
-	if name != "QCPC" {
-		t.Errorf("nama lembar: %q", name)
+	// Lembar depan (sesi Q4) ada di depan tabelnya; isinya di TestFrontXLSX.
+	name := "QCPC"
+	if got := strings.Join(f.GetSheetList(), ","); got != "QCPC Cover,QCPC" {
+		t.Errorf("lembar: %s", got)
 	}
 	rows, err := f.GetRows(name)
 	if err != nil {
@@ -513,17 +518,18 @@ func TestQCPCXLSX(t *testing.T) {
 		}
 	}
 	parts := xlsxParts(t, body)
-	drawing := drawingXML(t, body)
+	drawing := parts["xl/drawings/drawing2.xml"]
 	wantCount(t, "bintang", drawing, `prst="star5"`, 4+2)
 	wantCount(t, "segitiga R", drawing, `prst="flowChartMerge"`, 2+2)
 	wantCount(t, "tanda revisi", drawing, `prst="triangle"`, 1)
-	footer := parts["xl/worksheets/sheet1.xml"]
-	if !strings.Contains(footer, "Page &amp;P of 2") || strings.Contains(footer, "&amp;N") {
-		t.Error("kaki halaman tanpa Page n of 2")
+	// Nomor halaman mulai sesudah lembar depan.
+	footer := sheetXML(t, body, name)
+	if !strings.Contains(footer, "Page &amp;P of 3") || strings.Contains(footer, "&amp;N") || !strings.Contains(footer, `firstPageNumber="2"`) {
+		t.Error("kaki halaman tanpa Page n of 3 mulai dari 2")
 	}
 
 	// Tinggi setiap halaman muat di antara margin, dan lebarnya muat di kertas.
-	breaks := append(rowBreaks(t, body), len(rows))
+	breaks := append(breaksIn(footer), len(rows))
 	if len(breaks) != len(q.Pages) {
 		t.Fatalf("%d halaman Excel, ingin %d", len(breaks), len(q.Pages))
 	}
@@ -603,7 +609,24 @@ func TestSampleQCPC(t *testing.T) {
 	if err != nil {
 		t.Log("PDF dilewati:", err)
 	}
-	for name, in := range map[string]Input{"qcpc": qcpcInput(), "qcpc-pcb": boards, "qcpc-panjang": long} {
+	// Lembar depan (sesi Q4): seperti mockup dengan satu lambang dan satu part
+	// berubah, alur 24 langkah dengan lompatan, dan alur 38 langkah.
+	front := frontInput()
+	front.Snapshot.Flow[2].QCPCSymbol = "process"
+	front.Snapshot.Parts[1].Supplier = "PT. PCB BARU"
+	front.Layout.Cover = true
+	three, sheets := frontInput(), frontInput()
+	three.Previous, sheets.Previous = nil, nil
+	three.Slots = long.Slots
+	three.Snapshot.Flow, sheets.Snapshot.Flow = longFlow(24), longFlow(38)
+	for from, to := range map[int]string{3: "7", 5: "7", 9: "20", 12: "10", 18: "24"} {
+		step := &three.Snapshot.Flow[from-1]
+		step.Symbol, step.QCPCSymbol, step.Jump, step.JumpLabel = "decision", "quality", to, "ok"
+	}
+	for i := range 60 {
+		sheets.Snapshot.Parts = append(sheets.Snapshot.Parts, document.FrontPart{Number: fmt.Sprintf("PN-%03d", i), Name: "Chip capacitor 100 nF 50 V X7R 0603 automotive grade", Sourcing: document.SourcingOut, Supplier: "PT. PABRIK CONTOH"})
+	}
+	for name, in := range map[string]Input{"qcpc": front, "qcpc-pcb": boards, "qcpc-panjang": long, "qcpc-24": three, "qcpc-38": sheets, "qcpc-depan-pcb": boardsInput()} {
 		sh := Build(in)
 		page, err := HTML(sh)
 		if err != nil {

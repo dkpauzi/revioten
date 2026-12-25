@@ -2189,6 +2189,24 @@ func (e PropagationRowStatus) Valid() bool {
 	}
 }
 
+// Defines values for QCPCCover.
+const (
+	QCPCCoverInternalQcpc QCPCCover = "internal_qcpc"
+	QCPCCoverQcpc         QCPCCover = "qcpc"
+)
+
+// Valid indicates whether the value is a known member of the QCPCCover enum.
+func (e QCPCCover) Valid() bool {
+	switch e {
+	case QCPCCoverInternalQcpc:
+		return true
+	case QCPCCoverQcpc:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatingCriterionScale.
 const (
 	RatingCriterionScaleDetection  RatingCriterionScale = "detection"
@@ -3542,6 +3560,15 @@ type CustomerPrintLayoutInput struct {
 // CustomerPrintLayoutList defines model for CustomerPrintLayoutList.
 type CustomerPrintLayoutList struct {
 	Items []CustomerPrintLayout `json:"items"`
+
+	// QcpcCover Cover of a printed QCPC (D-252): internal_qcpc is the internal cover followed by the QCPC front sheet, qcpc is only the QCPC front sheet.
+	QcpcCover *QCPCCover `json:"qcpc_cover,omitempty"`
+}
+
+// CustomerQCPCCoverInput defines model for CustomerQCPCCoverInput.
+type CustomerQCPCCoverInput struct {
+	// Cover internal_qcpc or qcpc; leave out to go back to the default of the form.
+	Cover *string `json:"cover,omitempty"`
 }
 
 // CustomerRef defines model for CustomerRef.
@@ -5773,7 +5800,10 @@ type PreviewPage struct {
 
 	// FlowSvg SVG of the process flow of this page (symbols, NG branches, connectors), in millimetres; empty without a flow column.
 	FlowSvg string `json:"flow_svg"`
-	Rows    []struct {
+
+	// Paper Paper of one page with sheet_html. The front sheet of a QCPC is A4 landscape, its table A3 (D-252).
+	Paper *PreviewPaper `json:"paper,omitempty"`
+	Rows  []struct {
 		Cells []struct {
 			Flow     bool    `json:"flow"`
 			HeightMm float32 `json:"height_mm"`
@@ -5799,6 +5829,18 @@ type PreviewPage struct {
 
 // PreviewPageRowsCellsMark Where the revision triangle of a changed cell goes; empty for a cell that did not change.
 type PreviewPageRowsCellsMark string
+
+// PreviewPaper Paper of one page with sheet_html. The front sheet of a QCPC is A4 landscape, its table A3 (D-252).
+type PreviewPaper struct {
+	BottomMm float32 `json:"bottom_mm"`
+	HMm      float32 `json:"h_mm"`
+	LeftMm   float32 `json:"left_mm"`
+	RightMm  float32 `json:"right_mm"`
+
+	// TopMm Page margin, like right_mm, bottom_mm, and left_mm.
+	TopMm float32 `json:"top_mm"`
+	WMm   float32 `json:"w_mm"`
+}
 
 // PreviewWarning One check of the process flow (D-227): jump_unknown (Jump to names a step that is not in the PFD), jump_self (a step jumps to itself), jump_not_decision (a jump on a symbol other than Decision), flow_narrow (the Process Flow column is narrower than 41 mm).
 type PreviewWarning struct {
@@ -5869,13 +5911,16 @@ type PrintLayoutList struct {
 
 // PrintLog defines model for PrintLog.
 type PrintLog struct {
-	CopyNumber *int            `json:"copy_number,omitempty"`
-	Format     PrintLogFormat  `json:"format"`
-	Id         string          `json:"id"`
-	PrintedAt  time.Time       `json:"printed_at"`
-	PrintedBy  string          `json:"printed_by"`
-	Purpose    PrintLogPurpose `json:"purpose"`
-	Revision   int             `json:"revision"`
+	CopyNumber *int `json:"copy_number,omitempty"`
+
+	// Cover Cover of a printed QCPC (D-252): internal_qcpc is the internal cover followed by the QCPC front sheet, qcpc is only the QCPC front sheet.
+	Cover     *QCPCCover      `json:"cover,omitempty"`
+	Format    PrintLogFormat  `json:"format"`
+	Id        string          `json:"id"`
+	PrintedAt time.Time       `json:"printed_at"`
+	PrintedBy string          `json:"printed_by"`
+	Purpose   PrintLogPurpose `json:"purpose"`
+	Revision  int             `json:"revision"`
 
 	// Sha256 SHA-256 of the printed content.
 	Sha256 string `json:"sha256"`
@@ -5889,11 +5934,16 @@ type PrintLogPurpose string
 
 // PrintLogList defines model for PrintLogList.
 type PrintLogList struct {
-	Items []PrintLog `json:"items"`
+	// DefaultCover Cover of a printed QCPC (D-252): internal_qcpc is the internal cover followed by the QCPC front sheet, qcpc is only the QCPC front sheet.
+	DefaultCover *QCPCCover `json:"default_cover,omitempty"`
+	Items        []PrintLog `json:"items"`
 }
 
 // PrintRequest defines model for PrintRequest.
 type PrintRequest struct {
+	// Cover internal_qcpc or qcpc, only for a QCPC form (D-252). Leave out for the default of the customer.
+	Cover *string `json:"cover,omitempty"`
+
 	// Format xlsx or pdf.
 	Format string `json:"format"`
 
@@ -6192,6 +6242,9 @@ type PropagationRow struct {
 
 // PropagationRowStatus defines model for PropagationRow.Status.
 type PropagationRowStatus string
+
+// QCPCCover Cover of a printed QCPC (D-252): internal_qcpc is the internal cover followed by the QCPC front sheet, qcpc is only the QCPC front sheet.
+type QCPCCover string
 
 // RatingCriteriaUpdate defines model for RatingCriteriaUpdate.
 type RatingCriteriaUpdate struct {
@@ -7589,6 +7642,9 @@ type SetCustomerDefaultRouteJSONRequestBody = RouteChoice
 // SetCustomerPrintLayoutJSONRequestBody defines body for SetCustomerPrintLayout for application/json ContentType.
 type SetCustomerPrintLayoutJSONRequestBody = CustomerPrintLayoutInput
 
+// SetCustomerQCPCCoverJSONRequestBody defines body for SetCustomerQCPCCover for application/json ContentType.
+type SetCustomerQCPCCoverJSONRequestBody = CustomerQCPCCoverInput
+
 // SetCustomerSignatureModeJSONRequestBody defines body for SetCustomerSignatureMode for application/json ContentType.
 type SetCustomerSignatureModeJSONRequestBody = SignatureModeChoice
 
@@ -8062,6 +8118,9 @@ type ServerInterface interface {
 	// SetCustomerPrintLayout Choose the layout of a customer for one document type; no layout_id means the default (E-11, M6.1)
 	// (PUT /api/v1/customers/{customerId}/print-layouts/{documentTypeId})
 	SetCustomerPrintLayout(w http.ResponseWriter, r *http.Request, customerId CustomerId, documentTypeId string)
+	// SetCustomerQCPCCover Choose the default cover of the QCPC prints of a customer; no cover means the default of the form (E-11, D-252)
+	// (PUT /api/v1/customers/{customerId}/qcpc-cover)
+	SetCustomerQCPCCover(w http.ResponseWriter, r *http.Request, customerId CustomerId)
 	// SetCustomerSignatureMode Allow digital signatures for a customer, or require wet signatures (E-11, D-198)
 	// (PUT /api/v1/customers/{customerId}/signature-mode)
 	SetCustomerSignatureMode(w http.ResponseWriter, r *http.Request, customerId CustomerId)
@@ -9849,6 +9908,32 @@ func (siw *ServerInterfaceWrapper) SetCustomerPrintLayout(w http.ResponseWriter,
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SetCustomerPrintLayout(w, r, customerId, documentTypeId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetCustomerQCPCCover operation middleware
+func (siw *ServerInterfaceWrapper) SetCustomerQCPCCover(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "customerId" -------------
+	var customerId CustomerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "customerId", r.PathValue("customerId"), &customerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "customerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetCustomerQCPCCover(w, r, customerId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15331,6 +15416,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/print-layouts/{layoutId}", wrapper.UpdatePrintLayout)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/customers/{customerId}/print-layouts", wrapper.ListCustomerPrintLayouts)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/customers/{customerId}/print-layouts/{documentTypeId}", wrapper.SetCustomerPrintLayout)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/customers/{customerId}/qcpc-cover", wrapper.SetCustomerQCPCCover)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/templates", wrapper.ListDocumentTemplates)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/templates/{processTemplateId}", wrapper.SetDocumentTemplateMode)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/diff", wrapper.GetDocumentDiff)
@@ -17573,6 +17659,46 @@ type SetCustomerPrintLayoutdefaultJSONResponse struct {
 }
 
 func (response SetCustomerPrintLayoutdefaultJSONResponse) VisitSetCustomerPrintLayoutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetCustomerQCPCCoverRequestObject struct {
+	CustomerId CustomerId `json:"customerId"`
+	Body       *SetCustomerQCPCCoverJSONRequestBody
+}
+
+type SetCustomerQCPCCoverResponseObject interface {
+	VisitSetCustomerQCPCCoverResponse(w http.ResponseWriter) error
+}
+
+type SetCustomerQCPCCover200JSONResponse CustomerPrintLayoutList
+
+func (response SetCustomerQCPCCover200JSONResponse) VisitSetCustomerQCPCCoverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetCustomerQCPCCoverdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response SetCustomerQCPCCoverdefaultJSONResponse) VisitSetCustomerQCPCCoverResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -25594,6 +25720,9 @@ type StrictServerInterface interface {
 	// SetCustomerPrintLayout Choose the layout of a customer for one document type; no layout_id means the default (E-11, M6.1)
 	// (PUT /api/v1/customers/{customerId}/print-layouts/{documentTypeId})
 	SetCustomerPrintLayout(ctx context.Context, request SetCustomerPrintLayoutRequestObject) (SetCustomerPrintLayoutResponseObject, error)
+	// SetCustomerQCPCCover Choose the default cover of the QCPC prints of a customer; no cover means the default of the form (E-11, D-252)
+	// (PUT /api/v1/customers/{customerId}/qcpc-cover)
+	SetCustomerQCPCCover(ctx context.Context, request SetCustomerQCPCCoverRequestObject) (SetCustomerQCPCCoverResponseObject, error)
 	// SetCustomerSignatureMode Allow digital signatures for a customer, or require wet signatures (E-11, D-198)
 	// (PUT /api/v1/customers/{customerId}/signature-mode)
 	SetCustomerSignatureMode(ctx context.Context, request SetCustomerSignatureModeRequestObject) (SetCustomerSignatureModeResponseObject, error)
@@ -27757,6 +27886,39 @@ func (sh *strictHandler) SetCustomerPrintLayout(w http.ResponseWriter, r *http.R
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SetCustomerPrintLayoutResponseObject); ok {
 		if err := validResponse.VisitSetCustomerPrintLayoutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetCustomerQCPCCover operation middleware
+func (sh *strictHandler) SetCustomerQCPCCover(w http.ResponseWriter, r *http.Request, customerId CustomerId) {
+	var request SetCustomerQCPCCoverRequestObject
+
+	request.CustomerId = customerId
+
+	var body SetCustomerQCPCCoverJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetCustomerQCPCCover(ctx, request.(SetCustomerQCPCCoverRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetCustomerQCPCCover")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetCustomerQCPCCoverResponseObject); ok {
+		if err := validResponse.VisitSetCustomerQCPCCoverResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

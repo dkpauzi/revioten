@@ -34,6 +34,8 @@ func narrowMM(s string, font float64) float64 {
 		switch {
 		case r >= ' ' && r <= '~':
 			sum += arialWidths[r-' ']
+		case r == '→' || r == '…':
+			sum += 1000
 		case r >= 0x2E80: // huruf Jepang dan Cina selebar ukuran hurufnya
 			sum += 1000 / 0.82
 		default:

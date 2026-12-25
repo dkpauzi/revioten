@@ -66,7 +66,7 @@ type cellStyle struct {
 	color, fill              string
 	family                   string // "" berarti huruf form (formFont)
 	align, valign            string
-	wrap                     bool
+	wrap, shrink             bool // shrink: huruf mengecil supaya muat satu baris
 	indent                   int
 	left, right, top, bottom int
 }
@@ -90,7 +90,7 @@ func (h *headWriter) styled(c cellStyle) int {
 	if c.family != "" {
 		font.Family = c.family
 	}
-	s := &excelize.Style{Font: font, Alignment: &excelize.Alignment{Horizontal: c.align, Vertical: c.valign, WrapText: c.wrap, Indent: c.indent}}
+	s := &excelize.Style{Font: font, Alignment: &excelize.Alignment{Horizontal: c.align, Vertical: c.valign, WrapText: c.wrap, ShrinkToFit: c.shrink, Indent: c.indent}}
 	if c.fill != "" {
 		s.Fill = excelize.Fill{Type: "pattern", Color: []string{c.fill}, Pattern: 1}
 	}
@@ -197,6 +197,15 @@ func (h *headWriter) logo(data []byte, a, r int, mm float64, gap int) {
 	k := px / float64(cfg.Height)
 	_ = h.f.AddPictureFromBytes(h.name, cell(h.cols[a][0], r), &excelize.Picture{Extension: ".png", File: data,
 		Format: &excelize.GraphicOptions{ScaleX: k, ScaleY: k, OffsetX: gap, OffsetY: gap, Positioning: "oneCell"}})
+}
+
+// pngWidth memberi lebar gambar PNG (piksel).
+func pngWidth(data []byte) (float64, error) {
+	cfg, err := png.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return 0, fmt.Errorf("membaca gambar: %w", err)
+	}
+	return math.Max(1, float64(cfg.Width)), nil
 }
 
 // newHeadWriter menyiapkan penulis kepala untuk kolom lembar selebar widths

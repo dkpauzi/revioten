@@ -2,7 +2,7 @@ package printout
 
 // Lambang alur di lembar depan QCPC (sesi Q3, D-251). Kuncinya ada di
 // document.FlowSymbols. Gambarnya dibuat di server, supaya tab Front sheet di
-// layar dan cetakannya nanti (Q4) memakai bentuk yang sama. Bentuknya sama
+// layar dan cetakannya (qcpcfront.go) memakai bentuk yang sama. Bentuknya sama
 // dengan mockup yang disetujui (docs/rencana/mockup-qcpc.html).
 
 // frontSymbolSVG menggambar setiap lambang di sekitar titik tengah 0,0,

@@ -18,7 +18,7 @@ import (
 // tulisan. half: setengah lebar dan tinggi.
 type box struct {
 	name   string
-	shape  string // rect, diamond, circle, text
+	shape  string // rect, diamond, circle, ellipse, up, down, text
 	x, y   float64
 	hw, hh float64
 }
@@ -30,8 +30,14 @@ func (b box) inside(x, y float64) bool {
 	switch b.shape {
 	case "circle":
 		return math.Hypot(dx, dy) < b.hw-edge
+	case "ellipse":
+		return math.Hypot(dx/(b.hw-edge), dy/(b.hh-edge)) < 1
 	case "diamond":
 		return dx/b.hw+dy/b.hh < 1-2*edge/b.hh
+	case "up": // segitiga berujung di atas
+		return dy < b.hh-edge && dx/b.hw < (y-b.y+b.hh)/(2*b.hh)-2*edge/b.hh
+	case "down": // segitiga berujung di bawah
+		return dy < b.hh-edge && dx/b.hw < (b.y+b.hh-y)/(2*b.hh)-2*edge/b.hh
 	}
 	return dx < b.hw-edge && dy < b.hh-edge
 }
@@ -92,8 +98,10 @@ func readSVG(svg string) (lines []segment, boxes []box) {
 
 // collisions mencari garis yang menembus benda, garis yang saling memotong,
 // dan benda yang saling menimpa.
-func collisions(svg string) []string {
-	lines, boxes := readSVG(svg)
+func collisions(svg string) []string { return hits(readSVG(svg)) }
+
+// hits mencari tabrakan di antara garis dan benda yang sudah terbaca.
+func hits(lines []segment, boxes []box) []string {
 	var out []string
 	const steps = 60
 	for _, l := range lines {

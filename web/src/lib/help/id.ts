@@ -295,7 +295,8 @@ export const helpId: HelpContent = {
 				'Di REVISION RECORD, TOT ITEM adalah jumlah baris yang ditambah, diubah, atau dihapus sejak revisi sebelumnya. APPROVAL hanya berisi nama bila revisi itu ditandatangani secara digital. Tabelnya memuat empat revisi terakhir; semuanya ada di cover internal.',
 				'Set dengan QCPC Koito punya satu tab lagi, {frontTab}, untuk halaman pertama form customer. Isi PFD dulu: langkahnya tampil di sana dengan lambang form. Setiap langkah mulai dengan lambang yang cocok dengan PFD; pilih yang lain di {frontSymbol} bila perlu. PFD-nya sendiri tidak berubah.',
 				'Di {frontParts}, tambahkan satu baris per part dengan {frontPartAdd}, atau tekan {pasteOpen} dan tempel kolom NOMOR PART sampai SUPPLIER dari form customer. Tekan {frontSave} bila sudah selesai; baris part yang ditempel langsung disimpan. Dengan bagian per PCB, setiap PCB punya langkah dan part sendiri. {copyOpen} membawa lambangnya, tetapi tidak membawa daftar part.',
-				'Lembar depan belum dicetak. Untuk sementara cover internal dicetak di depan lembar ini.'
+				'Lembar depan dicetak di depan tabelnya, juga di {previewOpen}. Di {printTitle}, pilih {printCover}: {printCover_internal_qcpc} atau {printCover_qcpc}. Pilihan awal setiap customer diatur di {navPrintLayouts}, pada {layoutQcpcCover}. Pilihan ini hanya mengubah cetakannya, bukan dokumennya, dan tampil di {printLog}.',
+				'Alur yang lebih dari 30 langkah, atau daftar part yang lebih dari 39 baris, berlanjut di lembar depan kedua. Lompatan digambar sebagai garis bila jalurnya bebas; selain itu ditulis di samping lambangnya, misalnya OK → 12. Langkah atau part yang berubah sejak revisi sebelumnya diberi segitiga merah.'
 			]
 		},
 		{
@@ -421,7 +422,7 @@ export const helpId: HelpContent = {
 				'Untuk approval di kertas, cetak {printPurpose_signature}. Tanggal rilis terisi, dan cover memuat slot approval dari rute.',
 				'Setelah semua slot ditandatangani, dokumen kontrol mengunggah scan di {revisions} dengan {scanUploadButton}, lalu mencatat rilis. Rilis ditolak tanpa scan.',
 				'Revisi terbit dicetak sebagai {printPurpose_reference} atau {printPurpose_controlled}. Salinan terkendali bernomor, dan setiap cetakan tampil di {printLog}.',
-				'PPAP Engineer mengubah kertas, huruf, margin, dan lebar kolom di {navGroupTemplates}, lalu {navPrintLayouts}, dan bisa memberi satu customer layout lain.'
+				'PPAP Engineer mengubah kertas, huruf, margin, dan lebar kolom di {navGroupTemplates}, lalu {navPrintLayouts}, dan bisa memberi satu customer layout lain. {layoutQcpcCover} untuk satu customer juga dipilih di sana.'
 			],
 			tips: [
 				'Cover dan kepala form mengikuti dokumen TR-020. Cover memuat logo perusahaan, nomor dokumen, Customer, Model Name, Part Name, Part Number, Process or Line, riwayat revisi, INHOUSE APPROVAL, dan CUSTOMER APPROVAL. Kepala Control Plan punya tabel persetujuan di kanan; kepala PFMEA memuat Part Name, Key Date, FMEA NO., dan Prepared by; kepala PFD bertuliskan Process Flow Chart untuk model itu.',

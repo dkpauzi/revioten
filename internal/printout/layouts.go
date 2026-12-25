@@ -148,21 +148,60 @@ func (s *Service) SetCustomerLayout(ctx context.Context, actor access.Actor, cus
 	})
 }
 
-// CustomerLayouts memberi layout pilihan satu customer per jenis dokumen (L-2).
-func (s *Service) CustomerLayouts(ctx context.Context, actor access.Actor, customerID string) (map[string]string, error) {
-	if err := s.authz.Authorize(ctx, actor, access.ViewRegister, access.Resource{}); err != nil {
-		return nil, err
+// SetCustomerCover memilih cover bawaan QCPC satu customer (E-11, D-252).
+// cover kosong kembali ke bawaan layout format.
+func (s *Service) SetCustomerCover(ctx context.Context, actor access.Actor, customerID, cover string) error {
+	if err := s.authz.Authorize(ctx, actor, access.ManageMasterData, access.Resource{}); err != nil {
+		return err
 	}
 	if !db.IsUUID(customerID) {
-		return nil, problem.ErrNotFound
+		return problem.ErrNotFound
+	}
+	if cover != "" && cover != CoverInternalQCPC && cover != CoverQCPC {
+		return invalid("cover", problem.InvalidFormat, "Choose the internal cover with the QCPC cover, or only the QCPC cover.")
+	}
+	return db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		n, err := q.SetCustomerQCPCCover(ctx, db.SetCustomerQCPCCoverParams{ID: customerID, Cover: optionalText(cover)})
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return problem.ErrNotFound
+		}
+		return audit.Record(ctx, q, actor, audit.Event{Action: audit.ActionCustomerLayoutChanged, TargetType: audit.TargetCustomer, TargetID: customerID,
+			Details: map[string]string{"qcpc_cover": cover}})
+	})
+}
+
+// CustomerChoice adalah pilihan cetak satu customer.
+type CustomerChoice struct {
+	Layouts   map[string]string // ID layout per ID jenis dokumen
+	QCPCCover string            // cover bawaan QCPC; kosong bila belum diatur
+}
+
+// CustomerLayouts memberi pilihan cetak satu customer (L-2).
+func (s *Service) CustomerLayouts(ctx context.Context, actor access.Actor, customerID string) (CustomerChoice, error) {
+	if err := s.authz.Authorize(ctx, actor, access.ViewRegister, access.Resource{}); err != nil {
+		return CustomerChoice{}, err
+	}
+	if !db.IsUUID(customerID) {
+		return CustomerChoice{}, problem.ErrNotFound
+	}
+	cover, err := s.q.GetCustomerQCPCCover(ctx, customerID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return CustomerChoice{}, problem.ErrNotFound
+	}
+	if err != nil {
+		return CustomerChoice{}, err
 	}
 	rows, err := s.q.ListCustomerPrintLayouts(ctx, customerID)
 	if err != nil {
-		return nil, err
+		return CustomerChoice{}, err
 	}
-	out := map[string]string{}
+	out := CustomerChoice{Layouts: map[string]string{}, QCPCCover: deref(cover)}
 	for _, r := range rows {
-		out[r.DocumentTypeID] = r.LayoutID
+		out.Layouts[r.DocumentTypeID] = r.LayoutID
 	}
 	return out, nil
 }

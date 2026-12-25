@@ -349,7 +349,7 @@ func TestFlowSymbols(t *testing.T) {
 		t.Errorf("lambang: %d", len(FlowSymbols))
 	}
 	for symbol, want := range map[string]string{"decision": "quality", "process": "process", "": "process", "alternate_process": "process"} {
-		if got := defaultSymbol(symbol); got != want {
+		if got := DefaultFlowSymbol(symbol); got != want {
 			t.Errorf("bawaan %q: %s, ingin %s", symbol, got, want)
 		}
 	}

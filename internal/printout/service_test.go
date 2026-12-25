@@ -12,6 +12,7 @@ import (
 	"image/png"
 	"io"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -444,10 +445,15 @@ func TestPrintQCPC(t *testing.T) {
 			t.Fatal(err)
 		}
 		// Layout milik format, bukan layout Control Plan (migrasi 00066).
-		if len(view.Sheets) != 1 || len(view.Pages) != 0 || view.FontSize != 9.5 || !strings.Contains(view.HeadHTML, ".qc-logo") {
+		if len(view.Sheets) != 2 || len(view.Pages) != 0 || view.FontSize != 9.5 || !strings.Contains(view.HeadHTML, ".qc-logo") {
 			t.Fatalf("pratinjau: %d lembar, %d halaman, huruf %v", len(view.Sheets), len(view.Pages), view.FontSize)
 		}
-		return view.Sheets[0]
+		// Lembar depan A4 mendatar, lalu tabel A3 (sesi Q4).
+		front, table := view.Sheets[0], view.Sheets[1]
+		if front.PaperW != 297 || front.PaperH != 210 || table.PaperW != 420 || table.PaperH != 297 || !strings.Contains(front.HTML, "DIAGRAM FLOW PROCESS") || !strings.Contains(front.HTML, "Page 1 of 2") {
+			t.Fatalf("lembar depan %vx%v, tabel %vx%v", front.PaperW, front.PaperH, table.PaperW, table.PaperH)
+		}
+		return table.HTML
 	}
 	// records membaca baris REVISION RECORD yang terisi: NO, TOT ITEM, APPROVAL.
 	records := func(sheet string) string {
@@ -459,7 +465,7 @@ func TestPrintQCPC(t *testing.T) {
 		return strings.Join(out, " ")
 	}
 	sheet := preview(nil)
-	for _, want := range []string{"POINT", "STANDARD", "DATA RECORD", "Paste height", "120 to 180 um", "REVISION RECORD :", "F-PIK-QA-022", "Page 1 of 1"} {
+	for _, want := range []string{"POINT", "STANDARD", "DATA RECORD", "Paste height", "120 to 180 um", "REVISION RECORD :", "F-PIK-QA-022", "Page 2 of 2"} {
 		if !strings.Contains(sheet, want) {
 			t.Errorf("pratinjau tanpa %q", want)
 		}
@@ -477,6 +483,7 @@ func TestPrintQCPC(t *testing.T) {
 	if !strings.HasSuffix(f.Name, "-00-draft.xlsx") || pageSize(t, f.Body, "QCPC") != 8 {
 		t.Errorf("cetak draft: %s", f.Name)
 	}
+	checkCovers(t, e, s, cp.ID, f.Body)
 
 	// Revisi 0 terbit dengan tanda tangan digital, lalu revisi 1 mengubah satu
 	// baris dan menambah satu baris.
@@ -516,4 +523,85 @@ func TestPrintQCPC(t *testing.T) {
 	if got := records(preview(&zero)); got != "0/-/Citra" {
 		t.Errorf("REVISION RECORD revisi 0: %q", got)
 	}
+}
+
+// checkCovers memeriksa pilihan cover QCPC (D-252): pilihan saat mencetak
+// menang atas pilihan customer, tanpa keduanya cover internal ikut tercetak,
+// dan catatan cetak menyimpan cover yang dipakai.
+func checkCovers(t *testing.T, e doctest.Env, s *printout.Service, id string, unset []byte) {
+	t.Helper()
+	ctx := t.Context()
+	both, only := "Cover,QCPC Cover,QCPC", "QCPC Cover,QCPC"
+	if got := sheetNames(t, unset); got != both {
+		t.Errorf("belum diatur: lembar %q, ingin %q", got, both)
+	}
+	print := func(cover string) string {
+		t.Helper()
+		f, err := s.Print(ctx, e.Author, id, printout.Request{Purpose: printout.PurposeDraft, Format: "xlsx", Cover: cover})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return sheetNames(t, f.Body)
+	}
+	if got := print(printout.CoverQCPC); got != only {
+		t.Errorf("hanya cover QCPC: lembar %q", got)
+	}
+	defaultCover := func(want string) {
+		t.Helper()
+		if got, err := s.DefaultCover(ctx, e.Author, id); err != nil || got != want {
+			t.Errorf("cover bawaan %q (%v), ingin %q", got, err, want)
+		}
+	}
+	defaultCover(printout.CoverInternalQCPC)
+
+	// Pilihan customer milik E-11 dan tercatat di pilihan cetaknya.
+	if err := s.SetCustomerCover(ctx, e.Author, e.CustomerAB, printout.CoverQCPC); !errors.Is(err, access.ErrForbidden) {
+		t.Errorf("tanpa E-11: %v", err)
+	}
+	if err := s.SetCustomerCover(ctx, e.Master, e.CustomerAB, "lain"); err == nil {
+		t.Error("cover yang tidak dikenal diterima")
+	}
+	if err := s.SetCustomerCover(ctx, e.Master, e.CustomerAB, printout.CoverQCPC); err != nil {
+		t.Fatal(err)
+	}
+	if c, err := s.CustomerLayouts(ctx, e.Master, e.CustomerAB); err != nil || c.QCPCCover != printout.CoverQCPC {
+		t.Errorf("pilihan customer: %+v, %v", c, err)
+	}
+	defaultCover(printout.CoverQCPC)
+	if got := print(""); got != only {
+		t.Errorf("mengikuti customer: lembar %q", got)
+	}
+	if got := print(printout.CoverInternalQCPC); got != both {
+		t.Errorf("pilihan saat mencetak: lembar %q", got)
+	}
+	if err := s.SetCustomerCover(ctx, e.Master, e.CustomerAB, ""); err != nil {
+		t.Fatal(err)
+	}
+	defaultCover(printout.CoverInternalQCPC)
+	if _, err := s.Print(ctx, e.Author, id, printout.Request{Purpose: printout.PurposeDraft, Format: "xlsx", Cover: "lain"}); err == nil {
+		t.Error("cover yang tidak dikenal dicetak")
+	}
+
+	logs, err := s.Logs(ctx, e.Author, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var covers []string
+	for _, l := range slices.Backward(logs) {
+		covers = append(covers, l.Cover)
+	}
+	if got := strings.Join(covers, " "); got != "internal_qcpc qcpc qcpc internal_qcpc" {
+		t.Errorf("catatan cetak: %q", got)
+	}
+}
+
+// sheetNames memberi nama lembar satu berkas Excel, dipisah koma.
+func sheetNames(t *testing.T, body []byte) string {
+	t.Helper()
+	f, err := excelize.OpenReader(bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	return strings.Join(f.GetSheetList(), ",")
 }

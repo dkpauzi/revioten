@@ -438,6 +438,8 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodPut, "/api/v1/print-layouts/{layoutId}", `{"name":"Standard CP","layout":{"paper":"A3","font_size":7}}`, http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodGet, "/api/v1/customers/{customerId}/print-layouts", "", http.StatusOK, http.StatusOK, http.StatusOK},
 		{http.MethodPut, "/api/v1/customers/{customerId}/print-layouts/{documentTypeId}", `{"layout_id":"{firstTypeLayoutId}"}`, http.StatusForbidden, http.StatusOK, http.StatusForbidden},
+		// Cover QCPC per customer (D-252) lewat E-11.
+		{http.MethodPut, "/api/v1/customers/{customerId}/qcpc-cover", `{"cover":"qcpc"}`, http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		// Perubahan surut SQAM (M5.10) lewat E-3: engineer mengajukannya untuk semua dokumen aktif customer uji.
 		// Perubahan logo (D-223): tidak ada penggantian logo yang menunggu, jadi pengajuan ditolak 422.
 		{http.MethodGet, "/api/v1/customers/{customerId}/pending-logo-change", "", http.StatusOK, http.StatusOK, http.StatusOK},

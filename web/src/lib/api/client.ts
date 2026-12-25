@@ -59,6 +59,7 @@ import type {
 	PrintLayoutList,
 	PrintLayoutInput,
 	CustomerPrintLayoutList,
+	QcpcCover,
 	SqamChangeInput,
 	AccountImport,
 	MasterDataImport,
@@ -1084,6 +1085,12 @@ export function setCustomerPrintLayout(
 		`${itemPath('customers', customerId)}/print-layouts/${encodeURIComponent(documentTypeId)}`,
 		jsonRequest('PUT', { layout_id: layoutId })
 	);
+}
+
+// setCustomerQcpcCover memanggil PUT /api/v1/customers/{id}/qcpc-cover (E-11, D-252).
+// Tanpa cover berarti kembali ke bawaan format.
+export function setCustomerQcpcCover(customerId: string, cover: QcpcCover | undefined, fetchFn: typeof fetch = fetch): Promise<ApiResult<CustomerPrintLayoutList>> {
+	return call<CustomerPrintLayoutList>(fetchFn, `${itemPath('customers', customerId)}/qcpc-cover`, jsonRequest('PUT', { cover }));
 }
 
 // listYokotens memanggil GET /api/v1/yokotens (L-4, M5.9).

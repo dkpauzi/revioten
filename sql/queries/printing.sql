@@ -3,8 +3,9 @@
 -- name: GetDocumentLayout :one
 -- GetDocumentLayout memberi layout milik format dokumen itu (sesi Q2), layout
 -- yang dipakai customer untuk satu jenis dokumen, atau layout bawaan jenis itu
--- (M6.1).
-SELECT l.id, l.name, l.document_type_id, l.is_default, l.layout, l.updated_at
+-- (M6.1), beserta pilihan cover QCPC customer itu (D-252).
+SELECT l.id, l.name, l.document_type_id, l.is_default, l.layout, l.updated_at,
+       (SELECT cu.qcpc_cover FROM customers cu WHERE cu.id = sqlc.arg(customer_id)) AS qcpc_cover
 FROM print_layouts l
 WHERE l.id = coalesce(
     (SELECT f.print_layout_id FROM format_template_versions v JOIN format_templates f ON f.id = v.template_id WHERE v.id = sqlc.arg(format_version_id)),
@@ -37,16 +38,24 @@ ON CONFLICT (customer_id, document_type_id) DO UPDATE SET layout_id = EXCLUDED.l
 -- name: ClearCustomerPrintLayout :exec
 DELETE FROM customer_print_layouts WHERE customer_id = $1 AND document_type_id = $2;
 
+-- name: GetCustomerQCPCCover :one
+SELECT qcpc_cover FROM customers WHERE id = $1;
+
+-- name: SetCustomerQCPCCover :execrows
+-- SetCustomerQCPCCover menyimpan pilihan cover QCPC satu customer (D-252);
+-- NULL kembali ke bawaan.
+UPDATE customers SET qcpc_cover = sqlc.narg(cover) WHERE id = $1;
+
 -- name: NextCopyNumber :one
 SELECT (coalesce(max(copy_number), 0) + 1)::int AS copy_number FROM print_logs WHERE revision_id = $1;
 
 -- name: AddPrintLog :one
-INSERT INTO print_logs (document_id, revision_id, revision, purpose, format, copy_number, content_sha256, printed_by_person_id, printed_by_account_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+INSERT INTO print_logs (document_id, revision_id, revision, purpose, format, copy_number, content_sha256, printed_by_person_id, printed_by_account_id, cover)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING id, printed_at;
 
 -- name: ListPrintLogs :many
-SELECT l.id, l.revision, l.purpose, l.format, l.copy_number, l.content_sha256, p.name AS printed_by, l.printed_at
+SELECT l.id, l.revision, l.purpose, l.format, l.copy_number, l.content_sha256, p.name AS printed_by, l.printed_at, l.cover
 FROM print_logs l JOIN people p ON p.id = l.printed_by_person_id
 WHERE l.document_id = $1
 ORDER BY l.printed_at DESC

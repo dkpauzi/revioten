@@ -45,6 +45,8 @@ type drawer struct {
 	// font: pengali ukuran huruf shape, untuk lembar yang dikecilkan saat
 	// dicetak; 0 berarti tidak diubah.
 	font float64
+	// pen: tebal garis alur (point); 0 berarti tebal bawaan (outline).
+	pen float64
 }
 
 // pt memberi ukuran huruf di lembar untuk ukuran size di kertas, dibulatkan
@@ -143,7 +145,11 @@ func (d *drawer) line(x1, y1, x2, y2 float64, arrow bool) error {
 	if h < 1 {
 		h = 0
 	}
-	s := &excelize.Shape{Cell: "A1", Type: "line", Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))), Line: outline,
+	pen := outline
+	if d.pen > 0 {
+		pen.Width = d.pen
+	}
+	s := &excelize.Shape{Cell: "A1", Type: "line", Width: uint(math.Max(1, math.Round(w))), Height: uint(math.Max(1, math.Round(h))), Line: pen,
 		Format: excelize.GraphicOptions{Name: d.place(prefix, left, top, w, h)}}
 	return d.f.AddShape(d.name, s)
 }

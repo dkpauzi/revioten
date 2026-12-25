@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Layout cetak (M6.1, R-PRT-02): layout adalah data. PPAP Engineer (E-11) mengubah
 	// kertas, arah, huruf, margin, cover, tanda revisi, dan lebar kolom per key
-	// field, menambah layout, dan memilih layout lain untuk satu customer.
+	// field, menambah layout, dan memilih layout lain untuk satu customer. Cover
+	// cetakan QCPC (D-252) juga dipilih per customer di sini.
 	import { onMount } from 'svelte';
 	import {
 		createPrintLayout,
@@ -10,10 +11,11 @@
 		listDocumentTypes,
 		listPrintLayouts,
 		setCustomerPrintLayout,
+		setCustomerQcpcCover,
 		updatePrintLayout,
 		type ApiFailure
 	} from '#lib/api/client.ts';
-	import type { Customer, DocumentType, PrintLayout } from '#lib/api/gen/index.ts';
+	import type { Customer, CustomerPrintLayoutList, DocumentType, PrintLayout, QcpcCover } from '#lib/api/gen/index.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { can } from '#lib/session.svelte.ts';
@@ -23,6 +25,7 @@
 	let customers = $state<Customer[]>([]);
 	let customerId = $state('');
 	let choices = $state<Record<string, string>>({});
+	let qcpcCover = $state<QcpcCover | ''>('');
 	let editing = $state<string | null>(null);
 	let name = $state('');
 	let content = $state('');
@@ -84,13 +87,29 @@
 		message = t('layoutSaved', { name: result.data.name });
 	}
 
+	function show(list: CustomerPrintLayoutList) {
+		choices = Object.fromEntries(list.items.map((x) => [x.document_type_id, x.layout_id]));
+		qcpcCover = list.qcpc_cover ?? '';
+	}
+
 	async function chooseCustomer() {
 		choices = {};
+		qcpcCover = '';
 		if (!customerId) return;
 		const result = await listCustomerPrintLayouts(customerId);
-		if (result.ok) {
-			choices = Object.fromEntries(result.data.items.map((x) => [x.document_type_id, x.layout_id]));
+		if (result.ok) show(result.data);
+	}
+
+	async function chooseCover(cover: string) {
+		message = '';
+		failure = '';
+		const result = await setCustomerQcpcCover(customerId, (cover || undefined) as QcpcCover | undefined);
+		if (!result.ok) {
+			showError(result.error);
+			return;
 		}
+		show(result.data);
+		message = t('layoutQcpcCoverSaved');
 	}
 
 	async function assign(typeId: string, layoutId: string) {
@@ -101,7 +120,7 @@
 			showError(result.error);
 			return;
 		}
-		choices = Object.fromEntries(result.data.items.map((x) => [x.document_type_id, x.layout_id]));
+		show(result.data);
 		message = t('layoutAssigned');
 	}
 
@@ -198,6 +217,15 @@
 				{/each}
 			</tbody>
 		</table>
+		<div class="field">
+			<label for="layout-qcpc-cover">{t('layoutQcpcCover')}</label>
+			<select id="layout-qcpc-cover" value={qcpcCover} disabled={!canEdit} onchange={(e) => chooseCover(e.currentTarget.value)}>
+				<option value="">{t('layoutQcpcCoverDefault')}</option>
+				<option value="internal_qcpc">{t('printCover_internal_qcpc')}</option>
+				<option value="qcpc">{t('printCover_qcpc')}</option>
+			</select>
+			<p class="hint">{t('layoutQcpcCoverHint')}</p>
+		</div>
 	{/if}
 </section>
 

@@ -4285,6 +4285,27 @@ paths:
                 $ref: '#/components/schemas/CustomerPrintLayoutList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/customers/{customerId}/qcpc-cover:
+    put:
+      operationId: setCustomerQCPCCover
+      summary: Choose the default cover of the QCPC prints of a customer; no cover means the default of the form (E-11, D-252)
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerQCPCCoverInput'
+      responses:
+        '200':
+          description: The choices after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerPrintLayoutList'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/documents/{documentId}/templates:
     get:
       operationId: listDocumentTemplates
@@ -6323,6 +6344,26 @@ components:
         sheet_html:
           type: string
           description: The whole sheet inside the page margins, the same HTML as the PDF; its style is in head_html. Only for print form qcpc; the page then has no rows.
+        paper:
+          $ref: '#/components/schemas/PreviewPaper'
+    PreviewPaper:
+      type: object
+      description: Paper of one page with sheet_html. The front sheet of a QCPC is A4 landscape, its table A3 (D-252).
+      required: [w_mm, h_mm, top_mm, right_mm, bottom_mm, left_mm]
+      properties:
+        w_mm:
+          type: number
+        h_mm:
+          type: number
+        top_mm:
+          type: number
+          description: Page margin, like right_mm, bottom_mm, and left_mm.
+        right_mm:
+          type: number
+        bottom_mm:
+          type: number
+        left_mm:
+          type: number
     PersonInfoList:
       type: object
       required: [items]
@@ -10086,6 +10127,13 @@ components:
         revision:
           type: integer
           description: Leave out for the open draft, or the revision in force when there is no draft.
+        cover:
+          type: string
+          description: internal_qcpc or qcpc, only for a QCPC form (D-252). Leave out for the default of the customer.
+    QCPCCover:
+      type: string
+      description: "Cover of a printed QCPC (D-252): internal_qcpc is the internal cover followed by the QCPC front sheet, qcpc is only the QCPC front sheet."
+      enum: [internal_qcpc, qcpc]
     PrintLog:
       type: object
       required: [id, revision, purpose, format, sha256, printed_by, printed_at]
@@ -10102,6 +10150,8 @@ components:
           enum: [xlsx, pdf]
         copy_number:
           type: integer
+        cover:
+          $ref: '#/components/schemas/QCPCCover'
         sha256:
           type: string
           description: SHA-256 of the printed content.
@@ -10118,6 +10168,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PrintLog'
+        default_cover:
+          $ref: '#/components/schemas/QCPCCover'
     SignedScan:
       type: object
       required: [revision, file_name, content_type, size, sha256, uploaded_by, uploaded_at]
@@ -10250,6 +10302,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerPrintLayout'
+        qcpc_cover:
+          $ref: '#/components/schemas/QCPCCover'
+    CustomerQCPCCoverInput:
+      type: object
+      properties:
+        cover:
+          type: string
+          description: internal_qcpc or qcpc; leave out to go back to the default of the form.
     CustomerPrintLayoutInput:
       type: object
       properties:

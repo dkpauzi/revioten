@@ -205,6 +205,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-187 | Blok kepala QCPC di Excel tidak bisa selebar di PDF | Sulit dibangun | R-PRT-01, D-250 | Tidak | Terbuka |
 | E-188 | Lebar kolom Excel saat dicetak berbeda dari hitungan, dan bisa berbeda per printer | Sulit dibangun | R-PRT-01, E-164 | Tidak | Terbuka |
 | E-189 | Batas jumlah part di lembar depan QCPC belum ditetapkan | Celah | D-251 | Tidak | Terbuka |
+| E-190 | Form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak | Celah | D-252, D-62 | Tidak | Terbuka |
+| E-191 | Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih | Celah | D-250, D-252 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3218,6 +3220,35 @@ Salin blok ini untuk setiap temuan baru.
   - **(b)** Batas lain menurut dokumen QCPC terbesar yang ada.
 - **Dipakai sekarang (asumsi):** (a), konstanta `maxFrontParts` di `internal/document/frontsheet.go`.
 - **Rekomendasi Claude Code (usulan):** (a), kecuali ada produk dengan part lebih banyak.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-190 · Form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q4.
+- **Jenis:** Celah
+- **Rujukan:** D-252, D-62, M6.5.
+- **Temuan:** Bila QR dinyalakan, gambarnya ada di cover internal. Dengan pilihan **Hanya cover QCPC**, cover itu tidak dicetak, sedangkan form customer tidak punya tempat untuk QR.
+- **Opsi:**
+  - **(a)** QR dicetak di kanan atas lembar depan, di ruang kosong di samping kotak PART NAME, hanya bila cover internal tidak dicetak.
+  - **(b)** Cetakan dengan hanya cover QCPC tidak memakai QR.
+- **Dipakai sekarang (asumsi):** (a). Bawaannya QR mati, jadi form tidak berubah kecuali QR dinyalakan di Document settings.
+- **Rekomendasi Claude Code (usulan):** (a), kecuali customer keberatan ada tambahan di form-nya.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-191 · Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih
+
+- **Tanggal dan milestone:** 25 Desember 2026, sesi Q4.
+- **Jenis:** Celah
+- **Rujukan:** D-250, D-252.
+- **Temuan:** Catatan pengendalian dokumen di lembar depan memuat 11 baris, dan REVISION RECORD di tabel empat revisi. Riwayat lengkap hanya ada di cover internal. Dengan pilihan **Hanya cover QCPC**, revisi lama yang tidak muat tidak tercetak di mana pun, tanpa tanda di kertasnya. Riwayatnya tetap ada di sistem.
+- **Opsi:**
+  - **(a)** Biarkan: yang tercetak revisi terbaru.
+  - **(b)** Tulis di baris pertama bahwa revisi sebelumnya ada di cover internal.
+  - **(c)** Lanjutkan riwayat di lembar depan berikutnya.
+- **Dipakai sekarang (asumsi):** (a).
+- **Rekomendasi Claude Code (usulan):** (b), karena murah dan pembaca kertas tahu ada revisi yang tidak tertulis.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
 

@@ -28,8 +28,13 @@ func qcpcSymbol(key string) template.HTML {
 
 // qcpcMark menggambar segitiga merah tanda revisi bertulisan label.
 func qcpcMark(label string) template.HTML {
-	return template.HTML(`<svg class="qc-mk" viewBox="0 0 20 18"><path d="M10 1L19 17H1z" fill="#fff" stroke="#e00000" stroke-width="1.500"/>` +
-		`<text x="10" y="12.500" font-size="8.500" fill="#e00000" text-anchor="middle" dominant-baseline="central">` + template.HTMLEscapeString(label) + `</text></svg>`)
+	return template.HTML(qcpcMarkSVG(label, `class="qc-mk"`))
+}
+
+// qcpcMarkSVG menggambar segitiga itu; attrs menentukan letak dan ukurannya.
+func qcpcMarkSVG(label, attrs string) string {
+	return `<svg ` + attrs + ` viewBox="0 0 20 18"><path d="M10 1L19 17H1z" fill="#fff" stroke="#e00000" stroke-width="1.500"/>` +
+		`<text x="10" y="12.500" font-size="8.500" fill="#e00000" text-anchor="middle" dominant-baseline="central">` + template.HTMLEscapeString(label) + `</text></svg>`
 }
 
 // qcpcHead adalah satu sel judul kolom.
@@ -148,14 +153,15 @@ func (v qcpcView) FormNumber() string { return v.Format.FormNumber }
 func (v qcpcView) ApprovedBy() string { return v.approvedBy() }
 func (v qcpcView) Supplier() string   { return v.supplier() }
 
-// qcpcPageHTML menulis setiap halaman lembar QCPC, tanpa gayanya (qcpcCSS).
+// qcpcPageHTML menulis setiap halaman tabel QCPC, tanpa gayanya (qcpcCSS).
+// Lembar depannya ditulis frontPageHTML.
 func qcpcPageHTML(sh Sheet) ([]template.HTML, error) {
 	q := qcpcLayout(sh)
-	v := qcpcView{qcpcSheet: q, Count: len(q.Pages), Heads: q.heads(), RecordPct: qcpcRecordPct,
+	v := qcpcView{qcpcSheet: q, Count: q.Count(), Heads: q.heads(), RecordPct: qcpcRecordPct,
 		SignMM: q.MidRows[2] + q.MidRows[3] + q.MidRows[4], MarkText: qcpcNumber(sh.MarkLabel)}
 	var out []template.HTML
 	for i, p := range q.Pages {
-		v.No, v.Page = i+1, p
+		v.No, v.Page = len(q.Front)+i+1, p
 		var buf bytes.Buffer
 		if err := qcpcTemplate.Execute(&buf, v); err != nil {
 			return nil, fmt.Errorf("menulis halaman QCPC: %w", err)
@@ -169,7 +175,7 @@ func qcpcPageHTML(sh Sheet) ([]template.HTML, error) {
 // setiap halaman. Gayanya juga mengalahkan gaya tabel aplikasi (app.css) di
 // pratinjau dan gaya tabel form lain di PDF.
 func qcpcCSS(sh Sheet) string {
-	return fmt.Sprintf(".qc-logo { content: url(%q); }\n", string(pngURL(sh.Logo))) + qcpcStyle
+	return fmt.Sprintf(".qc-logo { content: url(%q); }\n", string(pngURL(sh.Logo))) + qcpcStyle + frontStyle
 }
 
 const qcpcStyle = `

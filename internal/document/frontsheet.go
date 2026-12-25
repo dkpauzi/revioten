@@ -61,9 +61,9 @@ func symbolLabel(key string) string {
 	return ""
 }
 
-// defaultSymbol memberi lambang bawaan menurut simbol PFD: Decision adalah
+// DefaultFlowSymbol memberi lambang bawaan menurut simbol PFD: Decision adalah
 // quality inspection, simbol lain proses.
-func defaultSymbol(pfdSymbol string) string {
+func DefaultFlowSymbol(pfdSymbol string) string {
 	if pfdSymbol == "decision" {
 		return "quality"
 	}
@@ -144,7 +144,7 @@ func frontFlow(steps []FlowStep, front *FrontSheet) []FlowStep {
 		}
 		steps[i].QCPCSymbol = front.Symbols[steps[i].RowID]
 		if steps[i].QCPCSymbol == "" {
-			steps[i].QCPCSymbol = defaultSymbol(steps[i].Symbol)
+			steps[i].QCPCSymbol = DefaultFlowSymbol(steps[i].Symbol)
 		}
 	}
 	return steps
@@ -187,7 +187,7 @@ func cleanSymbols(steps []FlowStep, chosen map[string]string) (map[string]string
 	}
 	out := map[string]string{}
 	for _, s := range steps {
-		if key := chosen[s.RowID]; key != "" && key != defaultSymbol(s.Symbol) {
+		if key := chosen[s.RowID]; key != "" && key != DefaultFlowSymbol(s.Symbol) {
 			out[s.RowID] = key
 		}
 	}
@@ -303,7 +303,7 @@ func frontChanges(old, cur Snapshot, sections []Section, processID string) []Fro
 			}
 			symbol := s.QCPCSymbol
 			if symbol == "" {
-				symbol = defaultSymbol(s.Symbol)
+				symbol = DefaultFlowSymbol(s.Symbol)
 			}
 			about[id] = FrontChange{Section: names[s.SectionKey], Number: s.Operation, Name: s.ProcessName}
 			out = append(out, SnapshotRow{ID: id, Position: i + 1, ProcessID: s.ProcessID, ProcessName: s.ProcessName, OperationNumber: s.Operation,

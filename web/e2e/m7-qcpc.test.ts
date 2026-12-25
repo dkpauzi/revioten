@@ -163,13 +163,21 @@ test('Q1: kombinasi PFD v1, PFMEA v1, dan QCPC Koito diajukan, diterbitkan, lalu
 	const sheets = page.getByTestId('qcpc-sheet');
 	await expect(sheets.first()).toBeVisible();
 	const total = await sheets.count();
-	expect(total).toBeGreaterThanOrEqual(2);
-	const first = sheets.first();
-	for (const text of ['QUALITY CONTROL PROCESS CHART', 'REVISION RECORD :', 'CHECK POINT', 'F-UJI-001', `Page 1 of ${total}`]) {
+	expect(total).toBeGreaterThanOrEqual(3);
+	// Halaman pertama lembar depan (sesi Q4), sesudahnya tabel. Kertasnya
+	// berbeda: A4 mendatar, lalu A3 mendatar.
+	const front = sheets.first();
+	for (const text of ['DIAGRAM FLOW PROCESS', 'IDENTIFIKASI INPUT PROSES', 'F-UJI-001', `Page 1 of ${total}`]) {
+		await expect(front.getByText(text, { exact: true })).toBeVisible();
+	}
+	const papers = page.locator('.preview .paper');
+	expect([await papers.nth(0).evaluate((el) => (el as HTMLElement).style.width), await papers.nth(1).evaluate((el) => (el as HTMLElement).style.width)]).toEqual(['297mm', '420mm']);
+	const first = sheets.nth(1);
+	for (const text of ['QUALITY CONTROL PROCESS CHART', 'REVISION RECORD :', 'CHECK POINT', 'F-UJI-001', `Page 2 of ${total}`]) {
 		await expect(first.getByText(text, { exact: true })).toBeVisible();
 	}
 	await expect(first.getByText(long, { exact: true }).first()).toBeVisible();
-	await expect(sheets.nth(1).getByText('REVISION RECORD :', { exact: true })).toHaveCount(0);
+	await expect(sheets.nth(2).getByText('REVISION RECORD :', { exact: true })).toHaveCount(0);
 	const look = await first.evaluate((el) => {
 		const css = (selector: string) => getComputedStyle(el.querySelector(selector)!);
 		return { cell: css('.qc-t tbody tr:nth-child(2) td').borderTopStyle, head: css('.qc-t thead tr th.qc-d').borderBottomStyle, logo: css('.qc-logo').content.startsWith('url('), fits: el.scrollHeight <= el.clientHeight + 1 };
@@ -311,4 +319,56 @@ test('Q3: lambang langkah dan daftar part di lembar depan, lalu terbit', async (
 	await expect(page.getByTestId('front-parts')).toBeVisible();
 	await expect(page.getByTestId('front-steps').locator('tbody tr')).toHaveCount(3);
 	await expect(save).toHaveCount(0);
+});
+
+// Sesi Q4 (D-252): cover QCPC dipilih per customer dan per cetakan. Memakai
+// dokumen dari test di atas, yang sudah terbit.
+test('Q4: lembar depan tercetak dan cover dipilih', async ({ page }) => {
+	test.slow();
+	await page.goto('/login');
+	await page.getByLabel(en.loginName).fill('penyusun.qcpc.e2e');
+	await page.getByLabel(en.loginPassword).fill('format dipilih per dokumen');
+	await page.getByRole('button', { name: en.loginSubmit }).click();
+	await expect(page.getByRole('button', { name: en.logout })).toBeVisible();
+	const customer = (await api(page, 'GET', '/customers')).data.items.find((c: { code: string }) => c.code === 'QC');
+	const documents = (await api(page, 'GET', `/documents?customer_id=${customer.id}`)).data.items as { id: string; document_type: { key?: string } }[];
+	const cp = documents.find((d) => d.document_type.key === 'cp')!;
+	const pfd = documents.find((d) => d.document_type.key === 'pfd')!;
+
+	// Bawaan customer di Print layouts.
+	await openFromMenu(page, 'navPrintLayouts');
+	const pick = page.getByLabel(en.layoutQcpcCover, { exact: true });
+	await expect(pick).toHaveCount(0);
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'QC · Customer QC' });
+	await expect(pick).toHaveValue('');
+	await pick.selectOption({ label: en.printCover_qcpc });
+	await expect(page.getByRole('status')).toHaveText(en.layoutQcpcCoverSaved);
+	await fitsPhone(page);
+	await page.reload();
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'QC · Customer QC' });
+	await expect(pick).toHaveValue('qcpc');
+
+	// Panel Print mulai dari bawaan itu, dan bisa diganti untuk satu cetakan.
+	await page.goto(`/documents/view?id=${cp.id}&tool=print`);
+	const cover = page.getByLabel(en.printCover, { exact: true });
+	await expect(cover).toHaveValue('qcpc');
+	const log = page.locator('section').filter({ has: page.getByRole('heading', { name: en.printLog }) }).locator('tbody tr');
+	const print = async () => {
+		const download = page.waitForEvent('download');
+		await page.getByRole('button', { name: en.printExcel, exact: true }).click();
+		expect((await download).suggestedFilename()).toMatch(/\.xlsx$/);
+	};
+	await print();
+	await expect(log).toHaveCount(1);
+	await expect(log.first()).toContainText(en.printCover_qcpc);
+	await cover.selectOption({ label: en.printCover_internal_qcpc });
+	await print();
+	await expect(log).toHaveCount(2);
+	await expect(log.filter({ hasText: en.printCover_internal_qcpc })).toHaveCount(1);
+	await fitsPhone(page);
+
+	// PFD di set yang sama memakai form biasa: tanpa pilihan cover.
+	await page.goto(`/documents/view?id=${pfd.id}&tool=print`);
+	await expect(page.getByLabel(en.printPurpose, { exact: true })).toBeVisible();
+	await expect(cover).toHaveCount(0);
 });

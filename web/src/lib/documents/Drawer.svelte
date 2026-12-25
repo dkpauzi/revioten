@@ -86,6 +86,8 @@
 			position: static;
 			order: -1;
 			flex: 1 1 100%;
+			/* Tanpa ini tabel lebar di dalam panel melebarkan seluruh halaman. */
+			min-width: 0;
 			max-height: none;
 		}
 	}

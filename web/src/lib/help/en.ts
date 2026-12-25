@@ -295,7 +295,8 @@ export const helpEn: HelpContent = {
 				'In REVISION RECORD, TOT ITEM is the number of rows added, changed, or removed since the revision before. APPROVAL has a name only when that revision was signed digitally. The table shows the last four revisions; the internal cover shows all of them.',
 				'A set with QCPC Koito has one more tab, {frontTab}, for the first page of the customer form. Fill in the PFD first: its steps are listed there with a symbol of the form. A step starts with the symbol that fits the PFD; choose another one under {frontSymbol} when needed. The PFD itself does not change.',
 				'Under {frontParts} you add one line per part with {frontPartAdd}, or press {pasteOpen} and paste the columns NOMOR PART to SUPPLIER of the customer form. Press {frontSave} when you are done; the part lines you paste are saved at once. With sections per PCB, each PCB has its own steps and parts. {copyOpen} takes the symbols along, but not the part list.',
-				'The front sheet is not printed yet. For now the internal cover is printed in front of the sheet.'
+				'The front sheet is printed in front of the table, also in {previewOpen}. In {printTitle} you choose the {printCover}: {printCover_internal_qcpc} or {printCover_qcpc}. The first choice of a customer is set under {navPrintLayouts}, in {layoutQcpcCover}. The choice changes only the print, not the document, and is shown in the {printLog}.',
+				'A flow of more than 30 steps, or more than 39 part lines, continues on a second front sheet. A jump is drawn as a line when its way is free; otherwise it is written beside the symbol, for example OK → 12. A step or part that changed since the revision before has a red triangle.'
 			]
 		},
 		{
@@ -421,7 +422,7 @@ export const helpEn: HelpContent = {
 				'For the paper approval, print {printPurpose_signature}. The release date is filled in, and the cover carries the approval slots of the route.',
 				'After every slot is signed, document control uploads the scan under {revisions} with {scanUploadButton}, then records the release. The release is refused without the scan.',
 				'Released revisions print as {printPurpose_reference} or {printPurpose_controlled}. Controlled copies are numbered, and every print shows in the {printLog}.',
-				'The PPAP Engineer changes paper, fonts, margins, and column widths under {navGroupTemplates}, then {navPrintLayouts}, and can give one customer another layout.'
+				'The PPAP Engineer changes paper, fonts, margins, and column widths under {navGroupTemplates}, then {navPrintLayouts}, and can give one customer another layout. The {layoutQcpcCover} of a customer is chosen there too.'
 			],
 			tips: [
 				'Covers and form heads follow the TR-020 documents. The cover has the company logo, the document number, Customer, Model Name, Part Name, Part Number, Process or Line, the revision history, INHOUSE APPROVAL, and CUSTOMER APPROVAL. The Control Plan head has the approval table on the right; the PFMEA head has Part Name, Key Date, FMEA NO., and Prepared by; the PFD head says Process Flow Chart for the model.',

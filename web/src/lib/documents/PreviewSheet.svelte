@@ -10,11 +10,20 @@
 
 	let { plan }: { plan: PagePreview } = $props();
 
-	// Skala tampilan: halaman dikecilkan supaya muat selebar area pratinjau.
+	// Kertas satu halaman. Lembar depan QCPC (D-252) memakai A4, tabelnya A3,
+	// jadi setiap halaman boleh menyebut kertasnya sendiri.
+	function paperOf(page: PagePreview['pages'][number]) {
+		if (page.paper) return page.paper;
+		const m = plan.margins_mm;
+		return { w_mm: plan.paper_w_mm, h_mm: plan.paper_h_mm, top_mm: m.top, right_mm: m.right, bottom_mm: m.bottom, left_mm: m.left };
+	}
+
+	// Skala tampilan: halaman dikecilkan supaya yang terlebar muat di area
+	// pratinjau. Skalanya sama untuk semua halaman, jadi ukuran hurufnya sebanding.
 	const pxPerMm = 96 / 25.4;
 	let areaWidth = $state(0);
-	let scale = $derived(areaWidth > 0 ? Math.min(1, areaWidth / (plan.paper_w_mm * pxPerMm)) : 1);
-	let contentH = $derived(plan.paper_h_mm - plan.margins_mm.top - plan.margins_mm.bottom);
+	let widest = $derived(Math.max(plan.paper_w_mm, ...plan.pages.map((p) => paperOf(p).w_mm)));
+	let scale = $derived(areaWidth > 0 ? Math.min(1, areaWidth / (widest * pxPerMm)) : 1);
 
 	// Judul grup kolom: kolom berurutan dengan judul grup yang sama. Kolom
 	// tanpa grup setinggi dua baris judul (D-241).
@@ -50,12 +59,14 @@
 	<!-- QCPC (sesi Q2): halamannya utuh dari server (qcpchtml.go, isinya di-escape html/template), dan gayanya cukup sekali. -->
 	{#if plan.pages[0]?.sheet_html}{@html plan.head_html ?? ''}{/if}
 	{#each plan.pages as page, p (p)}
-		<div class="page-slot" style="height: {plan.paper_h_mm * pxPerMm * scale + 16}px">
+		{@const paper = paperOf(page)}
+		{@const contentH = paper.h_mm - paper.top_mm - paper.bottom_mm}
+		<div class="page-slot" style="height: {paper.h_mm * pxPerMm * scale + 16}px">
 			<div
 				class="paper"
 				role="group"
 				aria-label={t('previewPage', { page: String(p + 1), total: String(plan.pages.length) })}
-				style="width: {plan.paper_w_mm}mm; height: {plan.paper_h_mm}mm; padding: {plan.margins_mm.top}mm {plan.margins_mm.right}mm {plan.margins_mm.bottom}mm {plan.margins_mm.left}mm; font-size: {plan.font_size}pt; transform: scale({scale})"
+				style="width: {paper.w_mm}mm; height: {paper.h_mm}mm; padding: {paper.top_mm}mm {paper.right_mm}mm {paper.bottom_mm}mm {paper.left_mm}mm; font-size: {plan.font_size}pt; transform: scale({scale})"
 			>
 				{#if page.sheet_html}
 				<div class="sheet" data-testid="qcpc-sheet" style="height: {contentH}mm">{@html page.sheet_html}</div>

@@ -17,12 +17,14 @@ import (
 type fakePrinting struct {
 	got    called
 	gotReq printout.Request
+	sheets []printout.PageSheet
+	cover  string // cover bawaan dokumen dan customer (D-252)
 	err    error
 }
 
 func (f *fakePrinting) Preview(_ context.Context, _ access.Actor, id string, _ *int) (printout.PageView, error) {
 	f.got = called{method: "Preview", id: id}
-	return printout.PageView{Title: "CONTROL PLAN", FlowColumn: -1}, f.err
+	return printout.PageView{Title: "CONTROL PLAN", FlowColumn: -1, Sheets: f.sheets}, f.err
 }
 
 func (f *fakePrinting) Print(_ context.Context, _ access.Actor, id string, req printout.Request) (printout.File, error) {
@@ -67,8 +69,17 @@ func (f *fakePrinting) SetCustomerLayout(_ context.Context, _ access.Actor, cust
 	return f.err
 }
 
-func (f *fakePrinting) CustomerLayouts(context.Context, access.Actor, string) (map[string]string, error) {
-	return map[string]string{"t-3": "l-9"}, f.err
+func (f *fakePrinting) CustomerLayouts(context.Context, access.Actor, string) (printout.CustomerChoice, error) {
+	return printout.CustomerChoice{Layouts: map[string]string{"t-3": "l-9"}, QCPCCover: f.cover}, f.err
+}
+
+func (f *fakePrinting) SetCustomerCover(_ context.Context, _ access.Actor, customerID, cover string) error {
+	f.got = called{method: "SetCustomerCover", id: customerID, input: cover}
+	return f.err
+}
+
+func (f *fakePrinting) DefaultCover(context.Context, access.Actor, string) (string, error) {
+	return f.cover, f.err
 }
 
 // TestPrintEndpoints: cetak mengirim berkas sebagai unduhan, catatan cetak,
@@ -97,5 +108,43 @@ func TestPrintEndpoints(t *testing.T) {
 	rec = srv.do(http.MethodPut, "/api/v1/customers/cu-1/print-layouts/t-3", `{"layout_id":"l-9"}`)
 	if rec.Code != http.StatusOK || fake.got != (called{method: "SetCustomerLayout", id: "cu-1", input: "t-3:l-9"}) || !strings.Contains(rec.Body.String(), `"layout_id":"l-9"`) {
 		t.Errorf("layout customer: %d %+v", rec.Code, fake.got)
+	}
+}
+
+// TestPrintCover: pilihan cover QCPC (D-252) diteruskan ke layanan cetak, dan
+// tidak tampil sama sekali untuk form lain.
+func TestPrintCover(t *testing.T) {
+	fake := &fakePrinting{}
+	srv := newTestServer(t, nil, Deps{Printing: fake})
+	if rec := srv.do(http.MethodGet, "/api/v1/documents/d-1/prints", ""); strings.Contains(rec.Body.String(), "cover") {
+		t.Errorf("form biasa: %s", rec.Body.String())
+	}
+	if rec := srv.do(http.MethodGet, "/api/v1/customers/cu-1/print-layouts", ""); strings.Contains(rec.Body.String(), "cover") {
+		t.Errorf("customer tanpa pilihan: %s", rec.Body.String())
+	}
+	fake.cover = "internal_qcpc"
+	if rec := srv.do(http.MethodGet, "/api/v1/documents/d-1/prints", ""); !strings.Contains(rec.Body.String(), `"default_cover":"internal_qcpc"`) {
+		t.Errorf("form QCPC: %s", rec.Body.String())
+	}
+	rec := srv.do(http.MethodPost, "/api/v1/documents/d-1/print", `{"purpose":"draft","format":"pdf","cover":"qcpc"}`)
+	if rec.Code != http.StatusOK || fake.gotReq.Cover != "qcpc" {
+		t.Errorf("cetak: %d %+v", rec.Code, fake.gotReq)
+	}
+	rec = srv.do(http.MethodPut, "/api/v1/customers/cu-1/qcpc-cover", `{"cover":"qcpc"}`)
+	if rec.Code != http.StatusOK || fake.got != (called{method: "SetCustomerCover", id: "cu-1", input: "qcpc"}) || !strings.Contains(rec.Body.String(), `"qcpc_cover":"internal_qcpc"`) {
+		t.Errorf("cover customer: %d %+v %s", rec.Code, fake.got, rec.Body.String())
+	}
+	rec = srv.do(http.MethodPut, "/api/v1/customers/cu-1/qcpc-cover", `{}`)
+	if rec.Code != http.StatusOK || fake.got.input != "" {
+		t.Errorf("cover customer dikosongkan: %d %+v", rec.Code, fake.got)
+	}
+
+	// Halaman QCPC membawa ukuran kertasnya sendiri.
+	fake.sheets = []printout.PageSheet{{HTML: "<div>a</div>", PaperW: 297, PaperH: 210, Top: 5, Right: 5, Bottom: 5, Left: 5}, {HTML: "<div>b</div>", PaperW: 420, PaperH: 297, Top: 7, Right: 7, Bottom: 7, Left: 7}}
+	rec = srv.do(http.MethodGet, "/api/v1/documents/d-1/page-preview", "")
+	for _, want := range []string{`"paper":{"bottom_mm":5,"h_mm":210,"left_mm":5,"right_mm":5,"top_mm":5,"w_mm":297}`, `"paper":{"bottom_mm":7,"h_mm":297,`} {
+		if !strings.Contains(rec.Body.String(), want) {
+			t.Errorf("pratinjau tanpa %s: %s", want, rec.Body.String())
+		}
 	}
 }

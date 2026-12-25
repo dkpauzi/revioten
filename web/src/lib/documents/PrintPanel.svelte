@@ -2,9 +2,11 @@
 	// Cetak (Tahap 6): pilih revisi dan tujuan, lalu Excel atau PDF. Draft
 	// dicetak sebagai draft atau untuk tanda tangan (E-5, mengisi tanggal
 	// rilis, D-59); revisi terbit sebagai referensi (L-3) atau salinan
-	// terkendali bernomor (E-9). Setiap cetakan tercatat (M6.6).
+	// terkendali bernomor (E-9). Setiap cetakan tercatat (M6.6). Form QCPC
+	// punya pilihan cover (D-252); server memberi default_cover hanya untuk
+	// form itu.
 	import { listDocumentPrints, listDocumentRevisions, printDocument, saveFile } from '#lib/api/client.ts';
-	import type { Document, DocumentRevision, PrintLog } from '#lib/api/gen/index.ts';
+	import type { Document, DocumentRevision, PrintLog, QcpcCover } from '#lib/api/gen/index.ts';
 	import { openBaseline } from '#lib/documents/frame.ts';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { formatDateTime } from '#lib/format.ts';
@@ -13,10 +15,13 @@
 
 	let { doc }: { doc: Document } = $props();
 
+	const covers: QcpcCover[] = ['internal_qcpc', 'qcpc'];
+
 	let revisions = $state<DocumentRevision[]>([]);
 	let logs = $state<PrintLog[]>([]);
 	let choice = $state('');
 	let purpose = $state('draft');
+	let cover = $state<QcpcCover | undefined>(undefined);
 	let busy = $state(false);
 	let message = $state('');
 	let failure = $state('');
@@ -48,6 +53,7 @@
 		const [r, l] = await Promise.all([listDocumentRevisions(id), listDocumentPrints(id)]);
 		revisions = r.ok ? r.data.items : [];
 		logs = l.ok ? l.data.items : [];
+		cover = l.ok ? l.data.default_cover : undefined;
 		choice = String(doc.revision);
 		const first = revisions.find((x) => x.revision === doc.revision);
 		purpose = first?.status === 'released' ? 'reference' : 'draft';
@@ -61,7 +67,7 @@
 		message = '';
 		failure = '';
 		busy = true;
-		const result = await printDocument(doc.id, { purpose, format, revision: Number(choice) });
+		const result = await printDocument(doc.id, { purpose, format, revision: Number(choice), cover });
 		busy = false;
 		if (!result.ok) {
 			const details = result.error.body?.details ?? [];
@@ -95,6 +101,14 @@
 				{#each purposes as p (p.key)}<option value={p.key}>{t(`printPurpose_${p.key}` as 'printPurpose_draft')}</option>{/each}
 			</select>
 		</div>
+		{#if cover}
+			<div class="field">
+				<label for="print-cover">{t('printCover')}</label>
+				<select id="print-cover" bind:value={cover}>
+					{#each covers as c (c)}<option value={c}>{t(`printCover_${c}`)}</option>{/each}
+				</select>
+			</div>
+		{/if}
 		<button type="button" disabled={busy || !selected || purposes.length === 0} onclick={() => print('xlsx')}>{t('printExcel')}</button>
 		<button type="button" disabled={busy || !selected || purposes.length === 0} onclick={() => print('pdf')}>{t('printPdf')}</button>
 	</div>
@@ -103,28 +117,32 @@
 	{#if logs.length === 0}
 		<p>{t('printLogNone')}</p>
 	{:else}
-		<table>
-			<thead>
-				<tr>
-					<th>{t('changeRevision')}</th>
-					<th>{t('printPurpose')}</th>
-					<th>{t('printFormat')}</th>
-					<th>{t('printCopy')}</th>
-					<th>{t('printBy')}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each logs as l (l.id)}
+		<div class="scroll">
+			<table>
+				<thead>
 					<tr>
-						<td>{l.revision}</td>
-						<td>{t(`printPurpose_${l.purpose}` as 'printPurpose_draft')}</td>
-						<td>{l.format === 'pdf' ? 'PDF' : 'Excel'}</td>
-						<td>{l.copy_number ?? ''}</td>
-						<td>{l.printed_by} · {formatDateTime(l.printed_at)}</td>
+						<th>{t('changeRevision')}</th>
+						<th>{t('printPurpose')}</th>
+						<th>{t('printFormat')}</th>
+						{#if cover}<th>{t('printCover')}</th>{/if}
+						<th>{t('printCopy')}</th>
+						<th>{t('printBy')}</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each logs as l (l.id)}
+						<tr>
+							<td>{l.revision}</td>
+							<td>{t(`printPurpose_${l.purpose}` as 'printPurpose_draft')}</td>
+							<td>{l.format === 'pdf' ? 'PDF' : 'Excel'}</td>
+							{#if cover}<td>{l.cover ? t(`printCover_${l.cover}`) : ''}</td>{/if}
+							<td>{l.copy_number ?? ''}</td>
+							<td>{l.printed_by} · {formatDateTime(l.printed_at)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{/if}
 </section>
 
@@ -134,6 +152,11 @@
 		flex-wrap: wrap;
 		gap: 0.5rem 1rem;
 		align-items: flex-start;
+	}
+
+	/* Di HP tabelnya digeser sendiri, bukan seluruh halaman. */
+	.scroll {
+		overflow-x: auto;
 	}
 
 	.row > button {

@@ -206,7 +206,7 @@ func releasedFlow(snap Snapshot) []FlowStep {
 	out := []FlowStep{}
 	for _, s := range snap.Flow {
 		if s.QCPCSymbol == "" {
-			s.QCPCSymbol = defaultSymbol(s.Symbol)
+			s.QCPCSymbol = DefaultFlowSymbol(s.Symbol)
 		}
 		out = append(out, s)
 	}

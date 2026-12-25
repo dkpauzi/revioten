@@ -5,7 +5,7 @@ package printout
 // milimeter, lalu ditulis sebagai HTML untuk PDF dan pratinjau (qcpchtml.go)
 // dan sebagai Excel (xlsxqcpc.go).
 //
-// Halaman pertama memuat REVISION RECORD dan kotak persetujuan. Kepala atas,
+// Lembar depannya ada di qcpcfront.go. Halaman tabel pertama memuat REVISION RECORD dan kotak persetujuan. Kepala atas,
 // judul kolom, nomor form, dan legenda ada di setiap halaman. Setiap PCB
 // (D-155) mulai di halaman baru dengan nomor dan nama part-nya, dan halaman
 // terakhirnya diisi baris kosong sampai bawah.
@@ -168,8 +168,13 @@ type qcpcSheet struct {
 	Legend                 []template.Symbol
 	TopMM, BottomMM        float64
 	RowMinMM               float64
+	Front                  []frontSheet // lembar depan, sebelum tabel (sesi Q4)
 	Pages                  []qcpcPage
 }
+
+// Count memberi jumlah halaman: lembar depan ditambah halaman tabel. Cover
+// internal tidak dihitung (D-241).
+func (q qcpcSheet) Count() int { return len(q.Front) + len(q.Pages) }
 
 // MidMM memberi tinggi REVISION RECORD dan kotak persetujuan beserta jaraknya.
 func (q qcpcSheet) MidMM() float64 {
@@ -240,6 +245,7 @@ func qcpcLayout(sh Sheet) qcpcSheet {
 	}
 	q.BottomMM = (qcpcFormNoMM + qcpcLegendGap + qcpcLegendMM) * q.K
 	q.setPages()
+	q.Front = q.frontSheets()
 	return q
 }
 
@@ -653,7 +659,7 @@ func (q qcpcSheet) rowsOf(b qcpcBoard, from, to int) ([]qcpcRow, float64) {
 func qcpcPlan(sh Sheet) Plan {
 	q := qcpcLayout(sh)
 	w, h := paperMM(sh.Layout)
-	p := Plan{PaperW: w, PaperH: h, ContentW: q.WidthMM, HeadMM: q.TopMM, TheadMM: q.TheadMM(), AvailableMM: q.roomMM(false), Pages: make([]PlanPage, len(q.Pages))}
+	p := Plan{PaperW: w, PaperH: h, ContentW: q.WidthMM, HeadMM: q.TopMM, TheadMM: q.TheadMM(), AvailableMM: q.roomMM(false), Pages: make([]PlanPage, q.Count())}
 	for _, c := range q.Columns {
 		p.ColumnsMM = append(p.ColumnsMM, c.WidthMM)
 	}
