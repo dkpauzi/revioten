@@ -104,10 +104,11 @@ func (a *apiServer) GetSystemSettings(ctx context.Context, _ GetSystemSettingsRe
 }
 
 // UpdateSystemSettings menjawab PUT /api/v1/system-settings. Saklar yang
-// tidak dikirim tetap seperti sebelumnya (E-34).
+// tidak dikirim tetap seperti sebelumnya (E-34). Password hanya diteruskan
+// untuk diperiksa saat mode migrasi dinyalakan (D-255).
 func (a *apiServer) UpdateSystemSettings(ctx context.Context, req UpdateSystemSettingsRequestObject) (UpdateSystemSettingsResponseObject, error) {
 	in := settings.Update{SignDatesEnabled: req.Body.SignDatesEnabled, QREnabled: req.Body.QrEnabled, MigrationMode: req.Body.MigrationMode,
-		SubmissionFormNumber: req.Body.SubmissionFormNumber}
+		SubmissionFormNumber: req.Body.SubmissionFormNumber, Password: deref(req.Body.Password)}
 	if req.Body.FormApprovalMode != nil {
 		mode := string(*req.Body.FormApprovalMode)
 		in.FormApprovalMode = &mode

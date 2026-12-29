@@ -18,6 +18,7 @@ import type {
 	PositionList,
 	SystemSettings,
 	SystemSettingsUpdate,
+	BaselineChange,
 	AuditEntryList,
 	AuditVerification,
 	ChangeSource,
@@ -683,6 +684,12 @@ export function migrateSet(input: LegacySet, fetchFn: typeof fetch = fetch): Pro
 // markMigrationReady memanggil POST /api/v1/documents/{id}/migration/ready (E-10, D-232).
 export function markMigrationReady(id: string, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
 	return call<Document>(fetchFn, itemPath('documents', id) + '/migration/ready', { method: 'POST' });
+}
+
+// changeMigrationBaseline memanggil PUT /api/v1/documents/{id}/migration/baseline (E-10, D-254):
+// data hardcopy dokumen lama dibetulkan sebelum diverifikasi.
+export function changeMigrationBaseline(id: string, input: BaselineChange, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
+	return call<Document>(fetchFn, itemPath('documents', id) + '/migration/baseline', jsonRequest('PUT', input));
 }
 
 // returnMigration memanggil POST /api/v1/documents/{id}/migration/return (V-4, D-233).

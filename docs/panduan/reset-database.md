@@ -110,7 +110,7 @@ Urutan yang disarankan:
 
 | Urutan | Berkas | Login | Menu |
 |---|---|---|---|
-| 1 | Akun | Admin, dengan **Migration mode** menyala (Admin → Settings) | Admin → Accounts → **Import accounts from Excel** |
+| 1 | Akun | Admin, dengan **Migration mode** menyala (Admin → Settings; menyalakannya butuh password admin, D-255) | Admin → Accounts → **Import accounts from Excel** |
 | 2 | Customer dan model | PPAP Engineer | Master data → Customers → **Import customers and models from Excel** |
 | 3 | Proses | PPAP Engineer | Template library → Processes → **Import processes from Excel** |
 | 4 | Isi process template | PPAP Engineer | Template library → Process templates → **Import points from Excel** |

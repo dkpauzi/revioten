@@ -1639,6 +1639,30 @@ export type LegacyDocument = {
     approved_by: string;
 };
 
+/**
+ * The hard copy data of a legacy document, replaced as a whole (D-254).
+ */
+export type BaselineChange = {
+    /**
+     * The current revision on the signed hard copy, for example 4 for -04.
+     */
+    revision: number;
+    /**
+     * YYYY-MM-DD.
+     */
+    effective_date: string;
+    /**
+     * The preparer as written on the hard copy.
+     */
+    prepared_by: string;
+    /**
+     * The approvers as written on the hard copy.
+     */
+    approved_by: string;
+    model_ids: Array<string>;
+    part_number_ids?: Array<string>;
+};
+
 export type HistoryEntry = {
     /**
      * The revision as written in the legacy table, for example -03.
@@ -4019,9 +4043,16 @@ export type SystemSettings = {
 
 export type SystemSettingsUpdate = {
     /**
-     * Leave it out to keep the current value.
+     * Leave it out to keep the current value. Switching it on needs password (D-255).
      */
     migration_mode?: boolean;
+    /**
+     * The password of the account that changes the settings, typed again. Required only when
+     * migration_mode switches from off to on (D-255); a wrong password counts as a failed login.
+     * Never stored or logged.
+     *
+     */
+    password?: string;
     /**
      * Leave it out to keep the current value.
      */
@@ -9778,6 +9809,41 @@ export type MarkMigrationReadyResponses = {
 };
 
 export type MarkMigrationReadyResponse = MarkMigrationReadyResponses[keyof MarkMigrationReadyResponses];
+
+export type ChangeMigrationBaselineData = {
+    body: BaselineChange;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{documentId}/migration/baseline';
+};
+
+export type ChangeMigrationBaselineErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type ChangeMigrationBaselineError = ChangeMigrationBaselineErrors[keyof ChangeMigrationBaselineErrors];
+
+export type ChangeMigrationBaselineResponses = {
+    /**
+     * The document with the corrected data.
+     */
+    200: Document;
+};
+
+export type ChangeMigrationBaselineResponse = ChangeMigrationBaselineResponses[keyof ChangeMigrationBaselineResponses];
 
 export type ReturnMigrationData = {
     body: MigrationReturn;

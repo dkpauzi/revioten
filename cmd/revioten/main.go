@@ -156,7 +156,7 @@ func runServer(args []string) error {
 			Numbering:        numbering.NewService(pool, checker),
 			Changes:          change.NewService(pool, checker),
 			Approval:         approval.NewService(pool, checker),
-			Settings:         settings.NewService(pool, checker),
+			Settings:         settings.NewService(pool, checker, authSvc),
 			Templates:        template.NewService(pool, checker),
 			ProcessTemplates: template.NewProcessService(pool, checker),
 			Documents:        docs,

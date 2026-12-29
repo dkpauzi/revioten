@@ -35,6 +35,30 @@ DELETE FROM document_history_entries WHERE document_id = $1;
 INSERT INTO document_history_entries (document_id, position, revision_label, entry_date, description, created_by_person_id)
 VALUES ($1, $2, $3, $4, $5, $6);
 
+-- name: UpdateBaselineFacts :execrows
+-- UpdateBaselineFacts membetulkan data hardcopy dokumen lama yang belum
+-- diverifikasi (D-254). Sesudah diverifikasi baris ini dijaga trigger.
+UPDATE document_baselines
+SET revision = sqlc.arg(revision), effective_date = sqlc.arg(effective_date),
+    prepared_by = sqlc.arg(prepared_by), approved_by = sqlc.arg(approved_by)
+WHERE document_id = sqlc.arg(document_id) AND verified_at IS NULL;
+
+-- name: SetDraftRevisionNumber :execrows
+-- SetDraftRevisionNumber mengganti nomor revisi draft dokumen lama yang belum
+-- diverifikasi (D-254); trigger legacy_scope_guard menolak dokumen lain.
+UPDATE document_revisions SET revision = $2 WHERE document_id = $1 AND status = 'draft';
+
+-- name: SetDocumentRevisionNumber :exec
+UPDATE documents SET revision = $2 WHERE id = $1;
+
+-- name: RemoveDocumentModels :exec
+-- RemoveDocumentModels dan RemoveDocumentPartNumbers melepas model dan part
+-- number dokumen lama yang belum diverifikasi sebelum diganti (D-254).
+DELETE FROM document_models WHERE document_id = $1;
+
+-- name: RemoveDocumentPartNumbers :exec
+DELETE FROM document_part_numbers WHERE document_id = $1;
+
 -- name: VerifyDocumentBaseline :execrows
 UPDATE document_baselines SET verified_by_person_id = $2, verified_at = now(), effort_minutes = $3
 WHERE document_id = $1 AND verified_at IS NULL;

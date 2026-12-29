@@ -45,7 +45,7 @@ func problemCodes(err error) []string {
 func TestCompanyAndLogo(t *testing.T) {
 	pool := dbtest.NewPool(t)
 	ctx := t.Context()
-	s := NewService(pool, access.NewChecker(pool))
+	s, _ := newService(pool)
 	admin := newActor(t, pool, "admin.uji", access.AccountAdmin, access.RoleAdmin)
 	engineer := newActor(t, pool, "ppap.uji", access.AccountWork, access.RolePPAPEngineer)
 

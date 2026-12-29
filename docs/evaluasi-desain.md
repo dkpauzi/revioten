@@ -169,7 +169,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-151 | Baseline dokumen lama bisa diverifikasi tanpa isi | Celah | Tahap 7, D-177, D-186, R-MIG-06 | Tidak | Diputuskan (D-229) |
 | E-152 | CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong | Celah | Tahap 7, D-212, D-216 | Tidak | Terbuka |
 | E-153 | Dokumen lama tidak punya langkah "siap diperiksa", dan email menunggu verifikasi terkirim saat dokumen masih kosong | Celah | D-215, D-194, D-202 | Tidak | Diputuskan (D-232) |
-| E-154 | Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi | Celah | Tahap 7, D-177, R-MIG-03 | Tidak | Terbuka |
+| E-154 | Data baseline dokumen lama tidak bisa dibetulkan sebelum diverifikasi | Celah | Tahap 7, D-177, R-MIG-03 | Tidak | Diputuskan (D-254) |
 | E-155 | PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field | Ambigu | D-199, R-MIG-06, D-71, ASUMSI E-132 | Tidak | Terbuka |
 | E-156 | Pemilik ingin Project Leader dan Project Engineer ikut memverifikasi dokumen lama, padahal D-177 membatasinya ke E-10 | Kontradiksi | D-177, R-MIG-06, D-199 | Tidak | Diputuskan (D-230, D-231) |
 | E-157 | Dokumen lama yang menunggu verifikasi tidak masuk Waiting for you, dan riwayat verifikasinya tidak terlihat PIC lain | Celah | D-202, D-215, D-194 | Tidak | Diputuskan (D-233) |
@@ -207,6 +207,10 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-189 | Batas jumlah part di lembar depan QCPC belum ditetapkan | Celah | D-251 | Tidak | Terbuka |
 | E-190 | Form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak | Celah | D-252, D-62 | Tidak | Terbuka |
 | E-191 | Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih | Celah | D-250, D-252 | Tidak | Diputuskan (D-253) |
+| E-192 | Data dokumen lama dibetulkan per dokumen atau per set | Ambigu | D-254 | Tidak | Terbuka |
+| E-193 | Password apa yang diketik untuk menyalakan Mode migrasi | Ambigu | D-255, R-MIG-06 | Tidak | Terbuka |
+| E-194 | Salah ketik di nomor dokumen lama | Celah | D-254, R-NUM-02, D-216 | Tidak | Terbuka |
+| E-195 | Dokumen lama dimasukkan satu set demi satu set | Sulit dibangun | D-237, R-MIG-02 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -2709,8 +2713,7 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Tetap seperti sekarang.
 - **Rekomendasi Claude Code (usulan):** (a).
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka
-- **Keputusan pemilik:** belum.
+- **Status:** Diputuskan (D-254, 29 Desember 2026): opsi (a), dan sudah dibangun (**Change the data**, `PUT /api/v1/documents/{documentId}/migration/baseline`, migrasi 00069).
 
 ### E-155 · PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field
 
@@ -3251,6 +3254,64 @@ Salin blok ini untuk setiap temuan baru.
 - **Rekomendasi Claude Code (usulan):** (b), karena murah dan pembaca kertas tahu ada revisi yang tidak tertulis.
 - **Menghambat milestone?** Tidak.
 - **Status:** Diputuskan (D-253, 25 Desember 2026): opsi (b), dan sudah dibangun.
+
+### E-192 · Data dokumen lama dibetulkan per dokumen atau per set
+
+- **Tanggal dan milestone:** 29 Desember 2026, ubah data dokumen lama.
+- **Jenis:** Ambigu
+- **Rujukan:** D-254, E-154, D-237.
+- **Temuan:** Enter one set memasukkan PFD, PFMEA, dan CP sekaligus, dengan model dan part number yang sama. Bila model salah dicentang, ketiganya salah. Tetapi setiap dokumen diverifikasi sendiri, jadi bisa saja PFD sudah diverifikasi dan terkunci, sedangkan CP belum.
+- **Opsi:**
+  - **(a)** Perubahan berlaku untuk satu dokumen. Dokumen lain di set dibetulkan sendiri-sendiri.
+  - **(b)** Perubahan model dan part number berlaku untuk semua dokumen set yang belum diverifikasi, dan ditolak bila salah satunya sudah terkunci.
+- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-192` di `internal/document/migrate_edit.go`.
+- **Rekomendasi Claude Code (usulan):** (a) dulu. Bila salah centang model sering terjadi, tambahkan tombol yang menyalin model ke dokumen set yang belum diverifikasi.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-193 · Password apa yang diketik untuk menyalakan Mode migrasi
+
+- **Tanggal dan milestone:** 29 Desember 2026, password Mode migrasi.
+- **Jenis:** Ambigu
+- **Rujukan:** D-255, R-MIG-06, D-203.
+- **Temuan:** Permintaannya "pakai pass atau apa gitu biar lebih aman". Bisa berarti password akun admin yang diketik lagi, atau satu password khusus mode migrasi.
+- **Opsi:**
+  - **(a)** Password akun admin itu sendiri, seperti tanda tangan digital. Salah ketik dihitung gagal login. Tidak ada rahasia baru yang harus dibagi atau disimpan.
+  - **(b)** Password khusus mode migrasi, disimpan sebagai hash dan diatur sekali. Semua admin harus tahu rahasia yang sama, dan harus ada cara menggantinya bila bocor.
+  - **(c)** Persetujuan admin kedua.
+- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-193` di `internal/settings/settings.go`.
+- **Rekomendasi Claude Code (usulan):** (a). Audit log sudah mencatat siapa yang menyalakan mode, dan (a) tidak menambah rahasia bersama.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-194 · Salah ketik di nomor dokumen lama
+
+- **Tanggal dan milestone:** 29 Desember 2026, ubah data dokumen lama.
+- **Jenis:** Celah
+- **Rujukan:** D-254, R-NUM-02, D-216, M2.3.
+- **Temuan:** Nomor lama yang diketik salah (misalnya SH-XX-062 seharusnya SH-XX-026) sudah tercatat Released di register. Nomor tidak pernah diubah (R-NUM-02), jadi Change the data tidak menyentuhnya. Void hanya menerima nomor berstatus Reserved atau In use (`Void` di `internal/numbering/registry.go`), sedangkan nomor lama berstatus Released, dan sudah punya dokumen draft. Make obsolete menerima Released, tetapi artinya dokumen yang pernah berlaku lalu dicabut, bukan salah ketik.
+- **Opsi:**
+  - **(a)** Selama dokumen lama belum diverifikasi, dokumen itu boleh dibatalkan, lalu nomornya di-Void dengan alasan wajib, walaupun berstatus Released, karena belum pernah diverifikasi. Set dimasukkan lagi dengan nomor yang benar. Riwayatnya tetap ada di audit log.
+  - **(b)** Nomor boleh diganti selama belum diverifikasi. Ini mengubah R-NUM-02.
+  - **(c)** Biarkan: nomor salah tetap ada, dan dicatat di keterangan.
+- **Dipakai sekarang (asumsi):** belum dibangun. Nomor yang salah tetap ada.
+- **Rekomendasi Claude Code (usulan):** (a), karena aturan nomor tidak berubah. Perlu ditanyakan ke pemilik desain, karena menyentuh aturan nomor.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-195 · Dokumen lama dimasukkan satu set demi satu set
+
+- **Tanggal dan milestone:** 29 Desember 2026, pertanyaan pemakaian Legacy documents.
+- **Jenis:** Sulit dibangun
+- **Rujukan:** D-237, R-MIG-02, R-MIG-08.
+- **Temuan:** Nomor lama sudah bisa diimpor dari Excel (I4), tetapi setiap set harus dimasukkan lagi lewat Enter one set: model, revisi, tanggal, dan nama diketik per set. Dengan ratusan dokumen, ini lambat.
+- **Opsi:**
+  - **(a)** Import set dokumen lama dari Excel: satu baris per set (nomor, model, revisi, tanggal berlaku, Prepared by, Approved by), dengan Preview lalu Import, dan baris yang sudah ada dilewati.
+  - **(b)** Formulir Enter one set yang lebih ringan, misalnya isi bawaan dari set sebelumnya.
+- **Dipakai sekarang (asumsi):** belum dibangun. Arah yang dipilih (a), sesudah D-254 dan D-255.
+- **Rekomendasi Claude Code (usulan):** (a), memakai aturan yang sama dengan Enter one set supaya pesannya sama.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

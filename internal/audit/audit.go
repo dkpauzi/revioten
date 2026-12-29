@@ -132,6 +132,7 @@ const (
 	ActionDocumentReleased            = "document.released"              // M5.5
 	ActionDocumentMigrated            = "document.migrated"              // M7.1
 	ActionDocumentHistoryChanged      = "document.history_changed"       // M7.2
+	ActionDocumentBaselineChanged     = "document.baseline_changed"      // D-254
 	ActionDocumentRowsLinked          = "document.rows_linked"           // M7.4
 	ActionDocumentMigrationVerified   = "document.migration_verified"    // M7.5
 	ActionDocumentMigrationReady      = "document.migration_ready"       // D-232

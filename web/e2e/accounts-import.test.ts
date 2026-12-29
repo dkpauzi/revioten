@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../src/lib/i18n/en.ts';
+import { admin } from './account.mjs';
 import { logIn, logInFirstTime, logOut, openFromMenu, openImport } from './helpers.ts';
 
 const fixture = fileURLToPath(new URL('./fixtures/accounts-import.xlsx', import.meta.url));
@@ -14,6 +15,8 @@ async function setMigrationMode(page: Page, on: boolean) {
 	const box = page.getByLabel(en.settingsMigration, { exact: true });
 	if (on) await box.check();
 	else await box.uncheck();
+	// Menyalakan mode migrasi butuh password admin (D-255).
+	if (on) await page.getByLabel(en.settingsMigrationPassword, { exact: true }).fill(admin.password);
 	await page.getByRole('button', { name: en.settingsSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.settingsSaved);
 }

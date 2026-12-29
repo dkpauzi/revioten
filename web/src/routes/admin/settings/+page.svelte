@@ -6,7 +6,7 @@
 	// Mengubahnya butuh hak A-3; server tetap memeriksa setiap operasi.
 	import { onMount } from 'svelte';
 	import { getSystemSettings, updateSystemSettings } from '#lib/api/client.ts';
-	import { failureText } from '#lib/errors.ts';
+	import { failureText, problemText } from '#lib/errors.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { can } from '#lib/session.svelte.ts';
 	import CompanyLogo from '#lib/settings/CompanyLogo.svelte';
@@ -19,8 +19,12 @@
 	let failure = $state('');
 	let canEdit = $derived(can('A-3'));
 
-	// Saklar mode migrasi (R-MIG-06); bawaannya mati.
+	// Saklar mode migrasi (R-MIG-06); bawaannya mati. savedMigration adalah
+	// keadaan di server: menyalakannya butuh password akun ini (D-255).
 	let migrationMode = $state(false);
+	let savedMigration = $state(false);
+	let password = $state('');
+	let switchingOn = $derived(migrationMode && !savedMigration);
 
 	async function load() {
 		const result = await getSystemSettings();
@@ -30,6 +34,7 @@
 		}
 		approvalMode = result.data.form_approval_mode;
 		migrationMode = result.data.migration_mode;
+		savedMigration = migrationMode;
 		loaded = true;
 	}
 
@@ -39,14 +44,19 @@
 		failure = '';
 		const result = await updateSystemSettings({
 			form_approval_mode: approvalMode,
-			migration_mode: migrationMode
+			migration_mode: migrationMode,
+			// Password hanya dikirim saat mode migrasi dinyalakan.
+			password: switchingOn ? password : undefined
 		});
 		if (!result.ok) {
-			failure = failureText(result.error);
+			const detail = result.error.body?.details?.[0];
+			failure = detail ? problemText(detail) : failureText(result.error);
 			return;
 		}
+		password = '';
 		approvalMode = result.data.form_approval_mode;
 		migrationMode = result.data.migration_mode;
+		savedMigration = migrationMode;
 		message = t('settingsSaved');
 	}
 
@@ -71,6 +81,13 @@
 			{t('settingsMigration')}
 		</label>
 		<p id="migration-hint"><small>{t('settingsMigrationHint')}</small></p>
+		{#if switchingOn}
+			<div class="field">
+				<label for="migration-password">{t('settingsMigrationPassword')}</label>
+				<input id="migration-password" type="password" autocomplete="current-password" bind:value={password} aria-describedby="migration-password-hint" />
+				<p id="migration-password-hint" class="hint">{t('settingsMigrationPasswordHint')}</p>
+			</div>
+		{/if}
 		<fieldset>
 			<legend>{t('settingsFormApproval')}</legend>
 			<label><input type="radio" bind:group={approvalMode} value="all" disabled={!canEdit} /> {t('settingsFormApprovalAll')}</label>

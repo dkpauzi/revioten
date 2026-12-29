@@ -875,6 +875,7 @@ type fakeSettings struct {
 	err     error
 	got     *bool // saklar terakhir yang dikirim ke Apply
 	gotMode *string
+	gotPass string // password terakhir yang dikirim ke Apply (D-255)
 }
 
 func (f *fakeSettings) Get(context.Context, access.Actor) (settings.Settings, error) {
@@ -882,7 +883,7 @@ func (f *fakeSettings) Get(context.Context, access.Actor) (settings.Settings, er
 }
 
 func (f *fakeSettings) Apply(_ context.Context, _ access.Actor, in settings.Update) (settings.Settings, error) {
-	f.got, f.gotMode = in.SignDatesEnabled, in.FormApprovalMode
+	f.got, f.gotMode, f.gotPass = in.SignDatesEnabled, in.FormApprovalMode, in.Password
 	if in.FormApprovalMode != nil {
 		f.current.FormApprovalMode = *in.FormApprovalMode
 	}

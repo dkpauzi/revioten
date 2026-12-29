@@ -1,8 +1,10 @@
 package settings
 
 import (
+	"context"
 	"errors"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -16,6 +18,27 @@ import (
 
 func TestMain(m *testing.M) {
 	os.Exit(dbtest.Main(m))
+}
+
+// testPassword adalah password yang diterima fakePasswords.
+const testPassword = "kata-sandi-admin"
+
+// fakePasswords menggantikan auth.Service: hanya testPassword yang benar, dan
+// setiap pemeriksaan dicatat supaya test bisa melihat kapan password dicek.
+type fakePasswords struct{ checked []string }
+
+func (f *fakePasswords) ConfirmPassword(_ context.Context, actor access.Actor, password string) error {
+	f.checked = append(f.checked, actor.Login)
+	if password == testPassword {
+		return nil
+	}
+	return &problem.ValidationError{Problems: []problem.Problem{{Field: "password", Code: problem.Incorrect, Message: "The password is not correct."}}}
+}
+
+// newService membuat Service dengan pemeriksa password tiruan.
+func newService(pool *pgxpool.Pool) (*Service, *fakePasswords) {
+	f := &fakePasswords{}
+	return NewService(pool, access.NewChecker(pool), f), f
 }
 
 // newActor membuat orang dan akun langsung lewat query, dengan peran tertentu.
@@ -45,7 +68,7 @@ func newActor(t *testing.T, pool *pgxpool.Pool, login, kind string, roles ...str
 func TestSignDates(t *testing.T) {
 	pool := dbtest.NewPool(t)
 	ctx := t.Context()
-	s := NewService(pool, access.NewChecker(pool))
+	s, _ := newService(pool)
 	admin := newActor(t, pool, "admin.uji", access.AccountAdmin, access.RoleAdmin)
 	engineer := newActor(t, pool, "ppap.uji", access.AccountWork, access.RolePPAPEngineer)
 	worker := newActor(t, pool, "penyusun.uji", access.AccountWork, access.RoleAuthor)
@@ -92,7 +115,7 @@ func TestSignDates(t *testing.T) {
 func TestSettingsSplit(t *testing.T) {
 	pool := dbtest.NewPool(t)
 	ctx := t.Context()
-	s := NewService(pool, access.NewChecker(pool))
+	s, _ := newService(pool)
 	admin := newActor(t, pool, "admin.uji", access.AccountAdmin, access.RoleAdmin)
 	engineer := newActor(t, pool, "ppap.uji", access.AccountWork, access.RolePPAPEngineer)
 	on, number, anyMode := true, "QR-ENG-24-K015 (Rev.01)", ApprovalAny
@@ -123,9 +146,65 @@ func TestSettingsSplit(t *testing.T) {
 	if err != nil || !got.QREnabled || got.SubmissionFormNumber != number {
 		t.Fatalf("PPAP Engineer: %+v, %v", got, err)
 	}
-	got, err = s.Apply(ctx, admin, Update{MigrationMode: &on})
+	got, err = s.Apply(ctx, admin, Update{MigrationMode: &on, Password: testPassword})
 	if err != nil || !got.MigrationMode || !got.QREnabled {
 		t.Fatalf("admin: %+v, %v", got, err)
+	}
+}
+
+// TestMigrationModePassword: menyalakan mode migrasi butuh password akun yang
+// menyalakannya (D-255). Password kosong atau salah ditolak dan mode tetap
+// mati; password tidak masuk audit log. Mematikan mode, atau menyimpan
+// pengaturan lain saat mode sudah menyala, tidak butuh password.
+func TestMigrationModePassword(t *testing.T) {
+	pool := dbtest.NewPool(t)
+	ctx := t.Context()
+	s, passwords := newService(pool)
+	admin := newActor(t, pool, "admin.uji", access.AccountAdmin, access.RoleAdmin)
+	on, off, anyMode := true, false, ApprovalAny
+
+	for name, c := range map[string]struct{ password, code string }{
+		"tanpa password": {"", problem.Required},
+		"password salah": {"salah", problem.Incorrect},
+	} {
+		var invalid *problem.ValidationError
+		_, err := s.Apply(ctx, admin, Update{MigrationMode: &on, Password: c.password})
+		if !errors.As(err, &invalid) || invalid.Problems[0].Field != "password" || invalid.Problems[0].Code != c.code {
+			t.Errorf("%s: %v, ingin password:%s", name, err, c.code)
+		}
+	}
+	if got, err := s.Get(ctx, admin); err != nil || got.MigrationMode {
+		t.Fatalf("sesudah ditolak: %+v, %v; ingin tetap mati", got, err)
+	}
+	// Password kosong ditolak sebelum diperiksa, jadi tidak dihitung gagal.
+	if len(passwords.checked) != 1 {
+		t.Errorf("password diperiksa %d kali, ingin 1 (hanya yang salah)", len(passwords.checked))
+	}
+
+	got, err := s.Apply(ctx, admin, Update{MigrationMode: &on, Password: testPassword})
+	if err != nil || !got.MigrationMode {
+		t.Fatalf("password benar: %+v, %v", got, err)
+	}
+	// Mode sudah menyala: menyimpan lagi, atau mengubah saklar lain, tanpa password.
+	before := len(passwords.checked)
+	if _, err := s.Apply(ctx, admin, Update{MigrationMode: &on, FormApprovalMode: &anyMode}); err != nil {
+		t.Errorf("simpan saat mode menyala: %v", err)
+	}
+	if got, err := s.Apply(ctx, admin, Update{MigrationMode: &off}); err != nil || got.MigrationMode {
+		t.Errorf("mematikan: %+v, %v", got, err)
+	}
+	if len(passwords.checked) != before {
+		t.Errorf("password diperiksa saat tidak menyalakan mode")
+	}
+
+	rows, err := db.New(pool).ListAuditChain(ctx)
+	if err != nil || len(rows) != 3 || rows[0].Details != `{"migration_mode":"false → true"}` {
+		t.Fatalf("audit log: %+v, %v", rows, err)
+	}
+	for _, r := range rows {
+		if strings.Contains(r.Details, testPassword) {
+			t.Errorf("password masuk audit log: %s", r.Details)
+		}
 	}
 }
 
@@ -134,7 +213,7 @@ func TestSettingsSplit(t *testing.T) {
 func TestFormApprovalMode(t *testing.T) {
 	pool := dbtest.NewPool(t)
 	ctx := t.Context()
-	s := NewService(pool, access.NewChecker(pool))
+	s, _ := newService(pool)
 	admin := newActor(t, pool, "admin.uji", access.AccountAdmin, access.RoleAdmin)
 	worker := newActor(t, pool, "penyusun.uji", access.AccountWork, access.RoleAuthor)
 

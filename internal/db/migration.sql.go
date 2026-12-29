@@ -622,6 +622,90 @@ func (q *Queries) ReleaseMigratedRevision(ctx context.Context, arg ReleaseMigrat
 	return result.RowsAffected(), nil
 }
 
+const removeDocumentModels = `-- name: RemoveDocumentModels :exec
+DELETE FROM document_models WHERE document_id = $1
+`
+
+// RemoveDocumentModels dan RemoveDocumentPartNumbers melepas model dan part
+// number dokumen lama yang belum diverifikasi sebelum diganti (D-254).
+func (q *Queries) RemoveDocumentModels(ctx context.Context, documentID string) error {
+	_, err := q.db.Exec(ctx, removeDocumentModels, documentID)
+	return err
+}
+
+const removeDocumentPartNumbers = `-- name: RemoveDocumentPartNumbers :exec
+DELETE FROM document_part_numbers WHERE document_id = $1
+`
+
+func (q *Queries) RemoveDocumentPartNumbers(ctx context.Context, documentID string) error {
+	_, err := q.db.Exec(ctx, removeDocumentPartNumbers, documentID)
+	return err
+}
+
+const setDocumentRevisionNumber = `-- name: SetDocumentRevisionNumber :exec
+UPDATE documents SET revision = $2 WHERE id = $1
+`
+
+type SetDocumentRevisionNumberParams struct {
+	ID       string
+	Revision int16
+}
+
+func (q *Queries) SetDocumentRevisionNumber(ctx context.Context, arg SetDocumentRevisionNumberParams) error {
+	_, err := q.db.Exec(ctx, setDocumentRevisionNumber, arg.ID, arg.Revision)
+	return err
+}
+
+const setDraftRevisionNumber = `-- name: SetDraftRevisionNumber :execrows
+UPDATE document_revisions SET revision = $2 WHERE document_id = $1 AND status = 'draft'
+`
+
+type SetDraftRevisionNumberParams struct {
+	DocumentID string
+	Revision   int16
+}
+
+// SetDraftRevisionNumber mengganti nomor revisi draft dokumen lama yang belum
+// diverifikasi (D-254); trigger legacy_scope_guard menolak dokumen lain.
+func (q *Queries) SetDraftRevisionNumber(ctx context.Context, arg SetDraftRevisionNumberParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setDraftRevisionNumber, arg.DocumentID, arg.Revision)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateBaselineFacts = `-- name: UpdateBaselineFacts :execrows
+UPDATE document_baselines
+SET revision = $1, effective_date = $2,
+    prepared_by = $3, approved_by = $4
+WHERE document_id = $5 AND verified_at IS NULL
+`
+
+type UpdateBaselineFactsParams struct {
+	Revision      int16
+	EffectiveDate pgtype.Date
+	PreparedBy    string
+	ApprovedBy    string
+	DocumentID    string
+}
+
+// UpdateBaselineFacts membetulkan data hardcopy dokumen lama yang belum
+// diverifikasi (D-254). Sesudah diverifikasi baris ini dijaga trigger.
+func (q *Queries) UpdateBaselineFacts(ctx context.Context, arg UpdateBaselineFactsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateBaselineFacts,
+		arg.Revision,
+		arg.EffectiveDate,
+		arg.PreparedBy,
+		arg.ApprovedBy,
+		arg.DocumentID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const verifyDocumentBaseline = `-- name: VerifyDocumentBaseline :execrows
 UPDATE document_baselines SET verified_by_person_id = $2, verified_at = now(), effort_minutes = $3
 WHERE document_id = $1 AND verified_at IS NULL

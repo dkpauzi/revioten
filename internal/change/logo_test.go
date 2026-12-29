@@ -44,7 +44,7 @@ func TestLogoChangeAsRevision(t *testing.T) {
 	e := doctest.Setup(t)
 	ctx := t.Context()
 	s := NewRequestService(e.Pool, e.Checker)
-	logos := settings.NewService(e.Pool, e.Checker)
+	logos := settings.NewService(e.Pool, e.Checker, nil)
 	m := readMasters(t, e)
 	k125 := e.NewSet(t, "k125", e.CustomerAB, e.ModelK125)
 	e.NewSet(t, "b1", e.CustomerCD, e.ModelB1)

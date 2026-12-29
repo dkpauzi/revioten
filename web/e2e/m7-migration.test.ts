@@ -4,6 +4,7 @@
 // Berjalan sesudah m5-changes.test.ts: customer CH dan model C-1 sudah ada.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
+import { admin } from './account.mjs';
 import { createWorkAccount, logIn, logInFirstTime, logOut, openFromMenu, openTool, tool } from './helpers.ts';
 
 // logInAs masuk lagi dengan akun kerja yang passwordnya sudah diganti.
@@ -22,8 +23,17 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await logIn(page);
 	await openFromMenu(page, 'navSettings');
 	await page.getByLabel(en.settingsMigration, { exact: true }).check();
+	// Menyalakan mode migrasi butuh password admin, diketik lagi (D-255).
+	await page.getByRole('button', { name: en.settingsSave }).click();
+	await expect(page.getByRole('alert')).toHaveText(en.passwordConfirmRequired);
+	const password = page.getByLabel(en.settingsMigrationPassword, { exact: true });
+	await password.fill('bukan password admin');
+	await page.getByRole('button', { name: en.settingsSave }).click();
+	await expect(page.getByRole('alert')).toHaveText(en.passwordIncorrect);
+	await password.fill(admin.password);
 	await page.getByRole('button', { name: en.settingsSave }).click();
 	await expect(page.getByRole('status')).toHaveText(en.settingsSaved);
+	await expect(password).toHaveCount(0);
 	const first = await createWorkAccount(page, 'Petugas migrasi satu', 'migrasi1.e2e', ['ppap_engineer']);
 	const second = await createWorkAccount(page, 'Petugas migrasi dua', 'migrasi2.e2e', ['ppap_engineer']);
 	// Project Leader ikut memeriksa dokumen lama (V-4, D-230, D-231). Cakupan
@@ -114,6 +124,15 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await openTool(page, en.migrationTitle);
 	const baseline = page.locator('section', { has: page.getByRole('heading', { name: en.migrationTitle, exact: true }) });
 	await expect(baseline).toContainText('Budi Santoso');
+	// Approver yang terlewat saat set dimasukkan ditambahkan sebelum diverifikasi (D-254).
+	await baseline.getByRole('button', { name: en.legacyDataChange }).click();
+	const dataForm = baseline.getByTestId('legacy-data-form');
+	await expect(dataForm.getByLabel(en.migrateRevision, { exact: true })).toHaveValue('4');
+	await dataForm.getByLabel(en.migrateApprovedBy, { exact: true }).fill('Siti Aminah, Agus Wijaya, Rina Kartika');
+	await dataForm.getByRole('button', { name: en.legacyDataSave }).click();
+	await expect(baseline.getByRole('status')).toHaveText(en.legacyDataSaved.replace('{number}', 'SC-CH-050'));
+	await expect(dataForm).toHaveCount(0);
+	await expect(baseline.locator('dl.facts')).toContainText('Siti Aminah, Agus Wijaya, Rina Kartika');
 	await baseline.getByRole('button', { name: en.historyAdd }).click();
 	await baseline.getByLabel(`${en.historyRevision} 1`).fill('-00');
 	await baseline.getByLabel(`${en.historyDate} 1`).fill('2023-01-05');

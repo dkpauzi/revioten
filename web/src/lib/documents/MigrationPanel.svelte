@@ -9,8 +9,22 @@
 	// Isinya lima langkah berurutan (Tahap D2): data hardcopy, riwayat revisi,
 	// Preview, scan (opsional, D-186), lalu Ready for check atau pemeriksaan.
 	// Riwayat pemeriksaan ada di atasnya, supaya catatan Return langsung terlihat.
-	import { listDocumentRevisions, markMigrationReady, returnMigration, setDocumentHistory, signedScanUrl, verifyMigration } from '#lib/api/client.ts';
-	import type { BaselineCheck, Document, DocumentRevision, HistoryEntry } from '#lib/api/gen/index.ts';
+	//
+	// Data hardcopy (revisi, tanggal berlaku, nama, model, part number) bisa
+	// dibetulkan lewat Change the data selama dokumen belum diverifikasi
+	// (D-254). Nomor dokumen tidak pernah berubah.
+	import {
+		changeMigrationBaseline,
+		listDocumentRevisions,
+		listModels,
+		listPartNumbers,
+		markMigrationReady,
+		returnMigration,
+		setDocumentHistory,
+		signedScanUrl,
+		verifyMigration
+	} from '#lib/api/client.ts';
+	import type { BaselineCheck, Document, DocumentRevision, HistoryEntry, Model, PartNumber } from '#lib/api/gen/index.ts';
 	import ScanUpload from '#lib/documents/ScanUpload.svelte';
 	import { failureText, problemText } from '#lib/errors.ts';
 	import { formatDateTime } from '#lib/format.ts';
@@ -43,6 +57,66 @@
 	$effect(() => {
 		entries = (doc.baseline?.history ?? []).map((h: HistoryEntry) => ({ revision: h.revision, date: h.date ?? '', description: h.description }));
 	});
+
+	// Isian Change the data (D-254). Pilihan model adalah model customer yang
+	// belum EOL, ditambah model dokumen ini sendiri; pilihan part number
+	// mengikuti model yang dicentang, seperti Enter one set.
+	type DataForm = { revision: number | string | null; date: string; prepared: string; approved: string; models: string[]; parts: string[] };
+	let editing = $state(false);
+	let data = $state<DataForm>({ revision: null, date: '', prepared: '', approved: '', models: [], parts: [] });
+	let modelChoices = $state<Model[]>([]);
+	let partNumbers = $state<PartNumber[]>([]);
+	let partChoices = $derived(partNumbers.filter((p) => data.models.includes(p.model.id)));
+
+	async function startChange() {
+		begin();
+		const [modelResult, partResult] = await Promise.all([listModels(doc.customer_id), listPartNumbers(doc.customer_id)]);
+		if (!modelResult.ok) {
+			fail(modelResult.error);
+			return;
+		}
+		if (!partResult.ok) {
+			fail(partResult.error);
+			return;
+		}
+		modelChoices = modelResult.data.items.filter((m) => !m.eol_at || doc.models.some((d) => d.id === m.id));
+		partNumbers = partResult.data.items;
+		if (!baseline) {
+			return;
+		}
+		data = {
+			revision: baseline.revision,
+			date: baseline.effective_date,
+			prepared: baseline.prepared_by,
+			approved: baseline.approved_by,
+			models: doc.models.map((m) => m.id),
+			parts: doc.part_numbers.map((p) => p.id)
+		};
+		editing = true;
+	}
+
+	async function saveData(event: SubmitEvent) {
+		event.preventDefault();
+		begin();
+		// Revisi kosong dikirim sebagai -1, supaya server menolaknya dengan pesan yang sama.
+		const revision = data.revision === null || String(data.revision).trim() === '' ? -1 : Number(data.revision);
+		const result = await changeMigrationBaseline(doc.id, {
+			revision,
+			effective_date: data.date,
+			prepared_by: data.prepared,
+			approved_by: data.approved,
+			model_ids: data.models,
+			// Part number model yang tidak dicentang lagi ikut dilepas.
+			part_number_ids: data.parts.filter((id) => partChoices.some((p) => p.id === id))
+		});
+		if (!result.ok) {
+			fail(result.error);
+			return;
+		}
+		editing = false;
+		message = t('legacyDataSaved', { number: result.data.number });
+		onchanged(result.data);
+	}
 
 	// scan: scan hardcopy di revisi baseline, bila sudah diunggah.
 	let scan = $state<DocumentRevision | undefined>(undefined);
@@ -169,11 +243,62 @@
 					<dd>{baseline.prepared_by}</dd>
 					<dt>{t('migrateApprovedBy')}</dt>
 					<dd>{baseline.approved_by}</dd>
+					<dt>{t('documentModels')}</dt>
+					<dd>{doc.models.map((m) => m.name).join(', ')}</dd>
+					{#if doc.part_numbers.length > 0}
+						<dt>{t('documentPartNumbers')}</dt>
+						<dd>{doc.part_numbers.map((p) => p.number).join(', ')}</dd>
+					{/if}
 					{#if baseline.effort_minutes !== undefined}
 						<dt>{t('migrationEffort')}</dt>
 						<dd>{baseline.effort_minutes}</dd>
 					{/if}
 				</dl>
+				{#if canMigrate && editing}
+					<form class="data-form" onsubmit={saveData} novalidate data-testid="legacy-data-form">
+						<p class="hint">{t('legacyDataChangeHint')}</p>
+						<div class="grid">
+							<div class="field">
+								<label for="legacy-data-revision">{t('migrateRevision')}</label>
+								<input id="legacy-data-revision" type="number" min="0" class="narrow" bind:value={data.revision} />
+							</div>
+							<div class="field">
+								<label for="legacy-data-date">{t('migrateEffectiveDate')}</label>
+								<input id="legacy-data-date" type="date" bind:value={data.date} />
+							</div>
+							<div class="field">
+								<label for="legacy-data-prepared">{t('migratePreparedBy')}</label>
+								<input id="legacy-data-prepared" type="text" maxlength="200" bind:value={data.prepared} />
+							</div>
+							<div class="field">
+								<label for="legacy-data-approved">{t('migrateApprovedBy')}</label>
+								<input id="legacy-data-approved" type="text" maxlength="500" bind:value={data.approved} />
+							</div>
+						</div>
+						<fieldset>
+							<legend>{t('documentModels')}</legend>
+							{#each modelChoices as m (m.id)}
+								<label><input type="checkbox" bind:group={data.models} value={m.id} /> {m.name}</label>
+							{/each}
+						</fieldset>
+						{#if partChoices.length > 0}
+							<fieldset>
+								<legend>{t('documentPartNumbers')}</legend>
+								{#each partChoices as p (p.id)}
+									<label><input type="checkbox" bind:group={data.parts} value={p.id} /> {p.number}</label>
+								{/each}
+							</fieldset>
+						{/if}
+						<p class="actions">
+							<button type="submit" class="primary">{t('legacyDataSave')}</button>
+							<button type="button" onclick={() => (editing = false)}>{t('legacyDataCancel')}</button>
+						</p>
+					</form>
+				{:else if canMigrate}
+					<button type="button" onclick={startChange}>{t('legacyDataChange')}</button>
+				{:else if baseline.verified_at}
+					<p class="hint">{t('legacyDataLocked')}</p>
+				{/if}
 			</li>
 			<li>
 				<h3>{t('historyTitle')}</h3>
@@ -292,6 +417,20 @@
 {/if}
 
 <style>
+	.data-form {
+		margin-top: 0.75rem;
+	}
+
+	.data-form .grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0.75rem;
+	}
+
+	.data-form fieldset label {
+		margin-right: 1rem;
+	}
+
 	.legacy-steps {
 		list-style: none;
 		margin: 1rem 0 0;

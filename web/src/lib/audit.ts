@@ -122,6 +122,7 @@ const actionKeys: Record<string, MessageKey> = {
 	'document.printed': 'auditActionDocumentPrinted',
 	'document.migrated': 'auditActionDocumentMigrated',
 	'document.history_changed': 'auditActionDocumentHistoryChanged',
+	'document.baseline_changed': 'auditActionDocumentBaselineChanged',
 	'document.rows_linked': 'auditActionDocumentRowsLinked',
 	'document.migration_verified': 'auditActionDocumentMigrationVerified',
 	'document.migration_ready': 'auditActionDocumentMigrationReady',

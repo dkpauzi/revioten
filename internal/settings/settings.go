@@ -46,17 +46,26 @@ const (
 	ApprovalAny = "any"
 )
 
+// PasswordConfirmer memeriksa ulang password aktor (auth.Service). Dipakai
+// saat mode migrasi dinyalakan (D-255).
+type PasswordConfirmer interface {
+	ConfirmPassword(ctx context.Context, actor access.Actor, password string) error
+}
+
 // Service membaca dan mengubah pengaturan sistem.
 type Service struct {
-	pool  *pgxpool.Pool
-	q     *db.Queries
-	authz access.Authorizer
+	pool      *pgxpool.Pool
+	q         *db.Queries
+	authz     access.Authorizer
+	passwords PasswordConfirmer
 }
 
 // NewService membuat Service yang memakai pool database. authz memeriksa izin
-// setiap operasi (M1.2).
-func NewService(pool *pgxpool.Pool, authz access.Authorizer) *Service {
-	return &Service{pool: pool, q: db.New(pool), authz: authz}
+// setiap operasi (M1.2), dan passwords memeriksa password saat mode migrasi
+// dinyalakan (D-255). passwords boleh nil bila mode migrasi tidak pernah
+// dinyalakan lewat Service ini; menyalakannya lalu ditolak.
+func NewService(pool *pgxpool.Pool, authz access.Authorizer, passwords PasswordConfirmer) *Service {
+	return &Service{pool: pool, q: db.New(pool), authz: authz, passwords: passwords}
 }
 
 // Get mengembalikan pengaturan yang berlaku. Semua akun boleh membacanya
@@ -81,6 +90,9 @@ type Update struct {
 	MigrationMode    *bool
 	// SubmissionFormNumber diganti bila tidak nil; spasi di tepi dibuang.
 	SubmissionFormNumber *string
+	// Password adalah password akun yang mengubah pengaturan. Wajib hanya
+	// saat mode migrasi dinyalakan (D-255); tidak pernah disimpan atau dicatat.
+	Password string
 }
 
 // Apply mengubah pengaturan. Hak diperiksa dulu, juga bila tidak ada saklar
@@ -132,6 +144,16 @@ func (s *Service) Apply(ctx context.Context, actor access.Actor, in Update) (Set
 		if in.FormApprovalMode != nil {
 			after.FormApprovalMode = *in.FormApprovalMode
 		}
+		// Menyalakan mode migrasi membuka pintu untuk memasukkan dokumen
+		// lama, jadi admin mengetik password-nya lagi, seperti tanda tangan
+		// digital (D-255). Mematikannya tidak butuh password.
+		// ASUMSI E-193: yang diketik password akun admin itu sendiri, bukan
+		// password khusus mode migrasi, supaya tidak ada rahasia bersama.
+		if after.MigrationMode && !before.MigrationMode {
+			if err := s.confirmPassword(ctx, actor, in.Password); err != nil {
+				return err
+			}
+		}
 		details := map[string]string{}
 		if after.MigrationMode != before.MigrationMode {
 			if err := q.SetMigrationMode(ctx, after.MigrationMode); err != nil {
@@ -178,6 +200,21 @@ func (s *Service) Apply(ctx context.Context, actor access.Actor, in Update) (Set
 		return Settings{}, fmt.Errorf("mengubah pengaturan sistem: %w", err)
 	}
 	return after, nil
+}
+
+// confirmPassword memeriksa password aktor sebelum mode migrasi dinyalakan
+// (D-255). Password kosong ditolak tanpa diperiksa, jadi tidak dihitung
+// sebagai gagal login; password salah dihitung oleh auth.Service.
+func (s *Service) confirmPassword(ctx context.Context, actor access.Actor, password string) error {
+	if password == "" {
+		return &problem.ValidationError{Problems: []problem.Problem{{
+			Field: "password", Code: problem.Required, Message: "Type your password to switch on migration mode.",
+		}}}
+	}
+	if s.passwords == nil {
+		return errors.New("pemeriksa password tidak dipasang di layanan pengaturan")
+	}
+	return s.passwords.ConfirmPassword(ctx, actor, password)
 }
 
 // authorizeUpdate memeriksa hak untuk setiap kelompok saklar yang dikirim.

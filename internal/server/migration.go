@@ -25,6 +25,7 @@ type MigrationService interface {
 	VerifyMigration(ctx context.Context, actor access.Actor, id string, effortMinutes *int) (document.Document, error)
 	MarkMigrationReady(ctx context.Context, actor access.Actor, id string) (document.Document, error)
 	ReturnMigration(ctx context.Context, actor access.Actor, id, note string) (document.Document, error)
+	ChangeBaseline(ctx context.Context, actor access.Actor, id string, in document.BaselineChange) (document.Document, error)
 	LinkSuggestions(ctx context.Context, actor access.Actor, id string) ([]document.LinkSuggestion, error)
 	LinkRows(ctx context.Context, actor access.Actor, id string, links []document.RowLink) (document.Document, error)
 	CompareExcel(ctx context.Context, actor access.Actor, id, sheet string, r io.Reader) (document.ExcelComparison, error)
@@ -148,6 +149,24 @@ func (a *apiServer) MarkMigrationReady(ctx context.Context, req MarkMigrationRea
 		return nil, err
 	}
 	return MarkMigrationReady200JSONResponse(toAPIDocument(d)), nil
+}
+
+// ChangeMigrationBaseline menjawab PUT /api/v1/documents/{documentId}/migration/baseline
+// (D-254): data hardcopy dokumen lama dibetulkan sebelum diverifikasi.
+func (a *apiServer) ChangeMigrationBaseline(ctx context.Context, req ChangeMigrationBaselineRequestObject) (ChangeMigrationBaselineResponseObject, error) {
+	b := req.Body
+	in := document.BaselineChange{
+		Revision: b.Revision, EffectiveDate: b.EffectiveDate, PreparedBy: b.PreparedBy, ApprovedBy: b.ApprovedBy,
+		ModelIDs: b.ModelIds,
+	}
+	if b.PartNumberIds != nil {
+		in.PartNumberIDs = *b.PartNumberIds
+	}
+	d, err := a.migration.ChangeBaseline(ctx, actorFrom(ctx), req.DocumentId, in)
+	if err != nil {
+		return nil, err
+	}
+	return ChangeMigrationBaseline200JSONResponse(toAPIDocument(d)), nil
 }
 
 // ReturnMigration menjawab POST /api/v1/documents/{documentId}/migration/return (D-233).

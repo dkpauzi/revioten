@@ -141,4 +141,9 @@ func TestSystemSettingsEndpoints(t *testing.T) {
 	if rec.Code != http.StatusOK || fake.gotMode == nil || *fake.gotMode != "any" || !strings.Contains(rec.Body.String(), `"form_approval_mode":"any"`) {
 		t.Errorf("aturan persetujuan: status %d, %v: %s", rec.Code, fake.gotMode, rec.Body.String())
 	}
+	// Password untuk menyalakan mode migrasi diteruskan ke layanan (D-255).
+	rec = srv.do(http.MethodPut, "/api/v1/system-settings", `{"migration_mode":true,"password":"rahasia-admin"}`)
+	if rec.Code != http.StatusOK || fake.gotPass != "rahasia-admin" || strings.Contains(rec.Body.String(), "rahasia") {
+		t.Errorf("password mode migrasi: status %d, %q: %s", rec.Code, fake.gotPass, rec.Body.String())
+	}
 }

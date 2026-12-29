@@ -15,6 +15,9 @@ const problemKeys: Record<string, MessageKey> = {
 	'name:too_long': 'customerNameTooLong',
 	'name:invalid_format': 'customerNameInvalid',
 	'current_password:incorrect': 'passwordCurrentIncorrect',
+	// Password diketik lagi untuk aksi penting, misalnya menyalakan Mode migrasi (D-255).
+	'password:required': 'passwordConfirmRequired',
+	'password:incorrect': 'passwordIncorrect',
 	'new_password:too_short': 'passwordTooShort',
 	'new_password:too_long': 'passwordTooLong',
 	'new_password:too_common': 'passwordTooCommon',

@@ -100,8 +100,11 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 		return out;
 	}, engineer.login);
 	// Pengaman tetap di admin: mode migrasi (D-209).
-	await page.evaluate(() =>
-		fetch('/api/v1/system-settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ migration_mode: true }) })
+	// Menyalakan mode migrasi butuh password admin (D-255).
+	await page.evaluate(
+		(password) =>
+			fetch('/api/v1/system-settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ migration_mode: true, password }) }),
+		admin.password
 	);
 	await openFromMenu(page, 'navRoles');
 	await expect(page.getByRole('heading', { name: en.rolesTitle, level: 1 })).toBeVisible();

@@ -46,7 +46,7 @@ func realDeps(t *testing.T, pool *pgxpool.Pool) (Deps, *access.Checker) {
 		DB: pool, Customers: customers, Auth: authSvc, Access: checker,
 		Audit: audit.NewService(pool, checker), Products: products, Processes: process.NewService(pool, checker),
 		Numbering: numbering.NewService(pool, checker), Changes: change.NewService(pool, checker),
-		Approval: approval.NewService(pool, checker), Settings: settings.NewService(pool, checker),
+		Approval: approval.NewService(pool, checker), Settings: settings.NewService(pool, checker, authSvc),
 		Templates: template.NewService(pool, checker), ProcessTemplates: template.NewProcessService(pool, checker),
 		Documents: document.NewService(pool, checker), RefDocs: template.NewRefDocService(pool, checker),
 		ChangeRequests: change.NewRequestService(pool, checker).WithStorage(attachmentStore),

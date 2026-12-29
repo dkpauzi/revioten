@@ -5,6 +5,7 @@
 // dokumennya sudah ada, dan sebelum m7-migration.test.ts menyalakan mode migrasi.
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
+import { admin as adminAccount } from './account.mjs';
 import { createWorkAccount, drawerOf, fitsPhone, logIn, logInFirstTime, logOut } from './helpers.ts';
 
 const cards = (page: Page) => page.getByTestId('home-cards').getByRole('link');
@@ -15,14 +16,18 @@ async function setMigrationMode(page: Page, on: boolean) {
 	const context = await page.context().browser()!.newContext({ baseURL: test.info().project.use.baseURL });
 	const admin = await context.newPage();
 	await logIn(admin);
-	const status = await admin.evaluate(async (on) => {
-		const response = await fetch('/api/v1/system-settings', {
-			method: 'PUT',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ migration_mode: on })
-		});
-		return response.status;
-	}, on);
+	// Menyalakan mode migrasi butuh password admin (D-255).
+	const status = await admin.evaluate(
+		async ({ on, password }) => {
+			const response = await fetch('/api/v1/system-settings', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ migration_mode: on, password: on ? password : undefined })
+			});
+			return response.status;
+		},
+		{ on, password: adminAccount.password }
+	);
 	expect(status).toBe(200);
 	await context.close();
 }

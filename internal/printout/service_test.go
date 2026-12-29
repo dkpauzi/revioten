@@ -366,7 +366,7 @@ func TestLogoFrozenAtRelease(t *testing.T) {
 		t.Fatal(err)
 	}
 	newLogo := buf.Bytes()
-	if _, err := settings.NewService(e.Pool, e.Checker).SetLogo(ctx, e.Admin, newLogo, false); err != nil {
+	if _, err := settings.NewService(e.Pool, e.Checker, nil).SetLogo(ctx, e.Admin, newLogo, false); err != nil {
 		t.Fatal(err)
 	}
 	zero := 0

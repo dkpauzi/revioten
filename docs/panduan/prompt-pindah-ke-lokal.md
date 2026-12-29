@@ -135,6 +135,12 @@ Perubahan kode dan brief
   - riwayat pemeriksaan di panel Legacy document;
   - Help dua bahasa, dengan bab baru "Checking a legacy document".
   Rinciannya di docs/catatan/tahap-D1-pemeriksaan-dokumen-lama.md.
+- Sesudah itu (lihat git log): D-234 sampai D-253, Tahap C, D2, E, dan sesi Q1 sampai Q4 (QCPC Koito).
+- Ubah data dokumen lama dan password Mode migrasi (29 Desember, brief v1.82):
+  - D-254: **Change the data** di panel Legacy document membetulkan revisi, tanggal berlaku, nama, model, dan part number sampai dokumen diverifikasi; menjawab E-154. Migrasi 00069 mengunci semuanya sesudah verifikasi. Nomor dokumen tidak berubah;
+  - D-255: menyalakan Mode migrasi butuh password admin yang diketik lagi;
+  - temuan baru E-192 sampai E-195.
+  Rinciannya di docs/catatan/D-254-D-255-ubah-data-dokumen-lama-dan-password.md.
 - Hasil test terakhir di cloud: go test ./... 29 paket lulus, Vitest 215 lulus, svelte-check 0 error, E2E 80 dari 80 lulus.
 
 ## 4. Yang belum dikerjakan (tunggu persetujuan saya, satu per sesi)
@@ -155,7 +161,9 @@ Butuh keputusan saya; jangan diputuskan sendiri (CLAUDE.md bagian 6).
 Terkait dokumen lama, paling dekat dengan pekerjaan berikutnya:
 - E-160: tanda Ready for check CP tidak hilang saat PFD satu set berubah. Sementara dipakai opsi (a), ASUMSI E-160 di internal/document/migrate_check.go.
 - E-152: CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong.
-- E-154: data baseline dokumen lama (data hardcopy) tidak bisa dibetulkan sebelum diverifikasi, juga sesudah dokumen dikembalikan.
+- E-194: salah ketik di nomor dokumen lama. Nomor tidak bisa diubah dan Void tidak menerima nomor Released. Tanyakan ke pemilik desain.
+- E-195: import set dokumen lama dari Excel (arah yang dipilih), belum dibangun.
+- E-192 dan E-193: asumsi D-254 dan D-255 (satu dokumen per perubahan; password akun admin sendiri).
 - E-155: PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field.
 - E-158: satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu.
 - E-159: isi Home yang diminta pemilik berbeda dengan Home D-202.

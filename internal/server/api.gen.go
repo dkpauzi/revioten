@@ -3133,6 +3133,23 @@ type AuditVerification struct {
 // `hash_mismatch`: the content no longer matches the hash, so it was changed.
 type AuditVerificationReason string
 
+// BaselineChange The hard copy data of a legacy document, replaced as a whole (D-254).
+type BaselineChange struct {
+	// ApprovedBy The approvers as written on the hard copy.
+	ApprovedBy string `json:"approved_by"`
+
+	// EffectiveDate YYYY-MM-DD.
+	EffectiveDate string    `json:"effective_date"`
+	ModelIds      []string  `json:"model_ids"`
+	PartNumberIds *[]string `json:"part_number_ids,omitempty"`
+
+	// PreparedBy The preparer as written on the hard copy.
+	PreparedBy string `json:"prepared_by"`
+
+	// Revision The current revision on the signed hard copy, for example 4 for -04.
+	Revision int `json:"revision"`
+}
+
 // BaselineCheck defines model for BaselineCheck.
 type BaselineCheck struct {
 	At   time.Time         `json:"at"`
@@ -6962,8 +6979,13 @@ type SystemSettingsUpdate struct {
 	// FormApprovalMode Leave it out to keep the current value.
 	FormApprovalMode *SystemSettingsUpdateFormApprovalMode `json:"form_approval_mode,omitempty"`
 
-	// MigrationMode Leave it out to keep the current value.
+	// MigrationMode Leave it out to keep the current value. Switching it on needs password (D-255).
 	MigrationMode *bool `json:"migration_mode,omitempty"`
+
+	// Password The password of the account that changes the settings, typed again. Required only when
+	// migration_mode switches from off to on (D-255); a wrong password counts as a failed login.
+	// Never stored or logged.
+	Password *string `json:"password,omitempty"`
 
 	// QrEnabled Leave it out to keep the current value.
 	QrEnabled *bool `json:"qr_enabled,omitempty"`
@@ -7699,6 +7721,9 @@ type SetDocumentHistoryJSONRequestBody = HistoryEntryList
 // LinkDocumentRowsJSONRequestBody defines body for LinkDocumentRows for application/json ContentType.
 type LinkDocumentRowsJSONRequestBody = RowLinkList
 
+// ChangeMigrationBaselineJSONRequestBody defines body for ChangeMigrationBaseline for application/json ContentType.
+type ChangeMigrationBaselineJSONRequestBody = BaselineChange
+
 // ReturnMigrationJSONRequestBody defines body for ReturnMigration for application/json ContentType.
 type ReturnMigrationJSONRequestBody = MigrationReturn
 
@@ -8208,6 +8233,9 @@ type ServerInterface interface {
 	// LinkDocumentRows Link rows to template points after a person confirmed them (E-2, M7.4)
 	// (POST /api/v1/documents/{documentId}/links)
 	LinkDocumentRows(w http.ResponseWriter, r *http.Request, documentId DocumentId)
+	// ChangeMigrationBaseline Correct the hard copy data of a legacy document before it is verified (E-10, D-254)
+	// (PUT /api/v1/documents/{documentId}/migration/baseline)
+	ChangeMigrationBaseline(w http.ResponseWriter, r *http.Request, documentId DocumentId)
 	// MarkMigrationReady Mark a legacy document ready for check (E-10, D-232)
 	// (POST /api/v1/documents/{documentId}/migration/ready)
 	MarkMigrationReady(w http.ResponseWriter, r *http.Request, documentId DocumentId)
@@ -10848,6 +10876,32 @@ func (siw *ServerInterfaceWrapper) LinkDocumentRows(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.LinkDocumentRows(w, r, documentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeMigrationBaseline operation middleware
+func (siw *ServerInterfaceWrapper) ChangeMigrationBaseline(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeMigrationBaseline(w, r, documentId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15364,6 +15418,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/migration/sets", wrapper.MigrateSet)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/history", wrapper.SetDocumentHistory)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/ready", wrapper.MarkMigrationReady)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/baseline", wrapper.ChangeMigrationBaseline)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/return", wrapper.ReturnMigration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/verify", wrapper.VerifyMigration)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/link-suggestions", wrapper.ListLinkSuggestions)
@@ -18887,6 +18942,46 @@ type LinkDocumentRowsdefaultJSONResponse struct {
 }
 
 func (response LinkDocumentRowsdefaultJSONResponse) VisitLinkDocumentRowsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeMigrationBaselineRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+	Body       *ChangeMigrationBaselineJSONRequestBody
+}
+
+type ChangeMigrationBaselineResponseObject interface {
+	VisitChangeMigrationBaselineResponse(w http.ResponseWriter) error
+}
+
+type ChangeMigrationBaseline200JSONResponse Document
+
+func (response ChangeMigrationBaseline200JSONResponse) VisitChangeMigrationBaselineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeMigrationBaselinedefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ChangeMigrationBaselinedefaultJSONResponse) VisitChangeMigrationBaselineResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -25810,6 +25905,9 @@ type StrictServerInterface interface {
 	// LinkDocumentRows Link rows to template points after a person confirmed them (E-2, M7.4)
 	// (POST /api/v1/documents/{documentId}/links)
 	LinkDocumentRows(ctx context.Context, request LinkDocumentRowsRequestObject) (LinkDocumentRowsResponseObject, error)
+	// ChangeMigrationBaseline Correct the hard copy data of a legacy document before it is verified (E-10, D-254)
+	// (PUT /api/v1/documents/{documentId}/migration/baseline)
+	ChangeMigrationBaseline(ctx context.Context, request ChangeMigrationBaselineRequestObject) (ChangeMigrationBaselineResponseObject, error)
 	// MarkMigrationReady Mark a legacy document ready for check (E-10, D-232)
 	// (POST /api/v1/documents/{documentId}/migration/ready)
 	MarkMigrationReady(ctx context.Context, request MarkMigrationReadyRequestObject) (MarkMigrationReadyResponseObject, error)
@@ -28791,6 +28889,39 @@ func (sh *strictHandler) LinkDocumentRows(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(LinkDocumentRowsResponseObject); ok {
 		if err := validResponse.VisitLinkDocumentRowsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeMigrationBaseline operation middleware
+func (sh *strictHandler) ChangeMigrationBaseline(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request ChangeMigrationBaselineRequestObject
+
+	request.DocumentId = documentId
+
+	var body ChangeMigrationBaselineJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ChangeMigrationBaseline(ctx, request.(ChangeMigrationBaselineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeMigrationBaseline")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeMigrationBaselineResponseObject); ok {
+		if err := validResponse.VisitChangeMigrationBaselineResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
