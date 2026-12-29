@@ -1274,6 +1274,27 @@ func (e LegacySetDocumentDocumentTypeKey) Valid() bool {
 	}
 }
 
+// Defines values for LegacySetImportRowStatus.
+const (
+	LegacySetImportRowStatusExisting LegacySetImportRowStatus = "existing"
+	LegacySetImportRowStatusInvalid  LegacySetImportRowStatus = "invalid"
+	LegacySetImportRowStatusNew      LegacySetImportRowStatus = "new"
+)
+
+// Valid indicates whether the value is a known member of the LegacySetImportRowStatus enum.
+func (e LegacySetImportRowStatus) Valid() bool {
+	switch e {
+	case LegacySetImportRowStatusExisting:
+		return true
+	case LegacySetImportRowStatusInvalid:
+		return true
+	case LegacySetImportRowStatusNew:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MasterDataImportRowCreates.
 const (
 	MasterDataImportRowCreatesCustomer     MasterDataImportRowCreates = "customer"
@@ -4628,6 +4649,34 @@ type LegacySetDocument struct {
 // LegacySetDocumentDocumentTypeKey defines model for LegacySetDocument.DocumentTypeKey.
 type LegacySetDocumentDocumentTypeKey string
 
+// LegacySetImport defines model for LegacySetImport.
+type LegacySetImport struct {
+	// Committed True when the new sets were stored.
+	Committed bool                 `json:"committed"`
+	Existing  int                  `json:"existing"`
+	Invalid   int                  `json:"invalid"`
+	New       int                  `json:"new"`
+	Rows      []LegacySetImportRow `json:"rows"`
+}
+
+// LegacySetImportRow defines model for LegacySetImportRow.
+type LegacySetImportRow struct {
+	CustomerCode string `json:"customer_code"`
+
+	// Numbers The document numbers of the set without the revision, PFD first.
+	Numbers []string `json:"numbers"`
+
+	// Problems The field of each problem is the column title, for example "CP effective date".
+	Problems []ErrorDetail `json:"problems"`
+
+	// Row The Excel row number, from 2.
+	Row    int                      `json:"row"`
+	Status LegacySetImportRowStatus `json:"status"`
+}
+
+// LegacySetImportRowStatus defines model for LegacySetImportRow.Status.
+type LegacySetImportRowStatus string
+
 // LinkSuggestion defines model for LinkSuggestion.
 type LinkSuggestion struct {
 	// Matched The text of the point that matches row_text.
@@ -7478,6 +7527,16 @@ type GetMigrationOverviewParams struct {
 	CustomerId string `form:"customer_id" json:"customer_id"`
 }
 
+// ImportLegacySetsMultipartBody defines parameters for ImportLegacySets.
+type ImportLegacySetsMultipartBody struct {
+	File *openapi_types.File `json:"file,omitempty"`
+}
+
+// ImportLegacySetsParams defines parameters for ImportLegacySets.
+type ImportLegacySetsParams struct {
+	Commit bool `form:"commit" json:"commit"`
+}
+
 // ListModelGroupsParams defines parameters for ListModelGroups.
 type ListModelGroupsParams struct {
 	// CustomerId The customer whose master data is listed.
@@ -7828,6 +7887,9 @@ type ImportMasterDataMultipartRequestBody ImportMasterDataMultipartBody
 
 // MigrateDocumentJSONRequestBody defines body for MigrateDocument for application/json ContentType.
 type MigrateDocumentJSONRequestBody = LegacyDocument
+
+// ImportLegacySetsMultipartRequestBody defines body for ImportLegacySets for multipart/form-data ContentType.
+type ImportLegacySetsMultipartRequestBody ImportLegacySetsMultipartBody
 
 // MigrateSetJSONRequestBody defines body for MigrateSet for application/json ContentType.
 type MigrateSetJSONRequestBody = LegacySet
@@ -8437,6 +8499,12 @@ type ServerInterface interface {
 	// GetMigrationOverview Readiness and status board of the migration menu for one customer (E-10, D-215)
 	// (GET /api/v1/migration/overview)
 	GetMigrationOverview(w http.ResponseWriter, r *http.Request, params GetMigrationOverviewParams)
+	// GetLegacySetImportTemplate The Excel template for importing sets of legacy documents (E-10, I6, D-256)
+	// (GET /api/v1/migration/set-import-template)
+	GetLegacySetImportTemplate(w http.ResponseWriter, r *http.Request)
+	// ImportLegacySets Import sets of legacy documents from an Excel file (E-10, I6, D-256)
+	// (POST /api/v1/migration/set-imports)
+	ImportLegacySets(w http.ResponseWriter, r *http.Request, params ImportLegacySetsParams)
 	// MigrateSet Enter one set of legacy documents at once (E-10, D-215, D-216)
 	// (POST /api/v1/migration/sets)
 	MigrateSet(w http.ResponseWriter, r *http.Request)
@@ -12746,6 +12814,53 @@ func (siw *ServerInterfaceWrapper) GetMigrationOverview(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// GetLegacySetImportTemplate operation middleware
+func (siw *ServerInterfaceWrapper) GetLegacySetImportTemplate(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLegacySetImportTemplate(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ImportLegacySets operation middleware
+func (siw *ServerInterfaceWrapper) ImportLegacySets(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ImportLegacySetsParams
+
+	// ------------- Required query parameter "commit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "commit", r.URL.Query(), &params.Commit, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "commit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "commit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ImportLegacySets(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // MigrateSet operation middleware
 func (siw *ServerInterfaceWrapper) MigrateSet(w http.ResponseWriter, r *http.Request) {
 
@@ -15416,6 +15531,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/migration/documents", wrapper.MigrateDocument)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/migration/overview", wrapper.GetMigrationOverview)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/migration/sets", wrapper.MigrateSet)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/migration/set-import-template", wrapper.GetLegacySetImportTemplate)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/migration/set-imports", wrapper.ImportLegacySets)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/history", wrapper.SetDocumentHistory)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/ready", wrapper.MarkMigrationReady)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/baseline", wrapper.ChangeMigrationBaseline)
@@ -21716,6 +21833,98 @@ func (response GetMigrationOverviewdefaultJSONResponse) VisitGetMigrationOvervie
 	return err
 }
 
+type GetLegacySetImportTemplateRequestObject struct {
+}
+
+type GetLegacySetImportTemplateResponseObject interface {
+	VisitGetLegacySetImportTemplateResponse(w http.ResponseWriter) error
+}
+
+type GetLegacySetImportTemplate200ResponseHeaders struct {
+	ContentDisposition *string
+}
+
+type GetLegacySetImportTemplate200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	Headers       GetLegacySetImportTemplate200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetLegacySetImportTemplate200ApplicationoctetStreamResponse) VisitGetLegacySetImportTemplateResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	if response.Headers.ContentDisposition != nil {
+		w.Header().Set("Content-Disposition", fmt.Sprint(*response.Headers.ContentDisposition))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetLegacySetImportTemplatedefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response GetLegacySetImportTemplatedefaultJSONResponse) VisitGetLegacySetImportTemplateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ImportLegacySetsRequestObject struct {
+	Params ImportLegacySetsParams
+	Body   *multipart.Reader
+}
+
+type ImportLegacySetsResponseObject interface {
+	VisitImportLegacySetsResponse(w http.ResponseWriter) error
+}
+
+type ImportLegacySets200JSONResponse LegacySetImport
+
+func (response ImportLegacySets200JSONResponse) VisitImportLegacySetsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ImportLegacySetsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ImportLegacySetsdefaultJSONResponse) VisitImportLegacySetsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type MigrateSetRequestObject struct {
 	Body *MigrateSetJSONRequestBody
 }
@@ -26109,6 +26318,12 @@ type StrictServerInterface interface {
 	// GetMigrationOverview Readiness and status board of the migration menu for one customer (E-10, D-215)
 	// (GET /api/v1/migration/overview)
 	GetMigrationOverview(ctx context.Context, request GetMigrationOverviewRequestObject) (GetMigrationOverviewResponseObject, error)
+	// GetLegacySetImportTemplate The Excel template for importing sets of legacy documents (E-10, I6, D-256)
+	// (GET /api/v1/migration/set-import-template)
+	GetLegacySetImportTemplate(ctx context.Context, request GetLegacySetImportTemplateRequestObject) (GetLegacySetImportTemplateResponseObject, error)
+	// ImportLegacySets Import sets of legacy documents from an Excel file (E-10, I6, D-256)
+	// (POST /api/v1/migration/set-imports)
+	ImportLegacySets(ctx context.Context, request ImportLegacySetsRequestObject) (ImportLegacySetsResponseObject, error)
 	// MigrateSet Enter one set of legacy documents at once (E-10, D-215, D-216)
 	// (POST /api/v1/migration/sets)
 	MigrateSet(ctx context.Context, request MigrateSetRequestObject) (MigrateSetResponseObject, error)
@@ -30905,6 +31120,63 @@ func (sh *strictHandler) GetMigrationOverview(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetMigrationOverviewResponseObject); ok {
 		if err := validResponse.VisitGetMigrationOverviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLegacySetImportTemplate operation middleware
+func (sh *strictHandler) GetLegacySetImportTemplate(w http.ResponseWriter, r *http.Request) {
+	var request GetLegacySetImportTemplateRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetLegacySetImportTemplate(ctx, request.(GetLegacySetImportTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLegacySetImportTemplate")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLegacySetImportTemplateResponseObject); ok {
+		if err := validResponse.VisitGetLegacySetImportTemplateResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ImportLegacySets operation middleware
+func (sh *strictHandler) ImportLegacySets(w http.ResponseWriter, r *http.Request, params ImportLegacySetsParams) {
+	var request ImportLegacySetsRequestObject
+
+	request.Params = params
+
+	if reader, err := r.MultipartReader(); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode multipart body: %w", err))
+		return
+	} else {
+		request.Body = reader
+	}
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ImportLegacySets(ctx, request.(ImportLegacySetsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ImportLegacySets")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ImportLegacySetsResponseObject); ok {
+		if err := validResponse.VisitImportLegacySetsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

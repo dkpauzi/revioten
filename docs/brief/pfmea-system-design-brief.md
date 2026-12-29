@@ -1,6 +1,6 @@
 # PFMEA / Control Plan / PFD Web System: Design Brief for AI Collaborators
 
-- Version: 1.82
+- Version: 1.83
 - Date: 2026-12-29
 - Status: living document. Update it whenever a decision changes, and mark replaced items [SUPERSEDED].
 - Owner language: Indonesian. This brief is in English for precision and to match the earlier spec package. Domain terms stay in Indonesian where they matter (section 3).
@@ -355,7 +355,7 @@ stateDiagram-v2
 | ID | Rule | Status |
 |---|---|---|
 | R-MIG-01 | Legacy documents are not cleaned before migration. This is why consistency checking is manual. | [DECIDED] |
-| R-MIG-02 | Three routes: web form for header information, paste from Excel (preview and column mapping), and file import. Content can also be composed from templates. | [DECIDED] |
+| R-MIG-02 | Three routes: web form for header information, paste from Excel (preview and column mapping), and file import. Content can also be composed from templates. The header information of many sets can also come from one Excel file (D-256). | [DECIDED] |
 | R-MIG-03 | A migrated document is a baseline equal to the signed hard copy. Deviations from the template become local differences. An intentional improvement is a new revision through normal approval. | [PROPOSED] |
 | R-MIG-04 | A compare screen takes the legacy Excel only for comparison (not import) and shows differences against the composed result. | [PROPOSED] |
 | R-MIG-05 | Linking pass: pasted documents get suggested links to template points by text similarity, confirmed by a person. | [DECIDED] |
@@ -641,6 +641,7 @@ stateDiagram-v2
 | D-253 | A revision history that does not fit on the front sheet of QCPC Koito. The document control notes hold 11 lines and keep the newest revisions. When older revisions do not fit, the first line says which ones are left out and where they are, for example "Revisions 0 to 2: see the internal cover". It is the same in the preview, the PDF, and the Excel file. When the whole history fits, nothing is added. | Owner (2026-12-25): "Ya, tambahkan", answering E-191 (option b). | [DECIDED] |
 | D-254 | The data typed from the hard copy of a legacy document can be corrected until the document is verified against the hard copy: the current revision, the effective date, Prepared by, Approved by, the models, and the part numbers. Change the data in the Legacy document panel (right E-10, only while Migration mode is on) uses the same checks as Enter one set. Saving a change removes the Ready for check mark (D-232), and the person who changes the data counts as an editor of the draft, so another person checks it (D-177). A part number used by a section per PCB cannot be removed. The document number is not changed (R-NUM-02, E-194). After verification everything is locked, also in the database (migration 00069). A correction applies to one document; the other documents of the set are corrected one by one (assumption E-192). Decides E-154 (option a). | Request in the session of 2026-12-29: "karena sekarang masih migrasi dan ada kemungkinan ada kesalahan input data atau typo. semua hal masih bisa di edit. tapi begitu di loc karena migrasi sudah selesai baru tidak bisa di edit lagi"; on the proposals: "Mulai usulan 1 dan 3". | [DECIDED] |
 | D-255 | Switching Migration mode on needs the password of the admin account that switches it, typed again, like a digital signature (D-203). A wrong password counts as a failed log-in. Switching it off needs no password. The password is never stored or written to the audit log. It is the admin's own password, not a shared password for migration mode (assumption E-193). Amends R-MIG-06. | Request in the session of 2026-12-29: "dan peng aktifan model migrasi pakai pass atau apa gitu biar lebih aman"; on the proposals: "Mulai usulan 1 dan 3". | [DECIDED] |
+| D-256 | Sets of legacy documents can be imported from an Excel file (I6): one row per set with the customer code, the models, the part numbers (optional), and for each of PFD, PFMEA, and CP the number with its current revision at the end, the effective date, prepared by, and approved by. A number without a revision takes the initial revision of the register (D-225). Each row is entered with the same rules and messages as Enter one set, in its own transaction, so a refused row is left out alone. Preview works at any time and stores nothing; Import needs Migration mode and E-10. A set whose documents all exist is skipped, so the same file can be uploaded again; a set of which only some documents exist is refused, with the hint to leave their columns empty. The content, the revision history, and the scan are not imported. The format comes from the customer's form set (assumption E-196). Decides E-195. Amends R-MIG-02. | Request in the session of 2026-12-29: "Usulan 4 jalankan"; on the plan: "Setuju jalankan". | [DECIDED] |
 
 ## 7. Technology stack
 
@@ -1215,6 +1216,7 @@ Findings from the TR-020 documents
 - 1.72 (2026-12-24): recorded D-244 (role Change requester, E-3 narrowed to change requests, and the progress of a request; amends D-196).
 - 1.73 (2026-12-24): recorded D-245 (a request made on screen is accepted only with a supporting document; decides E-173).
 - 1.74 (2026-12-24): the owner confirmed the scope of D-245 (changes from yokoten, template propagation, SQAM, a logo change, and other applications need no attachment).
+- 1.83 (2026-12-29): recorded D-256 (import sets of legacy documents from an Excel file; decides E-195; amends R-MIG-02) and built it as I6. The format of an imported set is assumption E-196.
 - 1.82 (2026-12-29): recorded D-254 (the hard copy data of a legacy document can be corrected until it is verified; decides E-154; E-192 and E-194) and D-255 (switching Migration mode on needs the admin's password; amends R-MIG-06; E-193), both built (migration 00069). A typo in a legacy document number (E-194) and an import of legacy sets from Excel (E-195) stay open.
 - 1.81 (2026-12-25): recorded D-253 (a line on the front sheet of QCPC Koito when older revisions do not fit, E-191) and its as-built state.
 - 1.80 (2026-12-25): recorded D-252 (the printed front sheet of QCPC Koito and the choice of cover) and the as-built state of session Q4 (migration 00068). All four sessions of D-248 are built. Changing the printed form or layout of a format on screen (E-186) is not built, and the questions for the customer (E-182) are still open.

@@ -4,6 +4,7 @@
 	// dari nomor aslinya, dan papan status sampai Released (migrated). Sesudah
 	// satu set masuk, PFD-nya langsung terbuka. Isi dokumen diketik di halaman
 	// dokumen, dan dicocokkan dengan hardcopy oleh orang lain (M7.5).
+	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -211,6 +212,7 @@
 {#if !canMigrate}
 	<p>{t('legacyNoPermission')}</p>
 {:else}
+	<p><a class="button" href="/migration/import"><Icon name="upload" />{t('legacyImportLink')}</a></p>
 	{#if loadError}<p class="error" role="alert">{loadError}</p>{/if}
 
 	<div class="field chooser">

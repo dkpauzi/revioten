@@ -402,6 +402,34 @@ export type MasterDataImportRow = {
     problems: Array<ErrorDetail>;
 };
 
+export type LegacySetImport = {
+    rows: Array<LegacySetImportRow>;
+    new: number;
+    existing: number;
+    invalid: number;
+    /**
+     * True when the new sets were stored.
+     */
+    committed: boolean;
+};
+
+export type LegacySetImportRow = {
+    /**
+     * The Excel row number, from 2.
+     */
+    row: number;
+    customer_code: string;
+    /**
+     * The document numbers of the set without the revision, PFD first.
+     */
+    numbers: Array<string>;
+    status: 'new' | 'existing' | 'invalid';
+    /**
+     * The field of each problem is the column title, for example "CP effective date".
+     */
+    problems: Array<ErrorDetail>;
+};
+
 export type AccountImport = {
     rows: Array<AccountImportRow>;
     new: number;
@@ -9739,6 +9767,76 @@ export type MigrateSetResponses = {
 };
 
 export type MigrateSetResponse = MigrateSetResponses[keyof MigrateSetResponses];
+
+export type GetLegacySetImportTemplateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/migration/set-import-template';
+};
+
+export type GetLegacySetImportTemplateErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type GetLegacySetImportTemplateError = GetLegacySetImportTemplateErrors[keyof GetLegacySetImportTemplateErrors];
+
+export type GetLegacySetImportTemplateResponses = {
+    /**
+     * The template, with the Sets and Help sheets.
+     */
+    200: Blob | File;
+};
+
+export type GetLegacySetImportTemplateResponse = GetLegacySetImportTemplateResponses[keyof GetLegacySetImportTemplateResponses];
+
+export type ImportLegacySetsData = {
+    body: {
+        file?: Blob | File;
+    };
+    path?: never;
+    query: {
+        commit: boolean;
+    };
+    url: '/api/v1/migration/set-imports';
+};
+
+export type ImportLegacySetsErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type ImportLegacySetsError = ImportLegacySetsErrors[keyof ImportLegacySetsErrors];
+
+export type ImportLegacySetsResponses = {
+    /**
+     * The report, one row per set in the file.
+     */
+    200: LegacySetImport;
+};
+
+export type ImportLegacySetsResponse = ImportLegacySetsResponses[keyof ImportLegacySetsResponses];
 
 export type SetDocumentHistoryData = {
     body: HistoryEntryList;

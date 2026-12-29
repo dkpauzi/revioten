@@ -645,6 +645,9 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodGet, "/api/v1/migration/overview?customer_id={customerId}", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/migration/sets", `{"customer_id":"{customerId}","one_set":true,"model_ids":[],"documents":[{"document_type_key":"pfd","number":"SH-AB-090","revision":1,"effective_date":"2025-03-10","prepared_by":"A","approved_by":"B"}]}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		{http.MethodPut, "/api/v1/documents/{documentId}/history", `{"entries":[]}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
+		// Import set dokumen lama (I6, D-256) lewat E-10. Berkas uji bukan Excel: 422 sesudah haknya lolos.
+		{http.MethodGet, "/api/v1/migration/set-import-template", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
+		{http.MethodPost, "/api/v1/migration/set-imports?commit=false", multipartBody, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		// Pemeriksaan dokumen lama (D-231 sampai D-233): tanda siap lewat E-10, Return dan verifikasi
 		// lewat V-4; mode mati, jadi ditolak 422.
 		{http.MethodPost, "/api/v1/documents/{documentId}/migration/ready", "", http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},

@@ -26,6 +26,8 @@ type MigrationService interface {
 	MarkMigrationReady(ctx context.Context, actor access.Actor, id string) (document.Document, error)
 	ReturnMigration(ctx context.Context, actor access.Actor, id, note string) (document.Document, error)
 	ChangeBaseline(ctx context.Context, actor access.Actor, id string, in document.BaselineChange) (document.Document, error)
+	SetImportTemplate(ctx context.Context, actor access.Actor) ([]byte, error)
+	ImportSets(ctx context.Context, actor access.Actor, data []byte, commit bool) (document.SetImportReport, error)
 	LinkSuggestions(ctx context.Context, actor access.Actor, id string) ([]document.LinkSuggestion, error)
 	LinkRows(ctx context.Context, actor access.Actor, id string, links []document.RowLink) (document.Document, error)
 	CompareExcel(ctx context.Context, actor access.Actor, id, sheet string, r io.Reader) (document.ExcelComparison, error)

@@ -188,3 +188,12 @@ JOIN people p ON p.id = c.person_id
 JOIN documents d ON d.id = c.document_id
 WHERE c.document_id = $1
 ORDER BY c.created_at, c.id;
+
+-- name: FindLegacyNumbers :many
+-- FindLegacyNumbers memberi nomor satu customer yang sudah ada di register
+-- dari daftar teks, beserta revisi awalnya dan apakah sudah punya dokumen
+-- (import set dokumen lama, I6).
+SELECT n.number, n.initial_revision,
+       EXISTS (SELECT 1 FROM documents d WHERE d.document_number_id = n.id) AS has_document
+FROM document_numbers n
+WHERE n.customer_id = sqlc.arg(customer_id) AND n.number = ANY(sqlc.arg(numbers)::text[]);

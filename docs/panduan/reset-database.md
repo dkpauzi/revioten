@@ -115,8 +115,9 @@ Urutan yang disarankan:
 | 3 | Proses | PPAP Engineer | Template library → Processes → **Import processes from Excel** |
 | 4 | Isi process template | PPAP Engineer | Template library → Process templates → **Import points from Excel** |
 | 5 | Nomor lama | PPAP Engineer | Documents → Numbers → **Import legacy numbers**, bagian **From an Excel file** |
+| 6 | Set dokumen lama (opsional; sesudah form set terbit) | PPAP Engineer, dengan **Migration mode** menyala | Documents → Legacy documents → **Import sets from Excel** (D-256) |
 
-Akun hasil import memakai password sementara `password123` dan wajib diganti saat login pertama. Sesudah import isi process template, terbitkan versinya di Process templates. Form set tetap diterbitkan lewat layar (Format templates oleh PPAP Engineer, Form sets oleh PPAP Engineer Supervisor). Sejak D-228, PFMEA v2, Control Plan v2, dan set AIAG-VDA langsung tampil sesudah reset.
+Akun hasil import memakai password sementara `password123` dan wajib diganti saat login pertama. Sesudah import isi process template, terbitkan versinya di Process templates. Import set dokumen lama (urutan 6) hanya memasukkan data hardcopy; isi setiap dokumen tetap diketik atau dirakit di halaman dokumen. Form set tetap diterbitkan lewat layar (Format templates oleh PPAP Engineer, Form sets oleh PPAP Engineer Supervisor). Sejak D-228, PFMEA v2, Control Plan v2, dan set AIAG-VDA langsung tampil sesudah reset.
 
 ## Memeriksa hasilnya
 

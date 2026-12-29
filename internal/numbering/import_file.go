@@ -108,7 +108,7 @@ func (s *Service) ImportFile(ctx context.Context, actor access.Actor, in FileImp
 	if err != nil {
 		return ImportReport{}, err
 	}
-	customers, err := s.customersByCode(ctx)
+	customers, err := s.CustomersByCode(ctx)
 	if err != nil {
 		return ImportReport{}, err
 	}
@@ -247,9 +247,10 @@ func readNumberFile(data []byte) ([]fileLine, error) {
 	return out, nil
 }
 
-// customersByCode memetakan setiap kode customer, juga kode lama (E-11), ke
-// ID customer-nya.
-func (s *Service) customersByCode(ctx context.Context) (map[string]string, error) {
+// CustomersByCode memetakan setiap kode customer, juga kode lama (E-11), ke
+// ID customer-nya. Dipakai import nomor lama (I4) dan import set dokumen
+// lama (I6).
+func (s *Service) CustomersByCode(ctx context.Context) (map[string]string, error) {
 	list, err := s.q.ListCustomers(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("membaca customer: %w", err)

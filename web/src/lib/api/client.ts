@@ -63,6 +63,7 @@ import type {
 	QcpcCover,
 	SqamChangeInput,
 	AccountImport,
+	LegacySetImport,
 	MasterDataImport,
 	LogoChangeInput,
 	PendingLogoChange,
@@ -742,6 +743,15 @@ export function importAccounts(file: File, commit: boolean, fetchFn: typeof fetc
 	const form = new FormData();
 	form.append('file', file);
 	return call<AccountImport>(fetchFn, '/api/v1/accounts/import?commit=' + String(commit), { method: 'POST', body: form });
+}
+
+// importLegacySets memanggil POST /api/v1/migration/set-imports (E-10, I6,
+// D-256). commit false hanya memberi laporan (Preview) dan bisa kapan saja;
+// commit true butuh Migration mode.
+export function importLegacySets(file: File, commit: boolean, fetchFn: typeof fetch = fetch): Promise<ApiResult<LegacySetImport>> {
+	const form = new FormData();
+	form.append('file', file);
+	return call<LegacySetImport>(fetchFn, '/api/v1/migration/set-imports?commit=' + String(commit), { method: 'POST', body: form });
 }
 
 // compareDocumentWithExcel memanggil POST /api/v1/documents/{id}/excel-comparison

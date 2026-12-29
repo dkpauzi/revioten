@@ -3162,6 +3162,61 @@ paths:
                 $ref: '#/components/schemas/MigratedSet'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/migration/set-import-template:
+    get:
+      operationId: getLegacySetImportTemplate
+      summary: The Excel template for importing sets of legacy documents (E-10, I6, D-256)
+      responses:
+        '200':
+          description: The template, with the Sets and Help sheets.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/migration/set-imports:
+    post:
+      operationId: importLegacySets
+      summary: Import sets of legacy documents from an Excel file (E-10, I6, D-256)
+      description: >-
+        One row is one set: the customer code, the models, the part numbers, and for the PFD, PFMEA, and CP
+        the number with its revision at the end, the effective date, and the names on the hard copy. Each row
+        is entered like Enter one set, in its own transaction, so a refused row does not stop the others.
+        With commit false nothing is stored (Preview), and this works at any time. With commit true, which
+        works only while Migration mode is on, the right rows are stored. Sets whose documents all exist are
+        skipped, so the same file can be uploaded again. The content, the revision history, and scans are
+        not imported.
+      parameters:
+        - name: commit
+          in: query
+          required: true
+          schema:
+            type: boolean
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: The report, one row per set in the file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegacySetImport'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/documents/{documentId}/history:
     put:
       operationId: setDocumentHistory
@@ -6041,6 +6096,45 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ErrorDetail'
+    LegacySetImport:
+      type: object
+      required: [rows, new, existing, invalid, committed]
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegacySetImportRow'
+        new:
+          type: integer
+        existing:
+          type: integer
+        invalid:
+          type: integer
+        committed:
+          type: boolean
+          description: True when the new sets were stored.
+    LegacySetImportRow:
+      type: object
+      required: [row, customer_code, numbers, status, problems]
+      properties:
+        row:
+          type: integer
+          description: The Excel row number, from 2.
+        customer_code:
+          type: string
+        numbers:
+          type: array
+          items:
+            type: string
+          description: The document numbers of the set without the revision, PFD first.
+        status:
+          type: string
+          enum: [new, existing, invalid]
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+          description: The field of each problem is the column title, for example "CP effective date".
     AccountImport:
       type: object
       required: [rows, new, existing, invalid, committed]

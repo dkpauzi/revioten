@@ -162,34 +162,8 @@ func (s *Service) MigrateSet(ctx context.Context, actor access.Actor, in LegacyS
 		if err := requireMigrationMode(ctx, q); err != nil {
 			return err
 		}
-		texts := map[string]string{}
-		for _, d := range docs {
-			texts[d.TypeKey] = d.Number
-		}
-		numbers, err := s.numbers.RegisterLegacySet(ctx, q, actor, numbering.LegacySetInput{
-			CustomerID: in.CustomerID, OneSet: in.OneSet, Numbers: texts, Field: "documents",
-		})
-		if err != nil {
-			return err
-		}
-		if err := checkSameSet(docs, numbers); err != nil {
-			return err
-		}
-		for _, d := range docs {
-			n := numbers[d.TypeKey]
-			id, err := s.migrateOne(ctx, q, actor, LegacyDocument{
-				NewDocument:   NewDocument{NumberID: n.ID, ModelIDs: in.ModelIDs, PartNumberIDs: in.PartNumberIDs, FormSetID: in.FormSetID},
-				Revision:      d.Revision,
-				EffectiveDate: d.EffectiveDate,
-				PreparedBy:    d.PreparedBy,
-				ApprovedBy:    d.ApprovedBy,
-			})
-			if err != nil {
-				return prefixFields(err, d.TypeKey, n.Number)
-			}
-			ids = append(ids, id)
-		}
-		return nil
+		ids, err = s.enterSet(ctx, q, actor, in, docs)
+		return err
 	})
 	if err != nil {
 		return nil, result(err, "memasukkan set dokumen lama")
@@ -203,6 +177,41 @@ func (s *Service) MigrateSet(ctx context.Context, actor access.Actor, in LegacyS
 		out = append(out, d)
 	}
 	return out, nil
+}
+
+// enterSet mendaftarkan nomor set yang belum ada lalu membuat dokumennya, di
+// dalam transaksi pemanggil. Dipakai Enter one set dan import set dari Excel
+// (I6), jadi aturan dan pesannya sama. Mode migrasi diperiksa pemanggil.
+func (s *Service) enterSet(ctx context.Context, q *db.Queries, actor access.Actor, in LegacySet, docs []LegacySetDocument) ([]string, error) {
+	texts := map[string]string{}
+	for _, d := range docs {
+		texts[d.TypeKey] = d.Number
+	}
+	numbers, err := s.numbers.RegisterLegacySet(ctx, q, actor, numbering.LegacySetInput{
+		CustomerID: in.CustomerID, OneSet: in.OneSet, Numbers: texts, Field: "documents",
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := checkSameSet(docs, numbers); err != nil {
+		return nil, err
+	}
+	ids := make([]string, 0, len(docs))
+	for _, d := range docs {
+		n := numbers[d.TypeKey]
+		id, err := s.migrateOne(ctx, q, actor, LegacyDocument{
+			NewDocument:   NewDocument{NumberID: n.ID, ModelIDs: in.ModelIDs, PartNumberIDs: in.PartNumberIDs, FormSetID: in.FormSetID},
+			Revision:      d.Revision,
+			EffectiveDate: d.EffectiveDate,
+			PreparedBy:    d.PreparedBy,
+			ApprovedBy:    d.ApprovedBy,
+		})
+		if err != nil {
+			return nil, prefixFields(err, d.TypeKey, n.Number)
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
 }
 
 // checkLegacySet memeriksa baris isian: setiap jenis paling banyak sekali,

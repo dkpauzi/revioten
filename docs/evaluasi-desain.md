@@ -210,7 +210,8 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-192 | Data dokumen lama dibetulkan per dokumen atau per set | Ambigu | D-254 | Tidak | Terbuka |
 | E-193 | Password apa yang diketik untuk menyalakan Mode migrasi | Ambigu | D-255, R-MIG-06 | Tidak | Terbuka |
 | E-194 | Salah ketik di nomor dokumen lama | Celah | D-254, R-NUM-02, D-216 | Tidak | Terbuka |
-| E-195 | Dokumen lama dimasukkan satu set demi satu set | Sulit dibangun | D-237, R-MIG-02 | Tidak | Terbuka |
+| E-195 | Dokumen lama dimasukkan satu set demi satu set | Sulit dibangun | D-237, R-MIG-02 | Tidak | Diputuskan (D-256) |
+| E-196 | Format dokumen pada import set dokumen lama | Celah | D-256, D-248 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3308,8 +3309,23 @@ Salin blok ini untuk setiap temuan baru.
 - **Opsi:**
   - **(a)** Import set dokumen lama dari Excel: satu baris per set (nomor, model, revisi, tanggal berlaku, Prepared by, Approved by), dengan Preview lalu Import, dan baris yang sudah ada dilewati.
   - **(b)** Formulir Enter one set yang lebih ringan, misalnya isi bawaan dari set sebelumnya.
-- **Dipakai sekarang (asumsi):** belum dibangun. Arah yang dipilih (a), sesudah D-254 dan D-255.
+- **Dipakai sekarang (asumsi):** (a), dibangun sebagai I6 (`internal/document/migrate_import.go`, halaman `/migration/import`).
 - **Rekomendasi Claude Code (usulan):** (a), memakai aturan yang sama dengan Enter one set supaya pesannya sama.
+- **Menghambat milestone?** Tidak.
+- **Status:** Diputuskan (D-256): opsi (a), 29 Desember 2026 ("Usulan 4 jalankan", lalu "Setuju jalankan" pada rencananya).
+
+### E-196 · Format dokumen pada import set dokumen lama
+
+- **Tanggal dan milestone:** 29 Desember 2026, I6.
+- **Jenis:** Celah
+- **Rujukan:** D-256, D-248, D-249.
+- **Temuan:** Enter one set punya bagian **Formats of this set** (D-248): format PFD, PFMEA, dan CP boleh dipilih per set, misalnya QCPC Koito. Berkas import set tidak punya kolom format, jadi belum jelas format mana yang dipakai set hasil import.
+- **Opsi:**
+  - **(a)** Selalu form set customer (atau form set bawaan), seperti isian awal Enter one set. Set dengan format lain dimasukkan lewat Enter one set.
+  - **(b)** Kolom tambahan berisi nama form set terbit, misalnya "Koito set".
+  - **(c)** Tiga kolom format, satu per jenis dokumen, dan kombinasi yang belum ada ditolak.
+- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-196` di `internal/document/migrate_import.go`.
+- **Rekomendasi Claude Code (usulan):** (a) dulu. Bila satu customer memakai beberapa form set, (b) cukup karena form set sudah menyatukan tiga format.
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
 

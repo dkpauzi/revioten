@@ -108,6 +108,47 @@ func (q *Queries) DeleteHistoryEntries(ctx context.Context, documentID string) e
 	return err
 }
 
+const findLegacyNumbers = `-- name: FindLegacyNumbers :many
+SELECT n.number, n.initial_revision,
+       EXISTS (SELECT 1 FROM documents d WHERE d.document_number_id = n.id) AS has_document
+FROM document_numbers n
+WHERE n.customer_id = $1 AND n.number = ANY($2::text[])
+`
+
+type FindLegacyNumbersParams struct {
+	CustomerID string
+	Numbers    []string
+}
+
+type FindLegacyNumbersRow struct {
+	Number          string
+	InitialRevision int16
+	HasDocument     bool
+}
+
+// FindLegacyNumbers memberi nomor satu customer yang sudah ada di register
+// dari daftar teks, beserta revisi awalnya dan apakah sudah punya dokumen
+// (import set dokumen lama, I6).
+func (q *Queries) FindLegacyNumbers(ctx context.Context, arg FindLegacyNumbersParams) ([]FindLegacyNumbersRow, error) {
+	rows, err := q.db.Query(ctx, findLegacyNumbers, arg.CustomerID, arg.Numbers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []FindLegacyNumbersRow{}
+	for rows.Next() {
+		var i FindLegacyNumbersRow
+		if err := rows.Scan(&i.Number, &i.InitialRevision, &i.HasDocument); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getDocumentBaseline = `-- name: GetDocumentBaseline :one
 SELECT b.document_id, b.revision, b.effective_date, b.prepared_by, b.approved_by, b.created_by_person_id, cp.name AS created_by, b.created_at,
        vp.name AS verified_by, b.verified_at, b.effort_minutes

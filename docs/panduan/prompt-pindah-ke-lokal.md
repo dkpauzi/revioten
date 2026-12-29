@@ -141,6 +141,10 @@ Perubahan kode dan brief
   - D-255: menyalakan Mode migrasi butuh password admin yang diketik lagi;
   - temuan baru E-192 sampai E-195.
   Rinciannya di docs/catatan/D-254-D-255-ubah-data-dokumen-lama-dan-password.md.
+- Import set dokumen lama dari Excel (29 Desember, brief v1.83, I6):
+  - D-256: Documents → Legacy documents → **Import sets from Excel**. Satu baris satu set, aturan sama dengan Enter one set; Preview kapan saja, Import butuh Migration mode; set yang sudah ada dilewati; menjawab E-195;
+  - temuan baru E-196 (format set hasil import; sementara form set customer).
+  Rinciannya di docs/catatan/I6-import-set-dokumen-lama.md.
 - Hasil test terakhir di cloud: go test ./... 29 paket lulus, Vitest 215 lulus, svelte-check 0 error, E2E 80 dari 80 lulus.
 
 ## 4. Yang belum dikerjakan (tunggu persetujuan saya, satu per sesi)
@@ -162,7 +166,7 @@ Terkait dokumen lama, paling dekat dengan pekerjaan berikutnya:
 - E-160: tanda Ready for check CP tidak hilang saat PFD satu set berubah. Sementara dipakai opsi (a), ASUMSI E-160 di internal/document/migrate_check.go.
 - E-152: CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong.
 - E-194: salah ketik di nomor dokumen lama. Nomor tidak bisa diubah dan Void tidak menerima nomor Released. Tanyakan ke pemilik desain.
-- E-195: import set dokumen lama dari Excel (arah yang dipilih), belum dibangun.
+- E-196: format set dokumen lama hasil import. Sementara form set customer, ASUMSI E-196 di internal/document/migrate_import.go.
 - E-192 dan E-193: asumsi D-254 dan D-255 (satu dokumen per perubahan; password akun admin sendiri).
 - E-155: PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field.
 - E-158: satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu.
