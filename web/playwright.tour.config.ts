@@ -9,26 +9,24 @@
 //   slow    untuk membaca pelan-pelan (jeda panjang)
 //   normal  bawaan
 //   fast    tanpa jeda, dipakai untuk memeriksa bahwa turnya masih jalan
+// Jedanya diatur di tour/stage.ts dan tour/act.ts.
+// TOUR_PATH memilih satu bagian: setup, new, revision, legacy, atau admin. Kosong
+// berarti semuanya. Lihat tour/alur.tour.ts.
 // TOUR_HEADLESS=1 menjalankan tur tanpa jendela browser.
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = 'http://127.0.0.1:8090';
-
-// Jeda (milidetik) di antara setiap aksi browser, misalnya klik atau ketik.
-const slowMo = { slow: 1200, normal: 600, fast: 0 }[process.env.TOUR_SPEED ?? 'normal'] ?? 600;
 
 export default defineConfig({
 	testDir: 'tour',
 	testMatch: '*.tour.ts',
 	workers: 1,
 	reporter: 'list',
-	// Tur berjalan pelan, jadi batas waktunya panjang (20 menit).
-	timeout: 20 * 60_000,
 	use: {
 		baseURL,
 		headless: process.env.TOUR_HEADLESS === '1',
 		viewport: { width: 1366, height: 768 },
-		// Rekaman video tur disimpan di web/test-results/, bisa diputar ulang.
+		// Rekaman video disimpan di web/test-results/, satu video per bagian tur.
 		video: 'on',
 		// Izin clipboard, supaya kata sandi sementara tersalin seperti di browser biasa.
 		permissions: ['clipboard-read', 'clipboard-write']
@@ -40,7 +38,6 @@ export default defineConfig({
 				...devices['Desktop Chrome'],
 				viewport: { width: 1366, height: 768 },
 				launchOptions: {
-					slowMo,
 					executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined
 				}
 			}

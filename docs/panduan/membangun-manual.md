@@ -1026,7 +1026,7 @@ Pelajaran dari sesi D-207:
 
 - **Help:** tambahkan atau perbarui bab di `web/src/lib/help/en.ts` dan `id.ts` dengan bentuk yang sama. Nama tombol ditulis `{kunciKatalog}` supaya selalu sama dengan layar.
 - **Gambar Help:** tambahkan satu `shot(...)` di `web/help-shots/help.shots.ts`, lalu jalankan `npm --prefix web run help:shots` dan `npm --prefix web run build`.
-- **Tur:** tambahkan langkah di `web/tour/alur.tour.ts` dan tuliskan di `docs/panduan/skenario-alur-web.md` dengan nomor langkah yang sama.
+- **Tur:** tambahkan langkah di bagian yang sesuai di `web/tour/` (`setup.ts`, `new-document.ts`, `revision.ts`, `legacy.ts`, atau `admin.ts`), lalu perbarui tabel isi tur di `docs/panduan/skenario-alur-web.md`. Judul langkah jalur dibaca dari Help (`paths-id.ts`), jadi langkah baru di Help wajib punya keterangan di tur.
 
 E2E, gambar Help, dan tur memakai database `revioten_e2e` dan port 8090 yang sama, jadi jalankan satu per satu.
 
