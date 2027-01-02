@@ -167,7 +167,7 @@ Terkait dokumen lama, paling dekat dengan pekerjaan berikutnya:
 - E-152: CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong.
 - E-194: salah ketik di nomor dokumen lama. Nomor tidak bisa diubah dan Void tidak menerima nomor Released. Tanyakan ke pemilik desain.
 - E-196: format set dokumen lama hasil import. Sementara form set customer, ASUMSI E-196 di internal/document/migrate_import.go.
-- E-192 dan E-193: asumsi D-254 dan D-255 (satu dokumen per perubahan; password akun admin sendiri).
+- E-192: asumsi D-254 (satu dokumen per perubahan). Contoh pembetulan satu set: docs/rencana/mockup-pembetulan-set.html.
 - E-155: PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field.
 - E-158: satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu.
 - E-159: isi Home yang diminta pemilik berbeda dengan Home D-202.

@@ -147,8 +147,8 @@ func (s *Service) Apply(ctx context.Context, actor access.Actor, in Update) (Set
 		// Menyalakan mode migrasi membuka pintu untuk memasukkan dokumen
 		// lama, jadi admin mengetik password-nya lagi, seperti tanda tangan
 		// digital (D-255). Mematikannya tidak butuh password.
-		// ASUMSI E-193: yang diketik password akun admin itu sendiri, bukan
-		// password khusus mode migrasi, supaya tidak ada rahasia bersama.
+		// Yang diketik password akun admin itu sendiri, bukan password khusus
+		// mode migrasi, supaya tidak ada rahasia bersama (D-257).
 		if after.MigrationMode && !before.MigrationMode {
 			if err := s.confirmPassword(ctx, actor, in.Password); err != nil {
 				return err

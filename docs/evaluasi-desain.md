@@ -208,7 +208,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-190 | Form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak | Celah | D-252, D-62 | Tidak | Terbuka |
 | E-191 | Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih | Celah | D-250, D-252 | Tidak | Diputuskan (D-253) |
 | E-192 | Data dokumen lama dibetulkan per dokumen atau per set | Ambigu | D-254 | Tidak | Terbuka |
-| E-193 | Password apa yang diketik untuk menyalakan Mode migrasi | Ambigu | D-255, R-MIG-06 | Tidak | Terbuka |
+| E-193 | Password apa yang diketik untuk menyalakan Mode migrasi | Ambigu | D-255, R-MIG-06 | Tidak | Diputuskan (D-257) |
 | E-194 | Salah ketik di nomor dokumen lama | Celah | D-254, R-NUM-02, D-216 | Tidak | Terbuka |
 | E-195 | Dokumen lama dimasukkan satu set demi satu set | Sulit dibangun | D-237, R-MIG-02 | Tidak | Diputuskan (D-256) |
 | E-196 | Format dokumen pada import set dokumen lama | Celah | D-256, D-248 | Tidak | Terbuka |
@@ -3268,7 +3268,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-192` di `internal/document/migrate_edit.go`.
 - **Rekomendasi Claude Code (usulan):** (a) dulu. Bila salah centang model sering terjadi, tambahkan tombol yang menyalin model ke dokumen set yang belum diverifikasi.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Terbuka. Atas permintaan pemilik (2 Januari 2027) ada contoh layarnya: `docs/rencana/mockup-pembetulan-set.html`.
 
 ### E-193 · Password apa yang diketik untuk menyalakan Mode migrasi
 
@@ -3280,10 +3280,10 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** Password akun admin itu sendiri, seperti tanda tangan digital. Salah ketik dihitung gagal login. Tidak ada rahasia baru yang harus dibagi atau disimpan.
   - **(b)** Password khusus mode migrasi, disimpan sebagai hash dan diatur sekali. Semua admin harus tahu rahasia yang sama, dan harus ada cara menggantinya bila bocor.
   - **(c)** Persetujuan admin kedua.
-- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-193` di `internal/settings/settings.go`.
+- **Dipakai semula (asumsi):** (a), di `internal/settings/settings.go`.
 - **Rekomendasi Claude Code (usulan):** (a). Audit log sudah mencatat siapa yang menyalakan mode, dan (a) tidak menambah rahasia bersama.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Diputuskan (D-257, 2 Januari 2027): opsi (a), dan sudah dibangun di D-255.
 
 ### E-194 · Salah ketik di nomor dokumen lama
 
@@ -3298,7 +3298,7 @@ Salin blok ini untuk setiap temuan baru.
 - **Dipakai sekarang (asumsi):** belum dibangun. Nomor yang salah tetap ada.
 - **Rekomendasi Claude Code (usulan):** (a), karena aturan nomor tidak berubah. Perlu ditanyakan ke pemilik desain, karena menyentuh aturan nomor.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Status:** Terbuka. Pemilik meminta fiturnya dibangun, khusus dokumen migrasi (2 Januari 2027); caranya menunggu persetujuan rencana. Contoh layarnya: `docs/rencana/mockup-pembetulan-set.html`.
 
 ### E-195 · Dokumen lama dimasukkan satu set demi satu set
 

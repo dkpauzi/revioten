@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh pembetulan satu set</title>
+<!--
+  Contoh tampilan untuk diputuskan pemilik (2 Januari 2027, E-192 dan E-194).
+  Bukan kode aplikasi. Customer, nomor, model, part number, dan nama orang di
+  sini karangan (D-234).
+-->
+<style>
+:root{--ink:#101828;--text-2:#344054;--text-3:#475467;--muted:#5d6b7e;--border-strong:#d0d5dd;--border:#e4e7ec;--border-soft:#eef0f3;--ground:#f4f5f7;--surface-2:#f9fafb;--accent:#4338ca;--accent-ink:#3730a3;--accent-weak:#eef0ff;--accent-line:#8489dc;--success:#067647;--success-weak:#ecfdf3;--warning:#b54708;--warning-weak:#fffaeb;--danger:#b42318;--danger-weak:#fef3f2;--sans:'Geist Variable',Geist,system-ui,'Segoe UI',sans-serif;--mono:'Geist Mono Variable','Geist Mono','Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 var(--sans)}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 24px 72px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:36px 0 6px;font-weight:600}
+h3{font-size:16px;margin:0 0 8px;font-weight:600}
+p{margin:0 0 12px;max-width:80ch}
+.hint{color:var(--muted);font-size:14px}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin:14px 0}
+button{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--accent-line);border-radius:8px;background:#fff;color:var(--accent-ink);font:inherit;cursor:pointer}
+button:hover{background:var(--accent-weak);border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:var(--accent-ink)}
+button:disabled{background:#f2f4f7;border-color:var(--border-strong);color:var(--muted);cursor:not-allowed}
+:focus-visible{outline:3px solid #b9bdf3;outline-offset:1px}
+.cases{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.cases button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:10px;width:100%;font-size:14px;background:#fff}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--border-soft)}
+thead th{border-top:0;background:var(--surface-2);color:var(--text-3);font-size:13px;font-weight:600;white-space:nowrap}
+tbody th{font-weight:600;white-space:nowrap}
+td .mono,.mono{font-family:var(--mono)}
+input[type=text],input[type=date],input[type=number]{font:inherit;min-height:38px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;color:var(--ink);width:100%;min-width:130px}
+input[type=number]{min-width:72px;width:72px}
+input.number{font-family:var(--mono);min-width:140px}
+input.changed{border-color:var(--warning);background:var(--warning-weak)}
+input:disabled{background:#f2f4f7;color:var(--text-3)}
+.old{display:block;color:var(--warning);font-size:13px;margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:#f2f4f7;color:var(--text-2)}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.wait{background:var(--warning-weak);color:var(--warning)}
+.badge.done{background:var(--success-weak);color:var(--success)}
+.check{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{padding:0;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.picks{display:flex;gap:6px 22px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.summary{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:18px 0}
+.summary ul{margin:0;padding-left:20px}.summary li{margin:3px 0}
+.ok{background:var(--success-weak);border:1px solid #a6e3c1;border-radius:10px;padding:11px 14px;margin:0 0 14px}
+.warn{background:var(--warning-weak);border:1px solid #f0d48a;border-radius:10px;padding:11px 14px;margin:14px 0 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:760px){.split{grid-template-columns:1fr}.wrap{padding:20px 16px 56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Contoh pembetulan satu set dokumen lama</h1>
+<p>PFD, PFMEA, dan CP dibetulkan di satu formulir, termasuk nomornya. Formulir ini belum dibangun. Isiannya bisa Anda coba ubah di sini; semua datanya karangan.</p>
+
+<h2>Pilih contoh kesalahannya</h2>
+<div class="cases" id="cases"></div>
+<p id="story"></p>
+
+<div class="card">
+<h3>Dokumen lama customer ini</h3>
+<div class="scroll"><table><thead><tr><th scope="col">Nomor</th><th scope="col">Jenis</th><th scope="col">Revisi saat ini</th><th scope="col">Model</th><th scope="col">Status</th></tr></thead><tbody id="board"></tbody></table></div>
+<p class="hint" id="counter" style="margin:12px 0 0"></p>
+<p class="actions" style="margin:14px 0 0"><button type="button" id="open">Betulkan set ini</button></p>
+</div>
+
+<div class="card" id="form">
+<h3>Betulkan satu set</h3>
+<p class="hint">Isi seperti di hardcopy. Yang Anda ubah ditandai kuning, dengan isi sebelumnya di bawahnya. Dokumen yang sudah diverifikasi terkunci.</p>
+<label class="check"><input type="checkbox" id="oneset"> Satu set (nomor berjalan sama)</label>
+<p class="hint">Betulkan satu nomor; dua lainnya mengikuti nomor berjalannya.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Jenis</th><th scope="col">Nomor dokumen asli</th><th scope="col">Revisi</th><th scope="col">Tanggal berlaku</th><th scope="col">Penyusun</th><th scope="col">Approver</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="split">
+<fieldset><legend>Model</legend><div class="picks" id="models"></div></fieldset>
+<fieldset><legend>Part number</legend><div class="picks" id="parts"></div></fieldset>
+</div>
+<p class="warn" id="locked" hidden></p>
+<div class="summary" aria-live="polite"><h3>Yang akan berubah</h3><ul id="changes"></ul></div>
+<p class="actions" style="margin:0"><button type="button" class="primary" id="save">Simpan pembetulan set</button><button type="button" id="reset">Batal</button></p>
+</div>
+
+<h2>Aturan nomor saat dibetulkan</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Nomor yang benar</th><th scope="col">Hasilnya</th></tr></thead><tbody>
+<tr><td>Belum ada di register</td><td>Teks nomornya dibetulkan di tempat. Nomor yang salah hilang dari register dan bisa dipakai dokumen aslinya. Perubahannya tercatat di audit log.</td></tr>
+<tr><td>Sudah ada di register, belum punya dokumen</td><td>Dokumen dipindah ke nomor itu. Nomor yang ditinggalkan tetap di register tanpa dokumen: bisa dipakai lagi, atau dijadikan Void dengan alasan. Berlaku bila nomor ketiga dokumen berasal dari satu set.</td></tr>
+<tr><td>Sudah dipakai dokumen lain</td><td>Ditolak, dengan menyebut nomor yang bentrok.</td></tr>
+<tr><td>Memakai kode customer lain, atau di luar pola nomor</td><td>Ditolak, dengan pesan yang sama seperti Masukkan satu set.</td></tr>
+<tr><td>Dokumennya sudah diverifikasi, atau bukan dokumen lama</td><td>Tidak bisa diubah. Database juga menolaknya.</td></tr>
+</tbody></table></div>
+</div>
+
+<script>
+const TYPES = [['PFD', 'SH'], ['PFMEA', 'SF'], ['CP', 'SC']];
+const MODELS = ['K-125', 'K-126', 'K-150'];
+const PARTS = { 'K-125': ['10A-0001'], 'K-126': ['10A-0002', '10A-0003'], 'K-150': ['10A-0009'] };
+const REGISTER_MAX = 41; // nomor berjalan tertinggi lain di register
+const USED = [12, 30];   // nomor berjalan yang sudah dipakai dokumen lain
+const doc = (type, seq, revision, state, model) => ({ type, seq, revision, date: '2025-03-10', prepared: 'Budi Santoso', approved: 'Siti Aminah', state, model });
+const CASES = [
+  { name: 'Nomor salah ketik', story: 'Nomor di hardcopy 026, tetapi diketik 260. PFMEA dan CP ikut salah, karena mengikuti nomor berjalan PFD.',
+    docs: [doc('PFD', 260, 2, 'Menunggu pemeriksaan', 'K-125'), doc('PFMEA', 260, 3, 'Draft', 'K-125'), doc('CP', 260, 5, 'Draft', 'K-125')],
+    model: 'K-125', parts: ['10A-0001'], fix: (s) => s.docs.forEach((d) => (d.seq = 26)) },
+  { name: 'Model salah dicentang', story: 'Set ini milik model K-126, tetapi yang dicentang K-125. Ketiga dokumennya salah model.',
+    docs: [doc('PFD', 26, 2, 'Draft', 'K-125'), doc('PFMEA', 26, 3, 'Draft', 'K-125'), doc('CP', 26, 5, 'Draft', 'K-125')],
+    model: 'K-125', parts: ['10A-0001'], fix: (s) => { s.model = 'K-126'; s.parts = ['10A-0002']; } },
+  { name: 'PFD sudah diverifikasi', story: 'Model PFD sudah dibetulkan dan diverifikasi, jadi terkunci. PFMEA dan CP masih memakai model yang salah.',
+    docs: [doc('PFD', 26, 2, 'Released (migrated)', 'K-126'), doc('PFMEA', 26, 3, 'Draft', 'K-125'), doc('CP', 26, 5, 'Draft', 'K-125')],
+    model: 'K-125', parts: ['10A-0001'], fix: (s) => { s.model = 'K-126'; s.parts = ['10A-0002']; } }
+];
+const $ = (id) => document.getElementById(id);
+const copy = (v) => JSON.parse(JSON.stringify(v));
+const pad = (n) => String(n).padStart(3, '0');
+const prefix = (type) => TYPES.find((t) => t[0] === type)[1];
+const text = (d) => `${prefix(d.type)}-AB-${pad(d.seq)}`;
+const locked = (d) => d.state.startsWith('Released');
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let at = 0, before, now, saved = false;
+
+function start(i, withFix) {
+  at = i; saved = false;
+  const c = CASES[i];
+  before = { docs: copy(c.docs), model: c.model, parts: [...c.parts] };
+  now = copy(before);
+  if (withFix) c.fix(now);
+  $('oneset').checked = true;
+  render();
+}
+function problem(d) {
+  if (!Number.isInteger(d.seq)) return `Nomor ${d.type} di luar pola. Contoh: ${prefix(d.type)}-AB-026.`;
+  if (USED.includes(d.seq)) return `${text(d)} sudah dipakai dokumen lain.`;
+  return '';
+}
+function board() {
+  const list = saved ? now.docs : before.docs;
+  $('board').replaceChildren(...list.map((d) => el('tr', {},
+    el('td', {}, el('span', { className: 'mono', textContent: text(d) })), el('td', { textContent: d.type }), el('td', { textContent: d.revision }), el('td', { textContent: d.model }),
+    el('td', {}, el('span', { className: 'badge' + (locked(d) ? ' done' : d.state === 'Draft' ? '' : ' wait'), textContent: d.state })))));
+  const top = Math.max(REGISTER_MAX, ...list.map((d) => d.seq));
+  $('counter').textContent = `Nomor baru berikutnya untuk customer ini: ${pad(top + 1)}.` + (top > REGISTER_MAX ? ` Seharusnya ${pad(REGISTER_MAX + 1)}; salah ketik ikut menaikkan penghitungnya.` : '');
+}
+function changes() {
+  const out = [], bad = [];
+  now.docs.forEach((d, i) => {
+    const b = before.docs[i];
+    if (locked(b)) return;
+    const own = [];
+    if (d.seq !== b.seq) { const p = problem(d); if (p) bad.push(p); else own.push(`nomor ${text(b)} menjadi ${text(d)}`); }
+    if (d.revision !== b.revision) own.push(`revisi ${b.revision} menjadi ${d.revision}`);
+    if (d.date !== b.date) own.push(`tanggal berlaku ${b.date} menjadi ${d.date}`);
+    if (d.prepared !== b.prepared) own.push(`penyusun ${b.prepared} menjadi ${d.prepared}`);
+    if (d.approved !== b.approved) own.push(`approver ${b.approved} menjadi ${d.approved}`);
+    if (now.model !== b.model) own.push(`model ${b.model} menjadi ${now.model}`);
+    if (String(now.parts) !== String(before.parts)) own.push(`part number ${before.parts.join(', ') || 'kosong'} menjadi ${now.parts.join(', ') || 'kosong'}`);
+    if (own.length) out.push(`${d.type}: ${own.join('; ')}.` + (b.state !== 'Draft' ? ' Tanda Siap diperiksa dihapus.' : ''));
+  });
+  return { out, bad };
+}
+function summary() {
+  const { out, bad } = changes();
+  const top = (s) => Math.max(REGISTER_MAX, ...s.docs.map((d) => d.seq || 0));
+  if (!bad.length && out.length && top(now) !== top(before)) out.push(`Nomor baru berikutnya ${pad(top(before) + 1)} menjadi ${pad(top(now) + 1)}.`);
+  const lines = bad.length ? bad.map((b) => `Ditolak: ${b}`) : out.length ? out : ['Belum ada yang berubah.'];
+  $('changes').replaceChildren(...lines.map((l) => el('li', { textContent: l })));
+  $('save').disabled = bad.length > 0 || out.length === 0;
+  const fixed = before.docs.filter(locked), open = before.docs.filter((d) => !locked(d)).map((d) => d.type).join(' dan ');
+  $('locked').hidden = fixed.length === 0;
+  if (fixed.length) {
+    const f = fixed[0];
+    $('locked').textContent = `${f.type} terkunci dengan model ${f.model}. Model dan part number di atas berlaku untuk ${open}.` + (now.model !== f.model ? ` Perhatikan: model ${now.model} berbeda dengan ${f.type}.` : '');
+  }
+}
+function mark(input, old, isChanged) {
+  input.classList.toggle('changed', isChanged);
+  input.parentElement.querySelector('.old')?.remove();
+  if (isChanged) input.parentElement.append(el('span', { className: 'old', textContent: `sebelumnya ${old}` }));
+}
+function rows() {
+  $('rows').replaceChildren(...now.docs.map((d, i) => {
+    const b = before.docs[i], off = locked(b);
+    const cell = (key, type, cls) => {
+      const input = el('input', { type, disabled: off, className: cls || '', value: key === 'seq' ? text(d) : d[key] });
+      input.setAttribute('aria-label', `${key === 'seq' ? 'Nomor' : key === 'revision' ? 'Revisi' : key === 'date' ? 'Tanggal berlaku' : key === 'prepared' ? 'Penyusun' : 'Approver'} ${d.type}`);
+      const td = el('td', {}, input);
+      const old = key === 'seq' ? text(b) : b[key];
+      mark(input, old, d[key] !== b[key]);
+      input.addEventListener('input', () => {
+        if (key === 'seq') {
+          const m = new RegExp(`^${prefix(d.type)}-AB-(\\d{3})$`).exec(input.value.trim().toUpperCase());
+          d.seq = m ? Number(m[1]) : NaN;
+          if (m && $('oneset').checked) now.docs.forEach((o, j) => { if (!locked(before.docs[j])) o.seq = d.seq; });
+          if (m) [...$('rows').querySelectorAll('input.number')].forEach((n, j) => { if (n !== input) n.value = text(now.docs[j]); mark(n, text(before.docs[j]), now.docs[j].seq !== before.docs[j].seq); });
+          else mark(input, old, true);
+        } else {
+          d[key] = key === 'revision' ? Number(input.value) : input.value;
+          mark(input, old, d[key] !== b[key]);
+        }
+        summary();
+      });
+      return td;
+    };
+    return el('tr', {}, el('th', { scope: 'row', textContent: d.type }), cell('seq', 'text', 'number'), cell('revision', 'number'), cell('date', 'date'), cell('prepared', 'text'), cell('approved', 'text'));
+  }));
+}
+function picks() {
+  $('models').replaceChildren(...MODELS.map((m) => {
+    const input = el('input', { type: 'checkbox', checked: now.model === m });
+    input.addEventListener('change', () => { now.model = m; now.parts = []; picks(); summary(); });
+    return el('label', { className: 'check' }, input, m);
+  }));
+  $('parts').replaceChildren(...PARTS[now.model].map((p) => {
+    const input = el('input', { type: 'checkbox', checked: now.parts.includes(p) });
+    input.addEventListener('change', () => { now.parts = PARTS[now.model].filter((x) => (x === p ? input.checked : now.parts.includes(x))); summary(); });
+    return el('label', { className: 'check' }, input, p);
+  }));
+}
+function render() {
+  $('cases').replaceChildren(...CASES.map((c, i) => { const b = el('button', { type: 'button', textContent: c.name }); b.setAttribute('aria-pressed', i === at); b.addEventListener('click', () => start(i, true)); return b; }));
+  $('story').textContent = CASES[at].story;
+  document.querySelector('.ok')?.remove();
+  $('form').hidden = saved; $('open').hidden = !saved;
+  board(); rows(); picks(); summary();
+}
+$('save').addEventListener('click', () => {
+  const touched = new Set(changes().out.map((l) => l.split(':')[0]));
+  now.docs.forEach((d, i) => { if (!locked(before.docs[i])) { d.model = now.model; if (touched.has(d.type)) d.state = 'Draft'; } });
+  saved = true; board();
+  $('form').hidden = true; $('open').hidden = false;
+  document.querySelector('.ok')?.remove();
+  $('board').closest('.card').prepend(el('p', { className: 'ok', textContent: `Set ${now.docs.map(text).join(', ')} sudah dibetulkan. Tandai lagi Siap diperiksa bila isinya sama dengan hardcopy.` }));
+});
+$('open').addEventListener('click', () => { before = copy(now); start2(); });
+function start2() { saved = false; now = copy(before); render(); }
+$('reset').addEventListener('click', () => start(at, false));
+$('oneset').addEventListener('change', summary);
+start(0, true);
+</script>
+</body>
+</html>

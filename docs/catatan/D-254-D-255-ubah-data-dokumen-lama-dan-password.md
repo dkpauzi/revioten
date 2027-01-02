@@ -112,7 +112,7 @@
 ## 5. Asumsi
 
 - **Perubahan berlaku untuk satu dokumen** (ASUMSI E-192 di `internal/document/migrate_edit.go`). Dokumen lain di set dibetulkan sendiri-sendiri, karena bisa saja sudah diverifikasi.
-- **Password yang diketik adalah password akun admin itu sendiri** (ASUMSI E-193 di `internal/settings/settings.go`), bukan password khusus mode migrasi.
+- **Password yang diketik adalah password akun admin itu sendiri** (E-193, dikonfirmasi pemilik di D-257), bukan password khusus mode migrasi.
 - **Riwayat revisi tidak masuk Change the data.** Riwayat sudah punya formulirnya sendiri di langkah 2.
 - **Model EOL tetap bisa dipertahankan** bila sudah tertaut ke dokumen, tetapi tidak ditawarkan untuk ditambahkan.
 - **Change the data hanya selama Mode migrasi menyala**, sama dengan pekerjaan dokumen lama lainnya (R-MIG-06).
@@ -121,7 +121,7 @@
 
 - **E-154 (Celah):** diputuskan oleh D-254, opsi (a).
 - **E-192 (Ambigu, Terbuka):** data dibetulkan per dokumen atau per set. Dipakai sementara: per dokumen.
-- **E-193 (Ambigu, Terbuka):** password akun admin atau password khusus. Dipakai sementara: password akun admin.
+- **E-193 (Ambigu, diputuskan D-257, 2 Januari 2027):** password akun admin atau password khusus. Yang dipakai: password akun admin.
 - **E-194 (Celah, Terbuka):** salah ketik di nomor dokumen lama. Nomor tidak bisa diubah (R-NUM-02), dan Void tidak menerima nomor Released. Belum dibangun, ditanyakan ke pemilik desain.
 - **E-195 (Sulit dibangun, Terbuka):** dokumen lama dimasukkan satu set demi satu set. Arah yang dipilih: import set dari Excel. Belum dibangun.
 
