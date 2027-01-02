@@ -219,7 +219,7 @@ func toAPIDocumentNumber(n numbering.DocumentNumber) DocumentNumber {
 		CustomerCode: n.CustomerCode,
 		DocumentType: DocumentTypeRef{Id: n.DocumentTypeID, Key: DocumentTypeRefKey(n.DocumentTypeKey), Name: n.DocumentTypeName},
 		Sequence:     n.Sequence, Status: DocumentNumberStatus(n.Status), InitialRevision: n.InitialRevision,
-		RevisionLabel: n.RevisionLabel, Origin: DocumentNumberOrigin(n.Origin), BatchId: n.BatchID,
+		RevisionLabel: n.RevisionLabel, Origin: DocumentNumberOrigin(n.Origin), BatchId: n.BatchID, HasDocument: n.HasDocument,
 		RegisteredBy: Person{Id: n.RegisteredByID, Name: n.RegisteredByName}, CreatedAt: n.CreatedAt,
 		StatusChangedAt: n.StatusChangedAt,
 	}

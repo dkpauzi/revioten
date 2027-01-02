@@ -655,6 +655,7 @@ func TestPermissionsPerOperation(t *testing.T) {
 		{http.MethodPost, "/api/v1/documents/{documentId}/migration/verify", `{}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		// D-254: data hardcopy dibetulkan lewat E-10 sebelum diverifikasi; mode mati, jadi ditolak 422.
 		{http.MethodPut, "/api/v1/documents/{documentId}/migration/baseline", `{"revision":4,"effective_date":"2025-03-10","prepared_by":"A","approved_by":"B","model_ids":[]}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
+		{http.MethodPut, "/api/v1/documents/{documentId}/migration/set", `{"documents":[]}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},
 		// Penautan (M7.4): usulan lewat L-4, menautkan lewat E-2 (daftar kosong ditolak 422).
 		{http.MethodGet, "/api/v1/documents/{documentId}/link-suggestions", "", http.StatusForbidden, http.StatusOK, http.StatusForbidden},
 		{http.MethodPost, "/api/v1/documents/{documentId}/links", `{"links":[]}`, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusForbidden},

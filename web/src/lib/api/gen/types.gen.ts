@@ -1100,7 +1100,7 @@ export type NumberRegistration = {
 export type DocumentNumber = {
     id: string;
     /**
-     * The number as registered. It is never recomputed (R-NUM-02).
+     * The number as registered. It is never recomputed (R-NUM-02). Only the number of a legacy document that is not verified yet can be corrected (D-258).
      */
     number: string;
     customer: CustomerRef;
@@ -1124,6 +1124,10 @@ export type DocumentNumber = {
      */
     origin: 'single' | 'set' | 'import';
     batch_id: string;
+    /**
+     * True when a document uses this number. A Released number without a document can be voided (D-258).
+     */
+    has_document: boolean;
     registered_by: Person;
     /**
      * Reason given when the number was voided or made obsolete.
@@ -1619,6 +1623,10 @@ export type MigrationOverview = {
 
 export type LegacyDocumentSummary = {
     id: string;
+    /**
+     * The same for all documents of one set. The list keeps the documents of one set together.
+     */
+    set_id: string;
     number: string;
     document_type_key: string;
     document_type: string;
@@ -1689,6 +1697,46 @@ export type BaselineChange = {
     approved_by: string;
     model_ids: Array<string>;
     part_number_ids?: Array<string>;
+};
+
+/**
+ * The corrected data of one legacy set (D-258).
+ */
+export type SetCorrection = {
+    /**
+     * The documents to correct. Documents of the set that are not listed stay as they are.
+     */
+    documents: Array<SetCorrectionDocument>;
+    scope?: SetCorrectionScope;
+};
+
+/**
+ * The number and the hard copy data of one document, replaced as a whole.
+ */
+export type SetCorrectionDocument = {
+    document_id: string;
+    /**
+     * The correct number without the revision. Send the current number to keep it.
+     */
+    number: string;
+    /**
+     * The current revision on the signed hard copy, for example 4 for -04.
+     */
+    revision: number;
+    /**
+     * YYYY-MM-DD.
+     */
+    effective_date: string;
+    prepared_by: string;
+    approved_by: string;
+};
+
+/**
+ * The models and part numbers for every listed document. Leave it out to keep the models and part numbers each document already has.
+ */
+export type SetCorrectionScope = {
+    model_ids: Array<string>;
+    part_number_ids: Array<string>;
 };
 
 export type HistoryEntry = {
@@ -9942,6 +9990,41 @@ export type ChangeMigrationBaselineResponses = {
 };
 
 export type ChangeMigrationBaselineResponse = ChangeMigrationBaselineResponses[keyof ChangeMigrationBaselineResponses];
+
+export type CorrectMigrationSetData = {
+    body: SetCorrection;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{documentId}/migration/set';
+};
+
+export type CorrectMigrationSetErrors = {
+    /**
+     * The request failed. `code` says why: `invalid_request` (400, the body
+     * cannot be read as JSON), `validation_failed` (422, see `details`),
+     * `conflict` (409, for example the code is already used), `not_found`
+     * (404), `method_not_allowed` (405), `unauthenticated` (401, no valid
+     * session), `invalid_credentials` (401, login failed),
+     * `password_change_required` (403, change the password first),
+     * `forbidden` (403, the caller lacks the right or the request came
+     * from another site), or `internal_error` (500).
+     *
+     */
+    default: Error;
+};
+
+export type CorrectMigrationSetError = CorrectMigrationSetErrors[keyof CorrectMigrationSetErrors];
+
+export type CorrectMigrationSetResponses = {
+    /**
+     * All documents of the set after the correction, in the order PFD, PFMEA, CP.
+     */
+    200: MigratedSet;
+};
+
+export type CorrectMigrationSetResponse = CorrectMigrationSetResponses[keyof CorrectMigrationSetResponses];
 
 export type ReturnMigrationData = {
     body: MigrationReturn;

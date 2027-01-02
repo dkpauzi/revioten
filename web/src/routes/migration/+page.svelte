@@ -3,7 +3,8 @@
 	// alur: lima langkah prasyarat bernomor (Tahap D2), satu set dokumen lama
 	// dari nomor aslinya, dan papan status sampai Released (migrated). Sesudah
 	// satu set masuk, PFD-nya langsung terbuka. Isi dokumen diketik di halaman
-	// dokumen, dan dicocokkan dengan hardcopy oleh orang lain (M7.5).
+	// dokumen, dan dicocokkan dengan hardcopy oleh orang lain (M7.5). Salah
+	// ketik dibetulkan per set lewat Correct this set di papan status (D-258).
 	import Icon from '#lib/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -30,6 +31,7 @@
 	// Rincian form set yang belum terbit (E-158 opsi a, D-237).
 	let gap = $state<FormSetGap | null>(null);
 	let loadError = $state('');
+	let message = $state('');
 	let canMigrate = $derived(can('E-10'));
 
 	let oneSet = $state(true);
@@ -57,7 +59,26 @@
 	};
 	const stepState: Record<ReadyStep['state'], MessageKey> = { done: 'legacyStepDone', open: 'legacyStepOpen', optional: 'legacyStepOptional' };
 
+	// setSize memberi jumlah baris set yang dimulai di baris ini, atau 0 bila
+	// baris ini bukan baris pertama setnya. Server mengurutkan per set.
+	function setSize(at: number): number {
+		const documents = overview?.documents ?? [];
+		const set = documents[at].set_id;
+		return at > 0 && documents[at - 1].set_id === set ? 0 : documents.filter((d) => d.set_id === set).length;
+	}
+
+	// correctable: set itu masih punya dokumen yang belum diverifikasi (D-258).
+	function correctable(set: string): boolean {
+		return (overview?.documents ?? []).some((d) => d.set_id === set && d.state !== 'released');
+	}
+
+	function setNumbers(set: string): string {
+		return (overview?.documents ?? []).filter((d) => d.set_id === set).map((d) => d.number).join(', ');
+	}
+
 	onMount(async () => {
+		// Pesan yang dibawa dari Correct this set (D-258).
+		message = page.state.notice ?? '';
 		const [customerResult, typeResult] = await Promise.all([listCustomers(), listDocumentTypes()]);
 		if (!customerResult.ok) {
 			loadError = failureText(customerResult.error);
@@ -82,6 +103,7 @@
 
 	async function chooseCustomer() {
 		overview = null;
+		message = '';
 		gap = null;
 		formSetId = null;
 		failure = '';
@@ -214,6 +236,7 @@
 {:else}
 	<p><a class="button" href="/migration/import"><Icon name="upload" />{t('legacyImportLink')}</a></p>
 	{#if loadError}<p class="error" role="alert">{loadError}</p>{/if}
+	{#if message}<p role="status">{message}</p>{/if}
 
 	<div class="field chooser">
 		<label for="migration-customer">{t('documentCustomer')}</label>
@@ -370,10 +393,12 @@
 								<th scope="col">{t('documentRows')}</th>
 								<th scope="col">{t('legacyEnteredBy')}</th>
 								<th scope="col">{t('numberColumnStatus')}</th>
+								<th scope="col">{t('legacyCorrectColumn')}</th>
 							</tr>
 						</thead>
 						<tbody>
-							{#each overview.documents as d (d.id)}
+							{#each overview.documents as d, at (d.id)}
+								{@const size = setSize(at)}
 								<tr>
 									<td><a href="/documents/view?id={d.id}" class="mono">{d.number}</a></td>
 									<td>{d.document_type}</td>
@@ -390,6 +415,13 @@
 											<span class="hint">{t('legacyReturnedBy', { name: d.last_check.by, note: d.last_check.note ?? '' })}</span>
 										{/if}
 									</td>
+									{#if size > 0}
+										<td rowspan={size}>
+											{#if correctable(d.set_id)}
+												<a class="button" href="/migration/correct?document={d.id}" aria-label="{t('legacyCorrect')}: {setNumbers(d.set_id)}">{t('legacyCorrect')}</a>
+											{/if}
+										</td>
+									{/if}
 								</tr>
 							{/each}
 						</tbody>

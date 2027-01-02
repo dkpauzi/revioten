@@ -41,7 +41,7 @@ const (
 // DocumentNumber adalah satu nomor di register.
 type DocumentNumber struct {
 	ID     string
-	Number string // teks nomor, tidak pernah dihitung ulang (R-NUM-02)
+	Number string // teks nomor, tidak pernah dihitung ulang (R-NUM-02; pengecualian D-258)
 	// Customer pemilik nomor, beserta kode dan namanya yang berlaku sekarang.
 	CustomerID          string
 	CustomerCurrentCode string
@@ -58,6 +58,7 @@ type DocumentNumber struct {
 	RevisionLabel    string // revisi awal seperti tercetak, misalnya -04 (M2.4)
 	BatchID          string
 	Origin           string // OriginSingle, OriginSet, atau OriginImport
+	HasDocument      bool   // dipakai satu dokumen (D-258)
 	RegisteredByID   string // orang yang mendaftarkan atau mengimpor
 	RegisteredByName string
 	StatusReason     string
@@ -441,7 +442,7 @@ func fromNumber(r db.GetDocumentNumberRow, revisionDigits int) DocumentNumber {
 		CustomerName: r.CustomerName, CustomerCode: r.CustomerCode, DocumentTypeID: r.DocumentTypeID,
 		DocumentTypeKey: deref(r.DocumentTypeKey), DocumentTypeName: r.DocumentTypeName, Sequence: int(r.Sequence),
 		Status: r.Status, InitialRevision: int(r.InitialRevision), RevisionLabel: FormatRevision(int(r.InitialRevision), revisionDigits),
-		BatchID: r.BatchID, Origin: r.Origin,
+		BatchID: r.BatchID, Origin: r.Origin, HasDocument: r.HasDocument,
 		RegisteredByID: r.RegisteredByID, RegisteredByName: r.RegisteredByName, StatusReason: deref(r.StatusReason),
 		CreatedAt: r.CreatedAt.UTC(),
 	}

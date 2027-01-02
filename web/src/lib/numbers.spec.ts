@@ -28,6 +28,7 @@ function number(text: string, revision: number, status: DocumentNumber['status']
 		revision_label: `-${String(revision).padStart(2, '0')}`,
 		origin: 'single',
 		batch_id: 'b-1',
+		has_document: true,
 		registered_by: { id: 'p-1', name: 'Penyusun Contoh' },
 		created_at: '2026-10-30T00:00:00Z'
 	};
@@ -52,6 +53,8 @@ describe('status nomor (M2.3)', () => {
 		expect(statusLabel('in_use')).toBe(en.numberStatusInUse);
 		expect(canVoid(number('SC-AB-001', 0, 'reserved'))).toBe(true);
 		expect(canVoid(number('SC-AB-001', 0, 'released'))).toBe(false);
+		// Nomor lama yang salah ketik dan belum punya dokumen (D-258).
+		expect(canVoid({ ...number('SC-AB-001', 0, 'released'), has_document: false })).toBe(true);
 		expect(canObsolete(number('SC-AB-001', 0, 'released'))).toBe(true);
 		expect(canObsolete(number('SC-AB-001', 0, 'void'))).toBe(false);
 	});

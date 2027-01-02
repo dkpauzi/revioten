@@ -158,22 +158,13 @@ func legacyCells(in LegacySetInput, pattern Pattern, types []DocumentType, codes
 			cells = append(cells, c)
 			continue
 		}
-		parts, ok := pattern.Parse(c.text)
-		if !ok || parts.Prefix != d.Prefix {
-			list = append(list, &problem.Problem{Field: c.field, Code: problem.InvalidFormat,
-				Message: fmt.Sprintf("Enter a %s number in the current pattern, for example %s, without the revision.",
-					d.Name, pattern.Format(d.Prefix, codes[len(codes)-1], "020"))})
+		key, p := parseLegacyNumber(pattern, d, codes, c.field, c.text)
+		if p != nil {
+			list = append(list, p)
 			cells = append(cells, c)
 			continue
 		}
-		if !slices.Contains(codes, parts.Customer) {
-			list = append(list, &problem.Problem{Field: c.field, Code: problem.NotAllowed,
-				Message: fmt.Sprintf("%s is not a code of this customer.", parts.Customer)})
-			cells = append(cells, c)
-			continue
-		}
-		sequence, _ := ParseSequence(parts.Sequence)
-		c.key = numberKey{code: parts.Customer, typeID: d.ID, sequence: sequence}
+		c.key = key
 		cells = append(cells, c)
 		if source == nil {
 			source = &cells[len(cells)-1]
@@ -209,4 +200,22 @@ func legacyCells(in LegacySetInput, pattern Pattern, types []DocumentType, codes
 		return nil, err
 	}
 	return cells, nil
+}
+
+// parseLegacyNumber membaca satu nomor lama dengan pola sekarang: awalannya
+// harus jenis dokumen d, dan kodenya salah satu kode customer itu. Dipakai
+// Enter one set dan pembetulan set (D-258), jadi pesannya sama.
+func parseLegacyNumber(pattern Pattern, d DocumentType, codes []string, field, text string) (numberKey, *problem.Problem) {
+	parts, ok := pattern.Parse(text)
+	if !ok || parts.Prefix != d.Prefix {
+		return numberKey{}, &problem.Problem{Field: field, Code: problem.InvalidFormat,
+			Message: fmt.Sprintf("Enter a %s number in the current pattern, for example %s, without the revision.",
+				d.Name, pattern.Format(d.Prefix, codes[len(codes)-1], "020"))}
+	}
+	if !slices.Contains(codes, parts.Customer) {
+		return numberKey{}, &problem.Problem{Field: field, Code: problem.NotAllowed,
+			Message: fmt.Sprintf("%s is not a code of this customer.", parts.Customer)}
+	}
+	sequence, _ := ParseSequence(parts.Sequence)
+	return numberKey{code: parts.Customer, typeID: d.ID, sequence: sequence}, nil
 }

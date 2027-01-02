@@ -207,11 +207,12 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-189 | Batas jumlah part di lembar depan QCPC belum ditetapkan | Celah | D-251 | Tidak | Terbuka |
 | E-190 | Form QCPC tidak punya tempat untuk QR bila cover internal tidak dicetak | Celah | D-252, D-62 | Tidak | Terbuka |
 | E-191 | Riwayat revisi lengkap tidak tercetak bila hanya cover QCPC yang dipilih | Celah | D-250, D-252 | Tidak | Diputuskan (D-253) |
-| E-192 | Data dokumen lama dibetulkan per dokumen atau per set | Ambigu | D-254 | Tidak | Terbuka |
+| E-192 | Data dokumen lama dibetulkan per dokumen atau per set | Ambigu | D-254 | Tidak | Diputuskan (D-258) |
 | E-193 | Password apa yang diketik untuk menyalakan Mode migrasi | Ambigu | D-255, R-MIG-06 | Tidak | Diputuskan (D-257) |
-| E-194 | Salah ketik di nomor dokumen lama | Celah | D-254, R-NUM-02, D-216 | Tidak | Terbuka |
+| E-194 | Salah ketik di nomor dokumen lama | Celah | D-254, R-NUM-02, D-216 | Tidak | Diputuskan (D-258) |
 | E-195 | Dokumen lama dimasukkan satu set demi satu set | Sulit dibangun | D-237, R-MIG-02 | Tidak | Diputuskan (D-256) |
 | E-196 | Format dokumen pada import set dokumen lama | Celah | D-256, D-248 | Tidak | Terbuka |
+| E-197 | Penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar | Celah | D-258, R-NUM-03, R-NUM-04 | Tidak | Terbuka |
 
 ## Keputusan 4 November 2026
 
@@ -3265,10 +3266,10 @@ Salin blok ini untuk setiap temuan baru.
 - **Opsi:**
   - **(a)** Perubahan berlaku untuk satu dokumen. Dokumen lain di set dibetulkan sendiri-sendiri.
   - **(b)** Perubahan model dan part number berlaku untuk semua dokumen set yang belum diverifikasi, dan ditolak bila salah satunya sudah terkunci.
-- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-192` di `internal/document/migrate_edit.go`.
+- **Dipakai semula (asumsi):** (a), di `internal/document/migrate_edit.go`. **Change the data** di satu dokumen tetap ada.
 - **Rekomendasi Claude Code (usulan):** (a) dulu. Bila salah centang model sering terjadi, tambahkan tombol yang menyalin model ke dokumen set yang belum diverifikasi.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka. Atas permintaan pemilik (2 Januari 2027) ada contoh layarnya: `docs/rencana/mockup-pembetulan-set.html`.
+- **Status:** Diputuskan (D-258, 2 Januari 2027) dan sudah dibangun: **Correct this set** membetulkan satu set sekaligus. Bedanya dengan opsi (b): bila salah satu dokumen sudah terkunci, dokumen lain tetap bisa dibetulkan, dan layar menyebut model dokumen yang terkunci.
 
 ### E-193 · Password apa yang diketik untuk menyalakan Mode migrasi
 
@@ -3295,10 +3296,10 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** Selama dokumen lama belum diverifikasi, dokumen itu boleh dibatalkan, lalu nomornya di-Void dengan alasan wajib, walaupun berstatus Released, karena belum pernah diverifikasi. Set dimasukkan lagi dengan nomor yang benar. Riwayatnya tetap ada di audit log.
   - **(b)** Nomor boleh diganti selama belum diverifikasi. Ini mengubah R-NUM-02.
   - **(c)** Biarkan: nomor salah tetap ada, dan dicatat di keterangan.
-- **Dipakai sekarang (asumsi):** belum dibangun. Nomor yang salah tetap ada.
+- **Dipakai semula:** belum dibangun. Nomor yang salah tetap ada.
 - **Rekomendasi Claude Code (usulan):** (a), karena aturan nomor tidak berubah. Perlu ditanyakan ke pemilik desain, karena menyentuh aturan nomor.
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka. Pemilik meminta fiturnya dibangun, khusus dokumen migrasi (2 Januari 2027); caranya menunggu persetujuan rencana. Contoh layarnya: `docs/rencana/mockup-pembetulan-set.html`.
+- **Status:** Diputuskan (D-258, 2 Januari 2027): opsi (b), khusus dokumen lama yang belum diverifikasi ("buat fitur agar bisa di betulkan, namun khusus dokumen yang menggunakan sistem migrasi", lalu "Setuju, jalankan" pada rencananya). Sudah dibangun (migrasi 00070).
 
 ### E-195 · Dokumen lama dimasukkan satu set demi satu set
 
@@ -3326,6 +3327,21 @@ Salin blok ini untuk setiap temuan baru.
   - **(c)** Tiga kolom format, satu per jenis dokumen, dan kombinasi yang belum ada ditolak.
 - **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-196` di `internal/document/migrate_import.go`.
 - **Rekomendasi Claude Code (usulan):** (a) dulu. Bila satu customer memakai beberapa form set, (b) cukup karena form set sudah menyatukan tiga format.
+- **Menghambat milestone?** Tidak.
+- **Status:** Terbuka.
+
+### E-197 · Penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar
+
+- **Tanggal dan milestone:** 2 Januari 2027, Betulkan set ini (D-258).
+- **Jenis:** Celah
+- **Rujukan:** D-258, R-NUM-03, R-NUM-04, D-225.
+- **Temuan:** Bila nomor yang benar belum terdaftar, nomor yang salah dibetulkan di tempat dan penghitungnya ikut turun. Bila nomor yang benar sudah terdaftar, misalnya karena nomor lama diimpor lebih dulu (I4), dokumennya pindah ke nomor itu dan nomor yang salah tetap di register. Nomor tidak pernah dihapus (R-NUM-04), jadi penghitungnya tidak bisa turun di bawah nomor yang salah. Contoh: 026 sudah diimpor, set diketik 260, lalu dibetulkan. Nomor baru berikutnya tetap 261, juga sesudah 260 dijadikan Void.
+- **Opsi:**
+  - **(a)** Biarkan. Nomor yang salah dijadikan Void dengan alasan, dan nomor baru berlanjut sesudahnya. Register punya lompatan nomor yang tercatat alasannya.
+  - **(b)** Penghitung tidak menghitung nomor lama yang Void dan tidak pernah punya dokumen. Nomor baru lalu berlanjut dari 027, dan pendaftaran harus melompati 260 saat sampai di sana.
+  - **(c)** Nomor yang salah dihapus dari register bila hanya lahir dari salah ketik. Ini mengubah R-NUM-04.
+- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-197` di `internal/numbering/correct.go`.
+- **Rekomendasi Claude Code (usulan):** (a) dulu, karena aturan nomor tetap sederhana. Bila salah ketik yang jauh sering terjadi, pilih (b).
 - **Menghambat milestone?** Tidak.
 - **Status:** Terbuka.
 

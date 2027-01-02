@@ -12,7 +12,7 @@
 	//
 	// Data hardcopy (revisi, tanggal berlaku, nama, model, part number) bisa
 	// dibetulkan lewat Change the data selama dokumen belum diverifikasi
-	// (D-254). Nomor dokumen tidak pernah berubah.
+	// (D-254). Nomornya dibetulkan per set, lewat Correct this set (D-258).
 	import {
 		changeMigrationBaseline,
 		listDocumentRevisions,

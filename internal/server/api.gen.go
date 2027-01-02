@@ -3763,12 +3763,15 @@ type DocumentNumber struct {
 	Customer  CustomerRef `json:"customer"`
 
 	// CustomerCode The customer code inside the number. An older code when the customer code was changed later (E-11).
-	CustomerCode    string          `json:"customer_code"`
-	DocumentType    DocumentTypeRef `json:"document_type"`
-	Id              string          `json:"id"`
-	InitialRevision int             `json:"initial_revision"`
+	CustomerCode string          `json:"customer_code"`
+	DocumentType DocumentTypeRef `json:"document_type"`
 
-	// Number The number as registered. It is never recomputed (R-NUM-02).
+	// HasDocument True when a document uses this number. A Released number without a document can be voided (D-258).
+	HasDocument     bool   `json:"has_document"`
+	Id              string `json:"id"`
+	InitialRevision int    `json:"initial_revision"`
+
+	// Number The number as registered. It is never recomputed (R-NUM-02). Only the number of a legacy document that is not verified yet can be corrected (D-258).
 	//
 	// Example: SC-AB-001
 	Number string `json:"number"`
@@ -4606,6 +4609,9 @@ type LegacyDocumentSummary struct {
 	Number          string         `json:"number"`
 	Revision        int            `json:"revision"`
 	Rows            int            `json:"rows"`
+
+	// SetId The same for all documents of one set. The list keeps the documents of one set together.
+	SetId string `json:"set_id"`
 
 	// State empty has no rows; draft has rows but no valid ready mark; returned was returned with a note; to_verify is marked ready for check (D-232, D-233).
 	State      LegacyDocumentSummaryState `json:"state"`
@@ -6761,6 +6767,39 @@ type Session struct {
 	Person      Person   `json:"person"`
 }
 
+// SetCorrection The corrected data of one legacy set (D-258).
+type SetCorrection struct {
+	// Documents The documents to correct. Documents of the set that are not listed stay as they are.
+	Documents []SetCorrectionDocument `json:"documents"`
+
+	// Scope The models and part numbers for every listed document. Leave it out to keep the models and part numbers each document already has.
+	Scope *SetCorrectionScope `json:"scope,omitempty"`
+}
+
+// SetCorrectionDocument The number and the hard copy data of one document, replaced as a whole.
+type SetCorrectionDocument struct {
+	ApprovedBy string `json:"approved_by"`
+	DocumentId string `json:"document_id"`
+
+	// EffectiveDate YYYY-MM-DD.
+	EffectiveDate string `json:"effective_date"`
+
+	// Number The correct number without the revision. Send the current number to keep it.
+	//
+	// Example: SC-AB-026
+	Number     string `json:"number"`
+	PreparedBy string `json:"prepared_by"`
+
+	// Revision The current revision on the signed hard copy, for example 4 for -04.
+	Revision int `json:"revision"`
+}
+
+// SetCorrectionScope The models and part numbers for every listed document. Leave it out to keep the models and part numbers each document already has.
+type SetCorrectionScope struct {
+	ModelIds      []string `json:"model_ids"`
+	PartNumberIds []string `json:"part_number_ids"`
+}
+
 // SignatureCandidate defines model for SignatureCandidate.
 type SignatureCandidate struct {
 	Name        string `json:"name"`
@@ -7786,6 +7825,9 @@ type ChangeMigrationBaselineJSONRequestBody = BaselineChange
 // ReturnMigrationJSONRequestBody defines body for ReturnMigration for application/json ContentType.
 type ReturnMigrationJSONRequestBody = MigrationReturn
 
+// CorrectMigrationSetJSONRequestBody defines body for CorrectMigrationSet for application/json ContentType.
+type CorrectMigrationSetJSONRequestBody = SetCorrection
+
 // VerifyMigrationJSONRequestBody defines body for VerifyMigration for application/json ContentType.
 type VerifyMigrationJSONRequestBody = MigrationVerification
 
@@ -8238,7 +8280,7 @@ type ServerInterface interface {
 	// MakeDocumentNumberObsolete Make a Released number obsolete, for example when it is withdrawn (E-8, UC-13)
 	// (POST /api/v1/document-numbers/{documentNumberId}/obsolete)
 	MakeDocumentNumberObsolete(w http.ResponseWriter, r *http.Request, documentNumberId DocumentNumberId)
-	// VoidDocumentNumber Void a Reserved or In use number, with a reason (E-8, UC-13)
+	// VoidDocumentNumber Void a Reserved or In use number, or a Released number without a document, with a reason (E-8, UC-13, D-258)
 	// (POST /api/v1/document-numbers/{documentNumberId}/void)
 	VoidDocumentNumber(w http.ResponseWriter, r *http.Request, documentNumberId DocumentNumberId)
 	// ListDocumentTypes Document types with their number prefix (R-NUM-01, E-12)
@@ -8304,6 +8346,9 @@ type ServerInterface interface {
 	// ReturnMigration Return a legacy document marked ready for check, with a note (V-4, D-233)
 	// (POST /api/v1/documents/{documentId}/migration/return)
 	ReturnMigration(w http.ResponseWriter, r *http.Request, documentId DocumentId)
+	// CorrectMigrationSet Correct the numbers and the hard copy data of one legacy set before it is verified (E-10, D-258)
+	// (PUT /api/v1/documents/{documentId}/migration/set)
+	CorrectMigrationSet(w http.ResponseWriter, r *http.Request, documentId DocumentId)
 	// VerifyMigration Confirm a migration baseline against the signed hard copy (V-4, M7.5, D-231)
 	// (POST /api/v1/documents/{documentId}/migration/verify)
 	VerifyMigration(w http.ResponseWriter, r *http.Request, documentId DocumentId)
@@ -11022,6 +11067,32 @@ func (siw *ServerInterfaceWrapper) ReturnMigration(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReturnMigration(w, r, documentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CorrectMigrationSet operation middleware
+func (siw *ServerInterfaceWrapper) CorrectMigrationSet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", r.PathValue("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "documentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CorrectMigrationSet(w, r, documentId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15536,6 +15607,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/history", wrapper.SetDocumentHistory)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/ready", wrapper.MarkMigrationReady)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/baseline", wrapper.ChangeMigrationBaseline)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/set", wrapper.CorrectMigrationSet)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/return", wrapper.ReturnMigration)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/documents/{documentId}/migration/verify", wrapper.VerifyMigration)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/documents/{documentId}/link-suggestions", wrapper.ListLinkSuggestions)
@@ -19178,6 +19250,46 @@ type ReturnMigrationdefaultJSONResponse struct {
 }
 
 func (response ReturnMigrationdefaultJSONResponse) VisitReturnMigrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectMigrationSetRequestObject struct {
+	DocumentId DocumentId `json:"documentId"`
+	Body       *CorrectMigrationSetJSONRequestBody
+}
+
+type CorrectMigrationSetResponseObject interface {
+	VisitCorrectMigrationSetResponse(w http.ResponseWriter) error
+}
+
+type CorrectMigrationSet200JSONResponse MigratedSet
+
+func (response CorrectMigrationSet200JSONResponse) VisitCorrectMigrationSetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectMigrationSetdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response CorrectMigrationSetdefaultJSONResponse) VisitCorrectMigrationSetResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -26057,7 +26169,7 @@ type StrictServerInterface interface {
 	// MakeDocumentNumberObsolete Make a Released number obsolete, for example when it is withdrawn (E-8, UC-13)
 	// (POST /api/v1/document-numbers/{documentNumberId}/obsolete)
 	MakeDocumentNumberObsolete(ctx context.Context, request MakeDocumentNumberObsoleteRequestObject) (MakeDocumentNumberObsoleteResponseObject, error)
-	// VoidDocumentNumber Void a Reserved or In use number, with a reason (E-8, UC-13)
+	// VoidDocumentNumber Void a Reserved or In use number, or a Released number without a document, with a reason (E-8, UC-13, D-258)
 	// (POST /api/v1/document-numbers/{documentNumberId}/void)
 	VoidDocumentNumber(ctx context.Context, request VoidDocumentNumberRequestObject) (VoidDocumentNumberResponseObject, error)
 	// ListDocumentTypes Document types with their number prefix (R-NUM-01, E-12)
@@ -26123,6 +26235,9 @@ type StrictServerInterface interface {
 	// ReturnMigration Return a legacy document marked ready for check, with a note (V-4, D-233)
 	// (POST /api/v1/documents/{documentId}/migration/return)
 	ReturnMigration(ctx context.Context, request ReturnMigrationRequestObject) (ReturnMigrationResponseObject, error)
+	// CorrectMigrationSet Correct the numbers and the hard copy data of one legacy set before it is verified (E-10, D-258)
+	// (PUT /api/v1/documents/{documentId}/migration/set)
+	CorrectMigrationSet(ctx context.Context, request CorrectMigrationSetRequestObject) (CorrectMigrationSetResponseObject, error)
 	// VerifyMigration Confirm a migration baseline against the signed hard copy (V-4, M7.5, D-231)
 	// (POST /api/v1/documents/{documentId}/migration/verify)
 	VerifyMigration(ctx context.Context, request VerifyMigrationRequestObject) (VerifyMigrationResponseObject, error)
@@ -29196,6 +29311,39 @@ func (sh *strictHandler) ReturnMigration(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ReturnMigrationResponseObject); ok {
 		if err := validResponse.VisitReturnMigrationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CorrectMigrationSet operation middleware
+func (sh *strictHandler) CorrectMigrationSet(w http.ResponseWriter, r *http.Request, documentId DocumentId) {
+	var request CorrectMigrationSetRequestObject
+
+	request.DocumentId = documentId
+
+	var body CorrectMigrationSetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CorrectMigrationSet(ctx, request.(CorrectMigrationSetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CorrectMigrationSet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CorrectMigrationSetResponseObject); ok {
+		if err := validResponse.VisitCorrectMigrationSetResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

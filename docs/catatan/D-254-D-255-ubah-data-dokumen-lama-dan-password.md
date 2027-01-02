@@ -120,9 +120,9 @@
 ## 6. Temuan
 
 - **E-154 (Celah):** diputuskan oleh D-254, opsi (a).
-- **E-192 (Ambigu, Terbuka):** data dibetulkan per dokumen atau per set. Dipakai sementara: per dokumen.
+- **E-192 (Ambigu, diputuskan D-258, 2 Januari 2027):** data dibetulkan per dokumen atau per set. Sekarang keduanya bisa: per dokumen di panelnya, per set lewat **Correct this set**.
 - **E-193 (Ambigu, diputuskan D-257, 2 Januari 2027):** password akun admin atau password khusus. Yang dipakai: password akun admin.
-- **E-194 (Celah, Terbuka):** salah ketik di nomor dokumen lama. Nomor tidak bisa diubah (R-NUM-02), dan Void tidak menerima nomor Released. Belum dibangun, ditanyakan ke pemilik desain.
+- **E-194 (Celah, diputuskan D-258, 2 Januari 2027):** salah ketik di nomor dokumen lama. Dibangun sebagai **Correct this set** (`D-258-betulkan-set-dokumen-lama.md`).
 - **E-195 (Sulit dibangun, Terbuka):** dokumen lama dimasukkan satu set demi satu set. Arah yang dipilih: import set dari Excel. Belum dibangun.
 
 ## 7. Status test

@@ -398,7 +398,13 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(page.getByTestId('migration-board')).toBeVisible();
 	await page.getByTestId('migration-set').locator('tr').filter({ has: page.getByRole('rowheader', { name: 'PFD', exact: true }) }).getByLabel(en.legacyNumberOf.replace('{type}', 'PFD')).fill('SH-LM-050-02');
 	await shot(page, 'migration', page.getByRole('heading', { name: en.legacyTitle, level: 1 }));
-	await page.getByTestId('migration-board').getByRole('link', { name: 'SC-LM-001' }).click();
+	// Bab Correcting a legacy set (D-258): nomornya diganti di layar, tidak disimpan.
+	await page.getByTestId('migration-board').getByRole('link', { name: en.legacyCorrect }).click();
+	await page.getByTestId('correct-set').getByLabel(en.legacyNumberOf.replace('{type}', 'CP')).fill('SC-LM-010');
+	await expect(page.getByTestId('correct-changes')).toContainText('SC-LM-010');
+	await shot(page, 'legacy-correct', page.getByRole('heading', { name: en.legacyCorrectTitle, level: 1 }));
+	await page.getByRole('link', { name: en.legacyBack }).click();
+	await page.getByTestId('migration-board').getByRole('link', { name: 'SC-LM-001', exact: true }).click();
 	await openTool(page, en.migrationTitle);
 	const baseline = page.locator('section', { has: page.getByRole('heading', { name: en.migrationTitle, exact: true }) });
 	await baseline.getByRole('button', { name: en.historyAdd }).click();

@@ -74,6 +74,7 @@ const actionKeys: Record<string, MessageKey> = {
 	'document_number.imported': 'auditActionDocumentNumberImported',
 	'document_number.voided': 'auditActionDocumentNumberVoided',
 	'document_number.obsoleted': 'auditActionDocumentNumberObsoleted',
+	'document_number.corrected': 'auditActionDocumentNumberCorrected',
 	'format_template.created': 'auditActionFormatTemplateCreated',
 	'format_template.renamed': 'auditActionFormatTemplateRenamed',
 	'format_template.hidden_changed': 'auditActionFormatTemplateHiddenChanged',

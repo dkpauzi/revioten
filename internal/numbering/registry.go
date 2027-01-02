@@ -18,8 +18,9 @@ import (
 
 // Register nomor (M2.3, UC-12, UC-13, R-NUM-04): daftar dengan saringan, dan
 // perubahan status oleh dokumen kontrol. Nomor tidak pernah dihapus atau
-// dipakai ulang: role aplikasi tidak punya DELETE di document_numbers, hanya
-// kolom status yang boleh diubah, dan penghitung tidak pernah turun.
+// dipakai ulang: role aplikasi tidak punya DELETE di document_numbers. Teks
+// nomor dan penghitung hanya berubah saat nomor dokumen lama yang belum
+// diverifikasi dibetulkan (D-258, correct.go); trigger menolak yang lain.
 
 // Batas daftar register.
 const (
@@ -103,14 +104,19 @@ func listParams(f ListFilter) (db.ListDocumentNumbersParams, error) {
 }
 
 // Void membatalkan nomor yang belum rilis (Reserved atau In use), dengan
-// alasan wajib (E-8, UC-13, R-NUM-04). Nomornya tetap di register dan tidak
-// pernah dipakai lagi.
+// alasan wajib (E-8, UC-13, R-NUM-04). Nomor Released juga boleh bila tidak
+// ada dokumen yang memakainya, misalnya nomor lama salah ketik yang
+// ditinggalkan (D-258). Nomornya tetap di register dan tidak pernah dipakai
+// lagi.
 func (s *Service) Void(ctx context.Context, actor access.Actor, id, reason string) (DocumentNumber, error) {
 	reason, reasonProblem := problem.Text("reason", reason, true, maxReasonLength)
 	return s.changeStatus(ctx, actor, id, statusChange{
-		to: StatusVoid, from: []string{StatusReserved, StatusInUse}, reason: reason, reasonProblem: reasonProblem,
+		to: StatusVoid, reason: reason, reasonProblem: reasonProblem,
+		allowed: func(n DocumentNumber) bool {
+			return n.Status == StatusReserved || n.Status == StatusInUse || (n.Status == StatusReleased && !n.HasDocument)
+		},
 		action:  audit.ActionDocumentNumberVoided,
-		refusal: "Only Reserved or In use numbers can be voided.",
+		refusal: "Only Reserved or In use numbers, or Released numbers without a document, can be voided.",
 	})
 }
 
@@ -121,7 +127,8 @@ func (s *Service) Void(ctx context.Context, actor access.Actor, id, reason strin
 func (s *Service) MakeObsolete(ctx context.Context, actor access.Actor, id, reason string) (DocumentNumber, error) {
 	reason, reasonProblem := problem.Text("reason", reason, false, maxReasonLength)
 	return s.changeStatus(ctx, actor, id, statusChange{
-		to: StatusObsolete, from: []string{StatusReleased}, reason: reason, reasonProblem: reasonProblem,
+		to: StatusObsolete, reason: reason, reasonProblem: reasonProblem,
+		allowed: func(n DocumentNumber) bool { return n.Status == StatusReleased },
 		action:  audit.ActionDocumentNumberObsoleted,
 		refusal: "Only Released numbers can be made obsolete.",
 	})
@@ -130,7 +137,7 @@ func (s *Service) MakeObsolete(ctx context.Context, actor access.Actor, id, reas
 // statusChange adalah satu perubahan status yang diizinkan.
 type statusChange struct {
 	to            string
-	from          []string // status asal yang boleh
+	allowed       func(DocumentNumber) bool // nomor yang boleh diubah ke status itu
 	reason        string
 	reasonProblem *problem.Problem
 	action        string
@@ -168,7 +175,7 @@ func (s *Service) changeStatus(ctx context.Context, actor access.Actor, id strin
 		if err != nil {
 			return err
 		}
-		if !slices.Contains(c.from, current.Status) {
+		if !c.allowed(current) {
 			return &problem.ConflictError{Problems: []problem.Problem{{Field: "status", Code: problem.NotAllowed, Message: c.refusal}}}
 		}
 		var reason *string

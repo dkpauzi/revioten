@@ -8,7 +8,7 @@ import { asMaster, logIn, wrongShapes } from './helpers.ts';
 
 // Halaman yang diperiksa. Halaman baru ditambahkan ke sini.
 const adminPages = ['/', '/admin/health', '/admin/accounts', '/admin/accounts/import', '/admin/roles', '/admin/service-accounts', '/admin/audit', '/admin/settings', '/admin/notifications', '/about', '/account/password'];
-const workPages = ['/', '/documents', '/changes', '/yokoten', '/signatures', '/dashboard', '/documents/released', '/periodic-reviews', '/performance', '/numbers', '/numbers/import', '/migration/import', '/format-templates', '/format-templates/new', '/process-templates', '/process-templates/import', '/form-sets', '/form-sets/new', '/processes', '/processes/import', '/referenced-documents', '/print-layouts', '/customers', '/customers/import', '/models', '/document-types', '/change-types', '/positions', '/approval-routes', '/document-settings', '/requests', '/requests/new', '/help'];
+const workPages = ['/', '/documents', '/changes', '/yokoten', '/signatures', '/dashboard', '/documents/released', '/periodic-reviews', '/performance', '/numbers', '/numbers/import', '/migration/import', '/migration/correct', '/format-templates', '/format-templates/new', '/process-templates', '/process-templates/import', '/form-sets', '/form-sets/new', '/processes', '/processes/import', '/referenced-documents', '/print-layouts', '/customers', '/customers/import', '/models', '/document-types', '/change-types', '/positions', '/approval-routes', '/document-settings', '/requests', '/requests/new', '/help'];
 
 async function checkPages(page: Page, paths: string[]): Promise<void> {
 	const wrong: string[] = [];

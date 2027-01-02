@@ -408,12 +408,12 @@ func TestRows(t *testing.T) {
 }
 
 // TestDocumentGuards: role aplikasi tidak bisa menghapus dokumen atau
-// mengubah identitasnya.
+// mengubah identitasnya. Nomor dokumen hanya bisa diganti untuk dokumen lama
+// yang belum diverifikasi (D-258); untuk dokumen lain trigger menolaknya.
 func TestDocumentGuards(t *testing.T) {
 	f := newFixture(t)
 	for _, stmt := range []string{
 		"DELETE FROM documents WHERE false",
-		"UPDATE documents SET document_number_id = document_number_id WHERE false",
 		"UPDATE documents SET customer_id = customer_id WHERE false",
 		"UPDATE document_rows SET document_id = document_id WHERE false",
 	} {
@@ -423,6 +423,12 @@ func TestDocumentGuards(t *testing.T) {
 			t.Errorf("%s: %v, ingin permission denied", stmt, err)
 		}
 	}
+	d, err := f.s.Create(t.Context(), f.author, NewDocument{NumberID: f.cpNumber.ID, ModelIDs: []string{f.k125}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = f.pool.Exec(t.Context(), "UPDATE documents SET document_number_id = $2 WHERE id = $1", d.ID, f.register(t, "pfd").ID)
+	wantRefusedByDatabase(t, "dokumen pindah nomor", err)
 }
 
 // TestDeleteRow (M4.2): baris draft bisa dihapus; urutan baris sesudahnya

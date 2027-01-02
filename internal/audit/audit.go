@@ -171,6 +171,7 @@ const (
 	ActionDocumentNumberImported   = "document_number.imported"
 	ActionDocumentNumberVoided     = "document_number.voided"
 	ActionDocumentNumberObsoleted  = "document_number.obsoleted"
+	ActionDocumentNumberCorrected  = "document_number.corrected" // D-258
 	// Format template (Tahap 3). Sasarannya selalu template; versinya ada di rincian.
 	ActionFormatTemplateCreated = "format_template.created"
 	ActionFormatTemplateRenamed = "format_template.renamed"

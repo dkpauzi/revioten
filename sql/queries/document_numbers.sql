@@ -49,7 +49,8 @@ SELECT n.id, n.number, n.customer_id, c.code AS customer_current_code, c.name AS
        n.customer_code, n.document_type_id, d.name AS document_type_name, d.key AS document_type_key,
        n.sequence, n.status, n.initial_revision, n.batch_id, b.kind AS origin,
        b.person_id AS registered_by_id, p.name AS registered_by_name,
-       n.status_reason, n.status_changed_at, n.created_at
+       n.status_reason, n.status_changed_at, n.created_at,
+       number_has_document(n.id)::boolean AS has_document
 FROM document_numbers n
 JOIN customers c ON c.id = n.customer_id
 JOIN document_types d ON d.id = n.document_type_id
@@ -63,7 +64,8 @@ SELECT n.id, n.number, n.customer_id, c.code AS customer_current_code, c.name AS
        n.customer_code, n.document_type_id, d.name AS document_type_name, d.key AS document_type_key,
        n.sequence, n.status, n.initial_revision, n.batch_id, b.kind AS origin,
        b.person_id AS registered_by_id, p.name AS registered_by_name,
-       n.status_reason, n.status_changed_at, n.created_at
+       n.status_reason, n.status_changed_at, n.created_at,
+       number_has_document(n.id)::boolean AS has_document
 FROM document_numbers n
 JOIN customers c ON c.id = n.customer_id
 JOIN document_types d ON d.id = n.document_type_id
@@ -81,7 +83,8 @@ SELECT n.id, n.number, n.customer_id, c.code AS customer_current_code, c.name AS
        n.customer_code, n.document_type_id, d.name AS document_type_name, d.key AS document_type_key,
        n.sequence, n.status, n.initial_revision, n.batch_id, b.kind AS origin,
        b.person_id AS registered_by_id, p.name AS registered_by_name,
-       n.status_reason, n.status_changed_at, n.created_at
+       n.status_reason, n.status_changed_at, n.created_at,
+       number_has_document(n.id)::boolean AS has_document
 FROM document_numbers n
 JOIN customers c ON c.id = n.customer_id
 JOIN document_types d ON d.id = n.document_type_id
@@ -145,3 +148,37 @@ WHERE (customer_code = sqlc.arg(customer_code) AND document_type_id = sqlc.arg(d
    OR number = sqlc.arg(number)
 ORDER BY id
 LIMIT 1;
+
+-- D-258 · Membetulkan nomor dokumen lama yang belum diverifikasi.
+
+-- name: FindOtherNumber :one
+-- FindOtherNumber mencari nomor lain di register yang memakai nomor berjalan
+-- yang sama untuk kode dan jenis itu, atau teks yang sama.
+SELECT id FROM document_numbers
+WHERE id <> sqlc.arg(id)
+  AND ((customer_code = sqlc.arg(customer_code) AND document_type_id = sqlc.arg(document_type_id) AND sequence = sqlc.arg(sequence))
+       OR number = sqlc.arg(number))
+ORDER BY id
+LIMIT 1;
+
+-- name: LockDocumentNumbers :exec
+-- LockDocumentNumbers mengunci beberapa nomor sekaligus menurut urutan ID.
+-- FOR UPDATE, karena teks nomornya (kolom unik) bisa ikut berubah.
+SELECT id FROM document_numbers WHERE id = ANY(sqlc.arg(ids)::uuid[]) ORDER BY id FOR UPDATE;
+
+-- name: CorrectDocumentNumber :exec
+-- CorrectDocumentNumber mengganti teks nomor di tempat. Trigger
+-- legacy_number_guard menolaknya untuk selain dokumen lama yang belum
+-- diverifikasi.
+UPDATE document_numbers SET number = $2, customer_code = $3, sequence = $4 WHERE id = $1;
+
+-- name: RecountCounter :exec
+-- RecountCounter mengembalikan penghitung yang sudah dikunci ke nomor berjalan
+-- terbesar di register, atau ke empty_value bila registernya kosong. Hanya
+-- dipakai sesudah nomor dokumen lama dibetulkan: nomor yang salah ketik tidak
+-- pernah terbit, jadi tidak boleh ikut menaikkan nomor berikutnya.
+UPDATE number_counters c
+SET last_value = coalesce((SELECT max(n.sequence) FROM document_numbers n
+                           WHERE n.customer_code = c.customer_code AND n.document_type_id = c.document_type_id),
+                          sqlc.arg(empty_value)::integer)
+WHERE c.customer_code = sqlc.arg(customer_code) AND c.document_type_id = sqlc.arg(document_type_id);

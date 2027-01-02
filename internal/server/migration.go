@@ -26,6 +26,7 @@ type MigrationService interface {
 	MarkMigrationReady(ctx context.Context, actor access.Actor, id string) (document.Document, error)
 	ReturnMigration(ctx context.Context, actor access.Actor, id, note string) (document.Document, error)
 	ChangeBaseline(ctx context.Context, actor access.Actor, id string, in document.BaselineChange) (document.Document, error)
+	CorrectSet(ctx context.Context, actor access.Actor, id string, in document.SetCorrection) ([]document.Document, error)
 	SetImportTemplate(ctx context.Context, actor access.Actor) ([]byte, error)
 	ImportSets(ctx context.Context, actor access.Actor, data []byte, commit bool) (document.SetImportReport, error)
 	LinkSuggestions(ctx context.Context, actor access.Actor, id string) ([]document.LinkSuggestion, error)
@@ -82,7 +83,7 @@ func (a *apiServer) GetMigrationOverview(ctx context.Context, req GetMigrationOv
 	}
 	for _, d := range v.Documents {
 		item := LegacyDocumentSummary{
-			Id: d.ID, Number: d.Number, DocumentTypeKey: d.DocumentTypeKey, DocumentType: d.DocumentType,
+			Id: d.ID, SetId: d.SetID, Number: d.Number, DocumentTypeKey: d.DocumentTypeKey, DocumentType: d.DocumentType,
 			Revision: d.Revision, Rows: d.Rows, EnteredBy: d.EnteredBy, EnteredAt: d.EnteredAt,
 			VerifiedAt: d.VerifiedAt, State: LegacyDocumentSummaryState(d.State),
 		}
@@ -115,11 +116,16 @@ func (a *apiServer) MigrateSet(ctx context.Context, req MigrateSetRequestObject)
 	if err != nil {
 		return nil, err
 	}
+	return MigrateSet201JSONResponse(toAPISet(docs)), nil
+}
+
+// toAPISet mengubah dokumen satu set menjadi MigratedSet kontrak API.
+func toAPISet(docs []document.Document) MigratedSet {
 	out := MigratedSet{Items: make([]Document, 0, len(docs))}
 	for _, d := range docs {
 		out.Items = append(out.Items, toAPIDocument(d))
 	}
-	return MigrateSet201JSONResponse(out), nil
+	return out
 }
 
 // SetDocumentHistory menjawab PUT /api/v1/documents/{documentId}/history.
@@ -169,6 +175,26 @@ func (a *apiServer) ChangeMigrationBaseline(ctx context.Context, req ChangeMigra
 		return nil, err
 	}
 	return ChangeMigrationBaseline200JSONResponse(toAPIDocument(d)), nil
+}
+
+// CorrectMigrationSet menjawab PUT /api/v1/documents/{documentId}/migration/set
+// (E-10, D-258).
+func (a *apiServer) CorrectMigrationSet(ctx context.Context, req CorrectMigrationSetRequestObject) (CorrectMigrationSetResponseObject, error) {
+	var in document.SetCorrection
+	for _, d := range req.Body.Documents {
+		in.Documents = append(in.Documents, document.DocumentCorrection{
+			DocumentID: d.DocumentId, Number: d.Number, Revision: d.Revision,
+			EffectiveDate: d.EffectiveDate, PreparedBy: d.PreparedBy, ApprovedBy: d.ApprovedBy,
+		})
+	}
+	if scope := req.Body.Scope; scope != nil {
+		in.Scope = &document.SetScope{ModelIDs: scope.ModelIds, PartNumberIDs: scope.PartNumberIds}
+	}
+	docs, err := a.migration.CorrectSet(ctx, actorFrom(ctx), req.DocumentId, in)
+	if err != nil {
+		return nil, err
+	}
+	return CorrectMigrationSet200JSONResponse(toAPISet(docs)), nil
 }
 
 // ReturnMigration menjawab POST /api/v1/documents/{documentId}/migration/return (D-233).

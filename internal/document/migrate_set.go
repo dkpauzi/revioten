@@ -5,9 +5,10 @@ package document
 // Satu set dokumen lama (PFD, PFMEA, CP) masuk sekaligus dari nomor aslinya.
 // Nomor yang belum ada di register didaftarkan saat itu juga, berstatus
 // Released, dalam satu batch, jadi ketiganya satu set dokumen (E-140). Aturan
-// migrasi tidak berubah: dokumen masuk di revisinya yang sekarang, nomor
-// tidak pernah diubah, dan terbit sesudah orang lain mencocokkannya dengan
-// hardcopy (M7.1, M7.5).
+// migrasi tidak berubah: dokumen masuk di revisinya yang sekarang, nomornya
+// disimpan seperti diketik, dan terbit sesudah orang lain mencocokkannya
+// dengan hardcopy (M7.1, M7.5). Salah ketik dibetulkan lewat CorrectSet
+// (D-258).
 
 import (
 	"context"
@@ -61,6 +62,7 @@ const (
 // LegacySummary adalah satu baris papan menu migrasi.
 type LegacySummary struct {
 	ID              string
+	SetID           string // sama untuk semua dokumen satu set
 	Number          string
 	DocumentTypeKey string
 	DocumentType    string
@@ -116,7 +118,7 @@ func (s *Service) MigrationOverview(ctx context.Context, actor access.Actor, cus
 	}
 	for _, r := range rows {
 		l := LegacySummary{
-			ID: r.ID, Number: r.Number, DocumentTypeKey: deref(r.DocumentTypeKey), DocumentType: r.DocumentTypeName,
+			ID: r.ID, SetID: r.SetID, Number: r.Number, DocumentTypeKey: deref(r.DocumentTypeKey), DocumentType: r.DocumentTypeName,
 			Revision: int(r.Revision), Rows: int(r.Rows), EnteredBy: r.EnteredBy, EnteredAt: r.EnteredAt,
 			VerifiedBy: deref(r.VerifiedBy), VerifiedAt: r.VerifiedAt, State: LegacyDraft,
 		}

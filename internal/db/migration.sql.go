@@ -324,7 +324,7 @@ func (q *Queries) ListHistoryEntries(ctx context.Context, documentID string) ([]
 }
 
 const listLegacyDocuments = `-- name: ListLegacyDocuments :many
-SELECT d.id, n.number, t.key AS document_type_key, t.name AS document_type_name, b.revision,
+SELECT d.id, n.number, n.batch_id AS set_id, t.key AS document_type_key, t.name AS document_type_name, b.revision,
        (SELECT count(*) FROM document_rows r WHERE r.document_id = d.id) AS rows,
        cp.name AS entered_by, b.created_at AS entered_at, vp.name AS verified_by, b.verified_at,
        lc.kind AS check_kind, lc.note AS check_note, lc.person_id AS check_person_id, lp.name AS check_by, lc.created_at AS check_at,
@@ -338,12 +338,13 @@ LEFT JOIN people vp ON vp.id = b.verified_by_person_id
 LEFT JOIN baseline_latest_checks lc ON lc.document_id = d.id
 LEFT JOIN people lp ON lp.id = lc.person_id
 WHERE d.customer_id = $1 AND d.origin = 'migrated'
-ORDER BY n.sequence, t.position, n.number
+ORDER BY min(n.sequence) OVER (PARTITION BY n.batch_id), n.batch_id, t.position, n.number
 `
 
 type ListLegacyDocumentsRow struct {
 	ID               string
 	Number           string
+	SetID            string
 	DocumentTypeKey  *string
 	DocumentTypeName string
 	Revision         int16
@@ -364,6 +365,8 @@ type ListLegacyDocumentsRow struct {
 // (D-215): nomor, jenis, revisi baseline, jumlah baris, pemasuk, pemeriksa
 // hardcopy, dan kejadian pemeriksaan terakhir (D-232, D-233). check_current
 // berarti tanda siap terakhir masih berlaku: isi tidak berubah sesudahnya.
+// Dokumen satu set (satu pendaftaran nomor) berurutan, juga bila nomornya
+// tidak sejajar (D-258).
 func (q *Queries) ListLegacyDocuments(ctx context.Context, customerID string) ([]ListLegacyDocumentsRow, error) {
 	rows, err := q.db.Query(ctx, listLegacyDocuments, customerID)
 	if err != nil {
@@ -376,6 +379,7 @@ func (q *Queries) ListLegacyDocuments(ctx context.Context, customerID string) ([
 		if err := rows.Scan(
 			&i.ID,
 			&i.Number,
+			&i.SetID,
 			&i.DocumentTypeKey,
 			&i.DocumentTypeName,
 			&i.Revision,
@@ -626,6 +630,23 @@ func (q *Queries) MigrationReadiness(ctx context.Context, customerID string) (Mi
 	var i MigrationReadinessRow
 	err := row.Scan(&i.MigrationMode, &i.Models, &i.Processes)
 	return i, err
+}
+
+const moveDocumentToNumber = `-- name: MoveDocumentToNumber :exec
+UPDATE documents SET document_number_id = $1 WHERE id = $2
+`
+
+type MoveDocumentToNumberParams struct {
+	DocumentNumberID string
+	ID               string
+}
+
+// MoveDocumentToNumber memindah dokumen lama ke nomor lain yang sudah
+// terdaftar (D-258). Trigger legacy_document_number_guard menolaknya untuk
+// dokumen lain.
+func (q *Queries) MoveDocumentToNumber(ctx context.Context, arg MoveDocumentToNumberParams) error {
+	_, err := q.db.Exec(ctx, moveDocumentToNumber, arg.DocumentNumberID, arg.ID)
+	return err
 }
 
 const releaseMigratedRevision = `-- name: ReleaseMigratedRevision :execrows

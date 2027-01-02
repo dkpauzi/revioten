@@ -84,6 +84,7 @@ async function signNext(page: Page, who: { login: string; password: string }, te
 }
 
 test('fase 3: kirim untuk tanda tangan digital, tanda tangan berurutan, lalu rilis tanpa scan', async ({ page }) => {
+	test.slow(); // membuat lima akun dan login enam kali, jadi 30 detik terlalu sempit
 	await logIn(page);
 	const temporary: Record<string, string> = {};
 	temporary.engineer = await createWorkAccount(page, people.engineer.name, people.engineer.login, ['ppap_engineer']);

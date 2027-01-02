@@ -34,9 +34,10 @@ export function reservedDays(createdAt: string, now: Date): number {
 }
 
 // canVoid dan canObsolete mengikuti perubahan status yang boleh di Tahap 2
-// (M2.3). Server tetap memeriksanya.
+// (M2.3). Nomor Released juga boleh di-Void selama belum punya dokumen,
+// misalnya nomor lama yang salah ketik (D-258). Server tetap memeriksanya.
 export function canVoid(n: DocumentNumber): boolean {
-	return n.status === 'reserved' || n.status === 'in_use';
+	return n.status === 'reserved' || n.status === 'in_use' || (n.status === 'released' && !n.has_document);
 }
 
 export function canObsolete(n: DocumentNumber): boolean {

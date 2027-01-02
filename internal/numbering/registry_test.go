@@ -127,14 +127,27 @@ func TestVoidAndObsolete(t *testing.T) {
 	if err != nil || obsolete.Status != StatusObsolete || obsolete.StatusReason != "" {
 		t.Errorf("Obsolete: %+v, %v", obsolete, err)
 	}
+	// Nomor Released tanpa dokumen boleh di-Void, misalnya nomor lama yang
+	// salah ketik (D-258). Nomor yang dipakai dokumen diuji di paket document.
+	unused := f.register(t, f.author, f.kt, "k3")
+	if _, err := f.pool.Exec(ctx, "UPDATE document_numbers SET status = 'released' WHERE number = $1", unused); err != nil {
+		t.Fatal(err)
+	}
+	if list, _, err = f.s.ListNumbers(ctx, control, ListFilter{Status: StatusReleased}); err != nil || len(list) != 1 || list[0].HasDocument {
+		t.Fatalf("nomor rilis tanpa dokumen: %+v, %v", list, err)
+	}
+	if voided, err = f.s.Void(ctx, control, list[0].ID, "Salah ketik"); err != nil || voided.Status != StatusVoid {
+		t.Errorf("Void nomor rilis tanpa dokumen: %+v, %v", voided, err)
+	}
 	if _, err := f.s.Void(ctx, control, "01a180aa-a98b-7bf2-8e0d-b97a25ecc489", "x"); !errors.Is(err, problem.ErrNotFound) {
 		t.Errorf("nomor yang tidak ada: %v", err)
 	}
 }
 
 // TestNumbersNeverDeletedOrReused adalah kriteria selesai M2.3: nomor tidak
-// pernah dihapus atau dipakai ulang (R-NUM-04). Database menolak DELETE dan
-// perubahan teks nomor dari role aplikasi, dan nomor yang dibatalkan tidak
+// pernah dihapus atau dipakai ulang (R-NUM-04). Database menolak DELETE dari
+// role aplikasi dan perubahan teks nomor yang bukan milik dokumen lama yang
+// belum diverifikasi (R-NUM-02, D-258), dan nomor yang dibatalkan tidak
 // pernah diberikan lagi.
 func TestNumbersNeverDeletedOrReused(t *testing.T) {
 	f := newNumberFixture(t)
@@ -150,13 +163,22 @@ func TestNumbersNeverDeletedOrReused(t *testing.T) {
 
 	for name, sql := range map[string]string{
 		"hapus nomor":      "DELETE FROM document_numbers WHERE false",
-		"ganti teks nomor": "UPDATE document_numbers SET number = number WHERE false",
 		"hapus penghitung": "DELETE FROM number_counters WHERE false",
 	} {
 		_, err := f.pool.Exec(ctx, sql)
 		var pgErr *pgconn.PgError
 		if !errors.As(err, &pgErr) || pgErr.Code != "42501" {
 			t.Errorf("%s oleh role aplikasi: %v, ingin permission denied (42501)", name, err)
+		}
+	}
+	for name, sql := range map[string]string{
+		"ganti teks nomor":     "UPDATE document_numbers SET number = number || 'X'",
+		"ganti nomor berjalan": "UPDATE document_numbers SET sequence = sequence + 1",
+	} {
+		_, err := f.pool.Exec(ctx, sql)
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != "55000" {
+			t.Errorf("%s: %v, ingin ditolak trigger (55000)", name, err)
 		}
 	}
 

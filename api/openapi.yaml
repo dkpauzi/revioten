@@ -1208,7 +1208,7 @@ paths:
   /api/v1/document-numbers/{documentNumberId}/void:
     post:
       operationId: voidDocumentNumber
-      summary: Void a Reserved or In use number, with a reason (E-8, UC-13)
+      summary: Void a Reserved or In use number, or a Released number without a document, with a reason (E-8, UC-13, D-258)
       description: The number stays in the register and is never given again (R-NUM-04).
       parameters:
         - $ref: '#/components/parameters/DocumentNumberId'
@@ -3266,9 +3266,9 @@ paths:
         Replaces the data typed from the hard copy when the set was entered: the current revision, the effective
         date, the preparer, the approvers, the models, and the part numbers. Allowed while the document is not yet
         verified against the hard copy and migration mode is on (R-MIG-06). A change removes the Ready for check
-        mark (D-232), and the person who changes it cannot verify the document (D-177). The document number never
-        changes (R-NUM-02). A part number used by a section per PCB cannot be removed. Sending the same data
-        changes nothing.
+        mark (D-232), and the person who changes it cannot verify the document (D-177). The document number stays
+        the same; the number is corrected with the whole set (correctMigrationSet, D-258). A part number used by a
+        section per PCB cannot be removed. Sending the same data changes nothing.
       parameters:
         - $ref: '#/components/parameters/DocumentId'
       requestBody:
@@ -3284,6 +3284,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/documents/{documentId}/migration/set:
+    put:
+      operationId: correctMigrationSet
+      summary: Correct the numbers and the hard copy data of one legacy set before it is verified (E-10, D-258)
+      description: >-
+        Corrects several documents of one set at once: all or nothing. The document in the path is any document of
+        the set. Documents that are already verified against the hard copy are locked and must not be sent. A
+        correct number that is not registered yet replaces the wrong number in place, so the wrong number is free
+        again and the counter goes back to the highest registered number. A correct number that is already
+        registered without a document takes over the document; the number left behind stays in the register. A
+        number that another document uses, or that is Void, Obsolete, or Skipped, is refused. All documents must
+        stay in one set (D-217) with one form set (D-248). Needs migration mode (R-MIG-06). A change removes the
+        Ready for check mark (D-232), and the person who changes a document cannot verify it (D-177).
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetCorrection'
+      responses:
+        '200':
+          description: All documents of the set after the correction, in the order PFD, PFMEA, CP.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MigratedSet'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/documents/{documentId}/migration/return:
@@ -7020,14 +7050,16 @@ components:
           description: True when the Idempotency-Key was used before for the same request.
     DocumentNumber:
       type: object
-      required: [id, number, customer, customer_code, document_type, sequence, status, initial_revision, revision_label, origin, batch_id, registered_by, created_at]
+      required: [id, number, customer, customer_code, document_type, sequence, status, initial_revision, revision_label, origin, batch_id, has_document, registered_by, created_at]
       description: One number in the register (R-NUM-04). Numbers are never deleted or reused; only the status changes.
       properties:
         id:
           type: string
         number:
           type: string
-          description: The number as registered. It is never recomputed (R-NUM-02).
+          description: >-
+            The number as registered. It is never recomputed (R-NUM-02). Only the number of a legacy document that is
+            not verified yet can be corrected (D-258).
           example: SC-AB-001
         customer:
           $ref: '#/components/schemas/CustomerRef'
@@ -7053,6 +7085,9 @@ components:
           description: How the number entered the register. Numbers of one set share batch_id.
         batch_id:
           type: string
+        has_document:
+          type: boolean
+          description: True when a document uses this number. A Released number without a document can be voided (D-258).
         registered_by:
           $ref: '#/components/schemas/Person'
         status_reason:
@@ -7722,10 +7757,13 @@ components:
             $ref: '#/components/schemas/LegacyDocumentSummary'
     LegacyDocumentSummary:
       type: object
-      required: [id, number, document_type_key, document_type, revision, rows, entered_by, entered_at, state]
+      required: [id, set_id, number, document_type_key, document_type, revision, rows, entered_by, entered_at, state]
       properties:
         id:
           type: string
+        set_id:
+          type: string
+          description: The same for all documents of one set. The list keeps the documents of one set together.
         number:
           type: string
         document_type_key:
@@ -7812,6 +7850,54 @@ components:
         approved_by:
           type: string
           description: The approvers as written on the hard copy.
+        model_ids:
+          type: array
+          items:
+            type: string
+        part_number_ids:
+          type: array
+          items:
+            type: string
+    SetCorrection:
+      type: object
+      description: The corrected data of one legacy set (D-258).
+      required: [documents]
+      properties:
+        documents:
+          type: array
+          description: The documents to correct. Documents of the set that are not listed stay as they are.
+          items:
+            $ref: '#/components/schemas/SetCorrectionDocument'
+        scope:
+          $ref: '#/components/schemas/SetCorrectionScope'
+    SetCorrectionDocument:
+      type: object
+      description: The number and the hard copy data of one document, replaced as a whole.
+      required: [document_id, number, revision, effective_date, prepared_by, approved_by]
+      properties:
+        document_id:
+          type: string
+        number:
+          type: string
+          description: The correct number without the revision. Send the current number to keep it.
+          example: SC-AB-026
+        revision:
+          type: integer
+          description: The current revision on the signed hard copy, for example 4 for -04.
+        effective_date:
+          type: string
+          description: YYYY-MM-DD.
+        prepared_by:
+          type: string
+        approved_by:
+          type: string
+    SetCorrectionScope:
+      type: object
+      description: >-
+        The models and part numbers for every listed document. Leave it out to keep the models and part numbers each
+        document already has.
+      required: [model_ids, part_number_ids]
+      properties:
         model_ids:
           type: array
           items:

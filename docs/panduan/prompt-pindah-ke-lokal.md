@@ -145,6 +145,10 @@ Perubahan kode dan brief
   - D-256: Documents → Legacy documents → **Import sets from Excel**. Satu baris satu set, aturan sama dengan Enter one set; Preview kapan saja, Import butuh Migration mode; set yang sudah ada dilewati; menjawab E-195;
   - temuan baru E-196 (format set hasil import; sementara form set customer).
   Rinciannya di docs/catatan/I6-import-set-dokumen-lama.md.
+- Betulkan set ini (2 Januari 2027, brief v1.85):
+  - D-258: Documents → Legacy documents → **Correct this set** membetulkan nomor, data hardcopy, model, dan part number satu set sampai diverifikasi; menjawab E-192 dan E-194. Migrasi 00070 menolak perubahan nomor untuk dokumen lain. Void sekarang juga menerima nomor Released tanpa dokumen;
+  - temuan baru E-197 (penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar).
+  Rinciannya di docs/catatan/D-258-betulkan-set-dokumen-lama.md.
 - Hasil test terakhir di cloud: go test ./... 29 paket lulus, Vitest 215 lulus, svelte-check 0 error, E2E 80 dari 80 lulus.
 
 ## 4. Yang belum dikerjakan (tunggu persetujuan saya, satu per sesi)
@@ -165,9 +169,8 @@ Butuh keputusan saya; jangan diputuskan sendiri (CLAUDE.md bagian 6).
 Terkait dokumen lama, paling dekat dengan pekerjaan berikutnya:
 - E-160: tanda Ready for check CP tidak hilang saat PFD satu set berubah. Sementara dipakai opsi (a), ASUMSI E-160 di internal/document/migrate_check.go.
 - E-152: CP lama bisa diverifikasi sebelum PFD set-nya, sehingga Process Flow yang dibekukan kosong.
-- E-194: salah ketik di nomor dokumen lama. Nomor tidak bisa diubah dan Void tidak menerima nomor Released. Tanyakan ke pemilik desain.
 - E-196: format set dokumen lama hasil import. Sementara form set customer, ASUMSI E-196 di internal/document/migrate_import.go.
-- E-192: asumsi D-254 (satu dokumen per perubahan). Contoh pembetulan satu set: docs/rencana/mockup-pembetulan-set.html.
+- E-197: nomor yang salah ketik tetap menaikkan penghitung bila nomor yang benar sudah terdaftar lebih dulu. Sementara dibiarkan, ASUMSI E-197 di internal/numbering/correct.go.
 - E-155: PPAP Staff dan PIC di alur pemilik tidak punya padanan peran atau field.
 - E-158: satu PFD lama butuh form set terbit, jadi format PFMEA dan CP juga harus terbit dulu.
 - E-159: isi Home yang diminta pemilik berbeda dengan Home D-202.

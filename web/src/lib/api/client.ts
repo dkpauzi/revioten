@@ -164,6 +164,7 @@ import type {
 	NewRole,
 	RoleChange,
 	Session,
+	SetCorrection,
 	TemporaryPassword,
 	ExcelComparison,
 	HistoryEntry,
@@ -691,6 +692,12 @@ export function markMigrationReady(id: string, fetchFn: typeof fetch = fetch): P
 // data hardcopy dokumen lama dibetulkan sebelum diverifikasi.
 export function changeMigrationBaseline(id: string, input: BaselineChange, fetchFn: typeof fetch = fetch): Promise<ApiResult<Document>> {
 	return call<Document>(fetchFn, itemPath('documents', id) + '/migration/baseline', jsonRequest('PUT', input));
+}
+
+// correctMigrationSet memanggil PUT /api/v1/documents/{id}/migration/set (E-10, D-258):
+// nomor dan data hardcopy satu set dibetulkan sebelum diverifikasi.
+export function correctMigrationSet(id: string, input: SetCorrection, fetchFn: typeof fetch = fetch): Promise<ApiResult<MigratedSet>> {
+	return call<MigratedSet>(fetchFn, itemPath('documents', id) + '/migration/set', jsonRequest('PUT', input));
 }
 
 // returnMigration memanggil POST /api/v1/documents/{id}/migration/return (V-4, D-233).

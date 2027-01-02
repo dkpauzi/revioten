@@ -352,7 +352,7 @@ export const helpEn: HelpContent = {
 				'When the report is right, press {numberImportRun}.'
 			],
 			tips: [
-				'A voided number stays in the register with its reason. It is never given to another document.',
+				'A voided number stays in the register with its reason. It is never given to another document. A Released number can be voided only while no document uses it, for example an old number that was mistyped.',
 				'For many customers at once, for example after the database was reset, use {numberImportFileTitle}: press {numberImportFileTemplate}, fill one set per row with the customer code and Status (Released or Reserved), choose the file, press {numberImportFilePreview}, and then {numberImportFileRun}. Numbers that already exist are skipped. A number may end with its revision, for example SC-KT-001-05: the revision fills the revision column in {navLegacy}, where you can still change it.'
 			],
 			image: 'document-control',
@@ -491,9 +491,31 @@ export const helpEn: HelpContent = {
 				'When the content, the header, and the history equal the hard copy, press {legacyMarkButton} in the last step of the panel. People who verify legacy documents get a task under Waiting for you and an email; the chapter Checking a legacy document describes their part.',
 				'If the document comes back as {legacyStateReturned}, the task under Waiting for you and {legacyChecksTitle} show the note. Correct the document and press {legacyMarkButton} again.'
 			],
-			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', '{legacyImportPreview} works at any time, also while {settingsMigration} is off; {legacyImportRun} needs it on. A row with an error is left out alone, and sets that are already entered are skipped, so the same file can be uploaded again.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {migrationTitle} before the verification.', '{legacyDataChange} works until the document is verified, and saving a change removes the Ready for check mark. The document number cannot be changed there. A part number used by a section per PCB cannot be removed: change the section first.', 'The person who corrects the data counts as an editor of the document, so another person checks it.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
+			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', '{legacyImportPreview} works at any time, also while {settingsMigration} is off; {legacyImportRun} needs it on. A row with an error is left out alone, and sets that are already entered are skipped, so the same file can be uploaded again.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {migrationTitle} before the verification.', '{legacyDataChange} works until the document is verified, and saving a change removes the Ready for check mark. The document number and the whole set are corrected with {legacyCorrect}; see the chapter Correcting a legacy set. A part number used by a section per PCB cannot be removed: change the section first.', 'The person who corrects the data counts as an editor of the document, so another person checks it.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
 			image: 'migration',
 			imageAlt: 'The Legacy documents page with the five numbered steps, the set of three numbers, and the status board.'
+		},
+		{
+			id: 'legacy-correct',
+			title: 'Correcting a legacy set',
+			who: 'PPAP Engineer',
+			intro: 'A typing mistake in the numbers, the hard copy data, the models, or the part numbers of a legacy set is corrected in one form, as long as the documents are not verified against the hard copy yet.',
+			steps: [
+				'Open {navGroupDocuments}, then {navLegacy}, and choose the customer. Under {legacyBoardTitle}, press {legacyCorrect} next to the set.',
+				'Keep {legacyOneSet} ticked and correct one number: the others follow. A revision typed with the number, such as SH-AB-026-02, moves to {migrateRevision}. Untick it to correct each number on its own.',
+				'Correct the revisions, the dates, the names, the models, and the part numbers where needed. A field you change is marked, with the previous value below it.',
+				'Read {legacyCorrectChanges}, then press {legacyCorrectSave}. Everything is saved at once, or nothing when one field is refused.',
+				'Mark each document {legacyMarkButton} again when it equals the hard copy. Another person verifies it.'
+			],
+			tips: [
+				'A correct number that is not in the register yet replaces the wrong number, and the wrong number is free again.',
+				'When the correct number is already in the register without a document, for example because the old numbers were imported first, the document moves to it. The number left behind stays in the register, and new numbers continue after it. Use it again, or press {numberVoid} in {navNumbers}.',
+				'A number that another document uses is refused. Correct the other set first.',
+				'A verified document is locked: it stays as it is, and the other documents of its set can still be corrected.',
+				'The customer cannot be corrected here. When the set came from {legacyImportLink}, correct the Excel file too; otherwise the next import enters the wrong number again.'
+			],
+			image: 'legacy-correct',
+			imageAlt: 'The form for one legacy set with a corrected number, the previous number below it, and the list of what will change.'
 		},
 		{
 			id: 'legacy-check',

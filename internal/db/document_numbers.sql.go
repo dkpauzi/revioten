@@ -10,6 +10,64 @@ import (
 	"time"
 )
 
+const correctDocumentNumber = `-- name: CorrectDocumentNumber :exec
+UPDATE document_numbers SET number = $2, customer_code = $3, sequence = $4 WHERE id = $1
+`
+
+type CorrectDocumentNumberParams struct {
+	ID           string
+	Number       string
+	CustomerCode string
+	Sequence     int32
+}
+
+// CorrectDocumentNumber mengganti teks nomor di tempat. Trigger
+// legacy_number_guard menolaknya untuk selain dokumen lama yang belum
+// diverifikasi.
+func (q *Queries) CorrectDocumentNumber(ctx context.Context, arg CorrectDocumentNumberParams) error {
+	_, err := q.db.Exec(ctx, correctDocumentNumber,
+		arg.ID,
+		arg.Number,
+		arg.CustomerCode,
+		arg.Sequence,
+	)
+	return err
+}
+
+const findOtherNumber = `-- name: FindOtherNumber :one
+
+SELECT id FROM document_numbers
+WHERE id <> $1
+  AND ((customer_code = $2 AND document_type_id = $3 AND sequence = $4)
+       OR number = $5)
+ORDER BY id
+LIMIT 1
+`
+
+type FindOtherNumberParams struct {
+	ID             string
+	CustomerCode   string
+	DocumentTypeID string
+	Sequence       int32
+	Number         string
+}
+
+// D-258 · Membetulkan nomor dokumen lama yang belum diverifikasi.
+// FindOtherNumber mencari nomor lain di register yang memakai nomor berjalan
+// yang sama untuk kode dan jenis itu, atau teks yang sama.
+func (q *Queries) FindOtherNumber(ctx context.Context, arg FindOtherNumberParams) (string, error) {
+	row := q.db.QueryRow(ctx, findOtherNumber,
+		arg.ID,
+		arg.CustomerCode,
+		arg.DocumentTypeID,
+		arg.Sequence,
+		arg.Number,
+	)
+	var id string
+	err := row.Scan(&id)
+	return id, err
+}
+
 const findRegisteredNumber = `-- name: FindRegisteredNumber :one
 SELECT id, number, status, batch_id
 FROM document_numbers
@@ -73,7 +131,8 @@ SELECT n.id, n.number, n.customer_id, c.code AS customer_current_code, c.name AS
        n.customer_code, n.document_type_id, d.name AS document_type_name, d.key AS document_type_key,
        n.sequence, n.status, n.initial_revision, n.batch_id, b.kind AS origin,
        b.person_id AS registered_by_id, p.name AS registered_by_name,
-       n.status_reason, n.status_changed_at, n.created_at
+       n.status_reason, n.status_changed_at, n.created_at,
+       number_has_document(n.id)::boolean AS has_document
 FROM document_numbers n
 JOIN customers c ON c.id = n.customer_id
 JOIN document_types d ON d.id = n.document_type_id
@@ -102,6 +161,7 @@ type GetDocumentNumberRow struct {
 	StatusReason        *string
 	StatusChangedAt     *time.Time
 	CreatedAt           time.Time
+	HasDocument         bool
 }
 
 // GetDocumentNumber mengambil satu nomor beserta customer, jenis dokumen,
@@ -129,6 +189,7 @@ func (q *Queries) GetDocumentNumber(ctx context.Context, id string) (GetDocument
 		&i.StatusReason,
 		&i.StatusChangedAt,
 		&i.CreatedAt,
+		&i.HasDocument,
 	)
 	return i, err
 }
@@ -227,7 +288,8 @@ SELECT n.id, n.number, n.customer_id, c.code AS customer_current_code, c.name AS
        n.customer_code, n.document_type_id, d.name AS document_type_name, d.key AS document_type_key,
        n.sequence, n.status, n.initial_revision, n.batch_id, b.kind AS origin,
        b.person_id AS registered_by_id, p.name AS registered_by_name,
-       n.status_reason, n.status_changed_at, n.created_at
+       n.status_reason, n.status_changed_at, n.created_at,
+       number_has_document(n.id)::boolean AS has_document
 FROM document_numbers n
 JOIN customers c ON c.id = n.customer_id
 JOIN document_types d ON d.id = n.document_type_id
@@ -257,6 +319,7 @@ type ListBatchNumbersRow struct {
 	StatusReason        *string
 	StatusChangedAt     *time.Time
 	CreatedAt           time.Time
+	HasDocument         bool
 }
 
 // ListBatchNumbers mengambil nomor hasil satu permintaan, menurut urutan dibuat.
@@ -289,6 +352,7 @@ func (q *Queries) ListBatchNumbers(ctx context.Context, batchID string) ([]ListB
 			&i.StatusReason,
 			&i.StatusChangedAt,
 			&i.CreatedAt,
+			&i.HasDocument,
 		); err != nil {
 			return nil, err
 		}
@@ -305,7 +369,8 @@ SELECT n.id, n.number, n.customer_id, c.code AS customer_current_code, c.name AS
        n.customer_code, n.document_type_id, d.name AS document_type_name, d.key AS document_type_key,
        n.sequence, n.status, n.initial_revision, n.batch_id, b.kind AS origin,
        b.person_id AS registered_by_id, p.name AS registered_by_name,
-       n.status_reason, n.status_changed_at, n.created_at
+       n.status_reason, n.status_changed_at, n.created_at,
+       number_has_document(n.id)::boolean AS has_document
 FROM document_numbers n
 JOIN customers c ON c.id = n.customer_id
 JOIN document_types d ON d.id = n.document_type_id
@@ -349,6 +414,7 @@ type ListDocumentNumbersRow struct {
 	StatusReason        *string
 	StatusChangedAt     *time.Time
 	CreatedAt           time.Time
+	HasDocument         bool
 }
 
 // ListDocumentNumbers mengambil register dengan saringan yang boleh kosong
@@ -391,6 +457,7 @@ func (q *Queries) ListDocumentNumbers(ctx context.Context, arg ListDocumentNumbe
 			&i.StatusReason,
 			&i.StatusChangedAt,
 			&i.CreatedAt,
+			&i.HasDocument,
 		); err != nil {
 			return nil, err
 		}
@@ -535,6 +602,17 @@ func (q *Queries) LockDocumentNumber(ctx context.Context, id string) error {
 	return err
 }
 
+const lockDocumentNumbers = `-- name: LockDocumentNumbers :exec
+SELECT id FROM document_numbers WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE
+`
+
+// LockDocumentNumbers mengunci beberapa nomor sekaligus menurut urutan ID.
+// FOR UPDATE, karena teks nomornya (kolom unik) bisa ikut berubah.
+func (q *Queries) LockDocumentNumbers(ctx context.Context, ids []string) error {
+	_, err := q.db.Exec(ctx, lockDocumentNumbers, ids)
+	return err
+}
+
 const nextCounterValue = `-- name: NextCounterValue :one
 INSERT INTO number_counters (customer_code, document_type_id, last_value)
 VALUES ($1, $2, $3::integer)
@@ -559,6 +637,29 @@ func (q *Queries) NextCounterValue(ctx context.Context, arg NextCounterValuePara
 	var last_value int32
 	err := row.Scan(&last_value)
 	return last_value, err
+}
+
+const recountCounter = `-- name: RecountCounter :exec
+UPDATE number_counters c
+SET last_value = coalesce((SELECT max(n.sequence) FROM document_numbers n
+                           WHERE n.customer_code = c.customer_code AND n.document_type_id = c.document_type_id),
+                          $1::integer)
+WHERE c.customer_code = $2 AND c.document_type_id = $3
+`
+
+type RecountCounterParams struct {
+	EmptyValue     int32
+	CustomerCode   string
+	DocumentTypeID string
+}
+
+// RecountCounter mengembalikan penghitung yang sudah dikunci ke nomor berjalan
+// terbesar di register, atau ke empty_value bila registernya kosong. Hanya
+// dipakai sesudah nomor dokumen lama dibetulkan: nomor yang salah ketik tidak
+// pernah terbit, jadi tidak boleh ikut menaikkan nomor berikutnya.
+func (q *Queries) RecountCounter(ctx context.Context, arg RecountCounterParams) error {
+	_, err := q.db.Exec(ctx, recountCounter, arg.EmptyValue, arg.CustomerCode, arg.DocumentTypeID)
+	return err
 }
 
 const setCounter = `-- name: SetCounter :exec

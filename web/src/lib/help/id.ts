@@ -352,7 +352,7 @@ export const helpId: HelpContent = {
 				'Bila laporannya sudah benar, tekan {numberImportRun}.'
 			],
 			tips: [
-				'Nomor yang dibatalkan tetap ada di register beserta alasannya. Nomor itu tidak pernah diberikan ke dokumen lain.',
+				'Nomor yang dibatalkan tetap ada di register beserta alasannya. Nomor itu tidak pernah diberikan ke dokumen lain. Nomor Released hanya bisa di-Void selama belum dipakai dokumen, misalnya nomor lama yang salah ketik.',
 				'Untuk banyak customer sekaligus, misalnya sesudah database direset, pakai {numberImportFileTitle}: tekan {numberImportFileTemplate}, isi satu set per baris dengan kode customer dan Status (Released atau Reserved), pilih berkasnya, tekan {numberImportFilePreview}, lalu {numberImportFileRun}. Nomor yang sudah ada dilewati. Nomor boleh diakhiri revisinya, misalnya SC-KT-001-05: revisi itu mengisi kolom revisi di {navLegacy}, dan masih bisa diubah di sana.'
 			],
 			image: 'document-control',
@@ -491,9 +491,31 @@ export const helpId: HelpContent = {
 				'Bila isi, header, dan riwayatnya sudah sama dengan hardcopy, tekan {legacyMarkButton} di langkah terakhir panel itu. Orang yang memverifikasi dokumen lama mendapat tugas di Menunggu Anda dan email; bagian mereka ada di bab Memeriksa dokumen lama.',
 				'Bila dokumen kembali sebagai {legacyStateReturned}, tugas di Menunggu Anda dan {legacyChecksTitle} menampilkan catatannya. Perbaiki dokumen, lalu tekan {legacyMarkButton} lagi.'
 			],
-			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', '{legacyImportPreview} bisa kapan saja, juga selama {settingsMigration} mati; {legacyImportRun} butuh mode itu menyala. Baris yang salah ditolak sendiri, dan set yang sudah masuk dilewati, jadi berkas yang sama bisa diunggah lagi.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {migrationTitle} sebelum verifikasi.', '{legacyDataChange} bisa dipakai sampai dokumen diverifikasi, dan menyimpan perubahan menghapus tanda Siap diperiksa. Nomor dokumen tidak bisa diubah di sana. Part number yang dipakai bagian per PCB tidak bisa dilepas: ubah bagiannya dulu.', 'Orang yang membetulkan data dihitung sebagai pengubah dokumen, jadi orang lain yang memeriksanya.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
+			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', '{legacyImportPreview} bisa kapan saja, juga selama {settingsMigration} mati; {legacyImportRun} butuh mode itu menyala. Baris yang salah ditolak sendiri, dan set yang sudah masuk dilewati, jadi berkas yang sama bisa diunggah lagi.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {migrationTitle} sebelum verifikasi.', '{legacyDataChange} bisa dipakai sampai dokumen diverifikasi, dan menyimpan perubahan menghapus tanda Siap diperiksa. Nomor dokumen dan seluruh set dibetulkan lewat {legacyCorrect}; lihat bab Membetulkan set dokumen lama. Part number yang dipakai bagian per PCB tidak bisa dilepas: ubah bagiannya dulu.', 'Orang yang membetulkan data dihitung sebagai pengubah dokumen, jadi orang lain yang memeriksanya.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
 			image: 'migration',
 			imageAlt: 'Halaman Dokumen lama dengan lima langkah bernomor, isian tiga nomor satu set, dan papan status.'
+		},
+		{
+			id: 'legacy-correct',
+			title: 'Membetulkan set dokumen lama',
+			who: 'PPAP Engineer',
+			intro: 'Salah ketik pada nomor, data hardcopy, model, atau part number satu set dokumen lama dibetulkan dalam satu formulir, selama dokumennya belum diverifikasi terhadap hardcopy.',
+			steps: [
+				'Buka {navGroupDocuments}, lalu {navLegacy}, dan pilih customer. Di {legacyBoardTitle}, tekan {legacyCorrect} di samping setnya.',
+				'Biarkan {legacyOneSet} tercentang dan betulkan satu nomor: yang lain mengikuti. Revisi yang ikut diketik, seperti SH-AB-026-02, pindah ke {migrateRevision}. Hilangkan centangnya untuk membetulkan setiap nomor sendiri-sendiri.',
+				'Betulkan revisi, tanggal, nama, model, dan part number yang salah. Isian yang Anda ubah ditandai, dengan isi sebelumnya di bawahnya.',
+				'Baca {legacyCorrectChanges}, lalu tekan {legacyCorrectSave}. Semuanya disimpan sekaligus, atau tidak sama sekali bila satu isian ditolak.',
+				'Tandai lagi setiap dokumen {legacyMarkButton} bila sudah sama dengan hardcopy. Orang lain yang memverifikasinya.'
+			],
+			tips: [
+				'Nomor benar yang belum ada di register menggantikan nomor yang salah, dan nomor yang salah bebas lagi.',
+				'Bila nomor yang benar sudah ada di register tanpa dokumen, misalnya karena nomor lama diimpor lebih dulu, dokumennya pindah ke nomor itu. Nomor yang ditinggalkan tetap di register, dan nomor baru berlanjut sesudahnya. Pakai lagi nomor itu, atau tekan {numberVoid} di {navNumbers}.',
+				'Nomor yang dipakai dokumen lain ditolak. Betulkan set yang lain itu dulu.',
+				'Dokumen yang sudah diverifikasi terkunci: isinya tetap, dan dokumen lain di set itu masih bisa dibetulkan.',
+				'Customer tidak bisa dibetulkan di sini. Bila set itu berasal dari {legacyImportLink}, betulkan juga berkas Excel-nya; kalau tidak, import berikutnya memasukkan nomor yang salah lagi.'
+			],
+			image: 'legacy-correct',
+			imageAlt: 'Formulir satu set dokumen lama dengan nomor yang dibetulkan, nomor sebelumnya di bawahnya, dan daftar yang akan berubah.'
 		},
 		{
 			id: 'legacy-check',

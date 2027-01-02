@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/lib/i18n/en.ts';
 import { admin } from './account.mjs';
-import { createWorkAccount, logIn, logInFirstTime, logOut, openFromMenu, openTool, tool } from './helpers.ts';
+import { createWorkAccount, fitsPhone, logIn, logInFirstTime, logOut, openFromMenu, openTool, tool, wrongShapes } from './helpers.ts';
 
 // logInAs masuk lagi dengan akun kerja yang passwordnya sudah diganti.
 async function logInAs(page: Page, login: string, password: string) {
@@ -120,7 +120,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	const number = { number: 'SC-CH-050' };
 
 	// Halaman dokumen: riwayat teks, pembanding Excel, dan scan hardcopy.
-	await page.getByRole('link', { name: number.number }).click();
+	await page.getByRole('link', { name: number.number, exact: true }).click();
 	await openTool(page, en.migrationTitle);
 	const baseline = page.locator('section', { has: page.getByRole('heading', { name: en.migrationTitle, exact: true }) });
 	await expect(baseline).toContainText('Budi Santoso');
@@ -235,7 +235,7 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await openFromMenu(page, 'navLegacy');
 	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
 	await expect(board.getByRole('row', { name: /SC-CH-050/ })).toContainText(en.documentStatusReleasedMigrated);
-	await page.getByTestId('migration-board').getByRole('link', { name: 'SH-CH-060' }).click();
+	await page.getByTestId('migration-board').getByRole('link', { name: 'SH-CH-060', exact: true }).click();
 	await openTool(page, en.migrationTitle);
 	await expect(baseline.getByRole('button', { name: en.legacyMarkButton })).toBeDisabled();
 	await expect(baseline.getByRole('button', { name: en.migrationVerify })).toHaveCount(0);
@@ -248,4 +248,76 @@ test('M7: dokumen lama masuk di revisi 4, diverifikasi orang lain, dan tampil di
 	await expect(migration).toContainText(en.dashboardMinutes.replace('{minutes}', '30'));
 	const documents = page.locator('section', { has: page.getByRole('heading', { name: en.dashboardDocuments }) });
 	await expect(documents).toContainText(en.documentStatusReleasedMigrated);
+});
+
+test('D-258: nomor, revisi, dan nama satu set dokumen lama dibetulkan dalam satu formulir', async ({ page }) => {
+	await logInAs(page, 'migrasi1.e2e', 'dokumen lama masuk apa adanya');
+	// Set yang salah ketik: 700, padahal di hardcopy 070.
+	const entered = await page.evaluate(async () => {
+		const customers = await (await fetch('/api/v1/customers')).json();
+		const customer = customers.items.find((c: { code: string }) => c.code === 'CH').id as string;
+		const models = await (await fetch(`/api/v1/models?customer_id=${customer}`)).json();
+		const common = { revision: 2, effective_date: '2025-03-10', prepared_by: 'Budi Santoso', approved_by: 'Siti Aminah' };
+		const response = await fetch('/api/v1/migration/sets', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				customer_id: customer,
+				one_set: true,
+				model_ids: [models.items[0].id],
+				documents: [
+					{ document_type_key: 'pfd', number: 'SH-CH-700', ...common },
+					{ document_type_key: 'pfmea', number: '', ...common },
+					{ document_type_key: 'cp', number: '', ...common }
+				]
+			})
+		});
+		return response.status;
+	});
+	expect(entered).toBe(201);
+
+	await openFromMenu(page, 'navLegacy');
+	await page.getByLabel(en.documentCustomer, { exact: true }).selectOption({ label: 'CH · Customer CH' });
+	const board = page.getByTestId('migration-board');
+	await expect(board).toContainText('SC-CH-700');
+	// Satu tombol per set, dan tidak ada tombol untuk set yang sudah diverifikasi.
+	await expect(board.getByRole('link', { name: `${en.legacyCorrect}: SC-CH-050` })).toHaveCount(0);
+	await board.getByRole('link', { name: `${en.legacyCorrect}: SH-CH-700, SF-CH-700, SC-CH-700` }).click();
+
+	await expect(page.getByRole('heading', { name: en.legacyCorrectTitle, level: 1 })).toBeVisible();
+	const form = page.getByTestId('correct-set');
+	const number = (type: string) => form.getByLabel(en.legacyNumberOf.replace('{type}', type));
+	const revision = (type: string) => form.getByLabel(en.legacyRevisionOf.replace('{type}', type));
+	const save = form.getByRole('button', { name: en.legacyCorrectSave });
+	const changes = page.getByTestId('correct-changes');
+	await expect(number('PFD')).toHaveValue('SH-CH-700');
+	await expect(changes).toContainText(en.legacyCorrectNothing);
+	await expect(save).toBeDisabled();
+	expect(await wrongShapes(page)).toEqual([]);
+
+	// Nomor yang dipakai dokumen lain ditolak di samping isiannya.
+	await number('PFD').fill('SH-CH-060');
+	await expect(number('CP')).toHaveValue('SC-CH-060');
+	await save.click();
+	await expect(form.getByRole('row', { name: /PFD/ }).locator('.error')).toContainText('SH-CH-060');
+	await expect(form.getByRole('row', { name: /CP/ }).locator('.error')).toContainText('SC-CH-060');
+
+	// Nomor yang benar, dengan revisinya; dua nomor lain mengikuti.
+	await number('PFD').fill('SH-CH-070-03');
+	await number('PFD').blur();
+	await expect(number('PFD')).toHaveValue('SH-CH-070');
+	await expect(revision('PFD')).toHaveValue('3');
+	await expect(number('PFMEA')).toHaveValue('SF-CH-070');
+	await form.getByLabel(en.legacyApprovedOf.replace('{type}', 'CP')).fill('Siti Aminah, Agus Wijaya');
+	await expect(changes).toContainText('SH-CH-700 → SH-CH-070');
+	await expect(changes).toContainText('2 → 3');
+	await expect(changes).toContainText('Siti Aminah → Siti Aminah, Agus Wijaya');
+	await fitsPhone(page);
+	await save.click();
+
+	// Kembali ke papan customer yang sama, dengan nomor yang benar.
+	await expect(page.getByRole('status')).toHaveText(en.legacyCorrectDone.replace('{numbers}', 'SH-CH-070, SF-CH-070, SC-CH-070'));
+	await expect(board).toContainText('SC-CH-070');
+	await expect(board).not.toContainText('CH-700');
+	await expect(board.getByRole('row', { name: /SH-CH-070/ }).getByRole('cell').nth(2)).toHaveText('3');
 });
