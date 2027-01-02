@@ -126,7 +126,7 @@ func (s *Service) correctSet(ctx context.Context, q *db.Queries, actor access.Ac
 			return err
 		}
 		edits = append(edits, edit)
-		numbers.Items = append(numbers.Items, numbering.NumberCorrection{TypeKey: member.DocumentType.Key, NumberID: member.NumberID, Text: item.Number})
+		numbers.Items = append(numbers.Items, numbering.NumberCorrection{TypeKey: member.DocumentType.Key, DocumentID: member.ID, NumberID: member.NumberID, Text: item.Number})
 	}
 	plan, err := s.numbers.PlanCorrections(ctx, q, numbers)
 	if err := found.add(err); err != nil {
@@ -141,7 +141,13 @@ func (s *Service) correctSet(ctx context.Context, q *db.Queries, actor access.Ac
 
 	corrections := make([]numbering.CorrectedNumber, 0, len(edits))
 	for _, e := range edits {
-		corrections = append(corrections, plan[e.doc.DocumentType.Key])
+		n := plan[e.doc.DocumentType.Key]
+		if n.Moved {
+			if err := q.MoveDocumentToNumber(ctx, db.MoveDocumentToNumberParams{ID: e.doc.ID, DocumentNumberID: n.ID}); err != nil {
+				return err
+			}
+		}
+		corrections = append(corrections, n)
 	}
 	events, err := s.numbers.ApplyCorrections(ctx, q, corrections)
 	if err != nil {
@@ -153,11 +159,6 @@ func (s *Service) correctSet(ctx context.Context, q *db.Queries, actor access.Ac
 			return err
 		}
 		n := corrections[i]
-		if n.Moved {
-			if err := q.MoveDocumentToNumber(ctx, db.MoveDocumentToNumberParams{ID: e.doc.ID, DocumentNumberID: n.ID}); err != nil {
-				return err
-			}
-		}
 		details["number"] = n.Number
 		if n.Changed() {
 			details["number"] = audit.Change(n.Previous, n.Number)

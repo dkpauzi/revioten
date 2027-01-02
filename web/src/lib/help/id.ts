@@ -352,7 +352,7 @@ export const helpId: HelpContent = {
 				'Bila laporannya sudah benar, tekan {numberImportRun}.'
 			],
 			tips: [
-				'Nomor yang dibatalkan tetap ada di register beserta alasannya. Nomor itu tidak pernah diberikan ke dokumen lain. Nomor Released hanya bisa di-Void selama belum dipakai dokumen, misalnya nomor lama yang salah ketik.',
+				'Nomor yang dibatalkan tetap ada di register beserta alasannya. Nomor itu tidak pernah diberikan ke dokumen lain. Nomor Released hanya bisa di-Void selama belum dipakai dokumen, misalnya nomor lama yang salah diimpor.',
 				'Untuk banyak customer sekaligus, misalnya sesudah database direset, pakai {numberImportFileTitle}: tekan {numberImportFileTemplate}, isi satu set per baris dengan kode customer dan Status (Released atau Reserved), pilih berkasnya, tekan {numberImportFilePreview}, lalu {numberImportFileRun}. Nomor yang sudah ada dilewati. Nomor boleh diakhiri revisinya, misalnya SC-KT-001-05: revisi itu mengisi kolom revisi di {navLegacy}, dan masih bisa diubah di sana.'
 			],
 			image: 'document-control',
@@ -508,8 +508,8 @@ export const helpId: HelpContent = {
 				'Tandai lagi setiap dokumen {legacyMarkButton} bila sudah sama dengan hardcopy. Orang lain yang memverifikasinya.'
 			],
 			tips: [
-				'Nomor benar yang belum ada di register menggantikan nomor yang salah, dan nomor yang salah bebas lagi.',
-				'Bila nomor yang benar sudah ada di register tanpa dokumen, misalnya karena nomor lama diimpor lebih dulu, dokumennya pindah ke nomor itu. Nomor yang ditinggalkan tetap di register, dan nomor baru berlanjut sesudahnya. Pakai lagi nomor itu, atau tekan {numberVoid} di {navNumbers}.',
+				'Nomor salah yang masuk register bersama set ini bebas lagi, dan nomor baru berlanjut sesudah nomor terbesar yang tersisa.',
+				'Bila nomor yang benar sudah ada di register tanpa dokumen, misalnya karena nomor lama diimpor lebih dulu, dokumennya pindah ke nomor itu. Nomor yang ditinggalkan dan sudah ada di register sebelum set ini tetap di sana, menunggu dokumennya sendiri. Tidak ada yang otomatis menjadi Void.',
 				'Nomor yang dipakai dokumen lain ditolak. Betulkan set yang lain itu dulu.',
 				'Dokumen yang sudah diverifikasi terkunci: isinya tetap, dan dokumen lain di set itu masih bisa dibetulkan.',
 				'Customer tidak bisa dibetulkan di sini. Bila set itu berasal dari {legacyImportLink}, betulkan juga berkas Excel-nya; kalau tidak, import berikutnya memasukkan nomor yang salah lagi.'

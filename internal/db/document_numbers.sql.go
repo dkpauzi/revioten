@@ -110,6 +110,22 @@ func (q *Queries) FindRegisteredNumber(ctx context.Context, arg FindRegisteredNu
 	return i, err
 }
 
+const freeMistypedNumber = `-- name: FreeMistypedNumber :exec
+SELECT free_mistyped_number($1::uuid, $2::uuid)
+`
+
+type FreeMistypedNumberParams struct {
+	NumberID   string
+	DocumentID string
+}
+
+// FreeMistypedNumber menghapus nomor salah ketik dari register sesudah
+// dokumennya pindah. Fungsi di database menolak nomor lain (migrasi 00071).
+func (q *Queries) FreeMistypedNumber(ctx context.Context, arg FreeMistypedNumberParams) error {
+	_, err := q.db.Exec(ctx, freeMistypedNumber, arg.NumberID, arg.DocumentID)
+	return err
+}
+
 const getCounterValue = `-- name: GetCounterValue :one
 SELECT last_value FROM number_counters WHERE customer_code = $1 AND document_type_id = $2
 `
@@ -637,6 +653,25 @@ func (q *Queries) NextCounterValue(ctx context.Context, arg NextCounterValuePara
 	var last_value int32
 	err := row.Scan(&last_value)
 	return last_value, err
+}
+
+const numberCameWithDocument = `-- name: NumberCameWithDocument :one
+SELECT EXISTS (
+    SELECT 1 FROM document_numbers n
+    JOIN number_batches b ON b.id = n.batch_id
+    JOIN documents d ON d.document_number_id = n.id
+    WHERE n.id = $1 AND b.kind = 'import' AND d.created_at = n.created_at
+)
+`
+
+// NumberCameWithDocument: nomor ini didaftarkan bersama dokumen yang sekarang
+// memakainya, di transaksi yang sama (Enter one set atau import set), jadi
+// belum ada di register sebelum itu (D-259).
+func (q *Queries) NumberCameWithDocument(ctx context.Context, id string) (bool, error) {
+	row := q.db.QueryRow(ctx, numberCameWithDocument, id)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }
 
 const recountCounter = `-- name: RecountCounter :exec

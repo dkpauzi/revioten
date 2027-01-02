@@ -10,9 +10,10 @@ package numbering
 //     Nomor yang salah bebas lagi, dan penghitungnya kembali ke nomor
 //     terbesar di register.
 //   - Nomor yang benar sudah terdaftar tanpa dokumen: dokumennya pindah ke
-//     nomor itu. Nomor yang ditinggalkan tetap di register (R-NUM-04), jadi
-//     penghitungnya tidak turun di bawah nomor itu.
-//     // ASUMSI E-197: dibiarkan; nomornya bisa dijadikan Void.
+//     nomor itu. Nomor yang ditinggalkan bebas lagi bila baru didaftarkan
+//     bersama dokumen ini (D-259). Bila nomor itu sudah ada di register
+//     sebelumnya, misalnya dari impor nomor lama, nomor itu tetap di sana
+//     (R-NUM-04) dan menunggu dokumennya sendiri.
 //
 // Urutan kunci sama dengan pendaftaran: customer, lalu penghitung menurut
 // kode dan ID jenis, lalu dokumen (dikunci pemanggil), lalu nomor, lalu audit
@@ -35,9 +36,10 @@ import (
 
 // NumberCorrection adalah isian nomor satu dokumen.
 type NumberCorrection struct {
-	TypeKey  string // KeyPFD, KeyPFMEA, atau KeyCP
-	NumberID string // nomor yang dipakai dokumen itu sekarang
-	Text     string // nomor yang benar; sama dengan sekarang berarti tidak diubah
+	TypeKey    string // KeyPFD, KeyPFMEA, atau KeyCP
+	DocumentID string
+	NumberID   string // nomor yang dipakai dokumen itu sekarang
+	Text       string // nomor yang benar; sama dengan sekarang berarti tidak diubah
 }
 
 // CorrectionInput adalah nomor satu set yang dibetulkan.
@@ -56,6 +58,8 @@ type CorrectedNumber struct {
 	Previous string // teks nomor sebelumnya
 	Moved    bool   // dokumen pindah ke nomor yang sudah terdaftar
 
+	documentID  string
+	mistyped    bool // nomor sebelumnya baru didaftarkan bersama dokumen ini
 	key         numberKey
 	status      string // status nomor tujuan (Moved)
 	previousID  string
@@ -125,7 +129,7 @@ func (s *Service) PlanCorrections(ctx context.Context, q *db.Queries, in Correct
 		}
 		key := numberKey{code: now.CustomerCode, typeID: now.DocumentTypeID, sequence: int(now.Sequence)}
 		c := CorrectedNumber{ID: now.ID, Number: now.Number, BatchID: now.BatchID, Previous: now.Number,
-			key: key, previousID: now.ID, previousKey: key}
+			documentID: item.DocumentID, key: key, previousID: now.ID, previousKey: key}
 		field, text := in.Field+"."+item.TypeKey+".number", strings.TrimSpace(item.Text)
 		switch {
 		case text == "":
@@ -185,6 +189,9 @@ func (s *Service) PlanCorrections(ctx context.Context, q *db.Queries, in Correct
 				continue
 			}
 			c.Number, c.BatchID, c.status = target.Number, target.BatchID, target.Status
+			if c.mistyped, err = q.NumberCameWithDocument(ctx, c.previousID); err != nil {
+				return nil, fmt.Errorf("memeriksa asal nomor: %w", err)
+			}
 		}
 		plan[item.TypeKey] = c
 	}
@@ -195,12 +202,13 @@ func (s *Service) PlanCorrections(ctx context.Context, q *db.Queries, in Correct
 }
 
 // ApplyCorrections menjalankan rencana di register: teks nomor, status nomor
-// yang bertukar tempat, dan penghitung. Memindah dokumennya (Moved) adalah
-// tugas pemanggil. Entri audit dikembalikan, supaya pemanggil mencatatnya
-// paling akhir sesudah semua kunci lain diambil.
+// yang bertukar tempat, nomor salah ketik yang bebas lagi, dan penghitung.
+// Pemanggil memindah dokumennya (Moved) lebih dulu, karena nomor yang masih
+// dipakai dokumen tidak bisa dibebaskan. Entri audit dikembalikan, supaya
+// pemanggil mencatatnya paling akhir sesudah semua kunci lain diambil.
 func (s *Service) ApplyCorrections(ctx context.Context, q *db.Queries, plan []CorrectedNumber) ([]audit.Event, error) {
 	var events []audit.Event
-	var renamed []CorrectedNumber
+	var freed []CorrectedNumber // nomor sebelumnya tidak ada lagi di register
 	now := time.Now().UTC()
 	setStatus := func(id, status string) error {
 		return q.SetDocumentNumberStatus(ctx, db.SetDocumentNumberStatusParams{ID: id, Status: status, StatusChangedAt: &now})
@@ -224,19 +232,26 @@ func (s *Service) ApplyCorrections(ctx context.Context, q *db.Queries, plan []Co
 				}
 				details["status"] = audit.Change(StatusInUse, StatusReserved)
 			}
+			if c.mistyped {
+				if err := q.FreeMistypedNumber(ctx, db.FreeMistypedNumberParams{NumberID: c.previousID, DocumentID: c.documentID}); err != nil {
+					return nil, err
+				}
+				details["freed"] = c.Previous
+				freed = append(freed, c)
+			}
 		} else {
 			if err := q.CorrectDocumentNumber(ctx, db.CorrectDocumentNumberParams{
 				ID: c.ID, Number: c.Number, CustomerCode: c.key.code, Sequence: int32(c.key.sequence),
 			}); err != nil {
 				return nil, err
 			}
-			renamed = append(renamed, c)
+			freed = append(freed, c)
 		}
 		events = append(events, audit.Event{Action: audit.ActionDocumentNumberCorrected, TargetType: audit.TargetDocumentNumber, TargetID: c.previousID, Details: details})
 	}
 	// Penghitung yang ditinggalkan dihitung ulang dulu, lalu penghitung
 	// tujuannya dinaikkan bila perlu. Keduanya sudah dikunci.
-	for _, c := range renamed {
+	for _, c := range freed {
 		if err := q.RecountCounter(ctx, db.RecountCounterParams{CustomerCode: c.previousKey.code, DocumentTypeID: c.previousKey.typeID, EmptyValue: FirstSequence - 1}); err != nil {
 			return nil, err
 		}

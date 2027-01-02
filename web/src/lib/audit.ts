@@ -174,6 +174,7 @@ const detailKeys: Record<string, MessageKey> = {
 	model_group: 'auditDetailModelGroup',
 	model: 'auditDetailModel',
 	number: 'auditDetailNumber',
+	freed: 'auditDetailFreed',
 	aliases: 'auditDetailAliases',
 	factory_code: 'auditDetailFactoryCode',
 	letter: 'auditDetailLetter',

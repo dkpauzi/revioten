@@ -352,7 +352,7 @@ export const helpEn: HelpContent = {
 				'When the report is right, press {numberImportRun}.'
 			],
 			tips: [
-				'A voided number stays in the register with its reason. It is never given to another document. A Released number can be voided only while no document uses it, for example an old number that was mistyped.',
+				'A voided number stays in the register with its reason. It is never given to another document. A Released number can be voided only while no document uses it, for example an old number that was imported by mistake.',
 				'For many customers at once, for example after the database was reset, use {numberImportFileTitle}: press {numberImportFileTemplate}, fill one set per row with the customer code and Status (Released or Reserved), choose the file, press {numberImportFilePreview}, and then {numberImportFileRun}. Numbers that already exist are skipped. A number may end with its revision, for example SC-KT-001-05: the revision fills the revision column in {navLegacy}, where you can still change it.'
 			],
 			image: 'document-control',
@@ -508,8 +508,8 @@ export const helpEn: HelpContent = {
 				'Mark each document {legacyMarkButton} again when it equals the hard copy. Another person verifies it.'
 			],
 			tips: [
-				'A correct number that is not in the register yet replaces the wrong number, and the wrong number is free again.',
-				'When the correct number is already in the register without a document, for example because the old numbers were imported first, the document moves to it. The number left behind stays in the register, and new numbers continue after it. Use it again, or press {numberVoid} in {navNumbers}.',
+				'A wrong number that came into the register with this set is free again, and new numbers continue after the highest number that is left.',
+				'When the correct number is already in the register without a document, for example because the old numbers were imported first, the document moves to it. A number left behind that was in the register before this set stays there and waits for its own document. Nothing becomes Void by itself.',
 				'A number that another document uses is refused. Correct the other set first.',
 				'A verified document is locked: it stays as it is, and the other documents of its set can still be corrected.',
 				'The customer cannot be corrected here. When the set came from {legacyImportLink}, correct the Excel file too; otherwise the next import enters the wrong number again.'

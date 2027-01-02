@@ -212,7 +212,7 @@ Mulai 27 Oktober 2026 kode dibangun sejajar dengan UML, dan dipakai untuk menguj
 | E-194 | Salah ketik di nomor dokumen lama | Celah | D-254, R-NUM-02, D-216 | Tidak | Diputuskan (D-258) |
 | E-195 | Dokumen lama dimasukkan satu set demi satu set | Sulit dibangun | D-237, R-MIG-02 | Tidak | Diputuskan (D-256) |
 | E-196 | Format dokumen pada import set dokumen lama | Celah | D-256, D-248 | Tidak | Terbuka |
-| E-197 | Penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar | Celah | D-258, R-NUM-03, R-NUM-04 | Tidak | Terbuka |
+| E-197 | Penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar | Celah | D-258, R-NUM-03, R-NUM-04 | Tidak | Diputuskan: D-259 |
 
 ## Keputusan 4 November 2026
 
@@ -3340,10 +3340,10 @@ Salin blok ini untuk setiap temuan baru.
   - **(a)** Biarkan. Nomor yang salah dijadikan Void dengan alasan, dan nomor baru berlanjut sesudahnya. Register punya lompatan nomor yang tercatat alasannya.
   - **(b)** Penghitung tidak menghitung nomor lama yang Void dan tidak pernah punya dokumen. Nomor baru lalu berlanjut dari 027, dan pendaftaran harus melompati 260 saat sampai di sana.
   - **(c)** Nomor yang salah dihapus dari register bila hanya lahir dari salah ketik. Ini mengubah R-NUM-04.
-- **Dipakai sekarang (asumsi):** (a), ditandai `ASUMSI E-197` di `internal/numbering/correct.go`.
-- **Rekomendasi Claude Code (usulan):** (a) dulu, karena aturan nomor tetap sederhana. Bila salah ketik yang jauh sering terjadi, pilih (b).
+- **Dipakai sebelumnya (asumsi):** (a).
 - **Menghambat milestone?** Tidak.
-- **Status:** Terbuka.
+- **Keputusan pemilik (2 Januari 2027):** (c), dipersempit (D-259). Nomor salah yang baru masuk register bersama dokumennya dibebaskan lagi dan tercatat di audit log; nomor yang sudah ada di register sebelumnya tetap dan menunggu dokumennya sendiri. Tidak ada yang otomatis menjadi Void, karena Void berarti nomor itu tidak bisa dipakai lagi. Dibangun di migrasi 00071.
+- **Status:** Diputuskan.
 
 ## Usulan desain UI (UX-01 sampai UX-07): dampak ke M0 sampai M3 dan saran
 

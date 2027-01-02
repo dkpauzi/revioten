@@ -12,7 +12,7 @@
 | Nomor yang benar | Yang terjadi |
 |---|---|
 | Belum terdaftar | Teks nomornya diganti di tempat. Nomor yang salah bebas lagi, dan penghitungnya kembali ke nomor terbesar di register |
-| Sudah terdaftar, belum punya dokumen | Dokumennya pindah ke nomor itu. Nomor yang ditinggalkan tetap di register, dan penghitungnya tidak turun (E-197) |
+| Sudah terdaftar, belum punya dokumen | Dokumennya pindah ke nomor itu. Nomor yang ditinggalkan bebas lagi bila baru masuk register bersama set ini, dan tetap di register bila sudah ada sebelumnya (D-259, lihat `D-259-nomor-salah-ketik-bebas-lagi.md`) |
 | Dipakai dokumen lain, atau Void, Obsolete, Skipped | Ditolak, dengan menyebut nomornya |
 | Kode customer lain, atau di luar pola | Ditolak, dengan pesan yang sama dengan Enter one set |
 
@@ -77,7 +77,7 @@
 
 ## 4. Asumsi dan batas
 
-- **ASUMSI E-197:** bila nomor yang benar sudah terdaftar lebih dulu, nomor yang salah tetap di register dan nomor baru berlanjut sesudahnya.
+- E-197 (nomor yang ditinggalkan) dijawab oleh D-259.
 - Customer yang salah pilih tidak bisa dibetulkan di formulir ini.
 - Bila set berasal dari import Excel, berkasnya juga harus dibetulkan. Kalau tidak, import berikutnya memasukkan nomor yang salah lagi.
 - Bila set itu punya nomor terdaftar yang belum punya dokumen, nomor itu tidak ikut dibetulkan. Nomor itu bisa di-Void.
@@ -85,7 +85,7 @@
 ## 5. Temuan
 
 - **E-192** dan **E-194** diputuskan oleh D-258.
-- **E-197 (Celah, Terbuka):** penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar.
+- **E-197 (Celah):** penghitung nomor sesudah dokumen dipindah ke nomor yang sudah terdaftar. Diputuskan di hari yang sama (D-259).
 
 ## 6. Status test
 

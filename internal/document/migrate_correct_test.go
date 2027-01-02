@@ -64,6 +64,15 @@ func (f fixture) numberStatus(t *testing.T, number string) string {
 	return status
 }
 
+func (f fixture) numberID(t *testing.T, number string) string {
+	t.Helper()
+	var id string
+	if err := f.pool.QueryRow(t.Context(), "SELECT id FROM document_numbers WHERE number = $1", number).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
 // wantRefusedByDatabase memastikan penjaga di database menolak (SQLSTATE 55000).
 func wantRefusedByDatabase(t *testing.T, name string, err error) {
 	t.Helper()
@@ -213,7 +222,8 @@ func TestCorrectSetData(t *testing.T) {
 }
 
 // TestCorrectSetMoves: nomor yang benar sudah terdaftar tanpa dokumen, jadi
-// dokumennya pindah ke nomor itu. Nomor yang ditinggalkan tetap di register.
+// dokumennya pindah ke nomor itu. Nomor salah yang baru ada di register karena
+// salah ketik itu bebas lagi, dan penghitungnya kembali (D-259).
 func TestCorrectSetMoves(t *testing.T) {
 	f := newFixture(t)
 	ctx := t.Context()
@@ -234,13 +244,23 @@ func TestCorrectSetMoves(t *testing.T) {
 	if fixed[0].ID != docs[0].ID || fixed[0].NumberID == docs[0].NumberID {
 		t.Error("dokumen harus tetap, nomornya yang berganti")
 	}
-
-	// Nomor yang ditinggalkan tetap tercatat, bisa dipakai lagi, atau di-Void.
-	if !f.registered(t, "SC-AB-260") {
-		t.Fatal("nomor yang ditinggalkan hilang dari register")
+	for key, want := range map[string]string{"pfd": "SH-AB-027", "pfmea": "SF-AB-027", "cp": "SC-AB-027"} {
+		if next := f.nextNumber(t, key); next != want {
+			t.Errorf("nomor %s berikutnya %s, ingin %s", key, next, want)
+		}
 	}
-	if _, err := f.numbers.Void(ctx, staff, docs[2].NumberID, "Salah ketik"); err != nil {
-		t.Errorf("Void nomor yang ditinggalkan: %v", err)
+	for _, d := range docs {
+		if f.registered(t, d.Number) {
+			t.Errorf("%s hanya lahir dari salah ketik, tetapi masih di register", d.Number)
+		}
+	}
+	// Jejak nomor yang hilang dari register tetap ada di audit log.
+	var details string
+	if err := f.pool.QueryRow(ctx, "SELECT details FROM audit_log WHERE target_id = $1 AND action = $2", docs[2].NumberID, audit.ActionDocumentNumberCorrected).Scan(&details); err != nil {
+		t.Fatal(err)
+	}
+	if !contains(details, `"number":"SC-AB-260 → SC-AB-026"`) || !contains(details, `"freed":"SC-AB-260"`) {
+		t.Errorf("audit nomor: %s", details)
 	}
 	// Nomor rilis yang dipakai dokumen tetap tidak bisa di-Void.
 	if _, err := f.numbers.Void(ctx, staff, fixed[2].NumberID, "coba"); err == nil {
@@ -265,6 +285,50 @@ func TestCorrectSetMoves(t *testing.T) {
 	}
 	if f.numberStatus(t, old) != numbering.StatusReserved || f.numberStatus(t, target) != numbering.StatusInUse {
 		t.Errorf("status: %s %s, %s %s", old, f.numberStatus(t, old), target, f.numberStatus(t, target))
+	}
+}
+
+// TestCorrectSetKeepsRegistered: nomor yang sudah ada di register sebelum
+// set-nya dimasukkan, misalnya dari impor nomor lama, tetap di sana saat
+// ditinggalkan dan menunggu dokumennya sendiri (D-259).
+func TestCorrectSetKeepsRegistered(t *testing.T) {
+	f := newFixture(t)
+	ctx := t.Context()
+	f.migrationMode(t, true)
+	staff := newActor(t, f.pool, "ppap.staff", access.AccountWork, all(access.RolePPAPEngineer))
+	for _, number := range []string{"SH-AB-026", "SH-AB-062"} {
+		if _, err := f.numbers.Import(ctx, staff, numbering.ImportInput{CustomerID: f.custAB, Status: numbering.StatusReleased, Text: number, OneSet: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	docs := f.legacySet(t, staff, "SH-AB-062")
+	if _, err := f.s.CorrectSet(ctx, staff, docs[0].ID, correctionOf(docs, "SH-AB-026", "SF-AB-026", "SC-AB-026")); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range docs {
+		if s := f.numberStatus(t, d.Number); s != numbering.StatusReleased {
+			t.Errorf("%s: status %s, ingin tetap released", d.Number, s)
+		}
+	}
+	if next := f.nextNumber(t, "cp"); next != "SC-AB-063" {
+		t.Errorf("nomor berikutnya %s, ingin SC-AB-063", next)
+	}
+	// Dokumennya yang sebenarnya masuk ke nomor itu.
+	if own := f.legacySet(t, staff, "SH-AB-062"); own[0].NumberID != docs[0].NumberID {
+		t.Error("nomor yang ditinggalkan harus bisa dipakai dokumennya sendiri")
+	}
+
+	// Database menolak menghapus nomor yang tidak lahir dari salah ketik, juga
+	// lewat fungsi yang dipakai aplikasi.
+	mine := f.legacySet(t, staff, "SH-AB-090")
+	for name, args := range map[string][2]string{
+		"nomor hasil impor":        {f.numberID(t, "SC-AB-026"), docs[2].ID},
+		"nomor yang masih dipakai": {mine[0].NumberID, mine[0].ID},
+		"nomor milik dokumen lain": {mine[0].NumberID, docs[0].ID},
+		"nomor pendaftaran biasa":  {f.cpNumber.ID, docs[2].ID},
+	} {
+		_, err := f.pool.Exec(ctx, "SELECT free_mistyped_number($1, $2)", args[0], args[1])
+		wantRefusedByDatabase(t, name, err)
 	}
 }
 

@@ -20,7 +20,8 @@ import (
 // perubahan status oleh dokumen kontrol. Nomor tidak pernah dihapus atau
 // dipakai ulang: role aplikasi tidak punya DELETE di document_numbers. Teks
 // nomor dan penghitung hanya berubah saat nomor dokumen lama yang belum
-// diverifikasi dibetulkan (D-258, correct.go); trigger menolak yang lain.
+// diverifikasi dibetulkan (D-258, D-259, correct.go). Nomor salah ketiknya
+// lalu bebas lagi; database menolak hal yang sama untuk nomor lain.
 
 // Batas daftar register.
 const (

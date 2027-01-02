@@ -172,6 +172,22 @@ SELECT id FROM document_numbers WHERE id = ANY(sqlc.arg(ids)::uuid[]) ORDER BY i
 -- diverifikasi.
 UPDATE document_numbers SET number = $2, customer_code = $3, sequence = $4 WHERE id = $1;
 
+-- name: NumberCameWithDocument :one
+-- NumberCameWithDocument: nomor ini didaftarkan bersama dokumen yang sekarang
+-- memakainya, di transaksi yang sama (Enter one set atau import set), jadi
+-- belum ada di register sebelum itu (D-259).
+SELECT EXISTS (
+    SELECT 1 FROM document_numbers n
+    JOIN number_batches b ON b.id = n.batch_id
+    JOIN documents d ON d.document_number_id = n.id
+    WHERE n.id = $1 AND b.kind = 'import' AND d.created_at = n.created_at
+);
+
+-- name: FreeMistypedNumber :exec
+-- FreeMistypedNumber menghapus nomor salah ketik dari register sesudah
+-- dokumennya pindah. Fungsi di database menolak nomor lain (migrasi 00071).
+SELECT free_mistyped_number(sqlc.arg(number_id)::uuid, sqlc.arg(document_id)::uuid);
+
 -- name: RecountCounter :exec
 -- RecountCounter mengembalikan penghitung yang sudah dikunci ke nomor berjalan
 -- terbesar di register, atau ke empty_value bila registernya kosong. Hanya
