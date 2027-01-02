@@ -1,11 +1,20 @@
 // Buku panduan pengguna, bahasa Indonesia (D-141). Bentuk dan penandanya
 // dijelaskan di content.ts. Setiap perubahan di sini dibuat juga di en.ts.
 import type { HelpContent } from './content.ts';
+import { pathsId } from './paths-id.ts';
 
 export const helpId: HelpContent = {
 	title: 'Panduan pengguna',
 	intro:
-		'Panduan ini mengikuti urutan kerja yang sebenarnya: admin menyiapkan akun, PPAP Engineer menyiapkan master data dan template, lalu mendaftarkan nomor dokumen. Nama yang dicetak tebal adalah nama yang Anda lihat di layar.',
+		'Pilih pekerjaan Anda. Langkahnya berurutan, dari awal sampai dokumen terbit, dan menyebut siapa yang mengerjakannya. Nama yang dicetak tebal adalah nama yang Anda lihat di layar. Penjelasan setiap layar ada di daftar isi sesudahnya.',
+	pathsTitle: 'Pilih pekerjaan Anda',
+	beforeTitle: 'Sebelum mulai',
+	samePerson: 'Boleh orang yang sama',
+	otherPerson: 'Harus orang lain',
+	resultLabel: 'Hasil',
+	detailsLabel: 'Rincian',
+	doneTitle: 'Selesai bila',
+	paths: pathsId,
 	contentsTitle: 'Daftar isi',
 	whoLabel: 'Siapa',
 	tipsTitle: 'Perlu diketahui',
@@ -80,16 +89,16 @@ export const helpId: HelpContent = {
 				'Di daftar akun, pakai {accountEditRoles}, {accountResetPassword}, atau {accountDisable} untuk akun yang sudah ada.'
 			],
 			image: 'accounts',
-			imageAlt: 'Halaman Accounts dengan kotak kata sandi sementara di atas formulir.',
+			imageAlt: 'Halaman Akun dengan kotak kata sandi sementara di atas formulir.',
 			tips: [
 				'{rolePpapEngineer}: menyusun, mencetak, mencatat rilis, mengelola template dan nomor, dan memasukkan dokumen lama. {rolePpapEngineerSupervisor}: sama, ditambah memverifikasi perubahan dan menerbitkan form set serta tabel AP.',
-				'{roleProjectLeader}: menyusun, mencetak, memverifikasi perubahan, dan memeriksa dokumen lama untuk customer di Project Group sendiri; cakupannya terpilih otomatis. {roleManager}: menandatangani dan melihat laporan kinerja. [[Pemohon perubahan]]: membaca dokumen terbit, mengajukan perubahan, dan melacak permintaannya sendiri. Akun tanpa peran bisa melihat dan memberi catatan genba.',
+				'{roleProjectLeader}: menyusun, mencetak, memverifikasi perubahan, dan memeriksa dokumen lama untuk customer di Project Group sendiri; cakupannya terpilih otomatis. {roleManager}: menandatangani dan melihat laporan kinerja. [[Pemohon perubahan]]: membaca dokumen terbit, mengajukan perubahan, dan melacak permintaannya sendiri. Akun tanpa peran hanya membaca dokumen terbit dan register nomor.',
 				'Admin menentukan isi setiap peran di {navRoles}, dan bisa menambah peran di sana.',
 				'{roleProjectLeader} bawaannya dibatasi ke Project Group sendiri. Untuk Project Leader yang membantu Project Group lain, pilih {scopeAll}: orang itu lalu juga bisa menandatangani dan memverifikasi untuk Project Group itu.',
 				'Kata sandi sementara hanya tampil satu kali. Bila hilang, atur ulang kata sandi akun itu.',
 				'Akun admin tidak memegang peran kerja. Pemegangnya memakai akun kerja terpisah untuk pekerjaan sehari-hari.',
 				'Akun tidak pernah dihapus, hanya dinonaktifkan.',
-				'Untuk membuat banyak akun sekaligus, misalnya sesudah database direset, buka {navAccounts} dan tekan {accountsImportLink}. Tekan {accountImportTemplate}, isi berkas Excel-nya, pilih berkas itu, lalu tekan {accountImportPreview}. {accountImportPreview} bisa kapan saja; sebelum {accountImportRun}, nyalakan Migration mode di {navSettings}. Login yang sudah ada dilewati. Setiap akun hasil import mendapat password sementara password123, wajib menggantinya saat login pertama, dan password itu kedaluwarsa 7 hari.'
+				'Untuk membuat banyak akun sekaligus, misalnya sesudah database direset, buka {navAccounts} dan tekan {accountsImportLink}. Tekan {accountImportTemplate}, isi berkas Excel-nya, pilih berkas itu, lalu tekan {accountImportPreview}. {accountImportPreview} bisa kapan saja; sebelum {accountImportRun}, nyalakan {settingsMigration} di {navSettings}. Login yang sudah ada dilewati. Setiap akun hasil import mendapat password sementara password123, wajib menggantinya saat login pertama, dan password itu kedaluwarsa 7 hari.'
 			]
 		},
 		{
@@ -107,7 +116,7 @@ export const helpId: HelpContent = {
 				'Untuk menambah part number, pilih modelnya, isi {partNumber}, lalu tekan {partNumberAdd}.'
 			],
 			image: 'customers',
-			imageAlt: 'Halaman Customers dengan project group dan daftar customer.',
+			imageAlt: 'Halaman Customer dengan project group dan daftar customer.',
 			tips: [
 				'Kode customer menjadi bagian dari setiap nomor dokumen, misalnya SC-AB-001.',
 				'Customer tidak pernah dihapus. Pakai {customerEdit} untuk menonaktifkannya, atau {customerChangeCode} untuk mengganti kodenya; kode lama tetap tercatat.',
@@ -126,7 +135,7 @@ export const helpId: HelpContent = {
 				'Di halaman yang sama, pilih rute bawaan setiap customer.'
 			],
 			image: 'positions',
-			imageAlt: 'Halaman Positions dengan jabatan dan pemegangnya.',
+			imageAlt: 'Halaman Jabatan dengan jabatan dan pemegangnya.',
 			tips: [
 				'Akun dengan cakupan {scopeOwnProjectGroup} hanya bekerja untuk customer di project group tempat orangnya tercatat sebagai Project Leader atau Project Engineer.'
 			]
@@ -161,7 +170,7 @@ export const helpId: HelpContent = {
 				'Untuk membuat format baru, tekan {formatCreateTitle} di atas daftar. Pilih {formatCopyFrom} untuk memulai dari format yang sudah ada. Format template yang baru langsung terbuka sesudah ditambahkan.'
 			],
 			image: 'format-templates',
-			imageAlt: 'Halaman Format templates dengan kolom form PFMEA.',
+			imageAlt: 'Halaman Format template dengan kolom form PFMEA.',
 			tips: [
 				'Sistem dimulai dengan lima form: PFD v1, PFMEA v1 (AIAG 4th, RPN), dan Control Plan v1 (form yang dipakai sekarang), ditambah PFMEA v2 (AIAG-VDA, Action Priority) dan Control Plan v2 (AIAG 2024). Kelimanya bisa dipilih. Form yang tidak dipakai bisa disembunyikan dengan {formatHide}; centang {showHidden} untuk melihat form tersembunyi lagi.',
 				'{formatHide} mengeluarkan template dari pilihan baru (sheet form set, sumber salinan). Dokumen yang sudah memakainya tidak berubah. {formatShow} mengembalikannya.',
@@ -186,7 +195,7 @@ export const helpId: HelpContent = {
 				'Untuk banyak proses sekaligus, misalnya sesudah database direset, buka {navProcesses} dan tekan {processesImportLink}. Tekan {processImportTemplate}, isi satu proses per baris dengan alias dipisah titik koma, pilih berkasnya, tekan {processImportPreview}, lalu {processImportRun}. Proses yang sudah ada dilewati; alias yang belum dimilikinya hanya dilaporkan.'
 			],
 			image: 'processes',
-			imageAlt: 'Halaman Processes dengan daftar proses dan aliasnya.'
+			imageAlt: 'Halaman Proses dengan daftar proses dan aliasnya.'
 		},
 		{
 			id: 'process-templates',
@@ -204,7 +213,7 @@ export const helpId: HelpContent = {
 				'Di bagian {previewTitle}, pilih customer dan model untuk melihat poin yang didapat model itu.'
 			],
 			image: 'process-templates',
-			imageAlt: 'Halaman Process templates dengan satu poin dan variannya untuk satu model.',
+			imageAlt: 'Halaman Process template dengan satu poin dan variannya untuk satu model.',
 			tips: [
 				'Teks yang paling spesifik menang: model, lalu group model, lalu customer, lalu umum.',
 				'Cakupan poin tidak bisa diubah kemudian. Bila salah, sembunyikan poinnya dan tambahkan poin baru.',
@@ -241,7 +250,7 @@ export const helpId: HelpContent = {
 				'Buka {navGroupTemplates}, lalu {navFormSets}.',
 				'Setiap form set menampilkan tiga sheet-nya: {formSetSheetPfd}, {formSetSheetPfmea}, dan {formSetSheetCp}. PPAP Engineer mengganti sheet versi draft dan menekan {formSetSaveSheets}.',
 				'Terbitkan dulu format template ketiga sheet itu. Nama sheet menaut ke format template-nya.',
-				'Penyetuju form membuka form set itu dan menekan [[Terbitkan versi 1]]. Orang yang menyusun draft tidak boleh menerbitkannya. Bawaannya semua penyetuju form harus setuju; daftarnya menampilkan {approvalsDone} dan {approvalsPending}. Admin bisa mengubah aturan ini di {navGroupAdmin}, lalu {navSettings}.',
+				'{rolePpapEngineerSupervisor} membuka form set itu dan menekan [[Terbitkan versi 1]]. Orang yang menyusun draft tidak boleh menerbitkannya. Bawaannya semua pemegang hak itu harus setuju; daftarnya menampilkan {approvalsDone} dan {approvalsPending}. Admin bisa mengubah aturan ini di {navGroupAdmin}, lalu {navSettings}.',
 				'Di bagian {formSetCustomersTitle}, PPAP Engineer memilih form set setiap customer. Tanpa pilihan, customer memakai form set bawaan.',
 				'Untuk membuat paket baru, tekan {formSetCreateTitle} di atas daftar, isi namanya, lalu pilih format template setiap sheet.',
 				'Form set yang tersembunyi tidak bisa dipilih untuk customer. Centang {showHidden} untuk melihatnya, lalu tekan tombol tampilkan. Form set bawaan dan form set yang dipakai customer tidak bisa disembunyikan.'
@@ -249,7 +258,7 @@ export const helpId: HelpContent = {
 			image: 'form-sets',
 			imageAlt: 'Halaman Form set dengan form set dan form set per customer.',
 			tips: [
-				'Format PFMEA dengan Action Priority juga diterbitkan penyetuju form, karena tabel AP-nya menentukan prioritas tindakan.',
+				'Format PFMEA dengan Action Priority juga diterbitkan {rolePpapEngineerSupervisor}, karena tabel AP-nya menentukan prioritas tindakan.',
 				'PPAP Engineer bisa mengubah tabel AP versi draft: tekan {apEdit} di format template, klik satu prioritas untuk mengubahnya, lalu tekan {apSave}.',
 				'Setiap {rolePpapEngineerSupervisor} bisa menerbitkan. Supaya penyetujunya bertambah, centang V-3 untuk perannya di {navRoles}.'
 			]
@@ -258,7 +267,7 @@ export const helpId: HelpContent = {
 			id: 'numbers',
 			title: 'Mendaftarkan nomor dokumen',
 			who: 'PPAP Engineer, Project Leader',
-			intro: 'Sistem yang memberi setiap nomor PFD, PFMEA, dan Control Plan. Nomor tidak pernah dipakai ulang atau dihapus.',
+			intro: 'Sistem yang memberi setiap nomor PFD, PFMEA, dan Control Plan. Nomor tidak pernah dipakai ulang atau dihapus. Satu-satunya pengecualian adalah salah ketik dokumen lama, lihat bab Membetulkan set dokumen lama.',
 			steps: [
 				'Buka {navGroupDocuments}, lalu {navNumbers}.',
 				'Di bagian {numberRegisterTitle}, pilih {numberCustomer}.',
@@ -268,7 +277,7 @@ export const helpId: HelpContent = {
 				'Untuk mencari nomor, pakai {numberFilterStatus} atau {numberFilterSearch} di atas register, lalu tekan {numberFilterApply}.'
 			],
 			image: 'numbers',
-			imageAlt: 'Halaman Numbers dengan formulir pendaftaran dan register.',
+			imageAlt: 'Halaman Nomor dokumen dengan formulir pendaftaran dan register.',
 			tips: [
 				'Bila satu set melewati satu nomor supaya ketiga dokumen tetap sejajar, nomor yang dilewati tetap ada di register sebagai {numberStatusSkipped}.'
 			]
@@ -282,7 +291,7 @@ export const helpId: HelpContent = {
 				'Buka {navGroupDocuments}, lalu {navDocuments}, dan pilih {documentCustomer}. Di bagian {documentCreateTitle}, {formatChoiceTitle} berisi satu pilihan masing-masing untuk {formSetSheetPfd}, {formSetSheetPfmea}, dan {formSetSheetCp}. Isi awalnya form set customer.',
 				'Ganti salah satunya bila set ini butuh format lain, misalnya QCPC Koito di {formSetSheetCp}. Baris di bawah pilihan menyebut apakah kombinasinya sudah terbit. {documentCreate} baru bisa ditekan bila sudah.',
 				'Bila satu format belum punya versi terbit, namanya tampil sebagai tautan. Buka dan terbitkan dulu.',
-				'Bila belum ada form set dengan kombinasi itu, tekan {formatChoicePropose}. Kombinasinya menjadi form set baru, dan penyetuju form selain Anda menerbitkannya di {navFormSets}. Ini cukup sekali per kombinasi.',
+				'Bila belum ada form set dengan kombinasi itu, tekan {formatChoicePropose}. Kombinasinya menjadi form set baru, dan {rolePpapEngineerSupervisor} selain Anda menerbitkannya di {navFormSets}. Ini cukup sekali per kombinasi.',
 				'Buat dokumennya. Dokumen lain di set yang sama mengikuti formatnya, jadi tidak ditanya lagi.',
 				'Dokumen lama punya tiga pilihan yang sama di {legacySetTitle}.'
 			],
@@ -294,7 +303,7 @@ export const helpId: HelpContent = {
 				'{previewOpen}, PDF, dan Excel menampilkan QCPC Koito sebagai lembar milik customer: REVISION RECORD dan kotak persetujuan di halaman pertama, simbol di dalam kolom POINT, dan nomor form di bawah tabel. Nomor form bisa diganti di {navFormatTemplates} selama versinya draft.',
 				'Di REVISION RECORD, TOT ITEM adalah jumlah baris yang ditambah, diubah, atau dihapus sejak revisi sebelumnya. APPROVAL hanya berisi nama bila revisi itu ditandatangani secara digital. Tabelnya memuat empat revisi terakhir; semuanya ada di cover internal.',
 				'Set dengan QCPC Koito punya satu tab lagi, {frontTab}, untuk halaman pertama form customer. Isi PFD dulu: langkahnya tampil di sana dengan lambang form. Setiap langkah mulai dengan lambang yang cocok dengan PFD; pilih yang lain di {frontSymbol} bila perlu. PFD-nya sendiri tidak berubah.',
-				'Di {frontParts}, tambahkan satu baris per part dengan {frontPartAdd}, atau tekan {pasteOpen} dan tempel kolom NOMOR PART sampai SUPPLIER dari form customer. Tekan {frontSave} bila sudah selesai; baris part yang ditempel langsung disimpan. Dengan bagian per PCB, setiap PCB punya langkah dan part sendiri. {copyOpen} membawa lambangnya, tetapi tidak membawa daftar part.',
+				'Di {frontParts}, tambahkan satu baris per part dengan {frontPartAdd}, atau buka {pasteOpen} dan tempel kolom NOMOR PART sampai SUPPLIER dari form customer. Tekan {frontSave} bila sudah selesai; baris part yang ditempel langsung disimpan. Dengan bagian per PCB, setiap PCB punya langkah dan part sendiri. {wbShortCopy} membawa lambangnya, tetapi tidak membawa daftar part.',
 				'Lembar depan dicetak di depan tabelnya, juga di {previewOpen}. Di {printTitle}, pilih {printCover}: {printCover_internal_qcpc} atau {printCover_qcpc}. Pilihan awal setiap customer diatur di {navPrintLayouts}, pada {layoutQcpcCover}. Pilihan ini hanya mengubah cetakannya, bukan dokumennya, dan tampil di {printLog}.',
 				'Alur yang lebih dari 30 langkah, atau daftar part yang lebih dari 39 baris, berlanjut di lembar depan kedua. Lompatan digambar sebagai garis bila jalurnya bebas; selain itu ditulis di samping lambangnya, misalnya OK → 12. Langkah atau part yang berubah sejak revisi sebelumnya diberi segitiga merah.',
 				'Lembar depan punya 11 baris untuk riwayat revisi. Bila revisi lama tidak muat, baris pertamanya menyebut tempat mencarinya, misalnya “Revisions 0 to 2: see the internal cover”.'
@@ -314,21 +323,21 @@ export const helpId: HelpContent = {
 				'Tekan {wbShortPreview} di toolbar untuk melihat dokumen per halaman seperti cetakannya. Di Control Plan, kolom {previewFlow} digambar dari PFD: satu simbol per langkah dengan nomornya, panah antar langkah, dan konektor A, B, C di tempat alur berlanjut ke halaman berikutnya. NG lurus ke kiri, ke sebuah kotak: SCRAP dan NCP berbentuk predefined process (kotak bergaris ganda di sisi kiri dan kanan), REWORK kotak biasa. OK hanya ditulis di bawah inspeksi (belah ketupat). Lompatan digambar di kanan: lompatan maju di halaman yang sama berupa garis yang bergabung ke alur tepat di atas langkah tujuannya; lompatan mundur, lompatan ke halaman lain, atau lompatan yang garisnya akan memotong konektor atau garis lain, memakai konektor berhuruf. Beberapa lompatan ke langkah yang sama memakai satu huruf. Konektor halaman dan konektor lompatan mengambil hurufnya dari satu urutan A, B, C. Bila ada beberapa PCB, setiap PCB punya alurnya sendiri di bawah judulnya. Menambah atau menghapus baris menggesernya sendiri. PDF dan Excel mencetak halaman yang persis sama; di Excel alurnya digambar sebagai shape.',
 				'PFD dicetak sebagai diagram di A4 tegak, seperti PFD referensi: legenda simbol, lalu satu kotak per langkah berisi nomor dan nama proses, inspeksi berupa belah ketupat berisi namanya, dan NG ke SCRAP, NCP, atau REWORK di kiri. Alur turun dalam dua kolom dan berlanjut lewat konektor A, B, C ke kolom atau halaman berikutnya. Lompatan antara dua langkah di kolom yang sama berupa garis di kanan, juga bila naik kembali; bila garisnya akan memotong garis lain, atau langkahnya ada di kolom yang berbeda, lompatan memakai konektor berhuruf. Setiap PCB mulai di kolom baru dengan namanya di atas. PFD tetap diisi di tabel.',
 				'Tekan {documentRowAdd} di bawah tabel, atau di toolbar, untuk menambah baris kosong di akhir sheet. Di PFD Anda juga bisa mengisi perkiraan jumlah baris yang dibutuhkan di {documentRowCount}, lalu menekan {documentRowCountApply}: baris kosong ditambah sampai jumlah itu. Angka yang lebih kecil menghapus baris kosong paling bawah; baris yang berisi tidak pernah dihapus. Bila dokumen dibagi per PCB, angkanya untuk bagian yang sedang dibuka.',
-'Bila satu model punya beberapa PCB dengan alur proses sendiri dalam satu nomor dokumen (misalnya PCB A, Heatsink Assy R/L, dan Base Assy R/L), tekan {sectionSplit}, beri PCB pertama nama dan part number-nya, lalu {sectionAdd} untuk PCB berikutnya. PFD, PFMEA, dan CP satu set mendapat bagian yang sama. Pilih bagian lewat tabnya di atas tabel: tabel, {documentRowAdd}, {composeOpen}, {orderOpen}, dan tab {checkTab} lalu berlaku untuk bagian itu saja, dan nomor operasi mulai lagi dari 10 di setiap bagian. Diagram dan cetakan menampilkan semua PCB, masing-masing dengan alurnya sendiri. Baris yang sudah ada masuk ke bagian pertama. Hanya bagian kosong yang bisa dihapus.',
-'Untuk membawa baris dari file Excel, tekan {pasteOpen}. Salin sel di Excel, tempel di kotaknya, lalu tekan {pastePreview}. Centang {pasteHasHeader} bila baris judul ikut disalin; kolom lalu dicocokkan menurut judulnya. Di atas setiap kolom Anda memilih ke mana kolom itu masuk. Sel yang tidak cocok dengan kolomnya, misalnya severity yang bukan angka, ditandai dan dikosongkan; barisnya tetap ditambahkan. Belum ada yang disimpan sampai Anda menekan tombol Impor.',
-'Di PFMEA atau Control Plan yang set-nya punya PFD, isi PFD dulu: satu baris per langkah dengan nomor langkah, proses, dan Flow Symbol. Lalu tekan {pfdComposeOpen}. Setiap langkah PFD tampil bersama process template terbit untuk prosesnya dan apa yang akan didapat PFMEA dan Control Plan: {pfdStatePresent}, baris yang ditambah, atau {pfdStateNoTemplate} untuk langkah yang prosesnya tanpa template. Centang langkahnya dan tekan {pfdApply}. Baris mendapat nomor langkah dan proses dari PFD dan berurutan mengikuti PFD; baris yang sudah ada tidak diubah. Di bawah daftar, {pfdCheckTitle} menampilkan langkah PFD yang belum ada di satu dokumen dan nomor langkah yang tidak ada di PFD. Pemeriksaan yang sama tampil di atas halaman {wbShortPreview}. PFD sendiri diketik per dokumen dan tidak punya tombol rakit.',
-'Untuk menyusun baris dari pustaka proses tanpa mengetiknya, tekan {composeOpen}. Pilih proses di sebelah kiri dan centang sub-proses serta poin yang dipakai model ini; sebelah kanan menampilkan baris yang akan didapat setiap dokumen di set. Tekan {composeApply}. Poin yang dicentang menjadi baris di PFMEA atau CP yang tetap tertaut ke template. PFD tidak pernah dirakit dari template; PFD diketik per dokumen. Poin tanpa centang dicatat sebagai tidak dipakai, dan alasannya boleh ditulis di sebelahnya. Poin yang ditambahkan versi template yang lebih baru bertanda {composeUndecided} sampai Anda memutuskannya.',
-'Kolom Relevant Document di Control Plan diisi dari daftar di Template library, {navReferencedDocuments}. Di sana pengelola template mencatat setiap WI, SOP, atau QEP sekali (nomor, judul, level, revisi) dan, lewat {refDocLinks}, menjadikannya bawaan proses yang memakainya, untuk semua model atau hanya untuk satu customer, group model, atau model. Saat Anda merakit, baris pertama setiap proses mendapat nomor-nomor itu, satu per baris. Sel yang sudah berisi tidak pernah ditimpa. Untuk baris yang Anda ketik sendiri, tekan {refFill}.',
-'Model baru yang mirip model yang sudah ada tidak perlu mulai dari nol. Selama dokumen belum punya baris, tekan {copyOpen}, pilih dokumen model yang serupa, lalu tekan {copyRun}. Baris, urutannya, dan poin yang tidak dipakai disalin untuk seluruh set (PFD, PFMEA, dan CP). Sesudah itu salinan berdiri sendiri: mengubahnya tidak mengubah model lain itu.',
-'Baris yang dirakit dari process template tetap tertaut ke template itu. Tekan {compareOpen} untuk melihat, baris demi baris, apakah baris masih sama dengan poin template-nya atau sudah diubah di dokumen ini; untuk baris yang diubah, kolom yang berbeda ditampilkan dengan nilai template dan nilai baris. Bila satu baris harus berdiri sendiri, tekan {compareDetach}, tulis alasannya, lalu konfirmasi. Baris yang tautannya diputus tetap ada di dokumen, tetapi tidak dibandingkan lagi.',
+'Bila satu model punya beberapa PCB dengan alur proses sendiri dalam satu nomor dokumen (misalnya PCB A, Heatsink Assy R/L, dan Base Assy R/L), tekan {sectionSplit} di atas tabel, beri PCB pertama nama dan part number-nya, lalu {sectionAdd} untuk PCB berikutnya. PFD, PFMEA, dan CP satu set mendapat bagian yang sama. Pilih bagian lewat tabnya di atas tabel: tabel, {documentRowAdd}, {wbShortCompose}, {wbShortOrder}, dan tab {checkTab} lalu berlaku untuk bagian itu saja, dan nomor operasi mulai lagi dari 10 di setiap bagian. Diagram dan cetakan menampilkan semua PCB, masing-masing dengan alurnya sendiri. Baris yang sudah ada masuk ke bagian pertama. Hanya bagian kosong yang bisa dihapus.',
+'Untuk membawa baris dari file Excel, tekan {wbShortPaste} di toolbar. Salin sel di Excel, tempel di kotaknya, lalu tekan {pastePreview}. Centang {pasteHasHeader} bila baris judul ikut disalin; kolom lalu dicocokkan menurut judulnya. Di atas setiap kolom Anda memilih ke mana kolom itu masuk. Sel yang tidak cocok dengan kolomnya, misalnya severity yang bukan angka, ditandai dan dikosongkan; barisnya tetap ditambahkan. Belum ada yang disimpan sampai Anda menekan tombol Impor.',
+'Di PFMEA atau Control Plan yang set-nya punya PFD, isi PFD dulu: satu baris per langkah dengan nomor langkah, proses, dan Flow Symbol. Lalu tekan {wbShortPfd} di toolbar. Setiap langkah PFD tampil bersama process template terbit untuk prosesnya dan apa yang akan didapat PFMEA dan Control Plan: {pfdStatePresent}, baris yang ditambah, atau {pfdStateNoTemplate} untuk langkah yang prosesnya tanpa template. Centang langkahnya dan tekan {pfdApply}. Baris mendapat nomor langkah dan proses dari PFD dan berurutan mengikuti PFD; baris yang sudah ada tidak diubah. Di bawah daftar, {pfdCheckTitle} menampilkan langkah PFD yang belum ada di satu dokumen dan nomor langkah yang tidak ada di PFD. Pemeriksaan yang sama tampil di atas halaman {wbShortPreview}. PFD sendiri diketik per dokumen dan tidak punya tombol rakit.',
+'Untuk menyusun baris dari pustaka proses tanpa mengetiknya, tekan {wbShortCompose} di toolbar. Pilih proses di sebelah kiri dan centang sub-proses serta poin yang dipakai model ini; sebelah kanan menampilkan baris yang akan didapat setiap dokumen di set. Tekan {composeApply}. Poin yang dicentang menjadi baris di PFMEA atau CP yang tetap tertaut ke template. PFD tidak pernah dirakit dari template; PFD diketik per dokumen. Poin tanpa centang dicatat sebagai tidak dipakai, dan alasannya boleh ditulis di sebelahnya. Poin yang ditambahkan versi template yang lebih baru bertanda {composeUndecided} sampai Anda memutuskannya.',
+'Kolom Relevant Document di Control Plan diisi dari daftar di {navGroupTemplates}, {navReferencedDocuments}. Di sana PPAP Engineer mencatat setiap WI, SOP, atau QEP sekali (nomor, judul, level, revisi) dan, lewat {refDocLinks}, menjadikannya bawaan proses yang memakainya, untuk semua model atau hanya untuk satu customer, group model, atau model. Saat Anda merakit, baris pertama setiap proses mendapat nomor-nomor itu, satu per baris. Sel yang sudah berisi tidak pernah ditimpa. Untuk baris yang Anda ketik sendiri, tekan {wbShortFill} di toolbar.',
+'Model baru yang mirip model yang sudah ada tidak perlu mulai dari nol. Selama dokumen belum punya baris, tekan {wbShortCopy} di toolbar, pilih dokumen model yang serupa, lalu tekan {copyRun}. Baris, urutannya, dan poin yang tidak dipakai disalin untuk seluruh set (PFD, PFMEA, dan CP). Sesudah itu salinan berdiri sendiri: mengubahnya tidak mengubah model lain itu.',
+'Baris yang dirakit dari process template tetap tertaut ke template itu. Tekan {wbShortCompare} di toolbar untuk melihat, baris demi baris, apakah baris masih sama dengan poin template-nya atau sudah diubah di dokumen ini; untuk baris yang diubah, kolom yang berbeda ditampilkan dengan nilai template dan nilai baris. Bila satu baris harus berdiri sendiri, tekan {compareDetach}, tulis alasannya, lalu konfirmasi. Baris yang tautannya diputus tetap ada di dokumen, tetapi tidak dibandingkan lagi.',
 'Bila set dokumen punya PFMEA dan CP, tab sheet diakhiri {checkTab}. Tab ini menampilkan kedua dokumen berdampingan, satu proses demi satu proses, supaya Anda bisa memastikan setiap failure mode dan kontrol di PFMEA tercakup di CP. Sesudah itu PPAP Engineer menekan {checkMark}. Tanda itu menunjukkan siapa yang mengecek dan kapan, dan berlaku untuk revisi saat ini. Bila nanti ada baris proses itu yang ditambah, diubah, atau dihapus, tanda menyebut proses berubah sesudah dicek; cek lagi lalu tekan {checkMark} sekali lagi.',
 'Inspeksi di PFD bisa menuju tempat lain selain langkah berikutnya. Isi Jump to dengan nomor langkah tujuannya (selnya menawarkan nomor langkah PFD ini) dan Jump label dengan OK, NG, Yes, atau No. Contoh: AOI dengan Jump to ICT dan Jump label OK, jadi NG turun ke VMI dan OK melewatinya; Finish 2nd side dengan Jump to Loading PCB dan Jump label No, jadi Yes lanjut dan No kembali. Garis lurus ke bawah mendapat label lawannya. Pakai Flow Symbol Decision untuk langkah yang melompat. {flowCheckTitle} di atas halaman {wbShortPreview} menampilkan lompatan ke langkah yang tidak ada, langkah yang melompat ke dirinya sendiri, dan lompatan di simbol lain.',
-'Di PFD, tekan {diagramOpen} untuk melihat alur proses di bawah tabel sambil mengisinya. Gambarnya sama dengan cetakan, dengan bentuk, warna, dan konektor yang sama. Baris dengan nomor langkah yang sama menjadi satu langkah, dan baris tanpa nomor langkah belum digambar. Diagram hanya untuk dilihat; ubah barisnya di tabel dan diagram ikut berubah.',
-'Untuk mengubah urutan proses, tekan {orderOpen}. Setiap butir adalah satu langkah: baris bersebelahan dengan proses yang sama. Seret langkah ke tempat barunya, atau pakai tombol panah, lalu tekan {orderSave}. Bila penomoran otomatis dicentang, langkah diberi nomor 10, 20, 30, dan seterusnya; nomor yang Anda ketik sendiri di tabel tidak diubah, dan baris kosong tidak diberi nomor. Untuk kembali ke nomor otomatis, kosongkan selnya lalu simpan urutan lagi.',
+'Di PFD, tekan {wbShortDiagram} di toolbar untuk melihat alur proses di bawah tabel sambil mengisinya. Gambarnya sama dengan cetakan, dengan bentuk, warna, dan konektor yang sama. Baris dengan nomor langkah yang sama menjadi satu langkah, dan baris tanpa nomor langkah belum digambar. Diagram hanya untuk dilihat; ubah barisnya di tabel dan diagram ikut berubah.',
+'Untuk mengubah urutan proses, tekan {wbShortOrder} di toolbar. Setiap butir adalah satu langkah: baris bersebelahan dengan proses yang sama. Seret langkah ke tempat barunya, atau pakai tombol panah, lalu tekan {orderSave}. Bila penomoran otomatis dicentang, langkah diberi nomor 10, 20, 30, dan seterusnya; nomor yang Anda ketik sendiri di tabel tidak diubah, dan baris kosong tidak diberi nomor. Untuk kembali ke nomor otomatis, kosongkan selnya lalu simpan urutan lagi.',
 'Dua orang bisa bekerja di dokumen yang sama. Bila orang lain lebih dulu menyimpan baris yang sama, perubahan Anda tidak disimpan: pesan muncul, isi terbaru ditampilkan, dan Anda memasukkan lagi perubahan Anda.',
 				'Klik satu sel lalu ketik, seperti di Excel. Tekan Enter atau klik di tempat lain, dan barisnya tersimpan. Di kolom nomor operasi dan proses, Anda memilih nilai milik baris itu sendiri.',
 				'Tekan {documentRowDelete} pada satu baris untuk menghapusnya. Baris sesudahnya bergeser naik.',
-				'Tab di atas tabel membuka dokumen lain di set yang sama: PFD, PFMEA, dan Control Plan.'
+				'Tab di bagian bawah layar membuka dokumen lain di set yang sama: PFD, PFMEA, dan Control Plan.'
 			],
 			tips: [
 				'Nomor operasi dan nama proses adalah kolom yang diisi dari baris; keduanya tidak diketik di kolomnya sendiri.',
@@ -336,13 +345,13 @@ export const helpId: HelpContent = {
 				'Kolom abu-abu diisi atau dihitung sistem dan tidak bisa diketik.'
 			],
 			image: 'documents',
-			imageAlt: 'Workbook sebuah PFD dengan satu baris hasil perakitan.'
+			imageAlt: 'Dokumen PFD dengan toolbar, baris per langkah proses, dan tab lembar di bagian bawah.'
 		},
 		{
 			id: 'document-control',
 			title: 'Void, obsolete, dan nomor lama',
 			who: 'PPAP Engineer',
-			intro: 'PPAP Engineer, yang kini juga mengerjakan dokumen kontrol (D-199), mengubah status nomor dan memasukkan nomor dari register lama.',
+			intro: 'PPAP Engineer mengubah status nomor dan memasukkan nomor dari register lama.',
 			steps: [
 				'Buka {navGroupDocuments}, lalu {navNumbers}.',
 				'Pada baris nomornya, tekan {numberVoid} atau {numberObsolete}, isi alasannya, dan tekan {numberStatusConfirm}.',
@@ -356,12 +365,12 @@ export const helpId: HelpContent = {
 				'Untuk banyak customer sekaligus, misalnya sesudah database direset, pakai {numberImportFileTitle}: tekan {numberImportFileTemplate}, isi satu set per baris dengan kode customer dan Status (Released atau Reserved), pilih berkasnya, tekan {numberImportFilePreview}, lalu {numberImportFileRun}. Nomor yang sudah ada dilewati. Nomor boleh diakhiri revisinya, misalnya SC-KT-001-05: revisi itu mengisi kolom revisi di {navLegacy}, dan masih bisa diubah di sana.'
 			],
 			image: 'document-control',
-			imageAlt: 'Bagian Revisi dengan satu revisi terbit dan scan bertanda tangannya.'
+			imageAlt: 'Halaman Impor nomor lama: nomor ditempel dari register, tombol Pratinjau dan Impor, lalu ringkasan laporannya.'
 		},
 		{
 			id: 'changes',
 			title: 'Perubahan',
-			who: 'PPAP Engineer dan Project Leader mengajukan; PPAP Engineer Supervisor dan Project Leader memverifikasi',
+			who: 'PPAP Engineer dan Project Leader mengajukan; Project Leader, Project Engineer, atau APQP/PPAP Controller memverifikasi',
 			intro: 'Setiap revisi PFD, PFMEA, atau CP berangkat dari satu perubahan: pemicunya, jenis perubahan, alasannya, dan dokumen yang terdampak.',
 			steps: [
 				'Buka {navGroupChanges}, lalu {navChanges}, dan pilih customer.',
@@ -374,7 +383,7 @@ export const helpId: HelpContent = {
 				'Di {impactTitle}, catat untuk setiap dokumen terkait (PFD, PFMEA, CP, WI, standar inspeksi) apakah terdampak, dengan alasan bila tidak, lalu tekan {impactSave}. WI atau standar inspeksi dipilih dari master dokumen terkait, jadi nomornya sama persis dengan sumbernya; ketik sendiri hanya bila tidak ada di daftar. Daftar ini masih bisa dilengkapi sesudah perubahan diterima.',
 				'Verifikator (Project Engineer atau Project Leader dari Project Group customer, atau APQP/PPAP Controller) membuka perubahan, menulis {changeVerifyNote}, lalu menekan {changeAccept} atau {changeReject}. {changeAccept} tidak aktif selama perubahan belum punya dokumen pendukung. Pemohon tidak bisa memverifikasi perubahannya sendiri.'
 			],
-			tips: ['Perubahan selalu menunjuk paling sedikit satu dokumen, jadi dokumen terakhir tidak bisa dilepas.', 'Perubahan dari yokoten, template, revisi SQAM, atau logo baru tidak butuh lampiran, karena sudah menyebut sumbernya.', 'Lampiran paling besar 20 MB. Lampiran yang dilepas tetap tercatat di audit log.', 'Saat perubahan diterima, setiap dokumen terdampak mendapat draft: dokumen yang sudah punya draft terbuka menerima perubahan itu ke draft-nya, dan dokumen yang sudah terbit membuka revisi berikutnya. Revisi yang berlaku tetap sampai draft itu terbit.', 'Sesudah revisi ditandatangani di kertas, pemegang dokumen kontrol membuka dokumen dan mencatat rilisnya di bagian Revisi. Isinya dibekukan dengan hash SHA-256; orang yang menyusun draft tidak bisa mencatat rilisnya.', 'Di Bandingkan revisi, pilih revisi terbit dan draft terbuka atau revisi terbit lain, dan bila perlu satu proses, untuk melihat setiap baris yang ditambah, dihapus, diubah, atau dipindah beserta isi sel sebelum dan sesudahnya.'],
+			tips: ['Perubahan selalu menunjuk paling sedikit satu dokumen, jadi dokumen terakhir tidak bisa dilepas.', 'Perubahan dari yokoten, template, revisi SQAM, atau logo baru tidak butuh lampiran, karena sudah menyebut sumbernya.', 'Lampiran paling besar 20 MB. Lampiran yang dilepas tetap tercatat di audit log.', 'Saat perubahan diterima, setiap dokumen terdampak mendapat draft: dokumen yang sudah punya draft terbuka menerima perubahan itu ke draft-nya, dan dokumen yang sudah terbit membuka revisi berikutnya. Revisi yang berlaku tetap sampai draft itu terbit.', 'Sesudah revisi ditandatangani, di kertas atau secara digital, PPAP Engineer lain membuka dokumen, menekan {wbShortRevisions}, dan mencatat rilisnya. Isinya dibekukan dengan hash SHA-256; orang yang menyusun draft tidak bisa mencatat rilisnya.', 'Di {diffTitle}, pilih revisi terbit dan draft terbuka atau revisi terbit lain, dan bila perlu satu proses, untuk melihat setiap baris yang ditambah, dihapus, diubah, atau dipindah beserta isi sel sebelum dan sesudahnya.'],
 			image: 'changes',
 			imageAlt: 'Halaman Perubahan dengan daftar perubahan dan formulir perubahan baru.'
 		},
@@ -419,9 +428,9 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer, Project Leader',
 			intro: 'Cetakan berasal dari isi yang sama dengan layar, dalam Excel atau PDF, di A3 atau A4. Cover dan halaman PFD A4 tegak; halaman PFMEA dan Control Plan A3 mendatar, kecuali layoutnya diatur lain. Approval berupa tanda tangan basah di kertas, atau tanda tangan digital (lihat Tanda tangan digital).',
 			steps: [
-				'Buka dokumen dan tekan {printTitle} di toolbar. Pilih revisi dan {printPurpose}, lalu tekan {printExcel} atau {printPdf}.',
+				'Buka dokumen dan tekan {wbShortPrint} di toolbar. Pilih revisi dan {printPurpose}, lalu tekan {printExcel} atau {printPdf}.',
 				'Untuk approval di kertas, cetak {printPurpose_signature}. Tanggal rilis terisi, dan cover memuat slot approval dari rute.',
-				'Setelah semua slot ditandatangani, dokumen kontrol mengunggah scan di {revisions} dengan {scanUploadButton}, lalu mencatat rilis. Rilis ditolak tanpa scan.',
+				'Setelah semua slot ditandatangani, PPAP Engineer menekan {wbShortRevisions}, mengunggah scan dengan {scanUploadButton}, lalu mencatat rilis. Orang itu bukan penyusun draft-nya. Rilis ditolak tanpa scan, kecuali dokumennya ditandatangani secara digital.',
 				'Revisi terbit dicetak sebagai {printPurpose_reference} atau {printPurpose_controlled}. Salinan terkendali bernomor, dan setiap cetakan tampil di {printLog}.',
 				'PPAP Engineer mengubah kertas, huruf, margin, dan lebar kolom di {navGroupTemplates}, lalu {navPrintLayouts}, dan bisa memberi satu customer layout lain. {layoutQcpcCover} untuk satu customer juga dipilih di sana.'
 			],
@@ -438,13 +447,13 @@ export const helpId: HelpContent = {
 			id: 'signatures',
 			title: 'Tanda tangan digital',
 			who: 'PPAP Engineer dan Project Leader mengirim; orang di rute menandatangani; PPAP Engineer lain mencatat rilis',
-			intro: 'Penanda tangan rute approval menandatangani di sistem, bukan di kertas (D-198). Isi dibekukan saat dikirim, tanda tangan berurutan menurut rute, dan tanggal revisinya adalah tanggal dikirim.',
+			intro: 'Penanda tangan rute approval menandatangani di sistem, bukan di kertas. Isi dibekukan saat dikirim, tanda tangan berurutan menurut rute, dan tanggal revisinya adalah tanggal dikirim.',
 			steps: [
-				'Buka draft dan tekan {sigTitle} di toolbar. Pilih penanda tangan setiap slot: {sigPreparedHint} Untuk slot Engineer, {sigCheckedHint} Slot yang dipegang satu orang sudah terisi.',
-				'Ketik password Anda lalu tekan {sigSend}. Draft terkunci dan penanda tangan pertama mendapat email dan tugas di Home.',
+				'Buka draft dan tekan {wbShortSign} di toolbar. Pilih penanda tangan setiap slot: {sigPreparedHint} Untuk slot Engineer, {sigCheckedHint} Slot yang dipegang satu orang sudah terisi.',
+				'Ketik password Anda lalu tekan {sigSend}. Draft terkunci dan penanda tangan pertama mendapat email dan tugas di {navHome}.',
 				'Setiap penanda tangan membuka {navGroupChanges}, lalu {navSignatures}, menekan {sigOpenSign}, membaca dokumennya, mengetik password, lalu menekan {signButton}. {signReject} butuh alasan dan membuka draft lagi.',
 				'Pengirim bisa menekan {sigWithdraw} selama tanda tangan belum lengkap.',
-				'Bila semua slot sudah ditandatangani, PPAP Engineer lain membuka dokumen dan mencatat rilis di {revisions}. Scan tidak perlu.'
+				'Bila semua slot sudah ditandatangani, PPAP Engineer lain membuka dokumen, menekan {wbShortRevisions}, dan mencatat rilisnya. Scan tidak perlu.'
 			],
 			tips: [
 				'PPAP Engineer menentukan per customer di {navGroupMaster}, lalu {navCustomers}: {signatureModeDigital} atau {signatureModeWetOnly}. Customer wajib basah tetap memakai alur kertas di {printTitle}.',
@@ -452,7 +461,7 @@ export const helpId: HelpContent = {
 				'Tanda tangan tidak bisa diubah atau dihapus, juga oleh admin.'
 			],
 			image: 'signatures',
-			imageAlt: 'Bagian Digital signature sebuah draft dengan penanda tangan yang dipilih untuk setiap slot.'
+			imageAlt: 'Panel Tanda tangan digital sebuah draft dengan penanda tangan yang dipilih untuk setiap slot.'
 		},
 		{
 			id: 'submission-control',
@@ -460,7 +469,7 @@ export const helpId: HelpContent = {
 			who: 'PPAP Engineer mengisi dan mengatur bawaannya; semua yang boleh melihat draft membaca',
 			intro: 'Setiap dokumen punya daftar kontrolnya sendiri: PFD, PFMEA, dan Control Plan masing-masing satu, dengan satu baris per revisi. Daftar ini menggantikan Form Control Submission Document di kertas.',
 			steps: [
-				'Buka dokumen dan tekan {subTitle} di toolbar. Tombol di atas berpindah antara PFD, PFMEA, dan Control Plan satu set.',
+				'Buka dokumen dan tekan {wbShortSubmission} di toolbar. Tombol di atas berpindah antara PFD, PFMEA, dan Control Plan satu set.',
 				'{subReason}, {subStart}, {subFinish}, dan {subTopSign} diisi sistem dari perubahan, rilis, dan tanda tangan.',
 				'Tekan {subEdit} pada satu revisi. Isi {subSubmittedOn}, {subPackage}, {subResultLabel}, {subResultOn}, dan {subRemarkLabel}, lalu tekan {subSave}. Unggah bukti persetujuan customer di {subScan} bila ada.',
 				'Hilangkan centang {subNeedsSubmission} untuk revisi yang tidak dikirim ke customer, dan tulis alasannya.',
@@ -485,13 +494,13 @@ export const helpId: HelpContent = {
 				'Isi {migrateRevision}, {migrateEffectiveDate}, dan nama di hardcopy untuk setiap dokumen, centang modelnya, lalu tekan {legacySetSubmit}. Nomor yang belum ada di register didaftarkan berstatus Released, sebagai satu set. PFD set itu langsung terbuka; tanpa PFD, yang terbuka dokumen pertamanya.',
 				'Untuk memasukkan banyak set sekaligus, tekan {legacyImportLink} di bagian atas halaman. Tekan {legacyImportTemplate}, isi satu set per baris di sheet Sets dengan revisi di belakang setiap nomor, misalnya SH-AB-010-02, pilih berkasnya, tekan {legacyImportPreview}, lalu {legacyImportRun}. Aturannya sama dengan satu set, dan setiap dokumen lalu menunggu isinya di {legacyBoardTitle}.',
 				'Ketik atau rakit isinya sampai sama dengan hardcopy. Dokumen lain di set itu ada di tab bagian bawah, dan {legacyBack} kembali ke {legacyBoardTitle}.',
-				'Tekan {migrationTitle} di toolbar dan ikuti langkahnya: periksa {legacyDataTitle}, dan tekan {legacyDataChange} untuk membetulkan salah ketik pada revisi, tanggal, nama, model, atau part number; di {historyTitle}, tekan {historyAdd} untuk setiap baris tabel riwayat lama, lalu {historySave}; tekan {previewOpen} untuk mencocokkan halamannya; dan unggah scan bila ingin menyimpannya.',
-				'Untuk memeriksa ketikan, unggah berkas lama di {excelCompareTitle} dan tekan {excelCompareButton}. Berkas hanya dibandingkan, tidak pernah diimpor.',
-				'Di {linkTitle}, tekan {linkFind}, centang pasangan yang benar, lalu tekan {linkConfirm}. Baris yang tertaut menerima pembaruan template berikutnya.',
+				'Tekan {wbShortBaseline} di toolbar dan ikuti langkahnya: periksa {legacyDataTitle}, dan tekan {legacyDataChange} untuk membetulkan salah ketik pada revisi, tanggal, nama, model, atau part number; di {historyTitle}, tekan {historyAdd} untuk setiap baris tabel riwayat lama, lalu {historySave}; tekan {previewOpen} untuk mencocokkan halamannya; dan unggah scan bila ingin menyimpannya.',
+				'Untuk memeriksa ketikan, tekan {wbShortExcel} di toolbar, pilih berkas lamanya, lalu tekan {excelCompareButton}. Berkas hanya dibandingkan, tidak pernah diimpor.',
+				'Untuk menautkan baris ke process template, tekan {wbShortLink} di toolbar, lalu {linkFind}. Centang pasangan yang benar, lalu tekan {linkConfirm}. Baris yang tertaut menerima pembaruan template berikutnya.',
 				'Bila isi, header, dan riwayatnya sudah sama dengan hardcopy, tekan {legacyMarkButton} di langkah terakhir panel itu. Orang yang memverifikasi dokumen lama mendapat tugas di Menunggu Anda dan email; bagian mereka ada di bab Memeriksa dokumen lama.',
 				'Bila dokumen kembali sebagai {legacyStateReturned}, tugas di Menunggu Anda dan {legacyChecksTitle} menampilkan catatannya. Perbaiki dokumen, lalu tekan {legacyMarkButton} lagi.'
 			],
-			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', '{legacyImportPreview} bisa kapan saja, juga selama {settingsMigration} mati; {legacyImportRun} butuh mode itu menyala. Baris yang salah ditolak sendiri, dan set yang sudah masuk dilewati, jadi berkas yang sama bisa diunggah lagi.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {migrationTitle} sebelum verifikasi.', '{legacyDataChange} bisa dipakai sampai dokumen diverifikasi, dan menyimpan perubahan menghapus tanda Siap diperiksa. Nomor dokumen dan seluruh set dibetulkan lewat {legacyCorrect}; lihat bab Membetulkan set dokumen lama. Part number yang dipakai bagian per PCB tidak bisa dilepas: ubah bagiannya dulu.', 'Orang yang membetulkan data dihitung sebagai pengubah dokumen, jadi orang lain yang memeriksanya.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
+			tips: ['{legacyBoardTitle} menampilkan setiap dokumen lama sebagai {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, atau {documentStatusReleasedMigrated}.', 'Perubahan apa pun pada dokumen sesudah {legacyMarkButton}, juga pada header atau riwayat, menghapus tandanya: tekan lagi bila isinya sudah benar.', 'Dokumen tanpa baris tidak bisa ditandai siap atau diverifikasi: isi dulu kontennya. Riwayat revisi saja belum dihitung sebagai isi.', 'Dokumen lama terbit lewat verifikasi, jadi {wbShortSign} dan {printPurpose_signature} tidak ditawarkan untuknya.', '{navLegacy} hanya tampil di menu selama {settingsMigration} menyala.', '{legacyImportPreview} bisa kapan saja, juga selama {settingsMigration} mati; {legacyImportRun} butuh mode itu menyala. Baris yang salah ditolak sendiri, dan set yang sudah masuk dilewati, jadi berkas yang sama bisa diunggah lagi.', 'Scan hardcopy opsional. Bila ingin menyimpannya sebagai bukti, unggah di {migrationTitle} sebelum verifikasi.', '{legacyDataChange} bisa dipakai sampai dokumen diverifikasi, dan menyimpan perubahan menghapus tanda {legacyMarkButton}. Nomor dokumen dan seluruh set dibetulkan lewat {legacyCorrect}; lihat bab Membetulkan set dokumen lama. Part number yang dipakai bagian per PCB tidak bisa dilepas: ubah bagiannya dulu.', 'Orang yang membetulkan data dihitung sebagai pengubah dokumen, jadi orang lain yang memeriksanya.', 'Sesudah diverifikasi, baseline dan riwayatnya tidak bisa diubah; perubahan berikutnya lewat permintaan perubahan biasa.', 'Matikan mode migrasi setelah migrasi selesai.'],
 			image: 'migration',
 			imageAlt: 'Halaman Dokumen lama dengan lima langkah bernomor, isian tiga nomor satu set, dan papan status.'
 		},
@@ -524,7 +533,7 @@ export const helpId: HelpContent = {
 			intro: 'Dokumen lama terbit bila orang selain yang memasukkannya mencocokkannya dengan hardcopy bertanda tangan. Hak untuk ini adalah {permV4}.',
 			steps: [
 				'Buka Beranda. Dokumen lama yang siap diperiksa tampil di Menunggu Anda sebagai {homeKindLegacyVerify}; tekan {homeOpen}.',
-				'Tekan {migrationTitle} di toolbar. {legacyChecksTitle} menampilkan siapa yang memasukkan dokumen, siapa yang menandainya siap, dan pengembalian sebelumnya.',
+				'Tekan {wbShortBaseline} di toolbar. {legacyChecksTitle} menampilkan siapa yang memasukkan dokumen, siapa yang menandainya siap, dan pengembalian sebelumnya.',
 				'Cocokkan isi, header, dan {historyTitle} dengan hardcopy bertanda tangan. {previewOpen} di panel itu menampilkan halamannya seperti cetakan, dan scan, bila ada, bisa diunduh di sana.',
 				'Bila sama, isi {migrationEffort} bila mau, lalu tekan {migrationVerify}. Statusnya menjadi {documentStatusReleasedMigrated}.',
 				'Bila ada yang berbeda, tulis bedanya di {legacyReturnNote}, lalu tekan {legacyReturnButton}. Orang yang menandai dokumen menerimanya kembali bersama catatan Anda.'
@@ -550,7 +559,7 @@ export const helpId: HelpContent = {
 			],
 			tips: [
 				'Simpan berkas Excel yang memuat nama asli di komputer sendiri atau di folder data, jangan di repositori.',
-				'Setiap langkah punya bab sendiri di panduan ini: akun, customer, proses, process template, dan dokumen kontrol.',
+				'Setiap langkah punya bab sendiri di panduan ini: akun, customer, proses, process template, nomor lama, dan dokumen lama.',
 				'Sesudah semua dokumen lama masuk, admin mematikan {settingsMigration} lagi.'
 			]
 		},
@@ -597,7 +606,7 @@ export const helpId: HelpContent = {
 			],
 			tips: ['Setiap dokumen punya jamnya sendiri: rilis terakhirnya, atau review terakhir set-nya yang dikonfirmasi.', 'PPAP Engineer atau Project Leader menandai model EOL di Master data → Models ({modelEolMark}). Set-nya keluar dari review.', 'Orang yang mencatat review tidak bisa mengonfirmasinya. Review yang dikonfirmasi tidak bisa diubah.'],
 			image: 'periodic-review',
-			imageAlt: 'Halaman Review berkala dengan satu set dokumen yang lewat jatuh tempo.'
+			imageAlt: 'Halaman Review 3 tahun dengan kartu jumlah dan satu set dokumen beserta jatuh temponya.'
 		},
 		{
 			id: 'performance',
@@ -610,7 +619,7 @@ export const helpId: HelpContent = {
 				'Baca {performanceReceived}, {performanceReleased}, dan {performanceApprovedToReleased}, masing-masing dibandingkan dengan periode sebelumnya.',
 				'Baca {performanceWhere}: {performanceStageEdit}, {performanceStageWaiting}, {performanceStagePrint}, dan {performanceStageRelease}; lalu pemicu, tren, yokoten, dan {performancePeopleTitle}.'
 			],
-			tips: ['Tidak ada target: laporan hanya mengumpulkan lamanya setiap tahap.', 'Tekan {revisionReady} di bagian Revisions pada draft yang sudah selesai, supaya {performanceStageWaiting} bisa diukur.'],
+			tips: ['Tidak ada target: laporan hanya mengumpulkan lamanya setiap tahap.', 'Tekan {wbShortRevisions}, lalu {revisionReady} pada draft yang sudah selesai, supaya {performanceStageWaiting} bisa diukur.'],
 			image: 'performance',
 			imageAlt: 'Laporan kinerja satu minggu dengan jumlah perubahan dan waktu per tahap.'
 		},
@@ -628,8 +637,8 @@ export const helpId: HelpContent = {
 			],
 			tips: [
 				'Ajukan perubahan adalah hak E-3: hilangkan centangnya untuk mencabut dari satu peran, atau centang untuk memberikannya ke peran lain. Akun dengan E-3 tanpa L-4 hanya melihat permintaannya sendiri.',
-				'S-1 (tanda tangan digital) dan G-1 (catatan genba) sudah bisa diatur; layarnya menyusul.',
-				'Peran tidak pernah dihapus, supaya audit log tetap terbaca. Peran lama sebelum D-199 nonaktif.',
+				'G-1 (catatan genba) sudah bisa diatur, tetapi layarnya belum ada.',
+				'Peran tidak pernah dihapus, supaya audit log tetap terbaca. Peran lama yang sudah digabung ke peran sekarang nonaktif.',
 				'Peran Admin dan Viewer tetap, dan hak admin (A-1 sampai A-4) tidak bisa diberikan ke peran kerja.',
 				'Hak dasar L-1 sampai L-3 selalu tercentang.',
 				'Beberapa aturan tidak bisa dimatikan peran mana pun: pemohon tidak memverifikasi permintaannya sendiri, dan penyusun draft tidak mencatat rilisnya.',
@@ -663,9 +672,9 @@ export const helpId: HelpContent = {
 			id: 'notifications',
 			title: 'Email notifikasi',
 			who: 'Semua orang untuk alamat sendiri, Admin untuk pengaturan',
-			intro: 'Sistem mengirim email bila ada yang menunggu seseorang: perubahan untuk diverifikasi, keputusan atas perubahan Anda, scan bertanda tangan yang siap dirilis, yokoten yang perlu diputuskan, dan lainnya. Persetujuan tetap di kertas.',
+			intro: 'Sistem mengirim email bila ada yang menunggu seseorang: perubahan untuk diverifikasi, keputusan atas perubahan Anda, tanda tangan digital yang ditunggu, dokumen bertanda tangan yang siap dirilis, dokumen lama yang siap diperiksa, yokoten yang perlu diputuskan, dan lainnya. Email hanya memberi tahu; pekerjaannya selalu dilakukan di sistem ini.',
 			steps: [
-				'Isi alamat Anda sendiri: tekan {passwordTitle} di bilah atas, isi {accountEmailTitle}, lalu tekan {accountEmailSave}. Admin juga bisa mengisinya di {navAccounts} dengan {accountEmail}.',
+				'Isi alamat Anda sendiri: tekan nama Anda di bilah atas, lalu {navAccount}, isi {accountEmailTitle}, lalu tekan {accountEmailSave}. Admin juga bisa mengisinya di {navAccounts} dengan {accountEmail}.',
 				'Admin membuka {navGroupAdmin}, lalu {navNotifications}, untuk melihat cara email dikirim dan menyalakan atau mematikan setiap peristiwa.',
 				'Tekan {notifyTest} untuk memastikan email sampai ke alamat Anda.',
 				'{notifyOutbox} menampilkan setiap email beserta statusnya. {notifyStatus_skipped} dengan {notifyReason_no_email} berarti orang itu belum punya alamat.'
@@ -682,9 +691,9 @@ export const helpId: HelpContent = {
 			id: 'admin-health',
 			title: 'Kesehatan web (admin)',
 			who: 'Admin',
-			intro: 'Home akun admin menampilkan kondisi aplikasi web dan di mana pekerjaan tertahan. Isi dokumen tidak tampil.',
+			intro: 'Beranda akun admin menampilkan kondisi aplikasi web dan di mana pekerjaan tertahan. Isi dokumen tidak tampil.',
 			steps: [
-				'Login dengan akun admin. Home menampilkan kartu: tanda tangan tertahan, error server, laporan masalah, email, akun, backup terakhir, dan rantai audit log.',
+				'Login dengan akun admin. Beranda menampilkan kartu: tanda tangan tertahan, error server, laporan masalah, email, akun, backup terakhir, dan rantai audit log.',
 				'Baca {adminTopSignatures}: lima tanda tangan digital yang paling lama tertahan, beserta orang yang ditunggu.',
 				'Buka {navGroupAdmin}, lalu {navAdminHealth} untuk semua tanda tangan tertahan, semua error server dengan request ID-nya, dan semua laporan masalah.',
 				'Untuk laporan masalah, pilih {adminStatus}, tulis {adminNote}, lalu tekan {adminSave}.',
@@ -695,7 +704,7 @@ export const helpId: HelpContent = {
 				'Lama tertahan dihitung sejak tanda tangan sebelumnya, atau sejak dokumen dikirim bila slot pertama yang ditunggu.'
 			],
 			image: 'admin-health',
-			imageAlt: 'Home akun admin dengan kartu kesehatan dan tanda tangan yang paling lama tertahan.'
+			imageAlt: 'Beranda akun admin dengan kartu kesehatan dan tanda tangan yang paling lama tertahan.'
 		},
 		{
 			id: 'audit',

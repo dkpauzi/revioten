@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh Bantuan: tiga jalur kerja</title>
+<!--
+  Disetujui pemilik dan dibangun 2 Januari 2027 (D-260). Bukan kode
+  aplikasi. Nama menu dan tombol diambil dari web/src/lib/i18n/id.ts; nomor
+  dokumen di sini karangan (D-234).
+-->
+<style>
+:root{--ink:#101828;--text-2:#344054;--text-3:#475467;--muted:#5d6b7e;--border-strong:#d0d5dd;--border:#e4e7ec;--border-soft:#eef0f3;--ground:#f4f5f7;--surface-2:#f9fafb;--accent:#4338ca;--accent-ink:#3730a3;--accent-weak:#eef0ff;--accent-line:#8489dc;--success:#067647;--success-weak:#ecfdf3;--warning:#b54708;--warning-weak:#fffaeb;--sans:'Geist Variable',Geist,system-ui,'Segoe UI',sans-serif;--mono:'Geist Mono Variable','Geist Mono','Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 var(--sans)}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 24px 72px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;font-weight:600}
+h2{font-size:20px;margin:0 0 4px;font-weight:600;text-wrap:balance}
+h3{font-size:16px;line-height:1.4;margin:0;font-weight:600}
+p{margin:0 0 10px;max-width:76ch}
+.hint{color:var(--muted);font-size:14px}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin:16px 0}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.routes button{display:block;text-align:left;padding:16px 18px;border:1px solid var(--accent-line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.routes button b{display:block;color:var(--accent-ink);font-size:16px;font-weight:600;margin-bottom:2px}
+.routes button span{color:var(--text-3);font-size:14px}
+.routes button:hover{background:var(--accent-weak)}
+.routes button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-weak);box-shadow:inset 0 0 0 1px var(--accent)}
+:focus-visible{outline:3px solid #b9bdf3;outline-offset:1px}
+.before{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:14px 0 22px}
+.before ul{margin:6px 0 0;padding-left:20px}
+.before li{margin:3px 0}
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps>li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 16px;position:relative;padding-bottom:24px}
+ol.steps>li::before{content:'';position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--border)}
+ol.steps>li:last-child{padding-bottom:0}
+ol.steps>li:last-child::before{display:none}
+.n{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-strong);background:#fff;color:var(--text-2);display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+li.other .n{background:var(--ink);border-color:var(--ink);color:#fff}
+.who{color:var(--text-3);font-size:14px;margin:1px 0 6px}
+li.other .who{color:var(--ink);font-weight:500}
+.do{margin:0 0 6px;padding-left:18px}
+.do li{margin:3px 0}
+.result{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--text-2);font-size:14px;margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:#f2f4f7;color:var(--text-2)}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.wait{background:var(--warning-weak);color:var(--warning)}
+.badge.done{background:var(--success-weak);color:var(--success)}
+a{color:var(--accent-ink);text-underline-offset:3px}
+.links{font-size:14px;margin:6px 0 0}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.choice>div{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.choice b{font-weight:600}
+.choice ol{margin:6px 0 0;padding-left:20px}
+.choice li{margin:3px 0}
+.back{border-left:3px solid var(--warning);background:var(--warning-weak);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:8px 0 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 18px;font-size:14px;color:var(--text-3)}
+.legend .n{width:22px;height:22px;display:inline-grid;vertical-align:middle;margin-right:6px;font-size:12px}
+.legend .dark{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:760px){.routes,.choice{grid-template-columns:1fr}.wrap{padding:20px 16px 56px}.card{padding:18px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="hint">Contoh tampilan untuk diperiksa. Belum ada di aplikasi.</p>
+<h1>Panduan pengguna</h1>
+<p>Pilih pekerjaan Anda. Langkahnya berurutan, dari awal sampai dokumen terbit. Penjelasan setiap layar ada di daftar isi di bawahnya.</p>
+
+<div class="routes" id="routes"></div>
+<div class="card" id="route"></div>
+
+<div class="card">
+<h2>Daftar isi</h2>
+<p class="hint">Bab yang ada sekarang tetap di sini: login, beranda, nomor, dokumen, perubahan, cetak dan rilis, tanda tangan, dokumen lama, dan lainnya.</p>
+</div>
+</div>
+
+<script>
+// other: true berarti langkah ini dikerjakan orang lain daripada penyusunnya.
+const signing = {
+	title: 'Minta tanda tangan',
+	who: 'PPAP Engineer atau Project Leader, lalu penanda tangan di rute approval',
+	text: ['Dikerjakan per dokumen: PFD, PFMEA, dan CP masing-masing. Cara yang dipakai mengikuti pengaturan customer.'],
+	choice: [
+		['Digital', ['Di dokumen, tekan <b>Tanda tangan digital</b>, pilih penanda tangannya, ketik password, lalu <b>Kirim untuk tanda tangan digital</b>.', 'Setiap penanda tangan membuka <b>Perubahan → Tanda tangan</b>, lalu <b>Buka dan tanda tangani</b>. Urutannya mengikuti rute.']],
+		['Di kertas', ['Di dokumen, buka <b>Revisi</b> dan tekan <b>Siap cetak</b>.', 'Tekan <b>Cetak</b>, pilih <b>Untuk tanda tangan</b>, lalu <b>PDF</b>.', 'Sesudah kertasnya lengkap ditandatangani, unggah scan-nya di <b>Revisi</b> dengan <b>Unggah scan</b>.']]
+	],
+	back: 'Bila penanda tangan digital menolak, draft terbuka lagi beserta alasannya. Perbaiki, lalu kirim ulang.',
+	links: [['Tanda tangan digital'], ['Cetak dan rilis']]
+};
+const release = (revision, result) => ({
+	title: 'Catat rilisnya', other: true,
+	who: 'PPAP Engineer lain, bukan penyusun draft itu',
+	text: [`Buka dokumen, tekan <b>Revisi</b>, lalu <b>Catat rilis revisi ${revision}</b>.`],
+	result, links: [['Cetak dan rilis']]
+});
+const submission = {
+	title: 'Catat pengiriman ke customer',
+	who: 'PPAP Engineer, bila customer memintanya',
+	text: ['Di dokumen, tekan <b>Submission control</b>, lalu <b>Ubah</b> pada revisinya. Isi tanggal kirim dan hasilnya.'],
+	links: [['Form Control Submission']]
+};
+
+const routes = [
+	{
+		name: 'Membuat dokumen baru', when: 'Model belum punya PFD, PFMEA, dan CP',
+		intro: 'Dari nomor sampai revisi 0 terbit, untuk satu set PFD, PFMEA, dan CP.',
+		before: [
+			'Customer, model, dan part number sudah ada di <b>Master data</b>.',
+			'Pemegang jabatan dan rute approval customer sudah dicatat di <b>Master data</b>.',
+			'Form set customer sudah terbit. Yang menerbitkan PPAP Engineer Supervisor.',
+			'Proses sudah ada di <b>Pustaka template</b>. Process template boleh menyusul, tetapi langkah tanpa template harus diisi sendiri.'
+		],
+		steps: [
+			{ title: 'Daftarkan nomornya', who: 'PPAP Engineer atau Project Leader',
+				text: ['Buka <b>Dokumen → Nomor</b> dan pilih customer.', 'Biarkan pilihan satu set tercentang, lalu tekan <b>Daftarkan</b>.'],
+				result: ['Tiga nomor berurutan, misalnya SH-AB-030, SF-AB-030, dan SC-AB-030', 'Reserved', ''], links: [['Mendaftarkan nomor dokumen']] },
+			{ title: 'Buat ketiga dokumennya', who: 'PPAP Engineer atau Project Leader',
+				text: ['Buka <b>Dokumen → Semua dokumen</b> dan pilih customer.', 'Di <b>Buat dokumen</b>, pilih nomor, format, model, dan part number, lalu tekan <b>Buat dokumen</b>.', 'Ulangi untuk nomor PFMEA dan CP. Formatnya mengikuti dokumen pertama.'],
+				result: ['Tiga dokumen, revisi 0', 'Draft', ''], links: [['Memilih format satu set'], ['Dokumen']] },
+			{ title: 'Isi PFD lebih dulu', who: 'PPAP Engineer atau Project Leader',
+				text: ['Isi satu baris per langkah: nomor langkah, proses, Flow Symbol, dan tujuan NG.', 'Tekan <b>Tampilkan diagram</b> untuk memeriksa alurnya sambil mengisi.'],
+				result: ['Alur proses lengkap. PFMEA dan CP dirakit dari sini'], links: [['Dokumen']] },
+			{ title: 'Rakit PFMEA dan CP dari PFD', who: 'PPAP Engineer atau Project Leader',
+				text: ['Buka PFMEA atau CP lewat tab di bawah tabel, lalu tekan <b>Rakit dari PFD</b>.', 'Centang langkahnya dan tekan <b>Rakit langkah yang dipilih</b>.', 'Lengkapi sel yang masih kosong atau berisi “--”.'],
+				result: ['Baris PFMEA dan CP mengikuti nomor dan urutan langkah PFD'], links: [['Dokumen']] },
+			{ title: 'Cek PFMEA terhadap CP, lalu lihat hasil cetaknya', who: 'PPAP Engineer',
+				text: ['Di tab <b>Cek</b>, bandingkan keduanya per proses dan tekan <b>Tandai sudah dicek</b>.', 'Tekan <b>Pratinjau</b> untuk melihat halamannya seperti cetakan.'],
+				result: ['Setiap proses tercatat siapa yang mengecek dan kapan'], links: [['Dokumen']] },
+			signing,
+			release(0, ['Revisi 0 berlaku dan tampil di Dokumen terbit. Isinya tidak bisa diubah lagi', 'Terbit', 'done']),
+			submission
+		],
+		done: 'Ketiga dokumen berstatus Terbit. Perubahan berikutnya lewat jalur Merevisi dokumen.'
+	},
+	{
+		name: 'Merevisi dokumen', when: 'Dokumen sudah terbit dan isinya harus berubah',
+		intro: 'Dokumen terbit tidak bisa langsung diubah. Setiap revisi berangkat dari permintaan perubahan yang diterima.',
+		before: [
+			'Dokumennya berstatus Terbit atau Released (migrated).',
+			'Ada dokumen pendukung, misalnya ECR, laporan 8D, atau foto NG.'
+		],
+		steps: [
+			{ title: 'Ajukan perubahannya', who: 'Pemohon perubahan, PPAP Engineer, atau Project Leader',
+				text: ['Buka <b>Dokumen → Dokumen terbit</b>, pilih dokumennya, lalu tekan <b>Ajukan perubahan</b>.', 'Isi pemicu, jenis perubahan, dan alasan. Centang semua dokumen yang terdampak.', 'Lampirkan dokumen pendukung, lalu tekan <b>Kirim permintaan</b>.'],
+				result: ['Permintaan bernomor, misalnya CHG-0012', 'Menunggu verifikasi', 'wait'], links: [['Mengajukan perubahan dan melacaknya']] },
+			{ title: 'Verifikasi permintaannya', other: true, who: 'PPAP Engineer Supervisor, atau Project Leader dan Project Engineer customer itu. Bukan pemohonnya',
+				text: ['Buka <b>Beranda</b>. Permintaannya tampil di Menunggu Anda; tekan <b>Buka</b>.', 'Baca lampirannya, tulis <b>Catatan verifikasi</b>, lalu tekan <b>Terima</b> atau <b>Tolak</b>.'],
+				result: ['Setiap dokumen terdampak mendapat draft revisi berikutnya. Revisi lama tetap berlaku', 'Draft dikerjakan', ''],
+				back: 'Bila ditolak, jalurnya berhenti di sini. Pemohon membaca catatannya dan bisa mengajukan permintaan baru.', links: [['Perubahan']] },
+			{ title: 'Ubah draft-nya', who: 'PPAP Engineer atau Project Leader',
+				text: ['Buka draft-nya dari halaman permintaan itu, lalu ubah sel yang perlu.', 'Di permintaan, lengkapi <b>Daftar periksa dampak</b>: PFD, PFMEA, CP, WI, dan standar inspeksi.'],
+				result: ['Isi baru ada di draft, belum berlaku'], links: [['Perubahan'], ['Dokumen']] },
+			{ title: 'Periksa bedanya', who: 'PPAP Engineer',
+				text: ['Di <b>Revisi</b>, lihat <b>Bandingkan revisi</b>: revisi terbit terhadap draft, per baris dan per sel.', 'Di tab <b>Cek</b>, tandai lagi proses yang berubah.', 'Di <b>Pratinjau</b>, pastikan segitiga merah ada di setiap sel yang berubah.'],
+				result: ['Hanya bagian yang diminta yang berubah'], links: [['Dokumen']] },
+			signing,
+			release('1', ['Revisi baru menggantikan revisi lama. Pemohon melihatnya di permintaannya', 'Terbit', 'done']),
+			submission,
+			{ title: 'Sebarkan ke model lain', who: 'PPAP Engineer atau Project Leader, bila perbaikannya juga berlaku di sana',
+				text: ['Buka permintaan yang sudah diterima, lalu tekan <b>Sebarkan ke model lain</b>.'],
+				result: ['Setiap model tujuan mendapat permintaannya sendiri dan mengikuti jalur ini dari langkah 2'], links: [['Yokoten']] }
+		],
+		done: 'Revisi baru berstatus Terbit, dan permintaannya juga bertahap Terbit.'
+	},
+	{
+		name: 'Memasukkan dokumen lama', when: 'Dokumen sudah ada dan ditandatangani di kertas',
+		intro: 'Dokumen masuk di revisinya yang sekarang, dengan isi yang sama seperti hardcopy. Perbaikan isi menyusul lewat jalur revisi.',
+		before: [
+			'Admin menyalakan <b>Mode migrasi</b> di <b>Admin → Pengaturan</b>, dengan password akunnya sendiri.',
+			'Hardcopy bertanda tangan ada di tangan Anda.',
+			'Ada dua orang: satu memasukkan, satu memeriksa.'
+		],
+		steps: [
+			{ title: 'Periksa kesiapannya', who: 'PPAP Engineer',
+				text: ['Buka <b>Dokumen → Dokumen lama</b> dan pilih customer.', 'Di <b>Siap migrasi?</b>, selesaikan langkah yang belum selesai lewat tautannya.'],
+				result: ['Mode migrasi, form set, model, dan proses sudah siap'], links: [['Dokumen lama']] },
+			{ title: 'Masukkan set-nya', who: 'PPAP Engineer',
+				text: ['Satu set: di <b>Masukkan satu set</b>, ketik nomornya beserta revisinya, misalnya SH-AB-026-02. Isi tanggal berlaku, nama di hardcopy, dan model, lalu tekan <b>Masukkan set</b>.', 'Banyak set sekaligus: tekan <b>Import set dari Excel</b>.'],
+				result: ['Ketiga dokumen masuk, isinya belum ada', 'Kosong', ''],
+				back: 'Salah ketik nomor, revisi, tanggal, nama, atau model? Tekan <b>Betulkan set ini</b>. Bisa sampai dokumennya diverifikasi.', links: [['Dokumen lama'], ['Membetulkan set dokumen lama']] },
+			{ title: 'Isi dokumennya', who: 'PPAP Engineer',
+				text: ['Ketik atau rakit isinya sampai sama dengan hardcopy. PFD dulu, supaya PFMEA dan CP bisa dirakit darinya.', 'Jangan memperbaiki isi yang lama di sini.'],
+				result: ['Isi di layar sama dengan hardcopy', 'Draft', ''], links: [['Dokumen']] },
+			{ title: 'Lengkapi, lalu tandai siap diperiksa', who: 'PPAP Engineer',
+				text: ['Di dokumen, tekan <b>Baseline migrasi</b> dan ikuti urutannya: data di hardcopy, riwayat revisi lama, pratinjau, lalu scan bila ingin disimpan.', 'Tekan <b>Siap diperiksa</b>.'],
+				result: ['Pemeriksa mendapat tugas di Beranda dan email', 'Menunggu pemeriksaan', 'wait'], links: [['Dokumen lama']] },
+			{ title: 'Cocokkan dengan hardcopy', other: true, who: 'Orang lain: PPAP Engineer, PPAP Engineer Supervisor, atau Project Leader dan Project Engineer customer itu',
+				text: ['Buka <b>Beranda</b>, lalu tekan <b>Buka</b> di Menunggu Anda.', 'Cocokkan isi, header, dan riwayatnya. Bila sama, tekan <b>Verifikasi terhadap hardcopy</b>.'],
+				result: ['Dokumen berlaku di revisinya yang sekarang', 'Released (migrated)', 'done'],
+				back: 'Bila ada yang berbeda, tulis bedanya dan tekan <b>Kembalikan dengan catatan</b>. Dokumen kembali ke langkah 3.', links: [['Memeriksa dokumen lama']] }
+		],
+		done: 'Semua dokumen customer berstatus Released (migrated). Sesudah semua customer selesai, admin mematikan Mode migrasi. Perubahan berikutnya lewat jalur Merevisi dokumen.'
+	}
+];
+
+const el = (id) => document.getElementById(id);
+let current = 0;
+function step(s, i) {
+	const out = [`<li class="${s.other ? 'other' : ''}"><span class="n">${i + 1}</span><div><h3>${s.title}</h3><p class="who">${s.who}</p>`];
+	out.push(s.text.length > 1 ? `<ul class="do">${s.text.map((t) => `<li>${t}</li>`).join('')}</ul>` : `<p>${s.text[0]}</p>`);
+	if (s.choice) out.push(`<div class="choice">${s.choice.map(([name, list]) => `<div><b>${name}</b><ol>${list.map((t) => `<li>${t}</li>`).join('')}</ol></div>`).join('')}</div>`);
+	if (s.result) out.push(`<p class="result"><span>Hasil: ${s.result[0]}.</span>${s.result[1] ? `<span class="badge ${s.result[2]}">${s.result[1]}</span>` : ''}</p>`);
+	if (s.back) out.push(`<p class="back">${s.back}</p>`);
+	out.push(`<p class="links">Rincian: ${s.links.map(([t]) => `<a href="#route">${t}</a>`).join(', ')}</p></div></li>`);
+	return out.join('');
+}
+function draw() {
+	el('routes').innerHTML = routes.map((r, i) => `<button type="button" aria-pressed="${i === current}" data-i="${i}"><b>${r.name}</b><span>${r.when}</span></button>`).join('');
+	const r = routes[current];
+	el('route').innerHTML = `<h2>${r.name}</h2><p>${r.intro}</p>
+		<div class="before"><h3>Sebelum mulai</h3><ul>${r.before.map((b) => `<li>${b}</li>`).join('')}</ul></div>
+		<p class="legend"><span><span class="n">1</span>Dikerjakan penyusun</span><span><span class="n dark">1</span>Harus orang lain</span></p>
+		<ol class="steps">${r.steps.map(step).join('')}</ol>
+		<div class="before" style="margin-bottom:0"><h3>Selesai bila</h3><p style="margin:6px 0 0">${r.done}</p></div>`;
+	for (const b of el('routes').querySelectorAll('button')) b.onclick = () => { current = Number(b.dataset.i); draw(); };
+}
+current = Math.max(0, ['baru', 'revisi', 'migrasi'].indexOf(location.hash.slice(1)));
+draw();
+</script>
+</body>
+</html>

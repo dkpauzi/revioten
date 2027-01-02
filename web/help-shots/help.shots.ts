@@ -17,14 +17,21 @@ const languages = ['en', 'id'] as const;
 // shot memotret layar sekarang dalam kedua bahasa, lalu kembali ke Inggris
 // supaya langkah berikutnya tetap menemukan label Inggris. target, bila ada,
 // digulir ke atas layar dulu. Kata sandi sementara ditutup kotak abu-abu.
+// Pesan hasil aksi disembunyikan, karena kalimatnya dibuat sebelum bahasa
+// diganti dan tetap berbahasa Inggris di gambar Indonesia.
 async function shot(page: Page, name: string, target?: Locator): Promise<void> {
 	// Pop-up ditutup, supaya tidak menutupi isi layar.
 	await page.evaluate(() => document.querySelectorAll<HTMLElement>('.toast').forEach((toast) => toast.click()));
 	// Elemen sasaran dipegang dulu: sesudah bahasa diganti, teks Inggrisnya tidak ada lagi.
 	const handle = target ? await target.elementHandle() : null;
+	const messages = page.locator('p[role="status"]');
+	const english = await messages.allTextContents();
 	for (const language of languages) {
 		await page.getByRole('group', { name: /Language|Bahasa/ }).getByRole('button', { name: language.toUpperCase() }).click();
 		await expect(page.locator('html')).toHaveAttribute('lang', language);
+		await messages.evaluateAll((all, texts) => {
+			for (const el of all as HTMLElement[]) el.hidden = document.documentElement.lang !== 'en' && texts.includes(el.textContent ?? '');
+		}, english);
 		if (handle) {
 			await handle.evaluate((el) => el.scrollIntoView({ block: 'start' }));
 			await page.mouse.wheel(0, -90); // beri ruang untuk bilah atas
@@ -251,7 +258,8 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await openFromMenu(page, 'navProcesses');
 	for (const [name, aliases] of [
 		['Laser marking', 'Laser mark\nLM marking'],
-		['Manual soldering', 'Hand soldering']
+		['Manual soldering', 'Hand soldering'],
+		['Visual inspection', 'VMI']
 	]) {
 		await page.getByLabel(en.processName, { exact: true }).fill(name);
 		await page.getByLabel(en.processAliases, { exact: true }).fill(aliases);
@@ -294,6 +302,17 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(page.getByRole('status')).toContainText('SH-LM-001');
 	await shot(page, 'numbers');
 
+	// Impor nomor lama: laporan pratinjau dengan nomor baru dan nomor yang
+	// ditolak. Tidak diimpor.
+	await page.getByRole('link', { name: en.numberImportLink }).click();
+	await expect(page.getByRole('heading', { name: en.numberImportTitle, level: 1 })).toBeVisible();
+	await page.getByLabel(en.numberCustomer, { exact: true }).selectOption({ label: 'LM · Contoh Customer LM' });
+	await page.getByLabel(en.numberImportStatus, { exact: true }).selectOption('released');
+	await page.getByLabel(en.numberImportText, { exact: true }).fill('SH-LM-040-02\tSF-LM-040-03\tSC-LM-040-04\nSH-LM-041-00\tSF-LM-041-00\tSC-LM-041-01\nSH-AB-042-00');
+	await page.getByRole('button', { name: en.numberImportPreview, exact: true }).click();
+	await expect(page.getByRole('cell', { name: 'SF-LM-041', exact: false }).first()).toBeVisible();
+	await shot(page, 'document-control', page.getByRole('heading', { name: en.numberImportPasteTitle }));
+
 	// Dokumen: form set terbit, dokumen PFD dibuat dan dirakit (poin contoh tadi poin PFD).
 	await openFromMenu(page, 'navFormSets');
 	const formSet = page.locator('section').filter({ has: page.getByRole('heading', { name: /^AIAG 4th set/ }) });
@@ -323,23 +342,34 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	await expect(page.getByRole('status')).toHaveText(en.documentCreated.replace('{number}', 'SH-LM-001'));
 	await page.getByRole('link', { name: 'SH-LM-001', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'SH-LM-001', level: 1 })).toBeVisible();
-	// PFD diisi langsung per dokumen, tanpa template (C4, D-211): satu langkah Laser marking.
+	// PFD diisi langsung per dokumen, tanpa template (C4, D-211): tiga langkah.
 	await page.evaluate(async () => {
 		const id = new URL(location.href).searchParams.get('id');
 		const doc = await (await fetch(`/api/v1/documents/${id}`)).json();
 		const fields = (await (await fetch(`/api/v1/format-template-versions/${doc.format_version_id}`)).json()).fields as { id: string; key?: string }[];
 		const processes = (await (await fetch('/api/v1/processes')).json()).items as { id: string; name: string }[];
-		const symbol = fields.find((f) => f.key === 'flow_symbol')!.id;
-		await fetch(`/api/v1/documents/${id}/rows`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ operation_number: '10', process_id: processes.find((p) => p.name === 'Laser marking')!.id, content: { [symbol]: 'process' } })
-		});
+		const column = (key: string) => fields.find((f) => f.key === key)!.id;
+		for (const [step, name, content] of [
+			['10', 'Laser marking', { flow_symbol: 'process' }],
+			['20', 'Manual soldering', { flow_symbol: 'process' }],
+			['30', 'Visual inspection', { flow_symbol: 'decision', ng_disposition: 'rework' }]
+		] as [string, string, Record<string, string>][]) {
+			const saved = await fetch(`/api/v1/documents/${id}/rows`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					operation_number: step,
+					process_id: processes.find((p) => p.name === name)!.id,
+					content: Object.fromEntries(Object.entries(content).map(([key, value]) => [column(key), value]))
+				})
+			});
+			if (!saved.ok) throw new Error(`baris ${step}: ${saved.status}`);
+		}
 	});
 	await page.reload();
-	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(1);
-	// Workbook (D-145, C1): kepala, langkah berikutnya, toolbar, lembar, dan tab sheet.
-	await shot(page, 'documents');
+	await expect(page.locator('.workbook .tabulator-row')).toHaveCount(3);
+	// Workbook (D-145, C1): toolbar, lembar dengan baris per langkah, dan tab sheet.
+	await shot(page, 'documents', page.getByRole('toolbar', { name: en.wbToolbar }));
 	await openTool(page, en.printTitle);
 	await shot(page, 'printing', page.getByRole('heading', { name: en.printTitle, exact: true }));
 	// Bagian Digital signature dengan calon penanda tangan setiap slot (D-198, D-203).
@@ -360,7 +390,6 @@ test('potret layar untuk halaman Help', async ({ page }) => {
 	page.once('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: en.revisionRelease.replace('{revision}', '0') }).click();
 	await expect(page.getByText(en.documentNoDraft)).toBeVisible();
-	await shot(page, 'document-control', page.getByRole('heading', { name: en.revisions, exact: true }));
 	// Form Control Submission dokumen yang baru terbit (D-207).
 	await openTool(page, en.subTitle);
 	await expect(page.getByRole('link', { name: en.subDownloadPdf })).toBeVisible(); // daftarnya sudah dimuat

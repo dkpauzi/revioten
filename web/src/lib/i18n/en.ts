@@ -71,7 +71,7 @@ export const en = {
 	healthRetry: 'Check again',
 	aboutTitle: 'About',
 	aboutText:
-		'An internal web system to prepare, revise, number, print, and record the release of PFD, PFMEA, and Control Plan documents. Approval stays on paper with wet signatures.',
+		'An internal web system to prepare, revise, number, print, and record the release of PFD, PFMEA, and Control Plan documents. Documents are approved with wet signatures on paper, or with digital signatures for the customers that allow them.',
 	customersTitle: 'Customers',
 	customersImportLink: 'Import customers and models from Excel',
 	masterImportTitle: 'Import customers and models',
@@ -1016,7 +1016,7 @@ export const en = {
 	permV1: 'Verify change requests',
 	permV2: 'Set the PFMEA and CP check mark',
 	permV3: 'Approve form sets and AP tables',
-	permS1: 'Sign digitally on an approval route slot (from phase 3)',
+	permS1: 'Sign digitally on an approval route slot',
 	permG1: 'Add notes in the genba view (when the genba view is built)',
 	rolePpapEngineer: 'PPAP Engineer',
 	rolePpapEngineerSupervisor: 'PPAP Engineer Supervisor',

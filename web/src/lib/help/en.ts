@@ -1,11 +1,20 @@
 // Buku panduan pengguna, bahasa Inggris (D-141). Bentuk dan penandanya
 // dijelaskan di content.ts. Setiap perubahan di sini dibuat juga di id.ts.
 import type { HelpContent } from './content.ts';
+import { pathsEn } from './paths-en.ts';
 
 export const helpEn: HelpContent = {
 	title: 'User guide',
 	intro:
-		'This guide follows the order of real work: the admin prepares accounts, the PPAP Engineer prepares master data and templates, and then registers document numbers. Names in bold are the names you see on the screen.',
+		'Choose your work. Its steps are in order, from the start until the document is released, and name who does them. Names in bold are the names you see on the screen. Every screen is explained in the contents after it.',
+	pathsTitle: 'Choose your work',
+	beforeTitle: 'Before you start',
+	samePerson: 'May be the same person',
+	otherPerson: 'Must be another person',
+	resultLabel: 'Result',
+	detailsLabel: 'Details',
+	doneTitle: 'Done when',
+	paths: pathsEn,
 	contentsTitle: 'Contents',
 	whoLabel: 'Who',
 	tipsTitle: 'Good to know',
@@ -83,13 +92,13 @@ export const helpEn: HelpContent = {
 			imageAlt: 'The Accounts page with the box of the temporary password above the form.',
 			tips: [
 				'{rolePpapEngineer}: composes, prints, records releases, manages master data, templates, and numbers, and enters legacy documents. {rolePpapEngineerSupervisor}: the same, and also verifies changes and publishes form sets and AP tables.',
-				'{roleProjectLeader}: composes, prints, verifies changes, and checks legacy documents for the customers of the own project group; the scope is chosen automatically. {roleManager}: signs and views the performance report. [[Change requester]]: reads released documents, requests a change, and follows its own requests. An account without a role can view and add genba notes.',
+				'{roleProjectLeader}: composes, prints, verifies changes, and checks legacy documents for the customers of the own project group; the scope is chosen automatically. {roleManager}: signs and views the performance report. [[Change requester]]: reads released documents, requests a change, and follows its own requests. An account without a role only reads released documents and the number register.',
 				'The admin decides what each role holds under {navRoles}, and can add a role there.',
 				'A {roleProjectLeader} is limited to the own project group by default. For a Project Leader who helps another group, choose {scopeAll}: the person can then also sign and verify for that group.',
 				'The temporary password is shown only once. If it is lost, reset the password of the account.',
 				'An admin account holds no work role. The person who holds it uses a separate work account for daily work.',
 				'An account is never deleted, only disabled.',
-				'To create many accounts at once, for example after the database was reset, open {navAccounts} and press {accountsImportLink}. Press {accountImportTemplate}, fill in the Excel file, choose it, and press {accountImportPreview}. {accountImportPreview} works at any time; before {accountImportRun}, switch on Migration mode in {navSettings}. Logins that already exist are skipped. Every imported account gets the temporary password password123, must change it at the first log-in, and the password expires after 7 days.'
+				'To create many accounts at once, for example after the database was reset, open {navAccounts} and press {accountsImportLink}. Press {accountImportTemplate}, fill in the Excel file, choose it, and press {accountImportPreview}. {accountImportPreview} works at any time; before {accountImportRun}, switch on {settingsMigration} in {navSettings}. Logins that already exist are skipped. Every imported account gets the temporary password password123, must change it at the first log-in, and the password expires after 7 days.'
 			]
 		},
 		{
@@ -241,7 +250,7 @@ export const helpEn: HelpContent = {
 				'Open {navGroupTemplates}, then {navFormSets}.',
 				'Each form set shows its three sheets: {formSetSheetPfd}, {formSetSheetPfmea}, and {formSetSheetCp}. The PPAP Engineer changes the sheets of a draft version and presses {formSetSaveSheets}.',
 				'Publish the format templates of the three sheets first. The name of a sheet links to its format template.',
-				'The form approver opens the form set and presses [[Publish version 1]]. The person who prepared the draft cannot publish it. By default every form approver must approve; the list shows {approvalsDone} and {approvalsPending}. The admin can change this rule under {navGroupAdmin}, then {navSettings}.',
+				'A {rolePpapEngineerSupervisor} opens the form set and presses [[Publish version 1]]. The person who prepared the draft cannot publish it. By default everyone with that right must approve; the list shows {approvalsDone} and {approvalsPending}. The admin can change this rule under {navGroupAdmin}, then {navSettings}.',
 				'Under {formSetCustomersTitle}, the PPAP Engineer chooses the form set of each customer. Without a choice the customer uses the default form set.',
 				'To make a new package, press {formSetCreateTitle} above the list, enter a name, and choose the format template of each sheet.',
 				'A hidden form set cannot be chosen for a customer. Tick {showHidden} to see it, then press its show button. The default form set and a form set that a customer uses cannot be hidden.'
@@ -249,7 +258,7 @@ export const helpEn: HelpContent = {
 			image: 'form-sets',
 			imageAlt: 'The Form sets page with the form sets and the form set per customer.',
 			tips: [
-				'A PFMEA format with Action Priority is also published by the form approver, because its AP table decides the priority of actions.',
+				'A PFMEA format with Action Priority is also published by a {rolePpapEngineerSupervisor}, because its AP table decides the priority of actions.',
 				'The PPAP Engineer can change the AP table of a draft version: press {apEdit} on the format template, click a priority to change it, then press {apSave}.',
 				'Every {rolePpapEngineerSupervisor} can publish. To let more people approve, tick V-3 for their role under {navRoles}.'
 			]
@@ -258,7 +267,7 @@ export const helpEn: HelpContent = {
 			id: 'numbers',
 			title: 'Register document numbers',
 			who: 'PPAP Engineer, Project Leader',
-			intro: 'The system gives every PFD, PFMEA, and Control Plan number. A number is never reused or deleted.',
+			intro: 'The system gives every PFD, PFMEA, and Control Plan number. A number is never reused or deleted. The only exception is a typing mistake in a legacy document, see Correcting a legacy set.',
 			steps: [
 				'Open {navGroupDocuments}, then {navNumbers}.',
 				'Under {numberRegisterTitle}, choose the {numberCustomer}.',
@@ -282,7 +291,7 @@ export const helpEn: HelpContent = {
 				'Open {navGroupDocuments}, then {navDocuments}, and choose the {documentCustomer}. Under {documentCreateTitle}, {formatChoiceTitle} has one choice each for {formSetSheetPfd}, {formSetSheetPfmea}, and {formSetSheetCp}. They start with the form set of the customer.',
 				'Change one of them when this set needs another format, for example QCPC Koito under {formSetSheetCp}. The line below the choices says whether the combination is published. {documentCreate} can be pressed only when it is.',
 				'When a format has no published version yet, its name is listed as a link. Open it and publish it first.',
-				'When no form set has the combination yet, press {formatChoicePropose}. It becomes a new form set, and a form approver other than you publishes it under {navFormSets}. This is needed once per combination.',
+				'When no form set has the combination yet, press {formatChoicePropose}. It becomes a new form set, and a {rolePpapEngineerSupervisor} other than you publishes it under {navFormSets}. This is needed once per combination.',
 				'Make the document. The other documents of the same set follow its formats, so you are not asked again.',
 				'Legacy documents have the same three choices under {legacySetTitle}.'
 			],
@@ -294,7 +303,7 @@ export const helpEn: HelpContent = {
 				'{previewOpen}, PDF, and Excel show QCPC Koito as the sheet of the customer: REVISION RECORD and the approval boxes on the first page, the symbols inside the POINT column, and the form number under the table. The form number can be changed under {navFormatTemplates} while the version is a draft.',
 				'In REVISION RECORD, TOT ITEM is the number of rows added, changed, or removed since the revision before. APPROVAL has a name only when that revision was signed digitally. The table shows the last four revisions; the internal cover shows all of them.',
 				'A set with QCPC Koito has one more tab, {frontTab}, for the first page of the customer form. Fill in the PFD first: its steps are listed there with a symbol of the form. A step starts with the symbol that fits the PFD; choose another one under {frontSymbol} when needed. The PFD itself does not change.',
-				'Under {frontParts} you add one line per part with {frontPartAdd}, or press {pasteOpen} and paste the columns NOMOR PART to SUPPLIER of the customer form. Press {frontSave} when you are done; the part lines you paste are saved at once. With sections per PCB, each PCB has its own steps and parts. {copyOpen} takes the symbols along, but not the part list.',
+				'Under {frontParts} you add one line per part with {frontPartAdd}, or open {pasteOpen} and paste the columns NOMOR PART to SUPPLIER of the customer form. Press {frontSave} when you are done; the part lines you paste are saved at once. With sections per PCB, each PCB has its own steps and parts. {wbShortCopy} takes the symbols along, but not the part list.',
 				'The front sheet is printed in front of the table, also in {previewOpen}. In {printTitle} you choose the {printCover}: {printCover_internal_qcpc} or {printCover_qcpc}. The first choice of a customer is set under {navPrintLayouts}, in {layoutQcpcCover}. The choice changes only the print, not the document, and is shown in the {printLog}.',
 				'A flow of more than 30 steps, or more than 39 part lines, continues on a second front sheet. A jump is drawn as a line when its way is free; otherwise it is written beside the symbol, for example OK → 12. A step or part that changed since the revision before has a red triangle.',
 				'The front sheet has 11 lines for the revision history. When older revisions do not fit, the first line says where to find them, for example “Revisions 0 to 2: see the internal cover”.'
@@ -314,21 +323,21 @@ export const helpEn: HelpContent = {
 				'Press {wbShortPreview} in the toolbar to see the document page by page as it prints. In a Control Plan the {previewFlow} column is drawn from the PFD: one symbol per step with its number, arrows between the steps, and connectors A, B, C where the flow continues on the next page. NG goes straight to the left, to a box: SCRAP and NCP as a predefined process (a box with double side lines), REWORK as a plain box. OK is written only under an inspection (diamond). Jumps are drawn on the right: a jump forward on the same page is a line that joins the flow just above the step it goes to; a jump back, one to another page, or one whose line would cross a connector or another line, gets connectors with a letter. Jumps to the same step share one letter. Page connectors and jump connectors take their letters from one series A, B, C. With several PCBs, each PCB has its own flow under its own title. Adding or removing rows moves them by itself. The PDF and the Excel file print exactly these pages; in Excel the flow is drawn as shapes.',
 				'A PFD prints as a diagram on A4 portrait, like the reference PFD: the legend of the symbols, then one box per step with its number and process name, an inspection as a diamond with the name in it, and NG to SCRAP, NCP, or REWORK on the left. The flow goes down in two columns and continues through connector A, B, C on the next column or page. A jump between two steps in the same column is a line on the right, also when it goes back up; when that line would cross another one, or the steps are in different columns, it gets connectors with a letter. Each PCB starts in a new column with its name above it. You still fill in the PFD in the table.',
 				'Press {documentRowAdd} below the table, or in the toolbar, to add an empty row at the end of the sheet. In a PFD you can also type the number of rows you expect to need in {documentRowCount} and press {documentRowCountApply}: empty rows are added up to that number. A smaller number removes the empty rows at the bottom; a row with content is never removed. With sections per PCB, the number is for the section you opened.',
-'When one model has several PCBs, each with its own process flow, under one document number (for example PCB A, Heatsink Assy R/L, and Base Assy R/L), press {sectionSplit} and give the first PCB a name and its part numbers, then {sectionAdd} for the next ones. The PFD, PFMEA, and CP of the set get the same sections. Choose a section with its tab above the table: the table, {documentRowAdd}, {composeOpen}, {orderOpen}, and the {checkTab} tab then work for that section only, and operation numbers start again at 10 in each section. The diagram and the printout show every PCB, each with its own flow. The rows that were already there go into the first section. Only an empty section can be removed.',
-'To bring rows from an Excel file, press {pasteOpen}. Copy the cells in Excel, paste them in the box, and press {pastePreview}. Tick {pasteHasHeader} when you copied the title row too; the columns are then matched by title. Above each column you choose where it goes. A cell that does not fit its column, such as a severity that is not a number, is marked and left empty; the row is still added. Nothing is saved until you press the Import button.',
-'In a PFMEA or a Control Plan whose set has a PFD, fill in the PFD first: one row per step with its step number, process, and Flow Symbol. Then press {pfdComposeOpen}. Each PFD step is listed with the published process template of its process and what the PFMEA and the Control Plan will get: {pfdStatePresent}, rows to add, or {pfdStateNoTemplate} for a step whose process has no template. Tick the steps and press {pfdApply}. The rows get the step number and process of the PFD and follow its order; rows already there are not changed. Below the list, {pfdCheckTitle} shows PFD steps that are not yet in a document and step numbers that the PFD does not have. The same check appears above the pages of {wbShortPreview}. The PFD itself is typed per document and has no compose button.',
-'To build the rows from the process library instead of typing them, press {composeOpen}. Choose a process on the left and tick the sub-processes and points this model uses; the right side shows the rows each document of the set will get. Press {composeApply}. A ticked point becomes a row in the PFMEA or CP that stays linked to the template. The PFD is never composed from templates; it is typed per document. A point you leave unticked is recorded as left out, and you may write the reason next to it. A point that a newer template version added shows {composeUndecided} until you decide.',
-'The Relevant Document column of a Control Plan is filled from the list under Template library, {navReferencedDocuments}. There a template maintainer records each WI, SOP, or QEP once (number, title, level, revision) and, with {refDocLinks}, makes it a default of the processes that use it, for every model or only for a customer, model group, or model. When you compose, the first row of each process gets those numbers, one per line. Cells that already hold text are never overwritten. For rows you typed yourself, press {refFill}.',
-'A new model that is close to an existing one does not start from nothing. While the document has no rows, press {copyOpen}, choose the document of the similar model, and press {copyRun}. The rows, their order, and the points left out are copied for the whole set (PFD, PFMEA, and CP). After that the copy stands alone: changing it does not change the other model.',
-'Rows composed from a process template stay linked to it. Press {compareOpen} to see, row by row, whether a row is still the same as its template point or was changed in this document; for a changed row the columns that differ are shown with the template value and the row value. When a row should stand on its own, press {compareDetach}, write the reason, and confirm. A detached row stays in the document but is no longer compared.',
+'When one model has several PCBs, each with its own process flow, under one document number (for example PCB A, Heatsink Assy R/L, and Base Assy R/L), press {sectionSplit} above the table and give the first PCB a name and its part numbers, then {sectionAdd} for the next ones. The PFD, PFMEA, and CP of the set get the same sections. Choose a section with its tab above the table: the table, {documentRowAdd}, {wbShortCompose}, {wbShortOrder}, and the {checkTab} tab then work for that section only, and operation numbers start again at 10 in each section. The diagram and the printout show every PCB, each with its own flow. The rows that were already there go into the first section. Only an empty section can be removed.',
+'To bring rows from an Excel file, press {wbShortPaste} in the toolbar. Copy the cells in Excel, paste them in the box, and press {pastePreview}. Tick {pasteHasHeader} when you copied the title row too; the columns are then matched by title. Above each column you choose where it goes. A cell that does not fit its column, such as a severity that is not a number, is marked and left empty; the row is still added. Nothing is saved until you press the Import button.',
+'In a PFMEA or a Control Plan whose set has a PFD, fill in the PFD first: one row per step with its step number, process, and Flow Symbol. Then press {wbShortPfd} in the toolbar. Each PFD step is listed with the published process template of its process and what the PFMEA and the Control Plan will get: {pfdStatePresent}, rows to add, or {pfdStateNoTemplate} for a step whose process has no template. Tick the steps and press {pfdApply}. The rows get the step number and process of the PFD and follow its order; rows already there are not changed. Below the list, {pfdCheckTitle} shows PFD steps that are not yet in a document and step numbers that the PFD does not have. The same check appears above the pages of {wbShortPreview}. The PFD itself is typed per document and has no compose button.',
+'To build the rows from the process library instead of typing them, press {wbShortCompose} in the toolbar. Choose a process on the left and tick the sub-processes and points this model uses; the right side shows the rows each document of the set will get. Press {composeApply}. A ticked point becomes a row in the PFMEA or CP that stays linked to the template. The PFD is never composed from templates; it is typed per document. A point you leave unticked is recorded as left out, and you may write the reason next to it. A point that a newer template version added shows {composeUndecided} until you decide.',
+'The Relevant Document column of a Control Plan is filled from the list under {navGroupTemplates}, {navReferencedDocuments}. There the PPAP Engineer records each WI, SOP, or QEP once (number, title, level, revision) and, with {refDocLinks}, makes it a default of the processes that use it, for every model or only for a customer, model group, or model. When you compose, the first row of each process gets those numbers, one per line. Cells that already hold text are never overwritten. For rows you typed yourself, press {wbShortFill} in the toolbar.',
+'A new model that is close to an existing one does not start from nothing. While the document has no rows, press {wbShortCopy} in the toolbar, choose the document of the similar model, and press {copyRun}. The rows, their order, and the points left out are copied for the whole set (PFD, PFMEA, and CP). After that the copy stands alone: changing it does not change the other model.',
+'Rows composed from a process template stay linked to it. Press {wbShortCompare} in the toolbar to see, row by row, whether a row is still the same as its template point or was changed in this document; for a changed row the columns that differ are shown with the template value and the row value. When a row should stand on its own, press {compareDetach}, write the reason, and confirm. A detached row stays in the document but is no longer compared.',
 'When a document set has both a PFMEA and a CP, the sheet tabs end with {checkTab}. It shows the two documents side by side, one process at a time, so you can confirm that every failure mode and control in the PFMEA is covered in the CP. The PPAP Engineer then presses {checkMark}. The mark shows who checked and when, and holds for the current revisions. When a row of that process is added, changed, or removed later, the mark says the process changed after the check; check it again and press {checkMark} once more.',
 'An inspection in the PFD can lead somewhere other than the next step. Fill in Jump to with the step number it goes to (the cell offers the step numbers of this PFD) and Jump label with OK, NG, Yes, or No. Example: AOI with Jump to ICT and Jump label OK, so NG goes down to VMI and OK skips it; Finish 2nd side with Jump to Loading PCB and Jump label No, so Yes goes on and No goes back. The line straight down gets the opposite label. Use Flow Symbol Decision for a step that jumps. {flowCheckTitle} above the pages of {wbShortPreview} lists a jump to a step that does not exist, a step that jumps to itself, and a jump on another symbol.',
-'In a PFD, press {diagramOpen} to see the process flow below the table while you fill it in. It is the same drawing as the printout, with the same shapes, colours, and connectors. Rows with the same step number are one step, and a row without a step number is not drawn yet. The diagram only shows; change the rows in the table and it follows.',
-'To change the order of the processes, press {orderOpen}. Each line is one step: rows next to each other with the same process. Drag a step to its new place, or use the arrows, then press {orderSave}. With the automatic numbering ticked, the steps are numbered 10, 20, 30 and so on; a number you typed yourself in the table is kept, and an empty row gets no number. To go back to the automatic number, empty the cell and save the order again.',
+'In a PFD, press {wbShortDiagram} in the toolbar to see the process flow below the table while you fill it in. It is the same drawing as the printout, with the same shapes, colours, and connectors. Rows with the same step number are one step, and a row without a step number is not drawn yet. The diagram only shows; change the rows in the table and it follows.',
+'To change the order of the processes, press {wbShortOrder} in the toolbar. Each line is one step: rows next to each other with the same process. Drag a step to its new place, or use the arrows, then press {orderSave}. With the automatic numbering ticked, the steps are numbered 10, 20, 30 and so on; a number you typed yourself in the table is kept, and an empty row gets no number. To go back to the automatic number, empty the cell and save the order again.',
 'Two people can work in the same document. When someone else saved the same row before you, your change is not saved: a message appears, the latest content is shown, and you enter your change again.',
 				'Click a cell and type, like in Excel. Press Enter or click elsewhere, and the row is saved. In the operation number and process columns you choose the values of the row itself.',
 				'Press {documentRowDelete} on a row to remove it. The rows after it move up.',
-				'The tabs above the table open the other documents of the same set: PFD, PFMEA, and Control Plan.'
+				'The tabs at the bottom of the screen open the other documents of the same set: PFD, PFMEA, and Control Plan.'
 			],
 			tips: [
 				'The operation number and the process name are columns filled from the row; they are never typed in the column itself.',
@@ -336,13 +345,13 @@ export const helpEn: HelpContent = {
 				'Grey columns are filled or calculated by the system and cannot be typed.'
 			],
 			image: 'documents',
-			imageAlt: 'The workbook of a PFD with one composed row.'
+			imageAlt: 'A PFD document with its toolbar, one row per process step, and the sheet tabs at the bottom.'
 		},
 		{
 			id: 'document-control',
 			title: 'Void, obsolete, and legacy numbers',
 			who: 'PPAP Engineer',
-			intro: 'The PPAP Engineer, who now also does document control (D-199), changes the status of numbers and brings in the numbers of the old register.',
+			intro: 'The PPAP Engineer changes the status of numbers and brings in the numbers of the old register.',
 			steps: [
 				'Open {navGroupDocuments}, then {navNumbers}.',
 				'On the row of the number, press {numberVoid} or {numberObsolete}, give the reason, and press {numberStatusConfirm}.',
@@ -356,12 +365,12 @@ export const helpEn: HelpContent = {
 				'For many customers at once, for example after the database was reset, use {numberImportFileTitle}: press {numberImportFileTemplate}, fill one set per row with the customer code and Status (Released or Reserved), choose the file, press {numberImportFilePreview}, and then {numberImportFileRun}. Numbers that already exist are skipped. A number may end with its revision, for example SC-KT-001-05: the revision fills the revision column in {navLegacy}, where you can still change it.'
 			],
 			image: 'document-control',
-			imageAlt: 'The Revisions section with a released revision and its signed scan.'
+			imageAlt: 'The Import legacy numbers page: numbers pasted from the register, the Preview and Import buttons, and the summary of the report.'
 		},
 		{
 			id: 'changes',
 			title: 'Changes',
-			who: 'PPAP Engineer and Project Leader request; PPAP Engineer Supervisor and Project Leader verify',
+			who: 'PPAP Engineer and Project Leader request; the Project Leader, Project Engineer, or APQP/PPAP Controller verifies',
 			intro: 'Every revision of a PFD, PFMEA, or CP starts from a change: what triggered it, the type of change, the reason, and the documents it affects.',
 			steps: [
 				'Open {navGroupChanges}, then {navChanges}, and choose the customer.',
@@ -374,7 +383,7 @@ export const helpEn: HelpContent = {
 				'Under {impactTitle}, record for each related document (PFD, PFMEA, CP, WI, inspection standard) whether it is affected, with a reason when it is not, and press {impactSave}. A WI or inspection standard is picked from the master list of referenced documents, so its number stays exactly as in the source; type it only when it is not in the list. The checklist can still be completed after the change is accepted.',
 				'A verifier (the Project Engineer or the Project Leader of the customer’s project group, or the APQP/PPAP Controller) opens the change, writes a {changeVerifyNote}, and presses {changeAccept} or {changeReject}. {changeAccept} stays off while the change has no supporting document. The requester cannot verify their own change.'
 			],
-			tips: ['A change always affects at least one document, so the last one cannot be removed.', 'Changes from a yokoten, a template, a SQAM revision, or a new logo need no attachment, because they already name their source.', 'An attachment can be at most 20 MB. A removed attachment stays in the audit log.', 'When a change is accepted, every affected document gets a draft: a document that already has an open draft takes the change into it, and a released document opens the next revision. The revision in force stays as it is until the draft is released.', 'After the revision is signed on paper, a document control holder opens the document and records the release under Revisions. The content is frozen with a SHA-256 hash; the person who prepared the draft cannot record its release.', 'Under Compare revisions, choose a released revision and the open draft or another released revision, and optionally one process, to see every added, removed, changed, or moved row with the cells before and after.'],
+			tips: ['A change always affects at least one document, so the last one cannot be removed.', 'Changes from a yokoten, a template, a SQAM revision, or a new logo need no attachment, because they already name their source.', 'An attachment can be at most 20 MB. A removed attachment stays in the audit log.', 'When a change is accepted, every affected document gets a draft: a document that already has an open draft takes the change into it, and a released document opens the next revision. The revision in force stays as it is until the draft is released.', 'After the revision is signed, on paper or digitally, another PPAP Engineer opens the document, presses {wbShortRevisions}, and records the release. The content is frozen with a SHA-256 hash; the person who prepared the draft cannot record its release.', 'Under {diffTitle}, choose a released revision and the open draft or another released revision, and optionally one process, to see every added, removed, changed, or moved row with the cells before and after.'],
 			image: 'changes',
 			imageAlt: 'The Changes page with the list of changes and the form for a new change.'
 		},
@@ -419,9 +428,9 @@ export const helpEn: HelpContent = {
 			who: 'PPAP Engineer, Project Leader',
 			intro: 'Prints come from the same content as the screen, in Excel or PDF, on A3 or A4. Covers and PFD pages are A4 portrait; PFMEA and Control Plan pages are A3 landscape unless the layout says otherwise. Approval is a wet signature on paper, or a digital signature (see Digital signature).',
 			steps: [
-				'Open the document and press {printTitle} in the toolbar. Choose the revision and the {printPurpose}, then press {printExcel} or {printPdf}.',
+				'Open the document and press {wbShortPrint} in the toolbar. Choose the revision and the {printPurpose}, then press {printExcel} or {printPdf}.',
 				'For the paper approval, print {printPurpose_signature}. The release date is filled in, and the cover carries the approval slots of the route.',
-				'After every slot is signed, document control uploads the scan under {revisions} with {scanUploadButton}, then records the release. The release is refused without the scan.',
+				'After every slot is signed, the PPAP Engineer presses {wbShortRevisions}, uploads the scan with {scanUploadButton}, and records the release. This is not the person who prepared the draft. The release is refused without the scan, unless the document is signed digitally.',
 				'Released revisions print as {printPurpose_reference} or {printPurpose_controlled}. Controlled copies are numbered, and every print shows in the {printLog}.',
 				'The PPAP Engineer changes paper, fonts, margins, and column widths under {navGroupTemplates}, then {navPrintLayouts}, and can give one customer another layout. The {layoutQcpcCover} of a customer is chosen there too.'
 			],
@@ -438,13 +447,13 @@ export const helpEn: HelpContent = {
 			id: 'signatures',
 			title: 'Digital signature',
 			who: 'PPAP Engineer and Project Leader send; the people of the route sign; another PPAP Engineer records the release',
-			intro: 'Signers of the approval route sign in the system instead of on paper (D-198). The content is frozen when it is sent, signing goes in route order, and the revision date is the date it was sent.',
+			intro: 'Signers of the approval route sign in the system instead of on paper. The content is frozen when it is sent, signing goes in route order, and the revision date is the date it was sent.',
 			steps: [
-				'Open the draft and press {sigTitle} in the toolbar. Choose who signs each slot: {sigPreparedHint} For the Engineer slot, {sigCheckedHint} Slots held by one person are filled in already.',
-				'Type your password and press {sigSend}. The draft is locked and the first signer gets an email and a task on Home.',
+				'Open the draft and press {wbShortSign} in the toolbar. Choose who signs each slot: {sigPreparedHint} For the Engineer slot, {sigCheckedHint} Slots held by one person are filled in already.',
+				'Type your password and press {sigSend}. The draft is locked and the first signer gets an email and a task on {navHome}.',
 				'Each signer opens {navGroupChanges}, then {navSignatures}, presses {sigOpenSign}, reads the document, types the password, and presses {signButton}. {signReject} needs a reason and opens the draft again.',
 				'The sender can press {sigWithdraw} while signatures are still missing.',
-				'When every slot is signed, another PPAP Engineer opens the document and records the release under {revisions}. No scan is needed.'
+				'When every slot is signed, another PPAP Engineer opens the document, presses {wbShortRevisions}, and records the release. No scan is needed.'
 			],
 			tips: [
 				'The PPAP Engineer decides per customer under {navGroupMaster}, then {navCustomers}: {signatureModeDigital} or {signatureModeWetOnly}. Wet-only customers keep the paper flow under {printTitle}.',
@@ -460,7 +469,7 @@ export const helpEn: HelpContent = {
 			who: 'PPAP Engineer fills it in and sets the defaults; everyone with draft access reads it',
 			intro: 'Each document has its own control list: the PFD, the PFMEA, and the Control Plan each have one, with one row per revision. It replaces the paper Form Control Submission Document.',
 			steps: [
-				'Open a document and press {subTitle} in the toolbar. The buttons at the top switch between the PFD, PFMEA, and Control Plan of the set.',
+				'Open a document and press {wbShortSubmission} in the toolbar. The buttons at the top switch between the PFD, PFMEA, and Control Plan of the set.',
 				'{subReason}, {subStart}, {subFinish}, and {subTopSign} are filled by the system from the change, the release, and the signatures.',
 				'Press {subEdit} on a revision. Fill in {subSubmittedOn}, {subPackage}, {subResultLabel}, {subResultOn}, and {subRemarkLabel}, then press {subSave}. Upload the customer approval under {subScan} if you have it.',
 				'Untick {subNeedsSubmission} for a revision that is not sent to the customer, and write why.',
@@ -485,13 +494,13 @@ export const helpEn: HelpContent = {
 				'Fill in {migrateRevision}, {migrateEffectiveDate}, and the names on the hard copy for each document, tick the models, and press {legacySetSubmit}. Numbers that are not in the register yet are registered as Released, as one set. The PFD of the set opens at once; without a PFD, its first document opens.',
 				'To enter many sets at once, press {legacyImportLink} at the top of the page. Press {legacyImportTemplate}, fill in one set per row in the Sets sheet with the revision at the end of each number, for example SH-AB-010-02, choose the file, press {legacyImportPreview}, and then {legacyImportRun}. The same rules apply as for one set, and each document then waits on {legacyBoardTitle} for its content.',
 				'Type or compose the content until it equals the hard copy. The other documents of the set are in the tabs at the bottom, and {legacyBack} returns to {legacyBoardTitle}.',
-				'Press {migrationTitle} in the toolbar and follow its steps: check {legacyDataTitle}, and press {legacyDataChange} to correct a typing mistake in the revision, the date, the names, the models, or the part numbers; under {historyTitle}, press {historyAdd} for each line of the old history table, then {historySave}; press {previewOpen} to compare the pages; and upload a scan if you want to keep one.',
-				'To check your typing, upload the old file under {excelCompareTitle} and press {excelCompareButton}. The file is only compared, never imported.',
-				'Under {linkTitle}, press {linkFind}, tick the pairs that are right, and press {linkConfirm}. Linked rows receive later template updates.',
+				'Press {wbShortBaseline} in the toolbar and follow its steps: check {legacyDataTitle}, and press {legacyDataChange} to correct a typing mistake in the revision, the date, the names, the models, or the part numbers; under {historyTitle}, press {historyAdd} for each line of the old history table, then {historySave}; press {previewOpen} to compare the pages; and upload a scan if you want to keep one.',
+				'To check your typing, press {wbShortExcel} in the toolbar, choose the old file, and press {excelCompareButton}. The file is only compared, never imported.',
+				'To link rows to a process template, press {wbShortLink} in the toolbar, then {linkFind}. Tick the pairs that are right, and press {linkConfirm}. Linked rows receive later template updates.',
 				'When the content, the header, and the history equal the hard copy, press {legacyMarkButton} in the last step of the panel. People who verify legacy documents get a task under Waiting for you and an email; the chapter Checking a legacy document describes their part.',
 				'If the document comes back as {legacyStateReturned}, the task under Waiting for you and {legacyChecksTitle} show the note. Correct the document and press {legacyMarkButton} again.'
 			],
-			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', '{legacyImportPreview} works at any time, also while {settingsMigration} is off; {legacyImportRun} needs it on. A row with an error is left out alone, and sets that are already entered are skipped, so the same file can be uploaded again.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {migrationTitle} before the verification.', '{legacyDataChange} works until the document is verified, and saving a change removes the Ready for check mark. The document number and the whole set are corrected with {legacyCorrect}; see the chapter Correcting a legacy set. A part number used by a section per PCB cannot be removed: change the section first.', 'The person who corrects the data counts as an editor of the document, so another person checks it.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
+			tips: ['{legacyBoardTitle} shows each legacy document as {legacyStateEmpty}, {legacyStateDraft}, {legacyStateToVerify}, {legacyStateReturned}, or {documentStatusReleasedMigrated}.', 'Any change to the document after {legacyMarkButton}, also to the header or the history, removes the mark: press it again when the content is right.', 'A document without rows cannot be marked ready or verified: enter the content first. The revision history alone is not content.', 'A legacy document is released by the verification, so {wbShortSign} and {printPurpose_signature} are not offered for it.', '{navLegacy} appears in the menu only while {settingsMigration} is on.', '{legacyImportPreview} works at any time, also while {settingsMigration} is off; {legacyImportRun} needs it on. A row with an error is left out alone, and sets that are already entered are skipped, so the same file can be uploaded again.', 'A scan of the hard copy is optional. To keep one as evidence, upload it under {migrationTitle} before the verification.', '{legacyDataChange} works until the document is verified, and saving a change removes the {legacyMarkButton} mark. The document number and the whole set are corrected with {legacyCorrect}; see the chapter Correcting a legacy set. A part number used by a section per PCB cannot be removed: change the section first.', 'The person who corrects the data counts as an editor of the document, so another person checks it.', 'After verification the baseline and its history cannot be changed; the next change goes through a normal change request.', 'Switch migration mode off when the migration is finished.'],
 			image: 'migration',
 			imageAlt: 'The Legacy documents page with the five numbered steps, the set of three numbers, and the status board.'
 		},
@@ -524,7 +533,7 @@ export const helpEn: HelpContent = {
 			intro: 'A legacy document is released when someone other than the people who entered it compares it with the signed hard copy. The right to do this is {permV4}.',
 			steps: [
 				'Open Home. A legacy document that is ready for check appears under Waiting for you as {homeKindLegacyVerify}; press {homeOpen}.',
-				'Press {migrationTitle} in the toolbar. {legacyChecksTitle} shows who entered the document, who marked it ready, and any earlier return.',
+				'Press {wbShortBaseline} in the toolbar. {legacyChecksTitle} shows who entered the document, who marked it ready, and any earlier return.',
 				'Compare the content, the header, and {historyTitle} with the signed hard copy. {previewOpen} in the panel shows the pages as printed, and a scan, when there is one, can be downloaded there.',
 				'When they are equal, fill in {migrationEffort} if you like and press {migrationVerify}. The status becomes {documentStatusReleasedMigrated}.',
 				'When something differs, write what differs under {legacyReturnNote} and press {legacyReturnButton}. The person who marked the document gets it back with your note.'
@@ -550,7 +559,7 @@ export const helpEn: HelpContent = {
 			],
 			tips: [
 				'Keep the Excel files with real names on your own computer or in the data folder, never in the repository.',
-				'Each step has its own chapter in this guide: accounts, customers, processes, process templates, and document control.',
+				'Each step has its own chapter in this guide: accounts, customers, processes, process templates, legacy numbers, and legacy documents.',
 				'When the legacy documents are all in, the admin switches {settingsMigration} off again.'
 			]
 		},
@@ -597,7 +606,7 @@ export const helpEn: HelpContent = {
 			],
 			tips: ['Each document has its own clock: its last release, or the last confirmed review of its set.', 'The PPAP Engineer or the Project Leader marks a model end of life in Master data → Models ({modelEolMark}). Its sets leave the review.', 'The person who recorded a review cannot confirm it. A confirmed review cannot be changed.'],
 			image: 'periodic-review',
-			imageAlt: 'The Periodic review page with a document set that is overdue.'
+			imageAlt: 'The 3-year review page with the counts and one document set with its due date.'
 		},
 		{
 			id: 'performance',
@@ -610,7 +619,7 @@ export const helpEn: HelpContent = {
 				'Read {performanceReceived}, {performanceReleased}, and {performanceApprovedToReleased}, each compared with the period before.',
 				'Read {performanceWhere}: {performanceStageEdit}, {performanceStageWaiting}, {performanceStagePrint}, and {performanceStageRelease}; then the triggers, the trend, yokoten, and {performancePeopleTitle}.'
 			],
-			tips: ['No targets are set: the report only collects how long each stage takes.', 'Press {revisionReady} in the Revisions section of a draft when it is complete, so {performanceStageWaiting} can be measured.'],
+			tips: ['No targets are set: the report only collects how long each stage takes.', 'Press {wbShortRevisions}, then {revisionReady} on a draft when it is complete, so {performanceStageWaiting} can be measured.'],
 			image: 'performance',
 			imageAlt: 'The PPAP performance report for one week with the change counts and the time per stage.'
 		},
@@ -628,8 +637,8 @@ export const helpEn: HelpContent = {
 			],
 			tips: [
 				'Request a change is the right E-3: untick it to take it from a role, or tick it to give it to another role. An account with E-3 but without L-4 sees only its own requests.',
-				'S-1 (digital signature) and G-1 (genba notes) can already be set; their screens come later.',
-				'Roles are never deleted, so the audit log stays readable. The old roles from before D-199 are inactive.',
+				'G-1 (genba notes) can already be set, but its screen does not exist yet.',
+				'Roles are never deleted, so the audit log stays readable. The old roles that were merged into the current ones are inactive.',
 				'The Admin and Viewer roles are fixed, and admin rights (A-1 to A-4) cannot be given to a work role.',
 				'The basic rights L-1 to L-3 always stay ticked.',
 				'Some rules cannot be switched off by any role: a requester never verifies their own request, and the person who prepared a draft never records its release.',
@@ -663,9 +672,9 @@ export const helpEn: HelpContent = {
 			id: 'notifications',
 			title: 'Email notifications',
 			who: 'Everyone for the own address, Admin for the settings',
-			intro: 'The system sends an email when something waits for someone: a change to verify, a decision on your change, a signed scan ready to release, a yokoten to decide, and more. Approval itself stays on paper.',
+			intro: 'The system sends an email when something waits for someone: a change to verify, a decision on your change, a digital signature that is waited for, a signed document ready to release, a legacy document ready for check, a yokoten to decide, and more. The email only tells you; the work is always done in this system.',
 			steps: [
-				'Set your own address: press {passwordTitle} in the top bar, then fill in {accountEmailTitle} and press {accountEmailSave}. The admin can also set it under {navAccounts} with {accountEmail}.',
+				'Set your own address: press your name in the top bar, then {navAccount}, fill in {accountEmailTitle} and press {accountEmailSave}. The admin can also set it under {navAccounts} with {accountEmail}.',
 				'The admin opens {navGroupAdmin}, then {navNotifications}, to see how emails are sent and to switch events on or off.',
 				'Press {notifyTest} to check that an email reaches your address.',
 				'The {notifyOutbox} shows every email with its status. {notifyStatus_skipped} with {notifyReason_no_email} means the person has no address yet.'

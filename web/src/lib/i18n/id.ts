@@ -70,7 +70,7 @@ export const id: Messages = {
 	healthRetry: 'Periksa lagi',
 	aboutTitle: 'Tentang',
 	aboutText:
-		'Sistem web internal untuk menyusun, merevisi, menomori, mencetak, dan mencatat rilis dokumen PFD, PFMEA, dan Control Plan. Persetujuan tetap di kertas dengan tanda tangan basah.',
+		'Sistem web internal untuk menyusun, merevisi, menomori, mencetak, dan mencatat rilis dokumen PFD, PFMEA, dan Control Plan. Dokumen disetujui dengan tanda tangan basah di kertas, atau tanda tangan digital untuk customer yang mengizinkannya.',
 	customersTitle: 'Customer',
 	customersImportLink: 'Import customer dan model dari Excel',
 	masterImportTitle: 'Import customer dan model',
@@ -1015,7 +1015,7 @@ export const id: Messages = {
 	permV1: 'Verifikasi permintaan perubahan',
 	permV2: 'Beri tanda dicek PFMEA dan CP',
 	permV3: 'Setujui form set dan tabel AP',
-	permS1: 'Tanda tangan digital pada slot rute approval (mulai fase 3)',
+	permS1: 'Tanda tangan digital pada slot rute approval',
 	permG1: 'Beri catatan di tampilan genba (saat tampilan genba dibangun)',
 	rolePpapEngineer: 'PPAP Engineer',
 	rolePpapEngineerSupervisor: 'PPAP Engineer Supervisor',
